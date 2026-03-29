@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>提交记录 - 在线OJ</title>
+    <link rel="stylesheet" href="/oj/css/oj.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="top-nav">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="/oj/" class="logo">
+                    <span class="logo-text">AcOJ</span>
+                </a>
+                <nav class="nav-links">
+                    <a href="/oj/" class="nav-link">题库</a>
+                    <a href="/oj/status/" class="nav-link active">提交记录</a>
+                </nav>
+            </div>
+            <div class="nav-right">
+                <a href="/" class="nav-link back-blog">返回博客</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="oj-home">
+            <div class="problem-list-container">
+                <div class="problem-list-header">
+                    <h2>📋 提交记录</h2>
+                </div>
+
+                <!-- 提交列表 -->
+                <div id="submissionListContainer">
+                    <div class="loading-container">
+                        <div class="loading-spinner"></div>
+                        <div>加载中...</div>
+                    </div>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination-container" id="pagination">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://82.156.126.121:3000/api';
+        let currentPage = 1;
+
+        // 页面加载完成后获取提交记录
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSubmissions();
+        });
+
+        // 加载提交记录
+        async function loadSubmissions(page = 1) {
+            const container = document.getElementById('submissionListContainer');
+            container.innerHTML = `
+                <div class="loading-container">
+                    <div class="loading-spinner"></div>
+                    <div>加载中...</div>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(`${API_BASE}/status?page=${page}&limit=20`);
+                const data = await response.json();
+
+                if (data.success) {
+                    currentPage = page;
+                    renderSubmissionList(data.data);
+                    renderPagination(page, data.pagination);
+                } else {
+                    container.innerHTML = `
+                        <div class="error-container">
+                            <div>加载失败: ${data.message || '未知错误'}</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                container.innerHTML = `
+                    <div class="error-container">
+                        <div>网络错误: ${error.message}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // 渲染提交列表
+        function renderSubmissionList(submissions) {
+            const container = document.getElementById('submissionListContainer');
+
+            if (!submissions || submissions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-container">
+                        <div>暂无提交记录</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <table class="problem-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 250px;">提交ID</th>
+                            <th style="width: 80px;">语言</th>
+                            <th style="width: 120px;">状态</th>
+                            <th style="width: 100px;">运行时间</th>
+                            <th>提交时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            submissions.forEach((sub) => {
+                const statusInfo = getStatusInfo(sub.status);
+                const time = formatTime(sub.submittedAt || sub.createdAt);
+
+                html += `
+                    <tr>
+                        <td style="font-family: monospace; font-size: 12px;">${sub._id ? sub._id.substring(0, 8) + '...' : '-'}</td>
+                        <td>${getLanguageName(sub.language)}</td>
+                        <td>
+                            <span class="difficulty-tag ${statusInfo.class}">${statusInfo.text}</span>
+                        </td>
+                        <td>${sub.runtime || 0}ms</td>
+                        <td style="font-size: 12px; color: #666;">${time}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // 获取状态信息
+        function getStatusInfo(status) {
+            const map = {
+                'accepted': { class: 'easy', text: 'AC' },
+                'wrong_answer': { class: 'hard', text: 'WA' },
+                'time_limit_exceeded': { class: 'medium', text: 'TLE' },
+                'memory_limit_exceeded': { class: 'medium', text: 'MLE' },
+                'runtime_error': { class: 'hard', text: 'RE' },
+                'compile_error': { class: 'hard', text: 'CE' },
+                'pending': { class: 'easy', text: 'Pending' },
+                'compiling': { class: 'medium', text: 'Compiling' },
+                'running': { class: 'medium', text: 'Running' },
+                'judge_error': { class: 'hard', text: 'Judge Error' }
+            };
+            return map[status] || { class: 'medium', text: status || 'Unknown' };
+        }
+
+        // 获取语言名称
+        function getLanguageName(lang) {
+            const map = {
+                'cpp': 'C++',
+                'java': 'Java',
+                'python': 'Python'
+            };
+            return map[lang] || lang;
+        }
+
+        // 格式化时间
+        function formatTime(timeStr) {
+            if (!timeStr) return '-';
+            try {
+                const date = new Date(timeStr);
+                return date.toLocaleString('zh-CN', {
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch {
+                return timeStr;
+            }
+        }
+
+        // 渲染分页
+        function renderPagination(page, pagination) {
+            const container = document.getElementById('pagination');
+            const totalPages = Math.ceil((pagination.total || 0) / pagination.limit) || 1;
+
+            let html = '';
+
+            html += `<button class="page-btn" onclick="loadSubmissions(${page - 1})" ${page === 1 ? 'disabled' : ''}>‹ 上一页</button>`;
+
+            const start = Math.max(1, page - 2);
+            const end = Math.min(totalPages, page + 2);
+
+            if (start > 1) {
+                html += `<button class="page-btn" onclick="loadSubmissions(1)">1</button>`;
+                if (start > 2) html += `<span>...</span>`;
+            }
+
+            for (let i = start; i <= end; i++) {
+                html += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="loadSubmissions(${i})">${i}</button>`;
+            }
+
+            if (end < totalPages) {
+                if (end < totalPages - 1) html += `<span>...</span>`;
+                html += `<button class="page-btn" onclick="loadSubmissions(${totalPages})">${totalPages}</button>`;
+            }
+
+            html += `<button class="page-btn" onclick="loadSubmissions(${page + 1})" ${page === totalPages ? 'disabled' : ''}>下一页 ›</button>`;
+
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

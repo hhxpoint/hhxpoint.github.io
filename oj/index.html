@@ -3,72 +3,234 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>在线OJ - 编程练习</title>
-    <link rel="stylesheet" href="/css/oj.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>题库 - 在线OJ</title>
+    <link rel="stylesheet" href="/oj/css/oj.css">
 </head>
 <body>
-    <div class="oj-container">
-        <!-- 头部导航 -->
-        <header class="oj-header">
-            <div class="logo">
-                <i class="fas fa-code"></i>
-                <span>在线OJ系统</span>
+    <!-- 顶部导航栏 -->
+    <header class="top-nav">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="/oj/" class="logo">
+                    <span class="logo-text">AcOJ</span>
+                </a>
+                <nav class="nav-links">
+                    <a href="/oj/" class="nav-link active">题库</a>
+                    <a href="/oj/status/" class="nav-link">提交记录</a>
+                </nav>
             </div>
-            <nav class="nav-menu">
-                <a href="/oj/" class="active">题目列表</a>
-                <a href="/oj/status/">提交记录</a>
-                <a href="/">返回博客</a>
-            </nav>
-        </header>
-
-        <!-- 主内容区 -->
-        <main class="oj-main">
-            <!-- 筛选栏 -->
-            <div class="filter-bar">
+            <div class="nav-right">
                 <div class="search-box">
-                    <input type="text" id="searchInput" placeholder="搜索题目...">
-                    <button onclick="searchProblems()">
-                        <i class="fas fa-search"></i>
-                    </button>
+                    <input type="text" placeholder="搜索题目..." id="searchInput" onkeyup="handleSearch(event)">
+                    <button class="search-btn" onclick="searchProblems()">🔍</button>
                 </div>
-                <div class="filter-options">
-                    <select id="difficultyFilter" onchange="filterProblems()">
-                        <option value="">全部难度</option>
-                        <option value="easy">简单</option>
-                        <option value="medium">中等</option>
-                        <option value="hard">困难</option>
-                    </select>
+                <a href="/" class="nav-link back-blog">返回博客</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="oj-home">
+            <div class="problem-list-container">
+                <div class="problem-list-header">
+                    <h2>📝 题目列表</h2>
+                    <div class="problem-filters">
+                        <select id="difficultyFilter" onchange="filterProblems()">
+                            <option value="">全部难度</option>
+                            <option value="入门">入门</option>
+                            <option value="简单">简单</option>
+                            <option value="中等">中等</option>
+                            <option value="困难">困难</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 题目列表 -->
+                <div id="problemListContainer">
+                    <div class="loading-container">
+                        <div class="loading-spinner"></div>
+                        <div>加载中...</div>
+                    </div>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination-container" id="pagination">
+                    <!-- 动态生成 -->
                 </div>
             </div>
+        </div>
+    </main>
 
-            <!-- 题目列表 -->
-            <div class="problem-list" id="problemList">
-                <!-- 动态加载 -->
-                <div class="loading">
-                    <i class="fas fa-spinner fa-spin"></i>
-                    <span>加载中...</span>
-                </div>
-            </div>
-
-            <!-- 分页 -->
-            <div class="pagination" id="pagination">
-                <!-- 动态生成 -->
-            </div>
-        </main>
-
-        <!-- 页脚 -->
-        <footer class="oj-footer">
-            <p>在线OJ系统 | Powered by point_xuan</p>
-        </footer>
-    </div>
-
-    <script src="/js/oj.js"></script>
     <script>
-        // 页面加载完成后初始化
+        const API_BASE = 'http://82.156.126.121:3000/api';
+        let currentPage = 1;
+
+        // 页面加载完成后获取题目列表
         document.addEventListener('DOMContentLoaded', function() {
             loadProblems();
         });
+
+        // 加载题目列表
+        async function loadProblems(page = 1) {
+            const container = document.getElementById('problemListContainer');
+            container.innerHTML = `
+                <div class="loading-container">
+                    <div class="loading-spinner"></div>
+                    <div>加载中...</div>
+                </div>
+            `;
+
+            const difficulty = document.getElementById('difficultyFilter').value;
+            const keyword = document.getElementById('searchInput').value;
+
+            let url = `${API_BASE}/problems?page=${page}&limit=20`;
+            if (difficulty) url += `&difficulty=${encodeURIComponent(difficulty)}`;
+            if (keyword) url += `&keyword=${encodeURIComponent(keyword)}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.success) {
+                    currentPage = page;
+                    renderProblemList(data.data);
+                    renderPagination(page, data.pagination);
+                } else {
+                    container.innerHTML = `
+                        <div class="error-container">
+                            <div>加载失败: ${data.message || '未知错误'}</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                container.innerHTML = `
+                    <div class="error-container">
+                        <div>网络错误: ${error.message}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // 渲染题目列表
+        function renderProblemList(problems) {
+            const container = document.getElementById('problemListContainer');
+
+            if (!problems || problems.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-container">
+                        <div>暂无题目</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <table class="problem-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">题号</th>
+                            <th>标题</th>
+                            <th style="width: 80px;">难度</th>
+                            <th style="width: 80px;">通过</th>
+                            <th style="width: 80px;">提交</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            problems.forEach((problem, index) => {
+                const id = problem.id || (index + 1);
+                const difficulty = problem.difficulty || '入门';
+                const diffClass = getDifficultyClass(difficulty);
+                const acceptCount = problem.acceptCount || 0;
+                const submitCount = problem.submitCount || 0;
+
+                html += `
+                    <tr onclick="goToProblem('${problem._id}')">
+                        <td class="problem-id">${id}.</td>
+                        <td class="problem-name">${problem.title || '未知题目'}</td>
+                        <td>
+                            <span class="difficulty-tag ${diffClass}">${difficulty}</span>
+                        </td>
+                        <td class="ac-count">${acceptCount}</td>
+                        <td class="submit-count">${submitCount}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // 获取难度样式类
+        function getDifficultyClass(difficulty) {
+            const map = {
+                '入门': 'easy',
+                '简单': 'easy',
+                '中等': 'medium',
+                '困难': 'hard'
+            };
+            return map[difficulty] || 'easy';
+        }
+
+        // 渲染分页
+        function renderPagination(page, pagination) {
+            const container = document.getElementById('pagination');
+            const totalPages = Math.ceil((pagination.total || 0) / pagination.limit) || 1;
+
+            let html = '';
+
+            html += `<button class="page-btn" onclick="loadProblems(${page - 1})" ${page === 1 ? 'disabled' : ''}>‹ 上一页</button>`;
+
+            // 显示页码
+            const start = Math.max(1, page - 2);
+            const end = Math.min(totalPages, page + 2);
+
+            if (start > 1) {
+                html += `<button class="page-btn" onclick="loadProblems(1)">1</button>`;
+                if (start > 2) html += `<span>...</span>`;
+            }
+
+            for (let i = start; i <= end; i++) {
+                html += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="loadProblems(${i})">${i}</button>`;
+            }
+
+            if (end < totalPages) {
+                if (end < totalPages - 1) html += `<span>...</span>`;
+                html += `<button class="page-btn" onclick="loadProblems(${totalPages})">${totalPages}</button>`;
+            }
+
+            html += `<button class="page-btn" onclick="loadProblems(${page + 1})" ${page === totalPages ? 'disabled' : ''}>下一页 ›</button>`;
+
+            container.innerHTML = html;
+        }
+
+        // 搜索题目
+        function searchProblems() {
+            loadProblems(1);
+        }
+
+        // 处理回车搜索
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                searchProblems();
+            }
+        }
+
+        // 筛选题目
+        function filterProblems() {
+            loadProblems(1);
+        }
+
+        // 跳转到题目详情
+        function goToProblem(problemId) {
+            window.location.href = `/oj/problem/index.html?id=${problemId}`;
+        }
     </script>
 </body>
 </html>

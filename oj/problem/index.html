@@ -4,118 +4,142 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>题目详情 - 在线OJ</title>
-    <link rel="stylesheet" href="/css/oj.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/oj/css/oj.css">
     <!-- Monaco Editor -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs/loader.min.js"></script>
 </head>
 <body>
-    <div class="oj-container">
-        <!-- 头部导航 -->
-        <header class="oj-header">
-            <div class="logo">
-                <i class="fas fa-code"></i>
-                <span>在线OJ系统</span>
+    <!-- 顶部导航栏 -->
+    <header class="top-nav">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="/oj/" class="logo">
+                    <span class="logo-text">AcOJ</span>
+                </a>
+                <nav class="nav-links">
+                    <a href="/oj/" class="nav-link">题库</a>
+                    <a href="/oj/status/" class="nav-link">提交记录</a>
+                </nav>
             </div>
-            <nav class="nav-menu">
-                <a href="/oj/">题目列表</a>
-                <a href="/oj/status/">提交记录</a>
-                <a href="/">返回博客</a>
-            </nav>
-        </header>
+            <div class="nav-right">
+                <div class="search-box">
+                    <input type="text" placeholder="搜索题目..." id="searchInput">
+                    <button class="search-btn"><i class="icon-search">🔍</i></button>
+                </div>
+                <a href="/" class="nav-link back-blog">返回博客</a>
+            </div>
+        </div>
+    </header>
 
-        <!-- 主内容区 -->
-        <main class="oj-main problem-detail">
-            <div class="problem-layout">
-                <!-- 左侧：题目信息 -->
-                <div class="problem-info">
-                    <div class="problem-header">
-                        <h1 id="problemTitle">加载中...</h1>
-                        <div class="problem-meta">
-                            <span class="difficulty" id="problemDifficulty">-</span>
-                            <span class="time-limit">
-                                <i class="fas fa-clock"></i>
-                                <span id="timeLimit">-</span>ms
-                            </span>
-                            <span class="memory-limit">
-                                <i class="fas fa-memory"></i>
-                                <span id="memoryLimit">-</span>MB
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="problem-content">
-                        <section class="content-section">
-                            <h3>题目描述</h3>
-                            <div id="problemDescription" class="content-text">
-                                加载中...
-                            </div>
-                        </section>
-
-                        <section class="content-section">
-                            <h3>输入格式</h3>
-                            <div id="inputFormat" class="content-text">
-                                加载中...
-                            </div>
-                        </section>
-
-                        <section class="content-section">
-                            <h3>输出格式</h3>
-                            <div id="outputFormat" class="content-text">
-                                加载中...
-                            </div>
-                        </section>
-
-                        <section class="content-section">
-                            <h3>样例</h3>
-                            <div id="samples" class="samples-container">
-                                <!-- 动态生成 -->
-                            </div>
-                        </section>
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="problem-container">
+            <!-- 左侧：题目信息 -->
+            <div class="problem-panel">
+                <div class="problem-header">
+                    <h1 class="problem-title" id="problemTitle">
+                        <span class="problem-id" id="problemId">1.</span>
+                        <span id="problemName">加载中...</span>
+                    </h1>
+                    <div class="problem-meta">
+                        <span class="difficulty" id="problemDifficulty">-</span>
+                        <span class="time-limit">
+                            <i>⏱</i> <span id="timeLimit">-</span> ms
+                        </span>
+                        <span class="memory-limit">
+                            <i>💾</i> <span id="memoryLimit">-</span> MB
+                        </span>
                     </div>
                 </div>
 
-                <!-- 右侧：代码编辑器 -->
-                <div class="code-editor-panel">
-                    <div class="editor-header">
-                        <div class="language-selector">
-                            <select id="languageSelect">
-                                <option value="cpp">C++ (GCC 8.5)</option>
-                                <option value="java">Java (OpenJDK 11)</option>
-                                <option value="python">Python 3.6</option>
-                            </select>
-                        </div>
-                        <div class="editor-actions">
-                            <button class="btn-reset" onclick="resetCode()">
-                                <i class="fas fa-undo"></i> 重置
-                            </button>
-                            <button class="btn-submit" onclick="submitCode()">
-                                <i class="fas fa-play"></i> 提交运行
-                            </button>
+                <div class="problem-body">
+                    <div class="section">
+                        <h3 class="section-title">题目描述</h3>
+                        <div class="section-content" id="problemDescription">
+                            加载中...
                         </div>
                     </div>
 
-                    <div class="editor-container">
-                        <div id="monacoEditor" class="monaco-editor"></div>
+                    <div class="section">
+                        <h3 class="section-title">输入格式</h3>
+                        <div class="section-content" id="inputFormat">
+                            加载中...
+                        </div>
                     </div>
 
-                    <!-- 结果显示区域 -->
-                    <div class="result-panel" id="resultPanel" style="display: none;">
-                        <div class="result-header">
-                            <h4>运行结果</h4>
-                            <span class="result-status" id="resultStatus">-</span>
+                    <div class="section">
+                        <h3 class="section-title">输出格式</h3>
+                        <div class="section-content" id="outputFormat">
+                            加载中...
                         </div>
-                        <div class="result-content" id="resultContent">
+                    </div>
+
+                    <div class="section">
+                        <h3 class="section-title">样例</h3>
+                        <div class="samples-container" id="samples">
                             <!-- 动态生成 -->
                         </div>
                     </div>
                 </div>
             </div>
-        </main>
-    </div>
 
-    <script src="/js/oj.js"></script>
+            <!-- 右侧：代码编辑区 -->
+            <div class="editor-panel">
+                <div class="editor-toolbar">
+                    <div class="language-selector">
+                        <select id="languageSelect">
+                            <option value="cpp">C++</option>
+                            <option value="java">Java</option>
+                            <option value="python">Python</option>
+                        </select>
+                    </div>
+                    <div class="toolbar-right">
+                        <button class="btn-reset" onclick="resetCode()" title="重置代码">
+                            ↻ 重置
+                        </button>
+                        <button class="btn-settings" title="设置">
+                            ⚙
+                        </button>
+                    </div>
+                </div>
+
+                <div class="editor-wrapper">
+                    <div id="monacoEditor"></div>
+                </div>
+
+                <div class="editor-actions">
+                    <button class="btn-run" onclick="runCode()">
+                        <span class="btn-icon">▶</span> 运行代码
+                    </button>
+                    <button class="btn-submit" onclick="submitCode()">
+                        <span class="btn-icon">⬆</span> 提交代码
+                    </button>
+                </div>
+
+                <!-- 输出面板 -->
+                <div class="output-panel" id="outputPanel">
+                    <div class="output-tabs">
+                        <button class="tab active" data-tab="output" onclick="switchTab('output')">输出</button>
+                        <button class="tab" data-tab="result" onclick="switchTab('result')">结果</button>
+                    </div>
+                    <div class="output-content">
+                        <div class="output-tab-content active" id="output-content">
+                            <pre id="outputText">点击"运行代码"查看输出结果...</pre>
+                        </div>
+                        <div class="output-tab-content" id="result-content">
+                            <div id="resultText">点击"提交代码"查看判题结果...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/oj/js/oj.js"></script>
     <script>
+        let currentProblemId = null;
+        let currentSubmissionId = null;
+
         // 页面加载完成后初始化
         document.addEventListener('DOMContentLoaded', function() {
             loadProblemDetail();
@@ -134,13 +158,18 @@
                 window.editor = monaco.editor.create(document.getElementById('monacoEditor'), {
                     value: getDefaultCode('cpp'),
                     language: 'cpp',
-                    theme: 'vs-dark',
+                    theme: 'vs',
                     minimap: { enabled: false },
                     fontSize: 14,
+                    lineNumbers: 'on',
                     automaticLayout: true,
                     scrollBeyondLastLine: false,
                     roundedSelection: false,
-                    padding: { top: 16 }
+                    padding: { top: 10 },
+                    fontFamily: "'Consolas', 'Monaco', 'Courier New', monospace",
+                    renderLineHighlight: 'line',
+                    cursorBlinking: 'smooth',
+                    smoothScrolling: true
                 });
 
                 // 语言切换
@@ -169,8 +198,9 @@
 using namespace std;
 
 int main() {
-    // 请在此编写你的代码
-    
+    int a, b;
+    cin >> a >> b;
+    cout << a + b << endl;
     return 0;
 }`,
                 'java': `import java.util.Scanner;
@@ -178,20 +208,93 @@ int main() {
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        // 请在此编写你的代码
-        
+        int a = scanner.nextInt();
+        int b = scanner.nextInt();
+        System.out.println(a + b);
         scanner.close();
     }
 }`,
-                'python': `# 请在此编写你的代码
-
-def main():
-    pass
-
-if __name__ == "__main__":
-    main()`
+                'python': `a, b = map(int, input().split())
+print(a + b)`
             };
             return templates[language] || templates['cpp'];
+        }
+
+        // 加载题目详情
+        async function loadProblemDetail() {
+            const urlParams = new URLSearchParams(window.location.search);
+            currentProblemId = urlParams.get('id');
+
+            if (!currentProblemId) {
+                document.getElementById('problemName').textContent = '未指定题目ID';
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://82.156.126.121:3000/api/problems/${currentProblemId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    renderProblemDetail(data.data);
+                } else {
+                    document.getElementById('problemName').textContent = '题目加载失败';
+                }
+            } catch (error) {
+                console.error('加载题目失败:', error);
+                document.getElementById('problemName').textContent = '网络错误';
+            }
+        }
+
+        // 渲染题目详情
+        function renderProblemDetail(problem) {
+            document.getElementById('problemId').textContent = (problem.id || '1') + '. ';
+            document.getElementById('problemName').textContent = problem.title || '未知题目';
+            document.getElementById('problemDescription').textContent = problem.description || '';
+            document.getElementById('inputFormat').textContent = problem.inputFormat || '';
+            document.getElementById('outputFormat').textContent = problem.outputFormat || '';
+            document.getElementById('timeLimit').textContent = problem.timeLimit || '1000';
+            document.getElementById('memoryLimit').textContent = problem.memoryLimit || '256';
+
+            // 难度
+            const difficultyEl = document.getElementById('problemDifficulty');
+            const diffMap = {
+                '入门': 'easy',
+                '简单': 'easy',
+                '中等': 'medium',
+                '困难': 'hard'
+            };
+            const diffClass = diffMap[problem.difficulty] || 'easy';
+            const diffText = problem.difficulty || '入门';
+            difficultyEl.textContent = diffText;
+            difficultyEl.className = `difficulty ${diffClass}`;
+
+            // 渲染样例
+            renderSamples(problem);
+        }
+
+        // 渲染样例
+        function renderSamples(problem) {
+            const container = document.getElementById('samples');
+            
+            // 检查是否有样例数据
+            const sampleInput = problem.sampleInput || '';
+            const sampleOutput = problem.sampleOutput || '';
+            
+            if (!sampleInput && !sampleOutput) {
+                container.innerHTML = '<div class="empty">暂无样例</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="sample-box">
+                    <div class="sample-header">样例输入</div>
+                    <pre class="sample-content">${sampleInput}</pre>
+                </div>
+                <div class="sample-box">
+                    <div class="sample-header">样例输出</div>
+                    <pre class="sample-content">${sampleOutput}</pre>
+                </div>
+            `;
         }
 
         // 重置代码
@@ -200,6 +303,255 @@ if __name__ == "__main__":
             if (window.editor) {
                 window.editor.setValue(getDefaultCode(language));
             }
+        }
+
+        // 运行代码
+        async function runCode() {
+            const language = document.getElementById('languageSelect').value;
+            const code = window.editor ? window.editor.getValue() : '';
+
+            if (!code.trim()) {
+                alert('请输入代码');
+                return;
+            }
+
+            if (!currentProblemId) {
+                alert('未指定题目');
+                return;
+            }
+
+            // 切换到输出标签
+            switchTab('output');
+            document.getElementById('outputText').innerHTML = '<span class="running">正在运行...</span>';
+
+            try {
+                const response = await fetch('http://82.156.126.121:3000/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        problemId: currentProblemId,
+                        language: language,
+                        code: code,
+                        userId: 'anonymous'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentSubmissionId = data.data.submissionId;
+                    pollResult(currentSubmissionId, 'output');
+                } else {
+                    document.getElementById('outputText').textContent = '提交失败: ' + (data.message || '未知错误');
+                }
+            } catch (error) {
+                document.getElementById('outputText').textContent = '网络错误: ' + error.message;
+            }
+        }
+
+        // 提交代码
+        async function submitCode() {
+            const language = document.getElementById('languageSelect').value;
+            const code = window.editor ? window.editor.getValue() : '';
+
+            if (!code.trim()) {
+                alert('请输入代码');
+                return;
+            }
+
+            if (!currentProblemId) {
+                alert('未指定题目');
+                return;
+            }
+
+            // 切换到结果标签
+            switchTab('result');
+            document.getElementById('resultText').innerHTML = '<span class="running">正在提交...</span>';
+
+            try {
+                const response = await fetch('http://82.156.126.121:3000/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        problemId: currentProblemId,
+                        language: language,
+                        code: code,
+                        userId: 'anonymous'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentSubmissionId = data.data.submissionId;
+                    pollResult(currentSubmissionId, 'result');
+                } else {
+                    document.getElementById('resultText').innerHTML = `<span class="status-error">提交失败: ${data.message || '未知错误'}</span>`;
+                }
+            } catch (error) {
+                document.getElementById('resultText').innerHTML = `<span class="status-error">网络错误: ${error.message}</span>`;
+            }
+        }
+
+        // 轮询结果
+        async function pollResult(submissionId, type) {
+            const maxRetries = 60;
+            let retries = 0;
+
+            const poll = async () => {
+                try {
+                    const response = await fetch(`http://82.156.126.121:3000/api/status/${submissionId}`);
+                    const data = await response.json();
+
+                    if (data.success && data.data) {
+                        const submission = data.data;
+                        const status = submission.status;
+
+                        if (['pending', 'compiling', 'running'].includes(status)) {
+                            retries++;
+                            if (retries < maxRetries) {
+                                const statusText = {
+                                    'pending': '等待中...',
+                                    'compiling': '编译中...',
+                                    'running': '运行中...'
+                                }[status] || '处理中...';
+                                
+                                if (type === 'output') {
+                                    document.getElementById('outputText').innerHTML = `<span class="running">${statusText}</span>`;
+                                } else {
+                                    document.getElementById('resultText').innerHTML = `<span class="running">${statusText}</span>`;
+                                }
+                                
+                                setTimeout(poll, 1000);
+                            }
+                        } else {
+                            // 判题完成
+                            if (type === 'output') {
+                                renderOutputResult(submission);
+                            } else {
+                                renderJudgeResult(submission);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    if (type === 'output') {
+                        document.getElementById('outputText').textContent = '查询结果失败: ' + error.message;
+                    } else {
+                        document.getElementById('resultText').innerHTML = `<span class="status-error">查询结果失败: ${error.message}</span>`;
+                    }
+                }
+            };
+
+            poll();
+        }
+
+        // 渲染输出结果
+        function renderOutputResult(submission) {
+            const outputText = document.getElementById('outputText');
+            
+            if (submission.status === 'accepted') {
+                const testCase = submission.testCaseResults && submission.testCaseResults[0];
+                outputText.innerHTML = `
+                    <div class="result-item success">
+                        <span class="status-icon">✓</span>
+                        <span>运行成功</span>
+                        <span class="runtime">(${submission.runtime}ms)</span>
+                    </div>
+                `;
+            } else if (submission.status === 'compile_error') {
+                outputText.innerHTML = `
+                    <div class="result-item error">
+                        <span class="status-icon">✗</span>
+                        <span>编译错误</span>
+                    </div>
+                    <pre class="error-message">${submission.error || '未知错误'}</pre>
+                `;
+            } else if (submission.status === 'runtime_error') {
+                outputText.innerHTML = `
+                    <div class="result-item error">
+                        <span class="status-icon">✗</span>
+                        <span>运行错误</span>
+                    </div>
+                    <pre class="error-message">${submission.error || '未知错误'}</pre>
+                `;
+            } else if (submission.status === 'time_limit_exceeded') {
+                outputText.innerHTML = `
+                    <div class="result-item warning">
+                        <span class="status-icon">⏱</span>
+                        <span>超出时间限制</span>
+                    </div>
+                `;
+            } else if (submission.status === 'wrong_answer') {
+                outputText.innerHTML = `
+                    <div class="result-item error">
+                        <span class="status-icon">✗</span>
+                        <span>答案错误</span>
+                    </div>
+                `;
+            } else if (submission.status === 'judge_error') {
+                outputText.innerHTML = `
+                    <div class="result-item error">
+                        <span class="status-icon">!</span>
+                        <span>判题错误</span>
+                    </div>
+                    <pre class="error-message">${submission.error || '未知错误'}</pre>
+                `;
+            } else {
+                outputText.innerHTML = `
+                    <div class="result-item">
+                        <span>状态: ${submission.status}</span>
+                    </div>
+                `;
+            }
+        }
+
+        // 渲染判题结果
+        function renderJudgeResult(submission) {
+            const resultText = document.getElementById('resultText');
+            const statusMap = {
+                'accepted': { class: 'status-ac', text: 'Accepted', icon: '✓', desc: '通过' },
+                'wrong_answer': { class: 'status-wa', text: 'Wrong Answer', icon: '✗', desc: '答案错误' },
+                'time_limit_exceeded': { class: 'status-tle', text: 'Time Limit Exceeded', icon: '⏱', desc: '超出时间限制' },
+                'memory_limit_exceeded': { class: 'status-mle', text: 'Memory Limit Exceeded', icon: '💾', desc: '超出内存限制' },
+                'runtime_error': { class: 'status-re', text: 'Runtime Error', icon: '!', desc: '运行错误' },
+                'compile_error': { class: 'status-ce', text: 'Compile Error', icon: '✗', desc: '编译错误' },
+                'judge_error': { class: 'status-judge', text: 'Judge Error', icon: '?', desc: '判题错误' }
+            };
+
+            const status = statusMap[submission.status] || { class: 'status-unknown', text: submission.status, icon: '?', desc: submission.status };
+
+            let html = `
+                <div class="judge-result ${status.class}">
+                    <div class="result-header">
+                        <span class="result-icon">${status.icon}</span>
+                        <span class="result-status">${status.text}</span>
+                        <span class="result-desc">- ${status.desc}</span>
+                    </div>
+                    <div class="result-details">
+                        <span>运行时间: ${submission.runtime || 0}ms</span>
+                        <span>内存使用: ${submission.memoryUsage || 0}KB</span>
+                    </div>
+                </div>
+            `;
+
+            if (submission.status === 'compile_error' && submission.error) {
+                html += `<pre class="error-message">${submission.error}</pre>`;
+            }
+
+            resultText.innerHTML = html;
+        }
+
+        // 切换标签
+        function switchTab(tabName) {
+            document.querySelectorAll('.output-tabs .tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.output-tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}-content`).classList.add('active');
         }
     </script>
 </body>
