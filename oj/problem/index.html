@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>题目详情 - 在线OJ</title>
+    <link rel="stylesheet" href="/css/oj.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Monaco Editor -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs/loader.min.js"></script>
+</head>
+<body>
+    <div class="oj-container">
+        <!-- 头部导航 -->
+        <header class="oj-header">
+            <div class="logo">
+                <i class="fas fa-code"></i>
+                <span>在线OJ系统</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="/oj/">题目列表</a>
+                <a href="/oj/status/">提交记录</a>
+                <a href="/">返回博客</a>
+            </nav>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="oj-main problem-detail">
+            <div class="problem-layout">
+                <!-- 左侧：题目信息 -->
+                <div class="problem-info">
+                    <div class="problem-header">
+                        <h1 id="problemTitle">加载中...</h1>
+                        <div class="problem-meta">
+                            <span class="difficulty" id="problemDifficulty">-</span>
+                            <span class="time-limit">
+                                <i class="fas fa-clock"></i>
+                                <span id="timeLimit">-</span>ms
+                            </span>
+                            <span class="memory-limit">
+                                <i class="fas fa-memory"></i>
+                                <span id="memoryLimit">-</span>MB
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="problem-content">
+                        <section class="content-section">
+                            <h3>题目描述</h3>
+                            <div id="problemDescription" class="content-text">
+                                加载中...
+                            </div>
+                        </section>
+
+                        <section class="content-section">
+                            <h3>输入格式</h3>
+                            <div id="inputFormat" class="content-text">
+                                加载中...
+                            </div>
+                        </section>
+
+                        <section class="content-section">
+                            <h3>输出格式</h3>
+                            <div id="outputFormat" class="content-text">
+                                加载中...
+                            </div>
+                        </section>
+
+                        <section class="content-section">
+                            <h3>样例</h3>
+                            <div id="samples" class="samples-container">
+                                <!-- 动态生成 -->
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- 右侧：代码编辑器 -->
+                <div class="code-editor-panel">
+                    <div class="editor-header">
+                        <div class="language-selector">
+                            <select id="languageSelect">
+                                <option value="cpp">C++ (GCC 8.5)</option>
+                                <option value="java">Java (OpenJDK 11)</option>
+                                <option value="python">Python 3.6</option>
+                            </select>
+                        </div>
+                        <div class="editor-actions">
+                            <button class="btn-reset" onclick="resetCode()">
+                                <i class="fas fa-undo"></i> 重置
+                            </button>
+                            <button class="btn-submit" onclick="submitCode()">
+                                <i class="fas fa-play"></i> 提交运行
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="editor-container">
+                        <div id="monacoEditor" class="monaco-editor"></div>
+                    </div>
+
+                    <!-- 结果显示区域 -->
+                    <div class="result-panel" id="resultPanel" style="display: none;">
+                        <div class="result-header">
+                            <h4>运行结果</h4>
+                            <span class="result-status" id="resultStatus">-</span>
+                        </div>
+                        <div class="result-content" id="resultContent">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/oj.js"></script>
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProblemDetail();
+            initEditor();
+        });
+
+        // 初始化 Monaco Editor
+        function initEditor() {
+            require.config({ 
+                paths: { 
+                    'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs' 
+                }
+            });
+
+            require(['vs/editor/editor.main'], function() {
+                window.editor = monaco.editor.create(document.getElementById('monacoEditor'), {
+                    value: getDefaultCode('cpp'),
+                    language: 'cpp',
+                    theme: 'vs-dark',
+                    minimap: { enabled: false },
+                    fontSize: 14,
+                    automaticLayout: true,
+                    scrollBeyondLastLine: false,
+                    roundedSelection: false,
+                    padding: { top: 16 }
+                });
+
+                // 语言切换
+                document.getElementById('languageSelect').addEventListener('change', function(e) {
+                    const language = e.target.value;
+                    monaco.editor.setModelLanguage(window.editor.getModel(), getMonacoLanguage(language));
+                    window.editor.setValue(getDefaultCode(language));
+                });
+            });
+        }
+
+        // 获取 Monaco 语言标识
+        function getMonacoLanguage(lang) {
+            const map = {
+                'cpp': 'cpp',
+                'java': 'java',
+                'python': 'python'
+            };
+            return map[lang] || 'cpp';
+        }
+
+        // 获取默认代码模板
+        function getDefaultCode(language) {
+            const templates = {
+                'cpp': `#include <iostream>
+using namespace std;
+
+int main() {
+    // 请在此编写你的代码
+    
+    return 0;
+}`,
+                'java': `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        // 请在此编写你的代码
+        
+        scanner.close();
+    }
+}`,
+                'python': `# 请在此编写你的代码
+
+def main():
+    pass
+
+if __name__ == "__main__":
+    main()`
+            };
+            return templates[language] || templates['cpp'];
+        }
+
+        // 重置代码
+        function resetCode() {
+            const language = document.getElementById('languageSelect').value;
+            if (window.editor) {
+                window.editor.setValue(getDefaultCode(language));
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线OJ - 编程练习</title>
+    <link rel="stylesheet" href="/css/oj.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="oj-container">
+        <!-- 头部导航 -->
+        <header class="oj-header">
+            <div class="logo">
+                <i class="fas fa-code"></i>
+                <span>在线OJ系统</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="/oj/" class="active">题目列表</a>
+                <a href="/oj/status/">提交记录</a>
+                <a href="/">返回博客</a>
+            </nav>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="oj-main">
+            <!-- 筛选栏 -->
+            <div class="filter-bar">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索题目...">
+                    <button onclick="searchProblems()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                <div class="filter-options">
+                    <select id="difficultyFilter" onchange="filterProblems()">
+                        <option value="">全部难度</option>
+                        <option value="easy">简单</option>
+                        <option value="medium">中等</option>
+                        <option value="hard">困难</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 题目列表 -->
+            <div class="problem-list" id="problemList">
+                <!-- 动态加载 -->
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>加载中...</span>
+                </div>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination" id="pagination">
+                <!-- 动态生成 -->
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="oj-footer">
+            <p>在线OJ系统 | Powered by point_xuan</p>
+        </footer>
+    </div>
+
+    <script src="/js/oj.js"></script>
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProblems();
+        });
+    </script>
+</body>
+</html>
