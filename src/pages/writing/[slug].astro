@@ -1,0 +1,181 @@
+---
+import type { GetStaticPaths } from 'astro'
+import type { CollectionEntry } from 'astro:content'
+import { getCollection, render } from 'astro:content'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Icon from '../../components/Icon.astro'
+import Seal from '../../components/Seal.astro'
+import { sortByDateDesc, formatDate, formatLongDate, readingTime } from '../../lib/utils'
+import { site } from '../../data/site'
+import '../../styles/writing.css'
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getCollection('writing', ({ data }) => !data.draft)
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post }
+  }))
+}
+
+interface Props {
+  post: CollectionEntry<'writing'>
+}
+
+const { post } = Astro.props as Props
+
+const allPosts = sortByDateDesc(await getCollection('writing', ({ data }) => !data.draft))
+const index = allPosts.findIndex((item) => item.id === post.id)
+const previous = index > 0 ? allPosts[index - 1] : null
+const next = index >= 0 && index < allPosts.length - 1 ? allPosts[index + 1] : null
+
+const { Content, headings } = await render(post)
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3)
+const readTime = readingTime(post.body ?? '')
+
+const pageTitle = `${post.data.title} — 黄瀚轩`
+const description = post.data.description
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description,
+  datePublished: post.data.date.toISOString(),
+  dateModified: (post.data.updated ?? post.data.date).toISOString(),
+  author: {
+    '@type': 'Person',
+    name: '黄瀚轩',
+    alternateName: 'hhxpoint',
+    url: site.url
+  },
+  publisher: {
+    '@type': 'Person',
+    name: '黄瀚轩',
+    url: site.url
+  },
+  mainEntityOfPage: new URL(`/writing/${post.id}/`, Astro.site).toString(),
+  image: new URL('/og/default.png', Astro.site).toString(),
+  inLanguage: 'zh-CN',
+  keywords: post.data.tags.join(', ')
+}
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  image="/og/default.png"
+  type="article"
+  jsonLd={jsonLd}
+>
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__bar" data-reading-bar></div>
+  </div>
+
+  <article class="article">
+    <header class="article-hero">
+      <div class="shell">
+        <div class="article-hero__top">
+          <a class="article-back" href="/writing/">
+            <Icon name="arrow-right" size={12} />
+            写作 / All notes
+          </a>
+          <div class="article-meta-inline">
+            <span>{formatLongDate(post.data.date)}</span>
+            <span class="dot" />
+            <span>{post.data.category}</span>
+            <span class="dot" />
+            <span>{readTime}</span>
+            {post.data.legacy && (
+              <>
+                <span class="dot" />
+                <span>旧站重排</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <h1 class="article-title">{post.data.title}</h1>
+        <p class="article-description">{post.data.description}</p>
+        <div class="article-tags">
+          {post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+        </div>
+      </div>
+    </header>
+
+    <div class="shell">
+      <div class="article-layout">
+        <div class="article-main">
+          {post.data.legacy && (
+            <div class="article-legacy">
+              <strong>来自旧站 · 2024—2026</strong>
+              <br />
+              原文迁移到新站，保留内容与公式，排版与题图做了重新整理。作者：黄瀚轩。
+            </div>
+          )}
+          <div class="prose">
+            <Content />
+          </div>
+
+          <div class="article-end">END / 黄瀚轩 · {formatDate(post.data.date)}</div>
+
+          <nav class="article-next" aria-label="文章导航">
+            {previous ? (
+              <a href={`/writing/${previous.id}/`}>
+                <span>NEWER / 更新一篇</span>
+                <strong>{previous.data.title}</strong>
+              </a>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <a href={`/writing/${next.id}/`}>
+                <span>OLDER / 更早一篇</span>
+                <strong>{next.data.title}</strong>
+              </a>
+            ) : (
+              <a href="/writing/">
+                <span>INDEX</span>
+                <strong>回到全部文章</strong>
+              </a>
+            )}
+          </nav>
+        </div>
+
+        <aside class="article-aside" aria-label="文章信息">
+          <div class="article-aside__inner">
+            {toc.length > 0 && (
+              <div>
+                <div class="article-aside__label">On this page</div>
+                <nav class="toc">
+                  {toc.map((heading) => (
+                    <a href={`#${heading.slug}`} data-depth={heading.depth}>
+                      {heading.text}
+                    </a>
+                  ))}
+                </nav>
+              </div>
+            )}
+
+            <div class="article-aside__rule" />
+
+            <div class="article-author">
+              <Seal small />
+              <div>
+                <strong>黄瀚轩</strong>
+                <span>hhxpoint / independent developer</span>
+              </div>
+            </div>
+
+            <p class="article-aside__note">
+              本站不使用追踪器。文章与截图均为个人项目的公开材料；项目边界以仓库和发布页为准。
+            </p>
+
+            <a class="rss-link" href={site.rss}>
+              <Icon name="rss" size={11} />
+              RSS 订阅
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

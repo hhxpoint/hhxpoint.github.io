@@ -1,0 +1,82 @@
+---
+import { nav, site } from '../data/site'
+import Icon from './Icon.astro'
+import Seal from './Seal.astro'
+
+const pathname = Astro.url.pathname
+const isActive = (href: string): boolean =>
+  pathname === href || pathname.startsWith(href)
+---
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="/" aria-label={`${site.name} 首页`}>
+      <Seal />
+      <span class="brand-copy">
+        <span class="brand-name">{site.name}</span>
+        <span class="brand-en">hhxpoint / personal index</span>
+      </span>
+    </a>
+
+    <nav class="header-nav" aria-label="主导航">
+      {nav.map((item, index) => (
+        <a
+          class="header-link"
+          href={item.href}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+          <span>{String(index + 1).padStart(2, '0')}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <a class="icon-link" href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <Icon name="github" size={15} />
+      </a>
+      <a class="btn btn--solid btn--small header-download" href="/downloads/">下载</a>
+      <button class="menu-toggle" type="button" data-menu-open aria-label="打开菜单">
+        <Icon name="menu" size={15} />
+        菜单
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="mobile-nav" data-menu-dialog aria-label="站点菜单">
+  <div class="mobile-nav-inner">
+    <div class="mobile-nav-top">
+      <a class="brand" href="/">
+        <Seal small />
+        <span class="brand-copy">
+          <span class="brand-name">{site.name}</span>
+          <span class="brand-en">hhxpoint</span>
+        </span>
+      </a>
+      <form method="dialog">
+        <button class="mobile-nav-close" type="submit" aria-label="关闭菜单">
+          <Icon name="close" size={17} />
+        </button>
+      </form>
+    </div>
+
+    <nav class="mobile-nav-links" aria-label="移动端主导航">
+      {nav.map((item, index) => (
+        <a href={item.href}>
+          {item.label}
+          <em>{String(index + 1).padStart(2, '0')} / {item.en}</em>
+        </a>
+      ))}
+      <a href="/downloads/">
+        下载
+        <em>04 / Downloads</em>
+      </a>
+    </nav>
+
+    <div class="mobile-nav-bottom">
+      <span>© {new Date().getFullYear()} {site.name}</span>
+      <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Icon from '../components/Icon.astro'
+---
+
+<BaseLayout
+  title="404 — 这一页还没写 · 黄瀚轩"
+  description="页面不存在，回到黄瀚轩的作品或个人站。"
+  noindex
+>
+  <section class="not-found">
+    <div class="shell not-found__inner">
+      <div class="not-found__figure" aria-hidden="true">404</div>
+      <div>
+        <div class="eyebrow">Error / Not found</div>
+        <h1>这一页，<br />还没写。</h1>
+        <p>
+          链接可能来自旧站，或者这个地址只是拼错了。你可以回到首页看作品，也可以去写作目录继续读。
+        </p>
+        <div class="btn-row" style="margin-top: 26px;">
+          <a class="btn btn--red" href="/">
+            回到首页
+            <Icon name="arrow-right" size={14} />
+          </a>
+          <a class="btn" href="/writing/">浏览写作</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    min-height: calc(100vh - var(--header-h));
+    display: flex;
+    align-items: center;
+    padding-block: 80px;
+  }
+
+  .not-found__inner {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .not-found__figure {
+    color: transparent;
+    font-family: var(--serif);
+    font-size: clamp(160px, 26vw, 380px);
+    line-height: 0.75;
+    -webkit-text-stroke: 1px var(--line-strong);
+  }
+
+  h1 {
+    margin-top: 16px;
+    font-size: clamp(42px, 6vw, 92px);
+    font-weight: 600;
+    letter-spacing: -0.065em;
+    line-height: 1;
+  }
+
+  p {
+    max-width: 480px;
+    margin-top: 20px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.85;
+  }
+
+  @media (max-width: 760px) {
+    .not-found__inner {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    .not-found__figure {
+      font-size: 160px;
+    }
+  }
+</style>

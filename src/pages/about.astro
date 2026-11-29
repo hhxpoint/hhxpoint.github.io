@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Icon from '../components/Icon.astro'
+import Seal from '../components/Seal.astro'
+import { site, experience, principles, skillGroups, socialLinks } from '../data/site'
+import { products } from '../data/projects'
+import '../styles/about.css'
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: site.name,
+    alternateName: site.handle,
+    url: site.url,
+    jobTitle: site.role,
+    sameAs: [site.github],
+    knowsAbout: skillGroups.flatMap((group) => group.items),
+    subjectOf: products.map((product) => ({
+      '@type': 'SoftwareApplication',
+      name: product.name,
+      url: `${site.url}/work/${product.slug}/`
+    }))
+  }
+}
+
+const pageTitle = '关于 / About — 黄瀚轩'
+const description =
+  '黄瀚轩，计算机专业学生、独立开发者。做本地优先的工具、可审阅的 AI 与能被验证的产品。栖页、Gather、Pixelsound、TokenPanel 的作者。'
+---
+
+<BaseLayout title={pageTitle} description={description} image="/og/default.png" jsonLd={jsonLd}>
+  <div class="about-page">
+    <section class="about-cover">
+      <div class="shell about-hero">
+        <div class="about-hero__copy">
+          <div class="eyebrow">About / {site.name}</div>
+          <h1>
+            在模型与工具之间，<br /><em>做可检查的作品。</em>
+          </h1>
+          <p>
+            我是黄瀚轩，GitHub 上的 hhxpoint。计算机专业学生，独立开发者。过去两年，我把大部分时间花在本地优先的软件、可审阅的 AI，以及能被复查的工程交付上。
+          </p>
+          <div class="about-actions">
+            <a class="btn btn--red" href={site.github} target="_blank" rel="noopener noreferrer">
+              GitHub / @hhxpoint
+              <Icon name="arrow-up-right" size={14} />
+            </a>
+            <button class="btn" type="button" data-print>
+              打印本页 / 保存为 PDF
+              <Icon name="print" size={14} />
+            </button>
+          </div>
+        </div>
+
+        <aside class="about-profile">
+          <div class="about-profile__top">
+            <span>Personal index / 2026</span>
+            <span>EST. 2021</span>
+          </div>
+          <div class="about-profile__name">
+            <Seal />
+            <strong>{site.name}</strong>
+            <span>{site.handle}</span>
+          </div>
+          <dl>
+            <div>
+              <dt>身份</dt>
+              <dd>{site.role}</dd>
+            </div>
+            <div>
+              <dt>自</dt>
+              <dd>2021 年在 GitHub 构建，2024 年开始持续写作</dd>
+            </div>
+            <div>
+              <dt>在做</dt>
+              <dd>栖页 · Gather · Pixelsound · TokenPanel</dd>
+            </div>
+            <div>
+              <dt>关注</dt>
+              <dd>LLM Agent、RSI、评测、本地优先软件</dd>
+            </div>
+          </dl>
+          <p class="about-profile__quote">“先做可验证的闭环，再谈更大的叙事。”</p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="shell about-body">
+      <section class="about-intro">
+        <div>
+          <div class="eyebrow">01 / Why I build</div>
+        </div>
+        <div class="about-intro__copy">
+          <h2>
+            从一件具体的<br /><em>小麻烦开始。</em>
+          </h2>
+          <p>
+            我的项目通常不是从“我想做一个平台”开始的。它们来自一些很具体的摩擦：论文读完就忘，Markdown 被云端数据库锁住，修图先覆盖了原图，AI 的用量散落在各自的目录里。把一个摩擦做成能下载、能说明边界的工具，比做一个宏大的演示更让我有耐心。
+          </p>
+          <p>
+            所以我更愿意把作品放在<strong>本地优先</strong>、<strong>可审阅的 AI</strong> 和<strong>可验证完成度</strong>这三条线上。它们不是市场口号，而是代码里的取舍：文件保存在哪里、模型写入前要不要停下、失败时会不会留下半成品。
+          </p>
+          <p>
+            我还在学习。写下来的判断可能被新的证据推翻，项目也会暴露边界。博客会保留这些修正，而不是只留下漂亮的结论。
+          </p>
+        </div>
+      </section>
+
+      <section class="about-section">
+        <div class="about-section__head">
+          <div><div class="eyebrow">02 / Experience</div></div>
+          <div>
+            <h2>
+              一条还在生长的<br /><em>经历线。</em>
+            </h2>
+            <p>这是公开可验证的工程经历，不包含虚构的学校、职位或职位时间。</p>
+          </div>
+        </div>
+        <div class="timeline">
+          {experience.map((item) => (
+            <div class="timeline__row">
+              <span class="timeline__year">{item.year}</span>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="about-section">
+        <div class="about-section__head">
+          <div><div class="eyebrow">03 / Principles</div></div>
+          <div>
+            <h2>做事的方式，<br /><em>也是产品的形状。</em></h2>
+          </div>
+        </div>
+        <div class="principle-grid">
+          {principles.map((principle) => (
+            <article class="principle">
+              <span class="principle__index">{principle.index}</span>
+              <h3>{principle.title}</h3>
+              <span>{principle.latin}</span>
+              <p>{principle.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="about-section">
+        <div class="about-section__head">
+          <div><div class="eyebrow">04 / Tools</div></div>
+          <div>
+            <h2>
+              手里有什么，<br /><em>就诚实地说。</em>
+            </h2>
+            <p>以下技术来自已经公开的项目与代码，不把“了解”写成“精通”。</p>
+          </div>
+        </div>
+        <div class="skill-groups">
+          {skillGroups.map((group) => (
+            <div class="skill-group">
+              <h3>{group.label}</h3>
+              <div>{group.items.map((item) => <span class="tag">{item}</span>)}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="about-section" style="border-bottom: 0; padding-bottom: 30px;">
+        <div class="now-card">
+          <div>
+            <div class="eyebrow" style="color: rgba(243,239,231,.5);">05 / Now</div>
+            <h2>继续建造，<br /><em>也继续验证。</em></h2>
+            <p>
+              维护四件已经公开的产品，开发 Algo Studio；研究 LLM Agent、RSI 与评测。写作会继续记录工程判断、失败和修正，而不是只发发布公告。
+            </p>
+            <div class="contact-row">
+              {socialLinks.map((link) => (
+                <a
+                  class="contact-link"
+                  href={link.href}
+                  target={link.href.startsWith('http') ? '_blank' : undefined}
+                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
+                  {link.label}
+                  <span>↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+          <div class="now-list">
+            <div><span>Maintaining</span><strong>栖页 / Gather / Pixelsound / TokenPanel</strong></div>
+            <div><span>Building</span><strong>Algo Studio · M1</strong></div>
+            <div><span>Researching</span><strong>LLM Agent · RSI · Evaluation</strong></div>
+            <div><span>Contact</span><strong>GitHub Issues / Discussions</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="colophon">
+        <div class="eyebrow">Colophon / 本站</div>
+        <div>
+          <p>
+            <strong>这是一个自己设计、自己维护的静态站。</strong> 使用 Astro 5 构建，自托管字体，KaTeX 渲染公式，Shiki 完成代码高亮；部署在 GitHub Pages，没有运行时后端与第三方追踪脚本。项目截图来自对应仓库的公开构建。
+          </p>
+          <p style="margin-top: 12px;">
+            前身是 Hexo + Butterfly 的 point_xuan。旧站文章与内容通过 Git 历史与重排保留下来，旧链接有静态重定向。本站源码同样公开在 <a href={site.siteRepo} target="_blank" rel="noopener noreferrer">hhxpoint/hhxpoint.github.io</a>。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

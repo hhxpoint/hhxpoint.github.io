@@ -1,0 +1,306 @@
+---
+import { Image } from 'astro:assets'
+import ProductLayout from '../../layouts/ProductLayout.astro'
+import Icon from '../../components/Icon.astro'
+import { getProduct } from '../../data/projects'
+import qiyeExport from '../../assets/projects/qiye-export.webp'
+
+const product = getProduct('qiye')
+
+const features = [
+  {
+    index: '01',
+    tag: 'Library',
+    title: '文献留在浏览器里',
+    body: '导入原生文字 PDF 或粘贴英文正文。PDF.js 在本地渲染页面并提取文本，文献、译文、笔记和设置保存在 IndexedDB，不上传到应用服务器。'
+  },
+  {
+    index: '02',
+    tag: 'Translation',
+    title: '逐段翻译，逐段回查',
+    body: 'OPUS-MT 英中模型在浏览器 Worker 内运行，按段处理并显示进度。取消或刷新不会丢掉已经保存的译文，人工校订标记会跳过后续重译。'
+  },
+  {
+    index: '03',
+    tag: 'Evidence',
+    title: '证据不是生成的综述',
+    body: '阅读面板保留原文出处、页码和章节线索；笔记可以关联具体段落。提要抽取原句，不把推测包装成结论，也不替读者决定可信度。'
+  },
+  {
+    index: '04',
+    tag: 'Export',
+    title: '图表按原页保留',
+    body: 'PDF、Word 与 Markdown 三种整理格式。PDF 可附加原论文页面，保留矢量图表、图注、坐标和横向页面；不裁图、不改绘、不编造研究数据。'
+  },
+  {
+    index: '05',
+    tag: 'Ownership',
+    title: '备份是完整备份',
+    body: '完整备份包含原 PDF，恢复时校验结构、引用和大小。浏览器清理存储或磁盘空间不足时，用户可以随时带自己的资料离开。'
+  },
+  {
+    index: '06',
+    tag: 'Failure',
+    title: '失败时明确停下',
+    body: '缺原 PDF 时不静默省略图表附录，页数不一致时停止导出，图片解码失败时不生成缺图白页。能做什么、不能做什么，都写在界面里。'
+  }
+]
+
+const boundaries = [
+  {
+    title: '复杂版式与扫描件',
+    body: '栖页面向原生文字英文 PDF。双栏、旋转、重叠或扫描件会给出解析提示，不做 OCR，也不承诺还原所有版式。'
+  },
+  {
+    title: '翻译不是专业译本',
+    body: '自动译文是阅读辅助，术语、否定、数值与不确定性措辞需要人工核对。栖页会提醒回查原文，但不能替代学科判断。'
+  },
+  {
+    title: '首次使用需要下载模型',
+    body: '本地翻译模型约 290 MB，首次翻译需要网络下载，优先从 hf-mirror.com 获取。模型权重不进入 Git，也不携带文档内容。'
+  },
+  {
+    title: '浏览器存储可能被清理',
+    body: '文献与笔记在 IndexedDB 中，浏览器的清理策略或磁盘空间可能移除它们。项目不承诺永久保存，建议定期导出完整备份。'
+  },
+  {
+    title: '单标签页与手动校订',
+    body: '当前不提供跨设备同步与跨标签页冲突解决；重要操作应在单标签页完成。自动翻译与人工校订的差异需要读者自己确认。'
+  }
+]
+
+const pageTitle = '栖页 QIYE — 浏览器本地的文献阅读工作台 · 黄瀚轩'
+const description =
+  '栖页是一个本地优先的文献阅读工作台：PDF 阅读、浏览器本地翻译、证据回查、阅读笔记，以及保留图表的 PDF / Word / Markdown 导出。'
+---
+
+<ProductLayout product={product} pageTitle={pageTitle} description={description} image="/og/qiye.png" themeColor="#f3f0e7">
+  <article class="product">
+    <section class="product-hero" id="product">
+      <div class="shell product-hero__grid">
+        <div class="product-hero__copy">
+          <div class="product-kicker">
+            <span class="eyebrow">Browser library · local inference</span>
+            <span class="product-kicker__version">StudyHack 2026 · 0.1.0 preview</span>
+          </div>
+          <h1 class="product-title">
+            栖页
+            <span class="latin">QIYE</span>
+          </h1>
+          <p class="product-latin">A quieter place to read.</p>
+          <p class="product-lede">
+            把英文文献导入浏览器，在原文旁边生成中文译文，保留页码、证据和笔记，再把整理结果导出成 PDF、Word 或 Markdown。文档正文、译文与笔记都不离开你的设备。
+          </p>
+          <div class="product-actions">
+            <a class="btn btn--accent" href={product.liveSite} target="_blank" rel="noopener noreferrer">
+              打开栖页
+              <Icon name="arrow-up-right" size={15} />
+            </a>
+            <a class="btn" href={product.repo} target="_blank" rel="noopener noreferrer">
+              阅读源码
+              <Icon name="github" size={14} />
+            </a>
+          </div>
+          <div class="product-points">
+            <span>本地翻译</span>
+            <span>原文回查</span>
+            <span>图表保真导出</span>
+            <span>MIT</span>
+          </div>
+        </div>
+
+        <figure class="product-hero__media">
+          <div class="product-stamp">Local first<br />No cloud LLM</div>
+          <div class="product-screen">
+            <Image
+              src={product.image}
+              alt={product.imageAlt}
+              widths={[680, 1000, 1400]}
+              sizes="(max-width: 900px) 90vw, 640px"
+              loading="eager"
+              fetchpriority="high"
+            />
+            <figcaption>
+              <span>阅读工作台 / 原文、译文与证据</span>
+              <span>QIYE 0.1.0</span>
+            </figcaption>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <div class="fact-strip">
+      <div class="shell fact-strip__inner">
+        {product.facts.map((fact) => (
+          <div class="product-fact">
+            <strong>{fact.value}</strong>
+            <span>{fact.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <section class="product-section" id="features">
+      <div class="shell">
+        <div class="product-section__head">
+          <div>
+            <div class="eyebrow">01 / Why QIYE</div>
+          </div>
+          <div>
+            <h2>
+              翻译不是读完，<br /><em>理解才是。</em>
+            </h2>
+            <p>
+              读一篇论文最费力的部分，往往不是把英文换成中文，而是能回到原句核对、保住图表和页码、把笔记贴着出处留下来。栖页围绕这几件事做了一个安静的阅读空间。
+            </p>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          {features.map((feature) => (
+            <article class="feature-card">
+              <div class="feature-card__top">
+                <span class="feature-card__index">{feature.index}</span>
+                <span class="feature-card__tag">{feature.tag}</span>
+              </div>
+              <h3>{feature.title}</h3>
+              <p>{feature.body}</p>
+            </article>
+          ))}
+        </div>
+
+        <blockquote class="product-quote">
+          译文只是辅助，<em>原文才是证据。</em>
+        </blockquote>
+
+        <div class="split-story">
+          <figure class="product-screen">
+            <Image
+              src={qiyeExport}
+              alt="栖页导出设置界面"
+              widths={[680, 1000, 1400]}
+              sizes="(max-width: 900px) 90vw, 640px"
+              loading="lazy"
+            />
+            <figcaption>
+              <span>导出设置 / 保留原文附录</span>
+              <span>REAL BUILD SCREENSHOT</span>
+            </figcaption>
+          </figure>
+          <div class="split-story__copy">
+            <h3>
+              把理解，<br /><em>整理成册。</em>
+            </h3>
+            <p>
+              导出不是把译文倒进另一个模板。PDF 会嵌入中文字体、保留来源页码与译文来源；Word 保留可编辑正文，并可按原页方向附加图表页；Markdown 适合归档与继续整理。
+            </p>
+            <div class="split-story__list">
+              <div><strong>PDF</strong><span>可搜索中文、分级标题、页码与来源；可附原 PDF 页面。</span></div>
+              <div><strong>WORD</strong><span>原生可编辑文本与页码域，附录为整页图片。</span></div>
+              <div><strong>MD</strong><span>纯文本正文与引用，适合检索和二次整理。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="product-section product-section--tight">
+      <div class="shell">
+        <div class="product-section__head">
+          <div><div class="eyebrow">02 / Local loop</div></div>
+          <div>
+            <h2>唯一向外请求的，是公开模型权重。</h2>
+            <p>
+              PDF 解析、译文生成、笔记与导出都在浏览器内完成。页面和模型资源需要网络，但请求不携带文档正文。没有应用服务器，也没有云端语言模型端点。
+            </p>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <strong>01 / IMPORT</strong>
+            <h3>导入你拥有阅读权的文献</h3>
+            <p>原生文字英文 PDF，或直接粘贴正文。当前输入限制为 30 MiB / 100 页。</p>
+          </div>
+          <div class="step">
+            <strong>02 / READ</strong>
+            <h3>逐段翻译与回查</h3>
+            <p>原文与译文并排，译文可以人工校订；证据摘要保留页码、章节与原句。</p>
+          </div>
+          <div class="step">
+            <strong>03 / EXPORT</strong>
+            <h3>把整理结果带走</h3>
+            <p>PDF、Word 或 Markdown；需要时把原 PDF 页面作为图表附录一起导出。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="product-section" id="limits">
+      <div class="shell">
+        <div class="product-section__head">
+          <div><div class="eyebrow">03 / Boundaries</div></div>
+          <div>
+            <h2>它不做什么，<br /><em>也写在这里。</em></h2>
+            <p>这些边界来自当前实现和公开文档，不是免责话术。翻译和导出仍需要读者自己判断。</p>
+          </div>
+        </div>
+        <div class="boundary-list">
+          {boundaries.map((item, index) => (
+            <div class="boundary-item">
+              <span class="boundary-item__index">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="product-download" id="download">
+      <div class="shell">
+        <div class="product-section__head">
+          <div><div class="eyebrow">04 / Use & source</div></div>
+          <div>
+            <h2>打开浏览器，<br /><em>或把源码带走。</em></h2>
+            <p>
+              栖页目前是一个浏览器端应用，不提供虚构的桌面安装包。在线站点使用 Qoder Sites 预览；你也可以下载源码，在本地运行同一套静态应用。
+            </p>
+          </div>
+        </div>
+
+        <div class="access-grid" id="use">
+          <a class="access-card access-card--primary" href={product.liveSite} target="_blank" rel="noopener noreferrer">
+            <span class="access-card__icon"><Icon name="globe" size={17} /></span>
+            <h3>在线打开栖页</h3>
+            <p>无需安装，公开预览。首次使用本地翻译需要下载模型。</p>
+            <span class="access-card__action">
+              访问在线预览
+              <Icon name="arrow-up-right" size={13} />
+            </span>
+          </a>
+          <a class="access-card" href={product.repo} target="_blank" rel="noopener noreferrer">
+            <span class="access-card__icon"><Icon name="github" size={17} /></span>
+            <h3>GitHub 源码</h3>
+            <p>架构、导出设计、54 项回归检查与开发说明都在仓库里。</p>
+            <span class="access-card__action">
+              阅读仓库
+              <Icon name="arrow-up-right" size={13} />
+            </span>
+          </a>
+          <a class="access-card" href={product.downloads[0].url} target="_blank" rel="noopener noreferrer">
+            <span class="access-card__icon"><Icon name="download" size={17} /></span>
+            <h3>下载源码 ZIP</h3>
+            <p>当前 main 分支快照，适合存档与本地构建。</p>
+            <span class="access-card__action">
+              下载源码
+              <Icon name="download" size={13} />
+            </span>
+          </a>
+        </div>
+        <p class="access-note">
+          本地运行需要 Node.js 22.13+；详细步骤见仓库 README 的「快速开始」。
+        </p>
+      </div>
+    </section>
+  </article>
+</ProductLayout>

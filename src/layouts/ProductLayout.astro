@@ -1,0 +1,70 @@
+---
+import BaseLayout from './BaseLayout.astro'
+import ProductHeader from '../components/ProductHeader.astro'
+import ProductFooter from '../components/ProductFooter.astro'
+import '../styles/product.css'
+import type { Product } from '../data/projects'
+
+interface Props {
+  product: Product
+  pageTitle: string
+  description: string
+  image: string
+  themeColor: string
+}
+
+const { product, pageTitle, description, image, themeColor } = Astro.props
+
+const applicationCategory =
+  product.slug === 'qiye' || product.slug === 'gather'
+    ? 'ProductivityApplication'
+    : 'MultimediaApplication'
+const operatingSystem =
+  product.slug === 'qiye'
+    ? 'Web'
+    : product.slug === 'gather'
+      ? 'Windows, Linux'
+      : 'Windows'
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: product.name,
+  applicationCategory,
+  operatingSystem,
+  softwareVersion: product.version,
+  description: product.summary,
+  url: new URL(`/work/${product.slug}/`, Astro.site).toString(),
+  sameAs: product.repo,
+  author: {
+    '@type': 'Person',
+    name: '黄瀚轩',
+    url: 'https://hhxpoint.github.io'
+  },
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'CNY'
+  },
+  license: product.license ?? undefined,
+  downloadUrl: product.downloads.find((item) => item.kind === 'binary')?.url ?? undefined
+}
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  image={image}
+  type="website"
+  themeColor={themeColor}
+  jsonLd={jsonLd}
+  bodyClass={`theme-product theme-${product.slug}`}
+  bare
+>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <ProductHeader product={product} />
+  <main id="main">
+    <slot />
+  </main>
+  <ProductFooter product={product} />
+</BaseLayout>

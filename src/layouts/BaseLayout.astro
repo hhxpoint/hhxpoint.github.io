@@ -1,0 +1,69 @@
+---
+import { ClientRouter } from 'astro:transitions'
+import SEO from '../components/SEO.astro'
+import SiteHeader from '../components/SiteHeader.astro'
+import SiteFooter from '../components/SiteFooter.astro'
+import '../styles/global.css'
+import '../styles/editorial.css'
+
+interface Props {
+  title: string
+  description: string
+  image?: string
+  type?: 'website' | 'article' | 'profile'
+  noindex?: boolean
+  themeColor?: string
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[]
+  bodyClass?: string
+  bare?: boolean
+}
+
+const {
+  title,
+  description,
+  image,
+  type = 'website',
+  noindex = false,
+  themeColor,
+  jsonLd,
+  bodyClass = '',
+  bare = false
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <SEO
+      title={title}
+      description={description}
+      image={image}
+      type={type}
+      noindex={noindex}
+      themeColor={themeColor}
+      jsonLd={jsonLd}
+    />
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    {bare ? (
+      <slot />
+    ) : (
+      <>
+        <a class="skip-link" href="#main">跳到正文</a>
+        <SiteHeader />
+        <main id="main">
+          <slot />
+        </main>
+        <SiteFooter />
+      </>
+    )}
+    <script>
+      import '../scripts/site'
+    </script>
+  </body>
+</html>

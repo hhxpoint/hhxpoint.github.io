@@ -1,0 +1,39 @@
+{
+  "name": "hhxpoint-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "黄瀚轩（hhxpoint）的个人站：作品、写作与经历。",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "node scripts/make-redirects.mjs && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "verify": "node scripts/verify-site.mjs",
+    "redirects": "node scripts/make-redirects.mjs",
+    "brand": "node scripts/make-brand.mjs",
+    "capture": "node scripts/capture.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "4.0.19",
+    "@astrojs/sitemap": "3.7.6",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "astro": "5.18.2",
+    "katex": "^0.16.22",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.7",
+    "playwright-core": "^1.65.1",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

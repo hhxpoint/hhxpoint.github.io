@@ -1,0 +1,10 @@
+---
+interface Props {
+  small?: boolean
+  class?: string
+}
+
+const { small = false, class: className = '' } = Astro.props
+---
+
+<span class:list={['seal', small && 'seal--small', className]} aria-hidden="true">H</span>

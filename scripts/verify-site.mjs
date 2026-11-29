@@ -1,0 +1,116 @@
+import fs from 'node:fs'
+import path from 'node:path'
+
+const root = process.cwd()
+const dist = path.join(root, 'dist')
+
+if (!fs.existsSync(dist)) {
+  console.error('dist/ does not exist. Run npm run build first.')
+  process.exit(1)
+}
+
+const required = [
+  'index.html',
+  'work/index.html',
+  'work/qiye/index.html',
+  'work/gather/index.html',
+  'work/pixelsound/index.html',
+  'work/tokenpanel/index.html',
+  'writing/index.html',
+  'about/index.html',
+  'downloads/index.html',
+  '404.html',
+  'rss.xml',
+  'sitemap-index.xml',
+  'favicon.svg',
+  'favicon-32.png',
+  'site.webmanifest',
+  'og/default.png',
+  'og/qiye.png',
+  'og/gather.png',
+  'og/pixelsound.png',
+  'og/tokenpanel.png'
+]
+
+const errors = []
+for (const file of required) {
+  if (!fs.existsSync(path.join(dist, file))) errors.push(`missing required file: /${file}`)
+}
+
+function walk(directory) {
+  const files = []
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const full = path.join(directory, entry.name)
+    if (entry.isDirectory()) files.push(...walk(full))
+    else if (entry.name.endsWith('.html')) files.push(full)
+  }
+  return files
+}
+
+function existsForUrl(urlPath) {
+  const clean = decodeURIComponent(urlPath.split('#')[0].split('?')[0])
+  const target = path.join(dist, clean)
+  if (fs.existsSync(target) && fs.statSync(target).isFile()) return true
+  if (fs.existsSync(path.join(target, 'index.html'))) return true
+  return false
+}
+
+let links = 0
+for (const file of walk(dist)) {
+  const html = fs.readFileSync(file, 'utf8')
+  const attrs = [
+    ...html.matchAll(/\bhref="([^"]+)"/g),
+    ...html.matchAll(/\bsrc="([^"]+)"/g)
+  ]
+  for (const match of attrs) {
+    const value = match[1]
+    if (
+      !value ||
+      value.startsWith('#') ||
+      value.startsWith('http://') ||
+      value.startsWith('https://') ||
+      value.startsWith('//') ||
+      value.startsWith('mailto:') ||
+      value.startsWith('tel:') ||
+      value.startsWith('data:') ||
+      value.startsWith('javascript:') ||
+      value.startsWith('ps-media:')
+    ) {
+      continue
+    }
+    links += 1
+    const pageDir = path.dirname(file)
+    const resolved = value.startsWith('/')
+      ? value
+      : path.posix.join(
+          '/',
+          path.relative(dist, pageDir).replace(/\\/g, '/'),
+          value
+        )
+    if (!existsForUrl(resolved)) {
+      errors.push(`${path.relative(dist, file)} -> ${value}`)
+    }
+  }
+}
+
+const redirects = [
+  '2026/03/03/斯坦福cs336/index.html',
+  '2026/02/23/天梯赛/index.html',
+  '2026/02/23/机器学习/index.html',
+  '2024/02/24/模式识别核心：数理基础与公式完全解析/index.html',
+  'archives/index.html',
+  'tags/index.html'
+]
+for (const redirect of redirects) {
+  if (!fs.existsSync(path.join(dist, redirect))) {
+    errors.push(`missing legacy redirect: /${redirect}`)
+  }
+}
+
+if (errors.length) {
+  console.error(`Link verification failed with ${errors.length} problem(s):`)
+  for (const error of [...new Set(errors)]) console.error(`  ${error}`)
+  process.exit(1)
+}
+
+console.log(`Verified ${links} internal links and ${required.length} required files.`)

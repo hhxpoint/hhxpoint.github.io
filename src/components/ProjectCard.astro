@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets'
+import type { Product } from '../data/projects'
+import Icon from './Icon.astro'
+import ProjectMark from './ProjectMark.astro'
+
+interface Props {
+  product: Product
+  class?: string
+  priority?: boolean
+  compact?: boolean
+}
+
+const { product, class: className = '', priority = false, compact = false } = Astro.props
+const statusClass =
+  product.statusTone === 'live'
+    ? 'status--live'
+    : product.statusTone === 'release'
+      ? 'status--release'
+      : 'status--progress'
+---
+
+<a
+  href={`/work/${product.slug}/`}
+  class:list={['project-card', `project-card--${product.theme}`, compact && 'project-card--compact', className]}
+  aria-label={`查看 ${product.name} 项目`}
+>
+  <div class="project-card__top">
+    <span class="project-card__index">{product.order}</span>
+    <span class="project-card__type">{product.type}</span>
+    <span class:list={['status', statusClass]}>{product.status}</span>
+  </div>
+
+  <div class="project-card__heading">
+    <div>
+      <h3 class="project-card__title">
+        {product.name}
+        <em>{product.latin}</em>
+      </h3>
+      <p class="project-card__tagline">{product.tagline}</p>
+    </div>
+    <ProjectMark product={product} size={compact ? 'sm' : 'md'} />
+  </div>
+
+  <figure class="project-card__visual" style={`--focus:${product.imagePosition ?? 'center center'}`}>
+    <Image
+      src={product.image}
+      alt={product.imageAlt}
+      widths={[480, 720, 1080, 1400]}
+      sizes={compact ? '(max-width: 900px) 90vw, 560px' : '(max-width: 900px) 90vw, 720px'}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+    />
+    <figcaption>
+      <span>真实构建截图</span>
+      <span>{product.version}</span>
+    </figcaption>
+  </figure>
+
+  <div class="project-card__bottom">
+    <div class="tag-list">
+      {product.tags.slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}
+    </div>
+    <span class="project-card__action">
+      项目官网
+      <Icon name="arrow-up-right" size={14} />
+    </span>
+  </div>
+</a>

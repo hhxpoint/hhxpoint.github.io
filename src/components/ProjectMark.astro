@@ -1,0 +1,18 @@
+---
+import type { Product } from '../data/projects'
+
+interface Props {
+  product: Product
+  size?: 'sm' | 'md' | 'lg'
+}
+
+const { product, size = 'md' } = Astro.props
+---
+
+<span class:list={['project-mark', `project-mark--${size}`]} aria-hidden="true">
+  {product.logo ? (
+    <img src={product.logo.src} alt="" width="64" height="64" loading="lazy" />
+  ) : (
+    <span>{product.mark}</span>
+  )}
+</span>

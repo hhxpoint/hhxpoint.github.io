@@ -1,0 +1,117 @@
+---
+import type { Product, DownloadItem } from '../data/projects'
+import Icon from './Icon.astro'
+
+interface Props {
+  product: Product
+}
+
+const { product } = Astro.props
+const binaryItems = product.downloads.filter((item) => item.kind === 'binary')
+const auxiliaryItems = product.downloads.filter((item) => item.kind !== 'binary')
+const windows = binaryItems.filter((item) => item.platform === 'Windows')
+const linux = binaryItems.filter((item) => item.platform === 'Linux')
+
+const platformIcon = (item: DownloadItem): 'windows' | 'linux' | 'file' => {
+  if (item.platform === 'Windows') return 'windows'
+  if (item.platform === 'Linux') return 'linux'
+  return 'file'
+}
+
+const fileName = (item: DownloadItem): string =>
+  decodeURIComponent(item.url.split('/').pop() ?? 'download')
+---
+
+<div class="download-block">
+  <div class="download-block__head">
+    <div>
+      <span class="eyebrow">Download / 下载</span>
+      <h2>{product.version} <span>/</span> {product.date}</h2>
+    </div>
+    <div class="download-block__meta">
+      <span>{product.license ? `${product.license} 许可` : '许可见仓库'}</span>
+      <span>{product.type}</span>
+    </div>
+  </div>
+
+  <div class="download-groups">
+    {windows.length > 0 && (
+      <div class="download-group">
+        <div class="download-group__label"><Icon name="windows" size={15} /> Windows x64</div>
+        {windows.map((item) => (
+          <a
+            class:list={['download-row', item.primary && 'download-row--primary']}
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="download-row__icon"><Icon name="download" size={17} /></span>
+            <span class="download-row__copy">
+              <strong>{item.label}</strong>
+              <small>{item.note ?? '未签名构建'} · {item.size}</small>
+            </span>
+            <span class="download-row__file mono">{fileName(item)}</span>
+          </a>
+        ))}
+      </div>
+    )}
+
+    {linux.length > 0 && (
+      <div class="download-group">
+        <div class="download-group__label"><Icon name="linux" size={15} /> Linux x86_64</div>
+        {linux.map((item) => (
+          <a class="download-row" href={item.url} target="_blank" rel="noopener noreferrer">
+            <span class="download-row__icon"><Icon name="download" size={17} /></span>
+            <span class="download-row__copy">
+              <strong>{item.label}</strong>
+              <small>{item.note ?? '未签名构建'} · {item.size}</small>
+            </span>
+            <span class="download-row__file mono">{fileName(item)}</span>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="download-details">
+    <details>
+      <summary>校验 SHA-256</summary>
+      <div class="download-hashes">
+        {binaryItems
+          .filter((item) => item.sha256)
+          .map((item) => (
+            <div class="hash-line">
+              <span>{item.label}</span>
+              <code>{item.sha256}</code>
+              <button type="button" data-copy={item.sha256} aria-label={`复制 ${item.label} SHA-256`}>
+                <Icon name="copy" size={13} />
+              </button>
+            </div>
+          ))}
+      </div>
+    </details>
+    <div class="download-secondary">
+      {auxiliaryItems.map((item) => (
+        <a href={item.url} target="_blank" rel="noopener noreferrer">
+          <Icon name={platformIcon(item)} size={13} />
+          {item.label}
+        </a>
+      ))}
+      {product.releaseUrl && (
+        <a href={product.releaseUrl} target="_blank" rel="noopener noreferrer">
+          Release 页面
+          <Icon name="arrow-up-right" size={12} />
+        </a>
+      )}
+      <a href={product.repo} target="_blank" rel="noopener noreferrer">
+        GitHub
+        <Icon name="arrow-up-right" size={12} />
+      </a>
+    </div>
+  </div>
+
+  <p class="download-warning">
+    <Icon name="lock" size={13} />
+    当前构建未做代码签名。下载前请核对 SHA-256，并只在你信任此构建时运行。
+  </p>
+</div>

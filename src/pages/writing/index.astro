@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Icon from '../../components/Icon.astro'
+import PostRow from '../../components/PostRow.astro'
+import { sortByDateDesc, formatDate, readingTime } from '../../lib/utils'
+import { site } from '../../data/site'
+import '../../styles/writing.css'
+
+const posts = sortByDateDesc(await getCollection('writing', ({ data }) => !data.draft))
+const featured = posts[0]
+const categories = [...new Set(posts.map((post) => post.data.category))]
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))]
+
+const groups = posts.reduce<Record<string, typeof posts>>((acc, post) => {
+  const year = String(post.data.date.getFullYear())
+  acc[year] ??= []
+  acc[year].push(post)
+  return acc
+}, {})
+const years = Object.keys(groups).sort((a, b) => Number(b) - Number(a))
+let rowIndex = 0
+
+const pageTitle = '写作 / Writing — 黄瀚轩'
+const description =
+  '黄瀚轩的工程写作：本地优先软件、可审阅的 AI、文件安全、媒体工具，以及学习和实验笔记。'
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  image="/og/default.png"
+  type="website"
+>
+  <div class="writing-index">
+    <section class="page-cover">
+      <div class="shell page-cover-grid">
+        <div>
+          <div class="eyebrow">Writing / 2024—2026</div>
+          <h1>
+            把判断，<br /><em>留下来。</em>
+          </h1>
+          <div class="writing-stats">
+            <div class="writing-stat">
+              <strong>{String(posts.length).padStart(2, '0')}</strong>
+              <span>Notes</span>
+            </div>
+            <div class="writing-stat">
+              <strong>{String(categories.length).padStart(2, '0')}</strong>
+              <span>Categories</span>
+            </div>
+            <div class="writing-stat">
+              <strong>{String(tags.length).padStart(2, '0')}</strong>
+              <span>Tags</span>
+            </div>
+          </div>
+        </div>
+        <div class="page-cover-copy">
+          <p>
+            关于工程判断、产品边界与学习的记录。旧站的文章被重新排版保留，新文章尽量说明为什么这样做，以及哪些地方还没做到。
+          </p>
+          <div class="writing-categories">
+            {categories.map((category) => <span class="tag">{category}</span>)}
+          </div>
+          <a class="rss-link" href={site.rss} style="margin-top: 22px;">
+            <Icon name="rss" size={12} />
+            RSS 订阅
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="writing-feature-wrap">
+      <div class="shell">
+        <a class="writing-feature" href={`/writing/${featured.id}/`}>
+          <div>
+            <div class="writing-feature__meta">
+              <span>Latest / 置顶</span>
+              <span class="dot" />
+              <span>{featured.data.category}</span>
+              <span class="dot" />
+              <span>{formatDate(featured.data.date)}</span>
+            </div>
+            <h2>{featured.data.title}</h2>
+            <p>{featured.data.description}</p>
+          </div>
+          <div class="writing-feature__side">
+            <span class="writing-feature__number">01</span>
+            <span class="writing-feature__read">
+              阅读 {readingTime(featured.body ?? '')}
+              <Icon name="arrow-up-right" size={14} />
+            </span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="writing-list-section">
+      <div class="shell">
+        <div class="writing-toolbar">
+          <span class="writing-toolbar__label">全部文章 / All notes</span>
+          <span class="mono" style="font-size: 8px; color: var(--ink-3);">EVERY NOTE / ONE PLACE</span>
+        </div>
+
+        {years.map((year) => (
+          <div class="writing-year">
+            <div class="writing-year__label">{year}</div>
+            <div class="writing-year__posts">
+              {groups[year].map((post) => {
+                rowIndex += 1
+                return <PostRow post={post} index={rowIndex} showDescription />
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

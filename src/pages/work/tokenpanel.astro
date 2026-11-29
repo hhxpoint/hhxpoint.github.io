@@ -1,0 +1,238 @@
+---
+import { Image } from 'astro:assets'
+import ProductLayout from '../../layouts/ProductLayout.astro'
+import Icon from '../../components/Icon.astro'
+import DownloadBlock from '../../components/DownloadBlock.astro'
+import { getProduct } from '../../data/projects'
+import tokenpanelRadar from '../../assets/projects/tokenpanel-radar.webp'
+
+const product = getProduct('tokenpanel')
+
+const features = [
+  {
+    index: '01',
+    tag: 'Discover',
+    title: '自动找到本机用量',
+    body: '扫描 Claude Code、Codex、OpenCode、dsh、Qoder、WorkBuddy 等客户端的数据目录，按目录结构与文件指纹识别，不依赖写死的版本清单。'
+  },
+  {
+    index: '02',
+    tag: 'Privacy',
+    title: '零上报',
+    body: '只读本地文件，不发送会话内容，不要求账号。TokenPanel 不审查你的代码，也不把你的使用记录变成云端画像。'
+  },
+  {
+    index: '03',
+    tag: 'Precision',
+    title: '逐次调用，逐次计量',
+    body: '能拿到逐条 usage 的客户端精确到每一次 API 调用，包含缓存读写与推理 token；不能确认的用量明确标注，不估算假数字。'
+  },
+  {
+    index: '04',
+    tag: 'Reading',
+    title: '中文数字，看得懂的面板',
+    body: '用「万 / 亿」展示数字，按客户端、项目、模型与日期拆分；成本按公开价格回算，并标明核实状态与来源。'
+  },
+  {
+    index: '05',
+    tag: 'Evidence',
+    title: '自带 75 项自检',
+    body: '计量、解析、去重、计价、聚合与数据库损坏恢复都有内建断言。升级后可以一键回归，而不是靠肉眼觉得没问题。'
+  },
+  {
+    index: '06',
+    tag: 'Takeaway',
+    title: '数据可以导出',
+    body: '逐条明细导出 CSV，带 UTF-8 BOM，Excel 双击即开。关闭窗口后进程退出，不占端口，也不把数据锁在面板里。'
+  }
+]
+
+const boundaries = [
+  {
+    title: 'Windows x64，单文件未签名',
+    body: 'TokenPanel.exe 内置 Python 运行时，不写注册表、不改系统环境；首次运行可能触发 SmartScreen。请先核对 SHA-256 再解除锁定。'
+  },
+  {
+    title: '没有本地记录，就不估算',
+    body: '部分客户端的用量在云端 Dashboard，本地没有 token 字段。TokenPanel 会把它们标为「仅发现」，不会用平均值假装精确。'
+  },
+  {
+    title: '日志格式会变化',
+    body: 'AI 客户端的本地格式可能随版本变化。TokenPanel 有通用探测和自检，但不承诺每一个未来版本都能立即解析。'
+  },
+  {
+    title: '价格是参考，不是账单',
+    body: '价格来自公开定价页，标注核实状态，并附另一种货币的估算。实际计费、促销和企业合同仍以服务商账单为准。'
+  }
+]
+
+const pageTitle = 'TokenPanel — 本地 token 用量面板 · 黄瀚轩'
+const description =
+  'TokenPanel 自动检索本机 AI 客户端，把 Claude Code、Codex、OpenCode、dsh 等散落的 token 用量与成本汇总成一张可读的本地面板。'
+---
+
+<ProductLayout product={product} pageTitle={pageTitle} description={description} image="/og/tokenpanel.png" themeColor="#f2f4f7">
+  <article class="product">
+    <section class="product-hero" id="product">
+      <div class="shell product-hero__grid">
+        <div class="product-hero__copy">
+          <div class="product-kicker">
+            <span class="eyebrow">Local usage panel · no upload</span>
+            <span class="product-kicker__version">Windows x64 · v0.4.0</span>
+          </div>
+          <h1 class="product-title">
+            TokenPanel
+            <span class="latin">EVERY TOKEN, ON YOUR OWN MACHINE</span>
+          </h1>
+          <p class="product-latin">这个月，你到底烧了多少 token？</p>
+          <p class="product-lede">
+            同时用 Claude Code、Codex、OpenCode、dsh、Qoder、WorkBuddy，每家的用量都躺在自己的目录里。TokenPanel 在本机完成发现、解析、去重与计价，给你一张真实的账单视图。
+          </p>
+          <div class="product-actions">
+            <a class="btn btn--accent" href="#download">
+              下载 TokenPanel
+              <Icon name="download" size={15} />
+            </a>
+            <a class="btn" href={product.productSite} target="_blank" rel="noopener noreferrer">
+              完整产品站
+              <Icon name="arrow-up-right" size={14} />
+            </a>
+          </div>
+          <div class="product-points">
+            <span>11 类客户端</span>
+            <span>零上报</span>
+            <span>75 项自检</span>
+            <span>CSV 导出</span>
+          </div>
+        </div>
+
+        <figure class="product-hero__media">
+          <div class="product-stamp">No cloud<br />No estimate</div>
+          <div class="product-screen product-screen--crop">
+            <Image
+              src={product.image}
+              alt={product.imageAlt}
+              widths={[680, 1000, 1440]}
+              sizes="(max-width: 900px) 90vw, 660px"
+              loading="eager"
+              fetchpriority="high"
+            />
+            <figcaption>
+              <span>用量总览 / 趋势、缓存与成本</span>
+              <span>REAL DATA · SCREENSHOT</span>
+            </figcaption>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <div class="fact-strip">
+      <div class="shell fact-strip__inner">
+        {product.facts.map((fact) => (
+          <div class="product-fact">
+            <strong>{fact.value}</strong>
+            <span>{fact.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <section class="product-section" id="features">
+      <div class="shell">
+        <div class="product-section__head">
+          <div><div class="eyebrow">01 / Measure honestly</div></div>
+          <div>
+            <h2>
+              数字要么真实，<br /><em>要么留白。</em>
+            </h2>
+            <p>
+              用量面板最容易犯的错误，是为了好看而估算。TokenPanel 只统计能从本地记录确认的调用、缓存、推理和成本；拿不到的地方明确标注“不做”。
+            </p>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          {features.map((feature) => (
+            <article class="feature-card">
+              <div class="feature-card__top">
+                <span class="feature-card__index">{feature.index}</span>
+                <span class="feature-card__tag">{feature.tag}</span>
+              </div>
+              <h3>{feature.title}</h3>
+              <p>{feature.body}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="split-story">
+          <figure class="product-screen">
+            <Image
+              src={tokenpanelRadar}
+              alt="TokenPanel 技术动态页面截图"
+              widths={[680, 1000, 1600]}
+              sizes="(max-width: 900px) 90vw, 680px"
+              loading="lazy"
+            />
+            <figcaption>
+              <span>技术动态 / 官方源与论文</span>
+              <span>REAL BUILD SCREENSHOT</span>
+            </figcaption>
+          </figure>
+          <div class="split-story__copy">
+            <h3>
+              不止总量，<br /><em>还有上下文。</em>
+            </h3>
+            <p>
+              面板里能看到按天、按客户端、按项目和按模型的分布，也可以把官方博客与 arXiv 的技术动态放在同一个阅读入口。所有数据都从本机与公开源读取。
+            </p>
+            <div class="split-story__list">
+              <div><strong>TREND</strong><span>按日期回看每日用量与活动热力。</span></div>
+              <div><strong>DEPTH</strong><span>缓存读写、推理 token、逐次调用与成本。</span></div>
+              <div><strong>EXIT</strong><span>CSV 导出，关窗即退出，数据仍在你的目录。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="product-section product-section--tight">
+      <div class="shell">
+        <blockquote class="product-quote">
+          估算出来的假数字，<em>比没有数字更糟。</em>
+        </blockquote>
+        <div class="product-section__copy">
+          <p>
+            这是 TokenPanel 的计量原则，也是我对“可验证完成度”的理解。做一个好看的 dashboard 不难，难的是解释每个数字从哪里来，以及在拿不到数据时，愿不愿意承认。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="product-section" id="limits">
+      <div class="shell">
+        <div class="product-section__head">
+          <div><div class="eyebrow">02 / Boundaries</div></div>
+          <div>
+            <h2>先知道<br /><em>它不测什么。</em></h2>
+            <p>TokenPanel 是本地工具，不是账单系统；它的准确性建立在能看到的数据上。</p>
+          </div>
+        </div>
+        <div class="boundary-list">
+          {boundaries.map((item, index) => (
+            <div class="boundary-item">
+              <span class="boundary-item__index">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="product-download" id="download">
+      <div class="shell">
+        <DownloadBlock product={product} />
+      </div>
+    </section>
+  </article>
+</ProductLayout>

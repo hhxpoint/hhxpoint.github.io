@@ -1,0 +1,42 @@
+---
+import { products, type Product } from '../data/projects'
+import Icon from './Icon.astro'
+
+interface Props {
+  product: Product
+}
+
+const { product } = Astro.props
+const index = products.findIndex((item) => item.slug === product.slug)
+const next = products[(index + 1) % products.length]
+---
+
+<footer class="product-footer">
+  <div class="shell">
+    <div class="product-footer__top">
+      <div>
+        <div class="eyebrow product-footer__eyebrow">Next / 下一件作品</div>
+        <a class="next-project" href={`/work/${next.slug}/`}>
+          <span class="next-project__name">{next.name}</span>
+          <span class="next-project__line">
+            {next.latin}
+            <Icon name="arrow-right" size={22} />
+          </span>
+        </a>
+      </div>
+      <a class="product-footer__back" href="/">
+        回到 hhxpoint
+        <Icon name="arrow-up-right" size={14} />
+      </a>
+    </div>
+
+    <div class="product-footer__bottom">
+      <span>© 2026 黄瀚轩 / hhxpoint</span>
+      <span>{product.license ? `License · ${product.license}` : 'License · 见仓库'}</span>
+      <a href={product.repo} target="_blank" rel="noopener noreferrer">
+        GitHub
+        <Icon name="arrow-up-right" size={11} />
+      </a>
+    </div>
+  </div>
+</footer>

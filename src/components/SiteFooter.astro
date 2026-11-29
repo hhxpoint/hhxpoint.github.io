@@ -1,0 +1,69 @@
+---
+import { site, nav, socialLinks } from '../data/site'
+
+const year = new Date().getFullYear()
+---
+
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-top">
+      <div>
+        <div class="eyebrow footer-kicker">Say hello / 保持联系</div>
+        <a
+          class="footer-title"
+          href={site.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="在 GitHub 联系黄瀚轩"
+        >
+          一起做点<br /><em>安静</em>而有用的东西<span class="red">。</span>
+        </a>
+        <p class="footer-meta">
+          <span>最好的入口是 GitHub。代码、问题与边界都在那里。</span>
+        </p>
+      </div>
+
+      <div class="footer-side">
+        <div>
+          <div class="footer-side-label">找到我</div>
+          <div class="footer-links">
+            {socialLinks.map((link) => (
+              <a
+                class="footer-link"
+                href={link.href}
+                target={link.href.startsWith('http') ? '_blank' : undefined}
+                rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              >
+                {link.label}
+                <span>{link.meta} ↗</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-side-label">继续看</div>
+          <div class="footer-links">
+            {nav.map((item) => (
+              <a class="footer-link" href={item.href}>
+                {item.label}
+                <span>{item.en}</span>
+              </a>
+            ))}
+            <a class="footer-link" href="/downloads/">
+              下载
+              <span>Downloads</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-meta">
+      <span>© {year} {site.name} / {site.handle}</span>
+      <span>前身 point_xuan · 2021—NOW</span>
+      <span>Built with Astro · No trackers</span>
+    </div>
+    <div class="footer-mark" aria-hidden="true">HHXPOINT</div>
+  </div>
+</footer>
