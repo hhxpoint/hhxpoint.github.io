@@ -115,6 +115,15 @@ npm run capture   # 构建后启动本地静态服务器并截图（需要 Chrom
 
 旧站（Hexo + Butterfly）保存在 Git 标签 `legacy-hexo-2026-03`。旧文章路径与新文章 URL 的映射由 `scripts/make-redirects.mjs` 生成。
 
+<!-- project-chart:start -->
+
+## Project Composition
+
+<a href="assets/project-composition.svg"><img src="assets/project-composition.svg" alt="File type composition of hhxpoint/hhxpoint.github.io" width="100%"></a>
+
+<sub>109 files by type · snapshot 2026-12-02</sub>
+<!-- project-chart:end -->
+
 ## 许可与版权
 
 站点源码以 [MIT License](LICENSE) 开放。**个人经历、文章、个人资料、项目截图与视觉素材除外**：除另有说明，这些内容版权归黄瀚轩所有，未经许可不要重新发布或用于商业用途。项目软件本身的许可以各自仓库和发布页为准。
