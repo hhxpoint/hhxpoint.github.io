@@ -56,6 +56,8 @@
 - `npx tsc -b --pretty false`：通过，0 错误。
 - `npm run build`：通过；产物写入 `public/resume/`，JS 293 KB / gzip 92 KB，CSS 35 KB / gzip 8 KB。
 - `node scripts/visual-check.mjs`：用系统 Edge 截图四套模板；无 JS 运行时错误（仅本地静态服务器缺 favicon 的 404）。
+- `node scripts/print-check.mjs`：按 print 媒体生成 PDF 并用 pdfjs 提取文字；对象为**一页 A4**，能读到「陈亦然」「48 万 / 78%」等文本，证明是矢量文字而非图片。
+- 默认主题经过实测收敛：9.2pt / 1.28 行高 / 7px 模块间距 / 紧凑页边距，默认范例完整落在一页；用户仍可一键切换「推荐排版 / 宽松呼吸」。
 - 修复记录：
   1. `SectionState` 无 `id`，拖拽列表接入时改为 `{ id: key, ...section }` 映射。
   2. 手风琴 `open` 状态允许 `null`，否则点击预览定位后无法收起。
