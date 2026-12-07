@@ -7,3 +7,5 @@ Thumbs.db
 .env
 .env.*
 docs/preview/
+public/resume/
+*.tsbuildinfo
