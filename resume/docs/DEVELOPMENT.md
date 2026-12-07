@@ -2,6 +2,17 @@
 
 日期：2026-12-07
 
+## 部署排障记录（上线当天）
+
+首次推送后 Actions 连续失败，定位并修复两处 CI 集成问题：
+
+1. **根 `tsconfig.json` 误扫子应用**：`include: ["**/*"]` 把 `resume/src/**/*.tsx` 纳入 Astro 类型检查，根配置无 React JSX 与相应类型，报 `TS7006`/`TS2741`/`TS7026`。修复：`exclude` 增加 `"resume"`，Astro 只检查主站源码。
+2. **CI 未安装子应用依赖**：根 `check:resume` 原本是 `npm --prefix resume run check`，但工作流只执行了根 `npm ci`，导致 `resume/node_modules` 缺失，`@vitejs/plugin-react` 与 React 类型解析失败。修复：改为 `npm --prefix resume ci && npm --prefix resume run check`（与 `build:resume` 一致）。
+
+修复后 run `47839779118`：Check and build 与 Deploy 均 success；`resume` 构建 1.61s，整站 18 页、553 个内链、21 个必需文件（含 `./resume/index.html`）校验通过，Pages 已发布 `https://hhxpoint.io/resume/`。
+
+另修复同步重试造成的重复写入：`src/data/site.ts` 导航项、`scripts/verify-site.mjs` 必需文件各重复一次；`.gitignore` 补 `public/resume/` 与 `*.tsbuildinfo`。
+
 ## 0. 需求确认与前置调研
 
 - 确认用户选择：**集成进 `hhxpoint.github.io` 仓库**、访问路径 `/resume/`、**完整开发日志同步**。
