@@ -125,7 +125,7 @@ npm run capture   # 构建后启动本地静态服务器并截图（需要 Chrom
 
 <a href="assets/project-composition.svg"><img src="assets/project-composition.svg" alt="File type composition of hhxpoint/hhxpoint.github.io" width="100%"></a>
 
-<sub>109 files by type · snapshot 2026-12-02</sub>
+<sub>142 files by type · snapshot 2026-12-07</sub>
 <!-- project-chart:end -->
 
 ## 许可与版权
