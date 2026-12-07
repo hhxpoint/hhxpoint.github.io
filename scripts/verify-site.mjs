@@ -12,6 +12,7 @@ if (!fs.existsSync(dist)) {
 const required = [
   'index.html',
   'work/index.html',
+  'resume/index.html',
   'work/qiye/index.html',
   'work/gather/index.html',
   'work/pixelsound/index.html',
