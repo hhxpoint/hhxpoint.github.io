@@ -75,3 +75,6 @@ resume/
 - 数据只在当前浏览器；换设备请用 JSON 备份迁移，不做云同步。
 - 浏览器原生打印的每个 PDF 由用户确认保存位置；文件名取 `姓名-求职意向-简历.pdf`。
 - 若内容超过一页，分页辅助线给出提示；导出前建议用「压缩到一页」或删减低价值条目。
+## 上线踩坑与复用
+
+本子应用从零到 GitHub Pages 上线过程中的全部故障、根因与修复，已沉淀为可复用 skill：`skills/astro-vite-pages-subapp/`（含 `SKILL.md`、`references/pitfalls.md` 排坑表、`scripts/` 同步与预览模板）。本地安装可用 WorkBuddy 的 skill-creator 初始化脚本将该目录装入 `~/.workbuddy/skills/`。
