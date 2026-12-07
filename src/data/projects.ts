@@ -328,6 +328,13 @@ export interface LabProject {
 
 export const labProjects: LabProject[] = [
   {
+    name: '简历工坊',
+    latin: 'RESUME BUILDER',
+    description: '在线简历编辑器：四套精品模板、实时纸张预览与可选中文字的矢量 PDF 导出。',
+    status: '在线工具',
+    href: '/resume/'
+  },
+  {
     name: 'Algo Studio',
     latin: 'ALGO STUDIO',
     description: '本地优先的算法刷题客户端：题面直连、本地编译、Monaco 编辑与题解同步。',
