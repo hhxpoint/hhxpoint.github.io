@@ -11,7 +11,7 @@
     "build:resume": "npm --prefix resume ci && npm --prefix resume run build",
     "preview": "astro preview",
     "check": "astro check && npm run check:resume",
-    "check:resume": "npm --prefix resume run check",
+    "check:resume": "npm --prefix resume ci && npm --prefix resume run check",
     "verify": "node scripts/verify-site.mjs",
     "redirects": "node scripts/make-redirects.mjs",
     "brand": "node scripts/make-brand.mjs",
