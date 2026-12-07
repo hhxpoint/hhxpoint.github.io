@@ -9,6 +9,7 @@
 - TokenPanel：https://hhxpoint.github.io/work/tokenpanel/
 - RSS：https://hhxpoint.github.io/rss.xml
 - 简历工坊：https://hhxpoint.github.io/resume/
+- 简历工坊：https://hhxpoint.github.io/resume/
 
 ![首页](docs/screenshots/home.png)
 
@@ -19,6 +20,7 @@
 - **产品官网** — 每个主要项目有独立视觉和完整内容：能力、真实截图、平台限制、下载、校验值。
 - **下载中心** — Windows 安装版/便携版、Linux 包、源码与 SHA-256 的统一入口。
 - **没有追踪器** — 静态站，自托管字体，不使用第三方脚本或运行时后端。
+- **在线工具** — 简历工坊（`/resume/`）：结构化编辑、实时纸张预览与矢量 PDF 导出，数据只存本机。
 - **在线工具** — 简历工坊（`/resume/`）：结构化编辑、实时纸张预览与矢量 PDF 导出，数据只存本机。
 
 | 栖页 / QIYE | Gather |
