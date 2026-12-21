@@ -310,7 +310,13 @@ function group(delay: number, body: string): string {
   return `<g style="--d:${delay.toFixed(2)}s">${body}</g>`
 }
 
-function paper(id: string, rng: Rng, tone: CoverTone, seedNumber: number): string {
+function paper(
+  id: string,
+  rng: Rng,
+  tone: CoverTone,
+  seedNumber: number,
+  blockColor: string
+): string {
   const base = tone === 'cream' ? '#f6eeda' : '#f1e7d0'
   const edge = tone === 'cream' ? '#e3d6b8' : '#dccaa6'
   let ruled = ''
@@ -335,6 +341,27 @@ function paper(id: string, rng: Rng, tone: CoverTone, seedNumber: number): strin
   for (let i = 0; i < spots; i += 1) {
     foxing += `<circle cx="${f(rng() * 400)}" cy="${f(rng() * 300)}" r="${f(4 + rng() * 11)}" fill="#a8844f" fill-opacity="${f(0.05 + rng() * 0.06)}"/>`
   }
+  const blockW = 118 + rng() * 70
+  const blockH = 88 + rng() * 58
+  const blockX = rng() > 0.5 ? 18 + rng() * 56 : 400 - blockW - 18 - rng() * 56
+  const blockY = rng() > 0.5 ? 22 + rng() * 48 : 300 - blockH - 22 - rng() * 48
+  const block = `<rect x="${f(blockX)}" y="${f(blockY)}" width="${f(blockW)}" height="${f(blockH)}" fill="${blockColor}" fill-opacity="0.8" transform="rotate(${f(jitter(rng, 5))} ${f(blockX + blockW / 2)} ${f(blockY + blockH / 2)})" style="mix-blend-mode:multiply"/>`
+
+  const halfW = 86 + rng() * 46
+  const halfH = 54 + rng() * 36
+  const halfX = blockX > 200 ? 22 + rng() * 40 : 400 - halfW - 22 - rng() * 40
+  const halfY = blockY > 150 ? 22 + rng() * 30 : 300 - halfH - 22 - rng() * 30
+  const halftone = `<rect x="${f(halfX)}" y="${f(halfY)}" width="${f(halfW)}" height="${f(halfH)}" fill="url(#${id}-ht)" opacity="0.55" transform="rotate(${f(jitter(rng, 8))} ${f(halfX + halfW / 2)} ${f(halfY + halfH / 2)})"/>`
+
+  const gridW = 78 + rng() * 34
+  const gridH = 46 + rng() * 26
+  const gridX = 24 + rng() * 250
+  const gridY = 196 + rng() * 40
+  let gridLines = ''
+  for (let gx = 0; gx <= gridW; gx += 9) gridLines += `M${f(gridX + gx)} ${f(gridY)}V${f(gridY + gridH)}`
+  for (let gy = 0; gy <= gridH; gy += 9) gridLines += `M${f(gridX)} ${f(gridY + gy)}H${f(gridX + gridW)}`
+  const gridPatch = `<g opacity="0.3" transform="rotate(${f(jitter(rng, 4))} ${f(gridX + gridW / 2)} ${f(gridY + gridH / 2)})"><path d="${gridLines}" stroke="${INK}" stroke-width="0.4"/></g>`
+
   return `
     <defs>
       <radialGradient id="${id}-v" cx="0.5" cy="0.46" r="0.78">
@@ -345,11 +372,17 @@ function paper(id: string, rng: Rng, tone: CoverTone, seedNumber: number): strin
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="${seedNumber % 997}"/>
         <feColorMatrix type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.28  0 0 0 0 0.18  0.85 0 0 0 -0.22"/>
       </filter>
+      <pattern id="${id}-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+        <circle cx="3.5" cy="3.5" r="1.5" fill="${INK}" fill-opacity="0.6"/>
+      </pattern>
     </defs>
     <rect width="400" height="300" fill="url(#${id}-v)"/>
     <rect width="400" height="300" filter="url(#${id}-g)" opacity="0.5"/>
     ${foxing}
     <g style="--d:0s">${ruled}${margin}</g>
+    ${block}
+    ${halftone}
+    ${gridPatch}
   `
 }
 
@@ -676,6 +709,14 @@ function shell(rng: Rng, id: string): string {
   return out
 }
 
+const BLOCKS: Record<string, string> = {
+  学习笔记: '#3554d1',
+  构建: '#ec7a2e',
+  产品: '#ec7fa5',
+  站点: '#efc23a',
+  算法笔记: '#df4726'
+}
+
 const MOTIFS: Record<string, (rng: Rng, id: string) => string> = {
   学习笔记: botanical,
   构建: blocks,
@@ -701,5 +742,6 @@ export function renderCover({ seed, category, tone = 'ink' }: CoverOptions): str
   ]
   const [lx, ly] = corners[Math.floor(rng() * corners.length)]
   const plate = label(lx, ly, `${rng() > 0.5 ? 'fig.' : 'Pl.'} ${1 + Math.floor(rng() * 9)}`)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" fill="none" role="img" aria-hidden="true">${paper(id, rng, tone, seedNumber)}<g transform="${transform}">${art}</g>${plate}</svg>`
+  const blockColor = BLOCKS[category] ?? '#3554d1'
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" fill="none" role="img" aria-hidden="true">${paper(id, rng, tone, seedNumber, blockColor)}<g transform="${transform}">${art}</g>${plate}</svg>`
 }

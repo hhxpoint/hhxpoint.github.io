@@ -1411,3 +1411,136 @@ a.tag {
     grid-template-columns: 1fr;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Hand-inked display type                                                    */
+/* -------------------------------------------------------------------------- */
+
+.page-cover h1,
+.article-title,
+.writing-feature h2,
+.post-card h3,
+.post-row h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  filter: url(#ink-wobble);
+}
+
+.page-cover h1 {
+  font-size: clamp(52px, 8.2vw, 126px);
+  line-height: 1.06;
+}
+
+.page-cover h1 em {
+  font-family: inherit;
+  font-style: normal;
+  letter-spacing: inherit;
+}
+
+.article-title {
+  font-size: clamp(36px, 5.4vw, 74px);
+  line-height: 1.18;
+}
+
+.writing-feature h2 {
+  font-size: clamp(31px, 4vw, 60px);
+  line-height: 1.2;
+}
+
+.post-card h3 {
+  font-size: clamp(19px, 1.9vw, 25px);
+  line-height: 1.4;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hand-drawn rules and outlines                                              */
+/* -------------------------------------------------------------------------- */
+
+.post-row {
+  position: relative;
+  border-top: 0;
+}
+
+.post-row::before,
+.post-row::after,
+.writing-stats::before,
+.writing-tags-block::before,
+.article-hero::after,
+.article-end::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--ink);
+  opacity: 0.18;
+  pointer-events: none;
+  filter: url(#line-wobble);
+}
+
+.post-row::before,
+.writing-stats::before,
+.writing-tags-block::before,
+.article-end::after {
+  top: 0;
+}
+
+.post-row::after,
+.article-hero::after {
+  bottom: 0;
+}
+
+.post-row::after {
+  display: none;
+}
+
+.post-row:last-child::after {
+  display: block;
+}
+
+.writing-year__posts,
+.writing-list-section .post-list {
+  border-bottom: 0;
+}
+
+.writing-year__posts .post-row:first-child {
+  border-top: 0;
+}
+
+.writing-stats,
+.writing-tags-block,
+.article-hero,
+.article-end {
+  position: relative;
+  border-top: 0;
+  border-bottom: 0;
+}
+
+.post-card,
+.article-next a,
+.article-related__card {
+  border: 0;
+}
+
+.article-next a {
+  position: relative;
+}
+
+.post-card::before,
+.article-next a::before,
+.article-related__card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line);
+  pointer-events: none;
+  filter: url(#line-wobble);
+  transition: border-color 0.25s var(--ease);
+}
+
+.post-card:hover::before,
+.article-next a:hover::before,
+.article-related__card:hover::before {
+  border-color: var(--ink);
+}
