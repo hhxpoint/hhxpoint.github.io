@@ -1,7 +1,7 @@
 ---
-import { renderFooterBackdrop } from '../lib/engraving'
+import { renderCollage } from '../lib/collage'
 
-const svg = renderFooterBackdrop()
+const svg = renderCollage()
 ---
 
-<div class="collage-backdrop" aria-hidden="true" set:html={svg} />
+<div class="collage-band" aria-hidden="true" set:html={svg} />
