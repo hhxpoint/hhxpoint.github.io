@@ -140,6 +140,53 @@ function setupExternalLinks(): void {
   })
 }
 
+function setupHeadingAnchors(): void {
+  document.querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id]').forEach((heading) => {
+    if (heading.querySelector('.heading-anchor')) return
+    const anchor = document.createElement('a')
+    anchor.className = 'heading-anchor'
+    anchor.href = `#${heading.id}`
+    anchor.setAttribute('aria-label', `链接到「${heading.textContent ?? ''}」`)
+    anchor.textContent = '#'
+    heading.appendChild(anchor)
+  })
+}
+
+let tocController: AbortController | null = null
+
+function setupTocSpy(): void {
+  tocController?.abort()
+  tocController = null
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'))
+  if (links.length === 0) return
+  const byId = new Map<string, HTMLAnchorElement>()
+  const headings: HTMLElement[] = []
+  links.forEach((link) => {
+    const id = decodeURIComponent(link.hash.slice(1))
+    const heading = document.getElementById(id)
+    if (heading) {
+      byId.set(id, link)
+      headings.push(heading)
+    }
+  })
+  if (headings.length === 0) return
+
+  const setActive = () => {
+    const line = window.innerHeight * 0.28
+    let current: HTMLElement | null = null
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top <= line) current = heading
+      else break
+    }
+    links.forEach((link) => link.classList.remove('is-active'))
+    if (current) byId.get(current.id)?.classList.add('is-active')
+  }
+  tocController = new AbortController()
+  setActive()
+  window.addEventListener('scroll', setActive, { passive: true, signal: tocController.signal })
+  window.addEventListener('resize', setActive, { signal: tocController.signal })
+}
+
 function init(): void {
   setupReveal()
   setupMenu()
@@ -147,6 +194,8 @@ function init(): void {
   setupReadingProgress()
   setupPrint()
   setupExternalLinks()
+  setupHeadingAnchors()
+  setupTocSpy()
 }
 
 document.addEventListener('astro:page-load', init)

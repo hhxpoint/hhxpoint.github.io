@@ -28,6 +28,17 @@ const index = allPosts.findIndex((item) => item.id === post.id)
 const previous = index > 0 ? allPosts[index - 1] : null
 const next = index >= 0 && index < allPosts.length - 1 ? allPosts[index + 1] : null
 
+const related = allPosts
+  .filter((item) => item.id !== post.id)
+  .map((item) => {
+    const sharedTags = item.data.tags.filter((tag) => post.data.tags.includes(tag)).length
+    const sameCategory = item.data.category === post.data.category ? 2 : 0
+    return { item, score: sharedTags + sameCategory }
+  })
+  .filter((entry) => entry.score > 0)
+  .sort((a, b) => b.score - a.score || b.item.data.date.getTime() - a.item.data.date.getTime())
+  .slice(0, 3)
+
 const { Content, headings } = await render(post)
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3)
 const readTime = readingTime(post.body ?? '')
@@ -120,6 +131,30 @@ const jsonLd = {
           </div>
 
           <div class="article-end">END / 黄瀚轩 · {formatDate(post.data.date)}</div>
+
+          {related.length > 0 && (
+            <section class="article-related" aria-label="相关文章">
+              <div class="article-related__head">
+                <span>相关文章</span>
+                <span class="mono">RELATED NOTES</span>
+              </div>
+              <div class="article-related__grid">
+                {related.map(({ item }) => (
+                  <a class="article-related__card" href={`/writing/${item.id}/`}>
+                    <div class="article-related__meta">
+                      <span>{item.data.category}</span>
+                      <span class="dot" />
+                      <time datetime={item.data.date.toISOString()}>
+                        {formatDate(item.data.date)}
+                      </time>
+                    </div>
+                    <strong>{item.data.title}</strong>
+                    <Icon name="arrow-up-right" size={14} />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
 
           <nav class="article-next" aria-label="文章导航">
             {previous ? (
