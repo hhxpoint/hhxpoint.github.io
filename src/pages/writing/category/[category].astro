@@ -1,0 +1,74 @@
+---
+import type { GetStaticPaths } from 'astro'
+import { getCollection } from 'astro:content'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import Icon from '../../../components/Icon.astro'
+import PostRow from '../../../components/PostRow.astro'
+import { sortByDateDesc, formatDate, readingTime } from '../../../lib/utils'
+import '../../../styles/writing.css'
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getCollection('writing', ({ data }) => !data.draft)
+  const categories = [...new Set(posts.map((post) => post.data.category))]
+  return categories.map((category) => ({ params: { category }, props: { category } }))
+}
+
+interface Props {
+  category: string
+}
+
+const { category } = Astro.props as Props
+const posts = sortByDateDesc(
+  await getCollection('writing', ({ data }) => !data.draft && data.category === category)
+)
+const totalMinutes = posts.reduce((sum, post) => {
+  const match = readingTime(post.body ?? '').match(/\d+/)
+  return sum + (match ? Number(match[0]) : 1)
+}, 0)
+let rowIndex = 0
+
+const pageTitle = `${category} · 分类 — 黄瀚轩`
+const description = `分类「${category}」下的全部文章，共 ${posts.length} 篇。`
+---
+
+<BaseLayout title={pageTitle} description={description} image="/og/default.png" type="website">
+  <section class="page-cover">
+    <div class="shell">
+      <a class="article-back" href="/writing/">
+        <Icon name="arrow-right" size={12} />
+        写作 / All notes
+      </a>
+      <div class="eyebrow" style="margin-top: 28px;">Category / 按分类归档</div>
+      <h1><em>{category}</em></h1>
+      <div class="writing-stats">
+        <div class="writing-stat">
+          <strong>{String(posts.length).padStart(2, '0')}</strong>
+          <span>Notes</span>
+        </div>
+        <div class="writing-stat">
+          <strong>~{totalMinutes}</strong>
+          <span>Minutes</span>
+        </div>
+        <div class="writing-stat">
+          <strong>{formatDate(posts[posts.length - 1]?.data.date ?? new Date())}</strong>
+          <span>First note</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="writing-list-section">
+    <div class="shell">
+      <div class="writing-toolbar">
+        <span class="writing-toolbar__label">分类「{category}」下的文章</span>
+        <span class="mono tiny">CATEGORY ARCHIVE</span>
+      </div>
+      <div class="post-list">
+        {posts.map((post) => {
+          rowIndex += 1
+          return <PostRow post={post} index={rowIndex} showDescription />
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

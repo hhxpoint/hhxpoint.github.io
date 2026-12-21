@@ -8,9 +8,17 @@ import { site } from '../../data/site'
 import '../../styles/writing.css'
 
 const posts = sortByDateDesc(await getCollection('writing', ({ data }) => !data.draft))
-const featured = posts[0]
+const featured = posts.find((post) => post.data.featured) ?? posts[0]
 const categories = [...new Set(posts.map((post) => post.data.category))]
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))]
+
+const tagCounts = new Map<string, number>()
+posts.forEach((post) => {
+  post.data.tags.forEach((tag) => tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1))
+})
+const sortedTags = [...tagCounts.entries()].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hans-CN')
+)
 
 const groups = posts.reduce<Record<string, typeof posts>>((acc, post) => {
   const year = String(post.data.date.getFullYear())
@@ -36,7 +44,7 @@ const description =
     <section class="page-cover">
       <div class="shell page-cover-grid">
         <div>
-          <div class="eyebrow">Writing / 2024—2026</div>
+          <div class="eyebrow">Writing / {years.at(-1)}—{years[0]}</div>
           <h1>
             把判断，<br /><em>留下来。</em>
           </h1>
@@ -60,7 +68,11 @@ const description =
             关于工程判断、产品边界与学习的记录。旧站的文章被重新排版保留，新文章尽量说明为什么这样做，以及哪些地方还没做到。
           </p>
           <div class="writing-categories">
-            {categories.map((category) => <span class="tag">{category}</span>)}
+            {categories.map((category) => (
+              <a class="tag" href={`/writing/category/${encodeURIComponent(category)}/`}>
+                {category}
+              </a>
+            ))}
           </div>
           <a class="rss-link" href={site.rss} style="margin-top: 22px;">
             <Icon name="rss" size={12} />
@@ -75,7 +87,7 @@ const description =
         <a class="writing-feature" href={`/writing/${featured.id}/`}>
           <div>
             <div class="writing-feature__meta">
-              <span>Latest / 置顶</span>
+              <span>{featured.data.featured ? 'Featured / 置顶' : 'Latest / 最新'}</span>
               <span class="dot" />
               <span>{featured.data.category}</span>
               <span class="dot" />
@@ -113,6 +125,21 @@ const description =
             </div>
           </div>
         ))}
+
+        <div class="writing-tags-block">
+          <div class="writing-toolbar">
+            <span class="writing-toolbar__label">标签 / Tags</span>
+            <span class="mono tiny">FIND BY TOPIC</span>
+          </div>
+          <div class="writing-tag-cloud">
+            {sortedTags.map(([tag, count]) => (
+              <a class="tag" href={`/writing/tag/${encodeURIComponent(tag)}/`}>
+                {tag}
+                <span class="tag__count">{String(count).padStart(2, '0')}</span>
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   </div>

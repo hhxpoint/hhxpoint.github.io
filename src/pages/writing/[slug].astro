@@ -81,7 +81,9 @@ const jsonLd = {
           <div class="article-meta-inline">
             <span>{formatLongDate(post.data.date)}</span>
             <span class="dot" />
-            <span>{post.data.category}</span>
+            <a href={`/writing/category/${encodeURIComponent(post.data.category)}/`}>
+              {post.data.category}
+            </a>
             <span class="dot" />
             <span>{readTime}</span>
             {post.data.legacy && (
@@ -96,7 +98,9 @@ const jsonLd = {
         <h1 class="article-title">{post.data.title}</h1>
         <p class="article-description">{post.data.description}</p>
         <div class="article-tags">
-          {post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+          {post.data.tags.map((tag) => (
+            <a class="tag" href={`/writing/tag/${encodeURIComponent(tag)}/`}>{tag}</a>
+          ))}
         </div>
       </div>
     </header>

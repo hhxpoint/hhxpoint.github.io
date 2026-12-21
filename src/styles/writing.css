@@ -13,6 +13,37 @@
   margin-top: 20px;
 }
 
+a.tag {
+  transition:
+    color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+
+.writing-categories a.tag:hover,
+.writing-tag-cloud a.tag:hover,
+.article-tags a.tag:hover {
+  color: var(--red);
+  border-color: rgba(223, 71, 38, 0.42);
+}
+
+.tag__count {
+  margin-left: 3px;
+  color: var(--red);
+  opacity: 0.7;
+}
+
+.writing-tags-block {
+  margin-top: clamp(48px, 6vw, 84px);
+  padding-top: clamp(28px, 4vw, 44px);
+  border-top: 1px solid var(--line);
+}
+
+.writing-tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .writing-stats {
   display: flex;
   gap: 26px;
@@ -291,6 +322,14 @@
   height: 4px;
   border-radius: 50%;
   background: var(--red);
+}
+
+.article-meta-inline a {
+  transition: color 0.2s var(--ease);
+}
+
+.article-meta-inline a:hover {
+  color: var(--red);
 }
 
 .article-title {
