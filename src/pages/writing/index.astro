@@ -111,7 +111,21 @@ const description =
       <div class="shell">
         <div class="writing-toolbar">
           <span class="writing-toolbar__label">全部文章 / All notes</span>
-          <span class="mono" style="font-size: 8px; color: var(--ink-3);">EVERY NOTE / ONE PLACE</span>
+          <label class="writing-search">
+            <input
+              type="search"
+              data-writing-search
+              placeholder="搜索标题、标签或正文"
+              autocomplete="off"
+              aria-label="搜索文章"
+            />
+            <kbd>/</kbd>
+          </label>
+        </div>
+
+        <div class="writing-search-results" data-search-results hidden>
+          <div class="writing-search-summary mono tiny" data-search-summary aria-live="polite" />
+          <div class="post-list" data-search-list />
         </div>
 
         {years.map((year) => (
@@ -144,3 +158,142 @@ const description =
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  type SearchItem = {
+    slug: string
+    title: string
+    description: string
+    category: string
+    tags: string[]
+    date: string
+    text: string
+  }
+
+  const ESCAPE_MAP: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }
+
+  function esc(value: string): string {
+    return value.replace(/[&<>"']/g, (ch) => ESCAPE_MAP[ch] ?? ch)
+  }
+
+  let globalKeysBound = false
+
+  function initWritingSearch(): void {
+    const input = document.querySelector<HTMLInputElement>('[data-writing-search]')
+    const results = document.querySelector<HTMLElement>('[data-search-results]')
+    const summary = document.querySelector<HTMLElement>('[data-search-summary]')
+    const list = document.querySelector<HTMLElement>('[data-search-list]')
+    const years = Array.from(document.querySelectorAll<HTMLElement>('.writing-year'))
+    const tagsBlock = document.querySelector<HTMLElement>('.writing-tags-block')
+    if (!input || !results || !summary || !list) return
+    if (input.dataset.bound === 'true') return
+    input.dataset.bound = 'true'
+
+    let index: SearchItem[] | null = null
+    let loadStarted = false
+
+    const ensureIndex = async (): Promise<SearchItem[]> => {
+      if (index) return index
+      if (!loadStarted) {
+        loadStarted = true
+        const res = await fetch('/writing/search-index.json')
+        index = (await res.json()) as SearchItem[]
+      }
+      return index ?? []
+    }
+
+    const score = (item: SearchItem, query: string): number => {
+      let value = 0
+      if (item.title.toLowerCase().includes(query)) value += 6
+      if (item.tags.some((tag) => tag.toLowerCase().includes(query))) value += 4
+      if (item.category.toLowerCase().includes(query)) value += 3
+      if (item.description.toLowerCase().includes(query)) value += 2
+      if (item.text.toLowerCase().includes(query)) value += 1
+      return value
+    }
+
+    const render = (query: string, items: SearchItem[]): void => {
+      if (!query) {
+        results.hidden = true
+        list.innerHTML = ''
+        years.forEach((year) => year.style.removeProperty('display'))
+        tagsBlock?.style.removeProperty('display')
+        return
+      }
+      years.forEach((year) => year.style.setProperty('display', 'none'))
+      tagsBlock?.style.setProperty('display', 'none')
+      const matches = items
+        .map((item) => ({ item, value: score(item, query) }))
+        .filter((entry) => entry.value > 0)
+        .sort((a, b) => b.value - a.value)
+      summary.textContent =
+        matches.length > 0
+          ? `找到 ${matches.length} 篇 / ${matches.length} RESULT${matches.length === 1 ? '' : 'S'}`
+          : '没有匹配的文章 / NO RESULTS'
+      list.innerHTML = matches
+        .map(({ item }, i) => {
+          const tags = item.tags
+            .slice(0, 2)
+            .map((tag) => `<span class="tag">${esc(tag)}</span>`)
+            .join('')
+          const date = item.date.replaceAll('-', '.')
+          return `<a class="post-row" href="/writing/${item.slug}/">
+            <div class="post-row__meta">
+              <span class="post-row__index">${String(i + 1).padStart(2, '0')}</span>
+              <time>${date}</time>
+              <span>${esc(item.category)}</span>
+            </div>
+            <div class="post-row__body">
+              <div class="post-row__title-line"><h3>${esc(item.title)}</h3></div>
+              <p>${esc(item.description)}</p>
+            </div>
+            <div class="post-row__aside">${tags}</div>
+          </a>`
+        })
+        .join('')
+      results.hidden = false
+    }
+
+    input.addEventListener('input', async () => {
+      const query = input.value.trim().toLowerCase()
+      if (!query) {
+        render('', [])
+        return
+      }
+      const items = await ensureIndex()
+      render(query, items)
+    })
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return
+      input.value = ''
+      render('', [])
+      input.blur()
+    })
+
+    if (!globalKeysBound) {
+      globalKeysBound = true
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== '/') return
+        const target = event.target as HTMLElement | null
+        if (
+          target &&
+          (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+        ) {
+          return
+        }
+        event.preventDefault()
+        input.focus()
+      })
+    }
+  }
+
+  document.addEventListener('astro:page-load', initWritingSearch)
+  document.addEventListener('DOMContentLoaded', initWritingSearch)
+</script>

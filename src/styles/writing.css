@@ -206,6 +206,54 @@ a.tag {
   background: var(--red);
 }
 
+.writing-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+  transition: border-color 0.2s var(--ease);
+}
+
+.writing-search:focus-within {
+  border-color: var(--red);
+}
+
+.writing-search input {
+  width: min(280px, 52vw);
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.writing-search input::placeholder {
+  color: var(--ink-3);
+}
+
+.writing-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.writing-search kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.writing-search-summary {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--red);
+}
+
 .rss-link {
   display: inline-flex;
   align-items: center;
