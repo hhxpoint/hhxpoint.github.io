@@ -15,6 +15,7 @@
     "verify": "node scripts/verify-site.mjs",
     "redirects": "node scripts/make-redirects.mjs",
     "brand": "node scripts/make-brand.mjs",
+    "og": "node scripts/make-post-og.mjs",
     "capture": "node scripts/capture.mjs"
   },
   "dependencies": {

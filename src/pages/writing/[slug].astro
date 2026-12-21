@@ -1,6 +1,8 @@
 ---
 import type { GetStaticPaths } from 'astro'
 import type { CollectionEntry } from 'astro:content'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import { getCollection, render } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Icon from '../../components/Icon.astro'
@@ -45,6 +47,10 @@ const readTime = readingTime(post.body ?? '')
 
 const pageTitle = `${post.data.title} — 黄瀚轩`
 const description = post.data.description
+const hasPostOg = existsSync(
+  path.join(process.cwd(), 'public', 'og', 'posts', `${post.id}.png`)
+)
+const image = hasPostOg ? `/og/posts/${post.id}.png` : '/og/default.png'
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -64,7 +70,7 @@ const jsonLd = {
     url: site.url
   },
   mainEntityOfPage: new URL(`/writing/${post.id}/`, Astro.site).toString(),
-  image: new URL('/og/default.png', Astro.site).toString(),
+  image: new URL(image, Astro.site).toString(),
   inLanguage: 'zh-CN',
   keywords: post.data.tags.join(', ')
 }
@@ -73,7 +79,7 @@ const jsonLd = {
 <BaseLayout
   title={pageTitle}
   description={description}
-  image="/og/default.png"
+  image={image}
   type="article"
   jsonLd={jsonLd}
 >
