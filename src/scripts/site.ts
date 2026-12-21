@@ -153,6 +153,84 @@ function setupHeadingAnchors(): void {
 }
 
 let tocController: AbortController | null = null
+let parallaxController: AbortController | null = null
+let backTopController: AbortController | null = null
+
+function setupParallax(): void {
+  parallaxController?.abort()
+  parallaxController = null
+  if (prefersReducedMotion) return
+  const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'))
+  if (nodes.length === 0) return
+  parallaxController = new AbortController()
+  let ticking = false
+  const update = () => {
+    ticking = false
+    const scrollY = window.scrollY
+    nodes.forEach((node) => {
+      const speed = Number(node.dataset.parallax ?? 0.08)
+      node.style.transform = `translate3d(0, ${(scrollY * speed).toFixed(1)}px, 0)`
+    })
+  }
+  const onScroll = () => {
+    if (ticking) return
+    ticking = true
+    window.requestAnimationFrame(update)
+  }
+  update()
+  window.addEventListener('scroll', onScroll, { passive: true, signal: parallaxController.signal })
+}
+
+function setupBackToTop(): void {
+  backTopController?.abort()
+  backTopController = null
+  const button = document.querySelector<HTMLElement>('[data-back-to-top]')
+  if (!button) return
+  backTopController = new AbortController()
+  const update = () => {
+    button.classList.toggle('is-visible', window.scrollY > 640)
+  }
+  update()
+  window.addEventListener('scroll', update, { passive: true, signal: backTopController.signal })
+  button.addEventListener(
+    'click',
+    () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+    },
+    { signal: backTopController.signal }
+  )
+}
+
+function setupLightbox(): void {
+  const images = Array.from(document.querySelectorAll<HTMLImageElement>('.prose img'))
+  if (images.length === 0) return
+  let dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]')
+  if (!dialog) {
+    dialog = document.createElement('dialog')
+    dialog.setAttribute('data-lightbox', '')
+    dialog.className = 'lightbox'
+    const image = document.createElement('img')
+    image.alt = ''
+    dialog.appendChild(image)
+    document.body.appendChild(dialog)
+  }
+  const target = dialog.querySelector('img')
+  images.forEach((image) => {
+    if (image.dataset.bound === 'true') return
+    image.dataset.bound = 'true'
+    image.addEventListener('click', () => {
+      if (!target || !dialog) return
+      target.src = image.currentSrc || image.src
+      target.alt = image.alt
+      if (typeof dialog.showModal === 'function') dialog.showModal()
+      else dialog.setAttribute('open', '')
+    })
+  })
+  if (dialog.dataset.bound !== 'true') {
+    dialog.dataset.bound = 'true'
+    dialog.addEventListener('click', () => dialog?.close())
+  }
+}
 
 function setupTocSpy(): void {
   tocController?.abort()
@@ -196,6 +274,9 @@ function init(): void {
   setupExternalLinks()
   setupHeadingAnchors()
   setupTocSpy()
+  setupParallax()
+  setupBackToTop()
+  setupLightbox()
 }
 
 document.addEventListener('astro:page-load', init)

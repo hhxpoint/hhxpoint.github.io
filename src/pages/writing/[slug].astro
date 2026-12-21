@@ -7,6 +7,7 @@ import { getCollection, render } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Icon from '../../components/Icon.astro'
 import Seal from '../../components/Seal.astro'
+import CoverArt from '../../components/CoverArt.astro'
 import { sortByDateDesc, formatDate, formatLongDate, readingTime } from '../../lib/utils'
 import { site } from '../../data/site'
 import '../../styles/writing.css'
@@ -112,12 +113,25 @@ const jsonLd = {
           </div>
         </div>
 
-        <h1 class="article-title">{post.data.title}</h1>
-        <p class="article-description">{post.data.description}</p>
-        <div class="article-tags">
-          {post.data.tags.map((tag) => (
-            <a class="tag" href={`/writing/tag/${encodeURIComponent(tag)}/`}>{tag}</a>
-          ))}
+        <div class="article-hero__grid">
+          <div>
+            <h1 class="article-title" transition:name={`post-title-${post.id}`}>
+              {post.data.title}
+            </h1>
+            <p class="article-description">{post.data.description}</p>
+            <div class="article-tags">
+              {post.data.tags.map((tag) => (
+                <a class="tag" href={`/writing/tag/${encodeURIComponent(tag)}/`}>{tag}</a>
+              ))}
+            </div>
+          </div>
+          <div
+            class="article-hero__art"
+            transition:name={`post-cover-${post.id}`}
+            data-parallax="0.04"
+          >
+            <CoverArt seed={post.id} category={post.data.category} />
+          </div>
         </div>
       </div>
     </header>
@@ -147,6 +161,9 @@ const jsonLd = {
               <div class="article-related__grid">
                 {related.map(({ item }) => (
                   <a class="article-related__card" href={`/writing/${item.id}/`}>
+                    <div class="article-related__art">
+                      <CoverArt seed={item.id} category={item.data.category} />
+                    </div>
                     <div class="article-related__meta">
                       <span>{item.data.category}</span>
                       <span class="dot" />
@@ -183,6 +200,10 @@ const jsonLd = {
               </a>
             )}
           </nav>
+
+          <button class="back-to-top" data-back-to-top aria-label="回到顶部">
+            <Icon name="arrow-down" size={16} />
+          </button>
         </div>
 
         <aside class="article-aside" aria-label="文章信息">

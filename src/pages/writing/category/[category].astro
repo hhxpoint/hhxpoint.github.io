@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro'
 import { getCollection } from 'astro:content'
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import Icon from '../../../components/Icon.astro'
+import CoverArt from '../../../components/CoverArt.astro'
 import PostRow from '../../../components/PostRow.astro'
 import { sortByDateDesc, formatDate, readingTime } from '../../../lib/utils'
 import '../../../styles/writing.css'
@@ -33,28 +34,33 @@ const description = `分类「${category}」下的全部文章，共 ${posts.len
 
 <BaseLayout title={pageTitle} description={description} image="/og/default.png" type="website">
   <section class="page-cover">
-    <div class="shell">
-      <a class="article-back" href="/writing/">
-        <Icon name="arrow-right" size={12} />
-        写作 / All notes
-      </a>
-      <div style="margin-top: 28px;">
-        <div class="eyebrow">Category / 按分类归档</div>
+    <div class="shell page-cover-grid">
+      <div>
+        <a class="article-back" href="/writing/">
+          <Icon name="arrow-right" size={12} />
+          写作 / All notes
+        </a>
+        <div style="margin-top: 28px;">
+          <div class="eyebrow">Category / 按分类归档</div>
+        </div>
+        <h1><em>{category}</em></h1>
+        <div class="writing-stats">
+          <div class="writing-stat">
+            <strong>{String(posts.length).padStart(2, '0')}</strong>
+            <span>Notes</span>
+          </div>
+          <div class="writing-stat">
+            <strong>~{totalMinutes}</strong>
+            <span>Minutes</span>
+          </div>
+          <div class="writing-stat">
+            <strong>{formatDate(posts[posts.length - 1]?.data.date ?? new Date())}</strong>
+            <span>First note</span>
+          </div>
+        </div>
       </div>
-      <h1><em>{category}</em></h1>
-      <div class="writing-stats">
-        <div class="writing-stat">
-          <strong>{String(posts.length).padStart(2, '0')}</strong>
-          <span>Notes</span>
-        </div>
-        <div class="writing-stat">
-          <strong>~{totalMinutes}</strong>
-          <span>Minutes</span>
-        </div>
-        <div class="writing-stat">
-          <strong>{formatDate(posts[posts.length - 1]?.data.date ?? new Date())}</strong>
-          <span>First note</span>
-        </div>
+      <div class="archive-cover-art">
+        <CoverArt seed={`category:${category}`} category={category} />
       </div>
     </div>
   </section>

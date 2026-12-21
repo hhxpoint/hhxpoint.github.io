@@ -1,0 +1,15 @@
+---
+import { renderCover, type CoverTone } from '../lib/cover'
+
+interface Props {
+  seed: string
+  category: string
+  tone?: CoverTone
+  class?: string
+}
+
+const { seed, category, tone = 'ink', class: className = '' } = Astro.props
+const svg = renderCover({ seed, category, tone })
+---
+
+<div class:list={['cover-art', `cover-art--${tone}`, className]} aria-hidden="true" set:html={svg} />

@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Icon from '../../components/Icon.astro'
+import CoverArt from '../../components/CoverArt.astro'
 import PostRow from '../../components/PostRow.astro'
 import { sortByDateDesc, formatDate, readingTime } from '../../lib/utils'
 import { site } from '../../data/site'
@@ -19,6 +20,7 @@ posts.forEach((post) => {
 const sortedTags = [...tagCounts.entries()].sort(
   (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hans-CN')
 )
+const cardPosts = posts.filter((post) => post.id !== featured.id).slice(0, 6)
 
 const groups = posts.reduce<Record<string, typeof posts>>((acc, post) => {
   const year = String(post.data.date.getFullYear())
@@ -97,13 +99,52 @@ const description =
             <p>{featured.data.description}</p>
           </div>
           <div class="writing-feature__side">
-            <span class="writing-feature__number">01</span>
+            <div
+              class="writing-feature__art"
+              transition:name={`post-cover-${featured.id}`}
+              data-parallax="0.05"
+            >
+              <CoverArt seed={featured.id} category={featured.data.category} tone="cream" />
+              <span class="writing-feature__number">
+                {String(posts.findIndex((post) => post.id === featured.id) + 1).padStart(2, '0')}
+              </span>
+            </div>
             <span class="writing-feature__read">
               阅读 {readingTime(featured.body ?? '')}
               <Icon name="arrow-up-right" size={14} />
             </span>
           </div>
         </a>
+      </div>
+    </section>
+
+    <section class="writing-cards-section">
+      <div class="shell">
+        <div class="writing-toolbar">
+          <span class="writing-toolbar__label">最新 / Latest notes</span>
+          <span class="mono tiny">{String(cardPosts.length).padStart(2, '0')} / CARDS</span>
+        </div>
+        <div class="writing-cards">
+          {cardPosts.map((post, i) => (
+            <a class="post-card reveal" href={`/writing/${post.id}/`} style={`--i: ${i}`}>
+              <div class="post-card__art" transition:name={`post-cover-${post.id}`}>
+                <CoverArt seed={post.id} category={post.data.category} />
+              </div>
+              <div class="post-card__meta">
+                <span class="post-card__index">{String(i + 1).padStart(2, '0')}</span>
+                <span>{post.data.category}</span>
+                <span class="dot" />
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              </div>
+              <h3 transition:name={`post-title-${post.id}`}>{post.data.title}</h3>
+              <p>{post.data.description}</p>
+              <div class="post-card__foot">
+                <span>阅读 {readingTime(post.body ?? '')}</span>
+                <Icon name="arrow-up-right" size={14} />
+              </div>
+            </a>
+          ))}
+        </div>
       </div>
     </section>
 
