@@ -1,27 +1,36 @@
+<div align="center">
+  <img src="docs/readme/hero.webp" alt="hhxpoint.github.io 页脚的手绘拼贴版画：神庙、雕像侧脸、公牛、图表与手写公式" width="100%" />
+</div>
+
 # hhxpoint.github.io
 
 **黄瀚轩（hhxpoint）的个人站**：博客、个人经历，以及栖页、Gather、Pixelsound、TokenPanel 的产品官网与下载入口。
 
-- 线上地址：https://hhxpoint.github.io/
-- 栖页：https://hhxpoint.github.io/work/qiye/
-- Gather：https://hhxpoint.github.io/work/gather/
-- Pixelsound：https://hhxpoint.github.io/work/pixelsound/
-- TokenPanel：https://hhxpoint.github.io/work/tokenpanel/
-- RSS：https://hhxpoint.github.io/rss.xml
-- 简历工坊：https://hhxpoint.github.io/resume/
-- 简历工坊：https://hhxpoint.github.io/resume/
+<div align="center">
+
+[![线上](https://img.shields.io/badge/线上-hhxpoint.github.io-151512?style=flat-square&labelColor=f1eadb)](https://hhxpoint.github.io/)
+[![写作](https://img.shields.io/badge/写作-Writing-df4726?style=flat-square&labelColor=f1eadb)](https://hhxpoint.github.io/writing/)
+[![作品](https://img.shields.io/badge/作品-Work-151512?style=flat-square&labelColor=f1eadb)](https://hhxpoint.github.io/work/)
+[![下载](https://img.shields.io/badge/下载-Downloads-151512?style=flat-square&labelColor=f1eadb)](https://hhxpoint.github.io/downloads/)
+[![RSS](https://img.shields.io/badge/RSS-订阅-151512?style=flat-square&labelColor=f1eadb)](https://hhxpoint.github.io/rss.xml)
+
+![Astro](https://img.shields.io/badge/Astro-5-151512?style=flat-square&labelColor=f1eadb)
+![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-静态部署-151512?style=flat-square&labelColor=f1eadb)
+![No trackers](https://img.shields.io/badge/无追踪器-无第三方脚本-151512?style=flat-square&labelColor=f1eadb)
+[![Deploy](https://github.com/hhxpoint/hhxpoint.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/hhxpoint/hhxpoint.github.io/actions/workflows/deploy.yml)
+
+</div>
 
 ![首页](docs/screenshots/home.png)
 
 ## 这里有什么
 
-- **写作** — 工程判断、产品边界、学习笔记。旧站文章被重新排版保留，旧链接有静态重定向。
+- **写作** — 工程判断、产品边界、学习笔记。每篇文章有一张由代码生成的手绘封面，支持标签与分类归档、站内搜索、上一篇/下一篇与目录高亮。旧站文章被重新排版保留，旧链接有静态重定向。
 - **经历** — 公开可验证的项目、技术栈与工作方式，不虚构学校或职位。
 - **产品官网** — 每个主要项目有独立视觉和完整内容：能力、真实截图、平台限制、下载、校验值。
 - **下载中心** — Windows 安装版/便携版、Linux 包、源码与 SHA-256 的统一入口。
+- **在线工具** — 简历工坊（`/resume/`）：结构化编辑、实时纸张预览与矢量 PDF 导出，数据只存本机。
 - **没有追踪器** — 静态站，自托管字体，不使用第三方脚本或运行时后端。
-- **在线工具** — 简历工坊（`/resume/`）：结构化编辑、实时纸张预览与矢量 PDF 导出，数据只存本机。
-- **在线工具** — 简历工坊（`/resume/`）：结构化编辑、实时纸张预览与矢量 PDF 导出，数据只存本机。
 
 | 栖页 / QIYE | Gather |
 | --- | --- |
@@ -35,12 +44,24 @@
 | --- | --- |
 | ![关于页](docs/screenshots/about.png) | ![下载中心](docs/screenshots/downloads.png) |
 
+## 视觉
+
+暖纸色、墨色和一点朱红，像一本被认真编排过的工作册。
+
+- 中文标题使用毛笔楷书（Ma Shan Zheng），配合 SVG 位移滤镜做出墨线抖动；
+- 页面分隔线、卡片边框是带抖动的手绘线，不是 1px 直线；
+- 文章封面按分类换母题：学习笔记是植物枝叶、构建是等轴测方块、产品是星图轨道、站点是浏览器窗口、算法笔记是生命之树；
+- 页脚是一整幅拼贴版画：神庙、雕像侧脸、公牛、图表、色块与手写公式便签。
+
+**所有插图都由代码生成**（`src/lib/cover.ts`、`src/lib/collage.ts`），仓库里没有位图素材，也不依赖任何图片生成服务。
+
 ## 技术栈
 
 - **Astro 5** — 静态输出、内容集合、图片优化
 - **Markdown + KaTeX** — 旧站公式与长文重新排版
 - **Shiki** — 构建时代码高亮
-- **自托管字体** — Manrope / Instrument Serif / JetBrains Mono
+- **自托管字体** — Manrope / Instrument Serif / JetBrains Mono / Ma Shan Zheng
+- **手绘引擎** — 纯 SVG：抖动笔触、排线、半调网点、纸面颗粒、逐笔绘出动画
 - **GitHub Actions → GitHub Pages** — 构建、链接检查与部署
 - **手写 CSS** — 无 UI 框架运行时；`prefers-reduced-motion` 与打印样式
 
@@ -65,12 +86,14 @@ npm run capture   # 需要本机 Chrome/Edge，输出 docs/screenshots
 src/
   pages/           首页、作品、写作、关于、下载、404
   pages/work/      四个项目的产品官网
+  pages/writing/   写作索引、文章、标签与分类归档、搜索索引
   content/writing/ 博客 Markdown 内容
+  lib/             手绘封面引擎、页脚拼贴版画、工具函数
   assets/projects/ 真实产品截图
   styles/          全局与页面样式
-  components/      导航、卡片、下载、SEO 等
+  components/      导航、卡片、封面、下载、SEO 等
   data/            项目、下载、个人资料
-scripts/           品牌图、OG、旧链接、链接检查、截图
+scripts/           品牌图、文章 OG 图、旧链接、链接检查、截图
 public/            favicon、OG、robots、manifest
 .github/workflows/ Pages 构建与部署
 ```
@@ -94,16 +117,17 @@ draft: false
 ---
 ```
 
-文章会自动进入写作索引、RSS、站点地图与上一篇/下一篇。`legacy: true` 会显示旧站说明。
+文章会自动进入写作索引、RSS、站点地图与上一篇/下一篇。封面由标题哈希自动生成，无需准备图片；`legacy: true` 会显示旧站说明。
 
 ### 更新项目下载
 
 编辑 `src/data/projects.ts`：版本、平台、大小、SHA-256 与 GitHub Release 资产地址都在这里。页面会同步更新，下载中心与产品页共用同一份数据。
 
-### 品牌与截图
+### 品牌、分享图与截图
 
 ```bash
 npm run brand     # 从脚本生成 favicon 与五张 OG 图
+npm run og        # 为每篇文章生成专属分享图（标题、分类、日期）
 npm run capture   # 构建后启动本地静态服务器并截图（需要 Chrome/Edge）
 ```
 
