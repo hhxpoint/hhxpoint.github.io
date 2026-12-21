@@ -1,0 +1,7 @@
+---
+import { renderFooterBackdrop } from '../lib/engraving'
+
+const svg = renderFooterBackdrop()
+---
+
+<div class="collage-backdrop" aria-hidden="true" set:html={svg} />
