@@ -70,7 +70,7 @@ const isActive = (href: string): boolean =>
       ))}
       <a href="/downloads/">
         下载
-        <em>05 / Downloads</em>
+        <em>{String(nav.length + 1).padStart(2, '0')} / Downloads</em>
       </a>
     </nav>
 

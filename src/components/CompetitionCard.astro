@@ -1,0 +1,121 @@
+---
+import type { CompetitionItem } from '../types/competition'
+import {
+  STATUS_META,
+  computeStatus,
+  formatBjShort,
+  formatCountdown,
+  formatPrize,
+  nextDeadlineInfo,
+  trackLabel
+} from '../lib/competitions'
+import CompetitionSeal from './CompetitionSeal.astro'
+import RaceArt from './RaceArt.astro'
+
+interface Props {
+  item: CompetitionItem
+  index?: number
+}
+
+const { item, index = 0 } = Astro.props
+const now = Date.now()
+const status = computeStatus(item, now)
+const meta = STATUS_META[status]
+const next = nextDeadlineInfo(item, now)
+const regTs = item.signupDeadline ? Date.parse(item.signupDeadline) : 0
+const endTs = item.endAt ? Date.parse(item.endAt) : 0
+const startTs = item.startAt ? Date.parse(item.startAt) : 0
+const searchBlob = `${item.title} ${item.organizer} ${item.platform} ${item.summary} ${item.tags.join(' ')} ${item.tracks.map(trackLabel).join(' ')}`.toLowerCase()
+const regSoon = regTs > now && regTs - now < 7 * 86400000
+---
+
+<article
+  class="race-card"
+  data-comp-card
+  data-slug={item.slug}
+  data-status={status}
+  data-tracks={item.tracks.join(',')}
+  data-platform={item.platformKey}
+  data-region={item.region}
+  data-kind={item.kind}
+  data-title={item.title.toLowerCase()}
+  data-prize={item.prizeCny || 0}
+  data-reg={regTs || ''}
+  data-end={endTs || ''}
+  data-start={startTs || ''}
+  data-seen={Date.parse(item.firstSeenAt) || 0}
+  data-search={searchBlob}
+>
+  <div class="race-card__top">
+    <div class="race-card__status">
+      <CompetitionSeal status={status} small live />
+      <span class="race-card__status-text" data-status-label>{meta.short}</span>
+    </div>
+    <div class="race-card__top-right">
+      <span class="race-card__platform mono">
+        {item.platformKey === 'modelscope' ? 'ModelScope' : item.platform} · {item.region === 'cn' ? '国内' : '海外'}
+      </span>
+      <button
+        type="button"
+        class="fav-btn"
+        data-fav-btn={item.slug}
+        aria-label={`收藏 ${item.title}`}
+        aria-pressed="false"
+        title="收藏到本地（仅存在当前浏览器）"
+      >
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m12 3.4 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.5l5.8-.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <a class="race-card__art" href={`/competitions/${item.slug}/`} aria-label={`查看 ${item.title} 详情`}>
+    <RaceArt seed={item.slug} tracks={item.tracks} label={`PLATE ${String(index + 1).padStart(2, '0')}`} />
+    {item.kind === 'hackathon' && <span class="race-card__kind">黑客松</span>}
+    <span class="race-card__prize mono" title="奖金 / 奖励">{formatPrize(item)}</span>
+  </a>
+
+  <div class="race-card__body">
+    <h3 class="race-card__title">
+      <a href={`/competitions/${item.slug}/`}>{item.title}</a>
+    </h3>
+    <p class="race-card__summary">{item.summary}</p>
+
+    <div class="race-card__tracks">
+      {item.tracks.slice(0, 3).map((t) => (
+        <button type="button" class="track-chip" data-track-chip={t}>{trackLabel(t)}</button>
+      ))}
+    </div>
+
+    <dl class="race-card__dates">
+      <div class:list={['race-card__date-row', { 'is-urgent': regSoon && status === 'registration' }]}>
+        <dt>报名截止</dt>
+        <dd>
+          <span class="mono">{item.signupDeadline ? formatBjShort(item.signupDeadline, item.dateOnly) : '—'}</span>
+          {item.signupDeadline && (
+            <small class="mono" data-countdown-at={item.signupDeadline}>
+              {status === 'registration' ? formatCountdown(Date.parse(item.signupDeadline) - now, true) : '已截止'}
+            </small>
+          )}
+        </dd>
+      </div>
+      <div class="race-card__date-row">
+        <dt>比赛结束</dt>
+        <dd>
+          <span class="mono">{item.endAt ? formatBjShort(item.endAt, item.dateOnly) : '待定'}</span>
+          {item.endAt && next?.kind === 'end' && (
+            <small class="mono" data-countdown-at={item.endAt}>{formatCountdown(Date.parse(item.endAt) - now, true)}</small>
+          )}
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="race-card__foot">
+    <a class="race-card__detail-link" href={`/competitions/${item.slug}/`}>
+      查看完整情报 <span aria-hidden="true">→</span>
+    </a>
+    <a class="race-card__site-link" href={item.url} target="_blank" rel="noopener noreferrer" title="前往赛事官网">
+      官网 ↗
+    </a>
+  </div>
+</article>

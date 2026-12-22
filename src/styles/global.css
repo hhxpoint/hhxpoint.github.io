@@ -466,8 +466,17 @@ ol {
 .header-nav {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 24px;
   margin-left: auto;
+}
+
+@media (min-width: 981px) and (max-width: 1140px) {
+  .header-nav {
+    gap: 16px;
+  }
+  .header-link {
+    font-size: 13px;
+  }
 }
 
 .header-link {

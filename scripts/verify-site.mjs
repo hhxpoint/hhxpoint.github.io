@@ -30,7 +30,12 @@ const required = [
   'og/qiye.png',
   'og/gather.png',
   'og/pixelsound.png',
-  'og/tokenpanel.png'
+  'og/tokenpanel.png',
+  'competitions/index.html',
+  'competitions/calendar.ics',
+  'competitions/rss.xml',
+  'competitions/index.json',
+  'og/competitions.png'
 ]
 
 const errors = []

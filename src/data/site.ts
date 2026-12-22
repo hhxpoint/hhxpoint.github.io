@@ -17,6 +17,7 @@ export const nav = [
   { label: '作品', en: 'Work', href: '/work/' },
   { label: '简历', en: 'Resume', href: '/resume/' },
   { label: '写作', en: 'Writing', href: '/writing/' },
+  { label: '赛事', en: 'Radar', href: '/competitions/' },
   { label: '关于', en: 'About', href: '/about/' }
 ] as const
 

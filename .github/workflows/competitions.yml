@@ -1,0 +1,70 @@
+name: Refresh AI competitions
+
+on:
+  schedule:
+    - cron: '17 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: competitions-sync
+  cancel-in-progress: false
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  sync:
+    name: Fetch competition data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run competition source tests
+        run: npm run test:competitions
+
+      - name: Sync competitions
+        run: npm run sync:competitions
+        env:
+          COMP_SYNC_MIN_ITEMS: '10'
+
+      - name: Commit updated dataset
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- src/data/competitions.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git add src/data/competitions.json
+            git commit -m "chore(competitions): refresh dataset [skip ci]"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: Rebuild site with fresh data
+    if: needs.sync.result == 'success'
+    needs: sync
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: main
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

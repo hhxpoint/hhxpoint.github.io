@@ -16,7 +16,10 @@
     "redirects": "node scripts/make-redirects.mjs",
     "brand": "node scripts/make-brand.mjs",
     "og": "node scripts/make-post-og.mjs",
-    "capture": "node scripts/capture.mjs"
+    "capture": "node scripts/capture.mjs",
+    "sync:competitions": "node scripts/competitions/sync.mjs",
+    "test:competitions": "node --test scripts/competitions/self-test.mjs",
+    "og:competitions": "node scripts/make-competitions-og.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.19",
@@ -33,9 +36,11 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^22.20.7",
+    "cheerio": "^1.2.0",
     "playwright-core": "^1.65.1",
     "sharp": "^0.35.6",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "undici": "^8.14.1"
   },
   "engines": {
     "node": ">=20.19"

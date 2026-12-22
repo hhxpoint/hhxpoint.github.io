@@ -1,0 +1,2164 @@
+{
+  "updatedAt": "2026-12-22T14:37:11.977Z",
+  "counts": {
+    "total": 33,
+    "active": 33,
+    "ended": 0,
+    "byKind": {
+      "competition": 29,
+      "hackathon": 4
+    }
+  },
+  "sources": [
+    {
+      "key": "tianchi",
+      "name": "阿里云天池大赛",
+      "status": "ok",
+      "ok": true,
+      "count": 10,
+      "rawCount": 10,
+      "durationMs": 907,
+      "fetchedAt": "2026-12-22T14:37:11.977Z"
+    },
+    {
+      "key": "modelscope",
+      "name": "ModelScope 魔搭社区",
+      "status": "ok",
+      "ok": true,
+      "count": 6,
+      "rawCount": 195,
+      "durationMs": 4467,
+      "fetchedAt": "2026-12-22T14:37:11.977Z"
+    },
+    {
+      "key": "heywhale",
+      "name": "和鲸社区 Heywhale",
+      "status": "ok",
+      "ok": true,
+      "count": 1,
+      "rawCount": 200,
+      "durationMs": 860,
+      "fetchedAt": "2026-12-22T14:37:11.977Z"
+    },
+    {
+      "key": "datafountain",
+      "name": "DataFountain（CCF BDCI 等）",
+      "status": "ok",
+      "ok": true,
+      "count": 0,
+      "rawCount": 80,
+      "durationMs": 14371,
+      "fetchedAt": "2026-12-22T14:37:11.977Z"
+    },
+    {
+      "key": "mlcontests",
+      "name": "ML Contests 全球聚合索引",
+      "status": "ok",
+      "ok": true,
+      "count": 13,
+      "rawCount": 419,
+      "durationMs": 2422,
+      "fetchedAt": "2026-12-22T14:37:11.977Z"
+    },
+    {
+      "key": "drivendata",
+      "name": "DrivenData",
+      "status": "ok",
+      "ok": true,
+      "count": 4,
+      "rawCount": 77,
+      "durationMs": 2710,
+      "fetchedAt": "2026-12-22T14:37:11.977Z"
+    },
+    {
+      "key": "aicrowd",
+      "name": "AIcrowd",
+      "status": "ok",
+      "ok": true,
+      "count": 0,
+      "rawCount": 36,
+      "durationMs": 4956,
+      "fetchedAt": "2026-12-22T14:37:11.977Z"
+    },
+    {
+      "key": "grandchallenge",
+      "name": "Grand Challenge（医学与科学 AI）",
+      "status": "ok",
+      "ok": true,
+      "count": 0,
+      "rawCount": 150,
+      "durationMs": 3309,
+      "fetchedAt": "2026-12-22T14:37:11.977Z"
+    },
+    {
+      "key": "kaggle",
+      "name": "Kaggle（官方 API）",
+      "status": "skipped",
+      "ok": false,
+      "count": 0,
+      "rawCount": 0,
+      "durationMs": 1,
+      "fetchedAt": "2026-12-22T14:37:11.977Z",
+      "error": "未配置 KAGGLE_USERNAME / KAGGLE_KEY（可选增强；Kaggle 赛事已由 ML Contests 聚合层收录）"
+    }
+  ],
+  "items": [
+    {
+      "slug": "aigc-fc60cb",
+      "title": "AIGC 赏金猎人计划 · 第二期",
+      "summary": "用故事展示能力，带着作品谈合作。叙事自由创作 × 叙事广告双赛道，6 个获奖名额，双赛道现金奖金共 4,000 元，并提供 AIX 会员、征片咨询、发展咨询、联名周边及首页曝光权益。60 秒至 5 分钟横屏短片，至少 1080P。",
+      "description": [
+        "用故事展示能力，带着作品谈合作。叙事自由创作 × 叙事广告双赛道，6 个获奖名额，双赛道现金奖金共 4,000 元，并提供 AIX 会员、征片咨询、发展咨询、联名周边及首页曝光权益。60 秒至 5 分钟横屏短片，至少 1080P。"
+      ],
+      "organizer": "新影力人工智能公共数据平台",
+      "platform": "ModelScope 魔搭",
+      "platformKey": "modelscope",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://modelscope.cn/events/450",
+      "signupUrl": "https://www.novaframe-ai.com/events/NOVA-2026-BOUNTY-02",
+      "tracks": [
+        "cv",
+        "aigc"
+      ],
+      "tags": [
+        "图片生成/视频生成赛"
+      ],
+      "prizeText": "4,000 元奖金池",
+      "prizeAmount": 4000,
+      "prizeCurrency": "CNY",
+      "prizeCny": 4000,
+      "teamSize": "单人参赛",
+      "startAt": "2026-12-03T16:00:00.000Z",
+      "signupStartAt": "2026-12-03T16:00:00.000Z",
+      "signupDeadline": "2026-12-24T16:00:00.000Z",
+      "endAt": "2026-12-24T16:00:00.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-12-03T16:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "赛程/提交截止",
+          "at": "2026-12-24T16:00:00.000Z"
+        }
+      ],
+      "sourceIds": [
+        "modelscope:450"
+      ],
+      "sources": [
+        {
+          "name": "ModelScope 魔搭",
+          "url": "https://modelscope.cn/events/450",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "2026-036314",
+      "title": "2026 高德空间智能开发者大赛",
+      "summary": "今年高德空间智能开发者大赛迎来全新挑战，以「探图者计划」为赛事主题，开启面向高德千舆空间智能开放平台的特别挑战赛季，邀请开发者用 AI探索真实世界，将空间智能融入更多创新应用。",
+      "description": [
+        "今年高德空间智能开发者大赛迎来全新挑战，以「探图者计划」为赛事主题，开启面向高德千舆空间智能开放平台的特别挑战赛季，邀请开发者用 AI探索真实世界，将空间智能融入更多创新应用。",
+        "2026 高德空间智能开发者大赛「探图者计划」正式开启！",
+        "人人可上手，大佬争首席。让每一个好想法，都有机会成为真正能跑的产品！",
+        "不只是比赛，更是一次创新实践",
+        "参加「探图者计划」，你获得的不仅是一次技术挑战，还有将想法转化为实际应用的机会。",
+        "01｜低门槛参与：没有成熟作品，也能从零开始",
+        "不需要一开始就拥有完整的开发作品。先在高德千舆上体验空间智能，通过自然语言与 AI 交互，完成基础任务。"
+      ],
+      "organizer": "高德开放平台",
+      "platform": "ModelScope 魔搭",
+      "platformKey": "modelscope",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://modelscope.cn/events/443",
+      "signupUrl": "https://lbsai.amap.com/contests/tantuzhe",
+      "tracks": [
+        "general"
+      ],
+      "tags": [
+        "应用开发赛"
+      ],
+      "prizeCurrency": "CNY",
+      "teamSize": "单人参赛",
+      "startAt": "2026-11-22T16:00:00.000Z",
+      "signupStartAt": "2026-11-22T16:00:00.000Z",
+      "signupDeadline": "2026-12-27T15:59:00.000Z",
+      "endAt": "2026-12-27T15:59:00.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-11-22T16:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "赛程/提交截止",
+          "at": "2026-12-27T15:59:00.000Z"
+        }
+      ],
+      "sourceIds": [
+        "modelscope:443"
+      ],
+      "sources": [
+        {
+          "name": "ModelScope 魔搭",
+          "url": "https://modelscope.cn/events/443",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "tianchi-53bbda",
+      "title": "知乎知学堂大模型挑战赛：大模型复杂表格识别与内容理解",
+      "summary": "本赛题面向图片和 PDF 文件中的复杂表格识别与内容理解。参赛者需要读取\n题目清单，识别目标文档中的表格结构和表格内容，并完成结构恢复、内容提取\n或简单推理计算，最终提交可自动评分的 Excel 结果文件。",
+      "description": [
+        "本赛题面向图片和 PDF 文件中的复杂表格识别与内容理解。参赛者需要读取\n题目清单，识别目标文档中的表格结构和表格内容，并完成结构恢复、内容提取\n或简单推理计算，最终提交可自动评分的 Excel 结果文件。"
+      ],
+      "organizer": "阿里云天池",
+      "platform": "天池大赛",
+      "platformKey": "tianchi",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532510",
+      "tracks": [
+        "llm",
+        "cv",
+        "tabular",
+        "nlp"
+      ],
+      "tags": [
+        "NLP",
+        "‌LLM"
+      ],
+      "prizeText": "20000",
+      "prizeAmount": 20000,
+      "prizeCurrency": "CNY",
+      "prizeCny": 20000,
+      "teamsCount": 3806,
+      "startAt": "2026-09-30T16:00:00.000Z",
+      "signupStartAt": "2026-09-30T16:00:00.000Z",
+      "signupDeadline": "2026-12-31T15:59:59.000Z",
+      "endAt": "2026-12-31T15:59:59.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-09-30T16:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2026-12-31T15:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2026-12-31T15:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "tianchi:532510"
+      ],
+      "sources": [
+        {
+          "name": "天池大赛",
+          "url": "https://tianchi.aliyun.com/competition/entrance/532510",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "predict-cross-sectional-equity-returns-7103e6",
+      "title": "Predict Cross-sectional Equity Returns",
+      "summary": "Crunch Capital 发起的AI / 机器学习竞赛（平台：CrunchDAO）。",
+      "description": [
+        "Crunch Capital 在 CrunchDAO 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "Crunch Capital",
+      "platform": "CrunchDAO",
+      "platformKey": "crunchdao",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://hub.crunchdao.com/competitions/datacrunch-2",
+      "tracks": [
+        "timeseries",
+        "tabular"
+      ],
+      "tags": [
+        "supervised",
+        "tabular",
+        "timeseries",
+        "forecasting",
+        "measurable",
+        "regression",
+        "finance"
+      ],
+      "prizeText": "$52,000",
+      "prizeAmount": 52000,
+      "prizeCurrency": "USD",
+      "prizeCny": 374400,
+      "startAt": "2026-01-05T00:00:00.000Z",
+      "signupDeadline": "2026-12-31T23:59:59.000Z",
+      "endAt": "2026-12-31T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-01-05T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2026-12-31T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:7103e62b"
+      ],
+      "sources": [
+        {
+          "name": "CrunchDAO",
+          "url": "https://hub.crunchdao.com/competitions/datacrunch-2",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "build-on-sglang-fd60cc",
+      "title": "Build on SGLang 线上黑客松",
+      "summary": "Build on SGLang 线上黑客松",
+      "description": [
+        "比赛官网：https://datawhalechina.github.io/zero-to-sglang/ch/hackathon/",
+        "队长创建组队需求后，有2个路径邀请队员",
+        "1、队长转发邀请链接给目前队员",
+        "2、或者队长邀请已报名的用户加入队伍"
+      ],
+      "organizer": "SGLang / Datawhale / AMD / 魔搭",
+      "platform": "ModelScope 魔搭",
+      "platformKey": "modelscope",
+      "region": "cn",
+      "kind": "hackathon",
+      "url": "https://modelscope.cn/events/451",
+      "tracks": [
+        "general"
+      ],
+      "tags": [
+        "黑客松"
+      ],
+      "prizeText": "现金+显卡+AMD开发者云积分+魔搭魔粒",
+      "prizeCurrency": "CNY",
+      "teamSize": "最多 5 人/队",
+      "participants": 1322,
+      "startAt": "2026-12-05T04:55:34.000Z",
+      "signupStartAt": "2026-12-05T04:55:34.000Z",
+      "signupDeadline": "2027-01-04T16:00:00.000Z",
+      "endAt": "2027-01-04T16:00:00.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-12-05T04:55:34.000Z"
+        },
+        {
+          "type": "end",
+          "label": "赛程/提交截止",
+          "at": "2027-01-04T16:00:00.000Z"
+        }
+      ],
+      "sourceIds": [
+        "modelscope:451"
+      ],
+      "sources": [
+        {
+          "name": "ModelScope 魔搭",
+          "url": "https://modelscope.cn/events/451",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "nfl-big-data-bowl-2027-4b1ce1",
+      "title": "NFL Big Data Bowl 2027",
+      "summary": "The National Football League 发起的AI / 机器学习竞赛（平台：Kaggle）。",
+      "description": [
+        "The National Football League 在 Kaggle 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "The National Football League",
+      "platform": "Kaggle",
+      "platformKey": "kaggle",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://kaggle.com/competitions/nfl-big-data-bowl-2027",
+      "tracks": [
+        "rl"
+      ],
+      "tags": [
+        "sports",
+        "analysis",
+        "subjective"
+      ],
+      "prizeText": "$100,000",
+      "prizeAmount": 100000,
+      "prizeCurrency": "USD",
+      "prizeCny": 720000,
+      "startAt": "2026-10-06T00:00:00.000Z",
+      "signupDeadline": "2027-01-06T23:59:59.000Z",
+      "endAt": "2027-01-06T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-10-06T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-01-06T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:4b1ce1ef"
+      ],
+      "sources": [
+        {
+          "name": "Kaggle",
+          "url": "https://kaggle.com/competitions/nfl-big-data-bowl-2027",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "identify-which-llm-generated-text-44c9c2",
+      "title": "Identify Which LLM Generated Text Samples",
+      "summary": "Kaggle 发起的AI / 机器学习竞赛。",
+      "description": [
+        "Kaggle 在 Kaggle 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "Kaggle",
+      "platform": "Kaggle",
+      "platformKey": "kaggle",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://kaggle.com/competitions/name-that-llm",
+      "tracks": [
+        "llm",
+        "nlp"
+      ],
+      "tags": [
+        "classification",
+        "measurable",
+        "llm",
+        "nlp"
+      ],
+      "prizeText": "$50,000",
+      "prizeAmount": 50000,
+      "prizeCurrency": "USD",
+      "prizeCny": 360000,
+      "startAt": "2026-10-14T00:00:00.000Z",
+      "signupDeadline": "2027-01-07T23:59:59.000Z",
+      "endAt": "2027-01-13T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-10-14T00:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-01-07T23:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-01-13T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:44c9c233"
+      ],
+      "sources": [
+        {
+          "name": "Kaggle",
+          "url": "https://kaggle.com/competitions/name-that-llm",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "ai-2027-0160d3",
+      "title": "魔搭 AI 公开赛2027",
+      "summary": "魔搭 AI 公开赛 2027 联合 DCAI@PKU、Google LiteRT、HKUDS、LlamaFactory、OpenBMB、SGLang、Simplex AI、vLLM、他山科学智能社区等一线开源社区与实验室，把他们正在推进的真实课题直接带到赛场。三个月时间，你将与核心 Maintainer 和课题负责人并肩，在真实负载与严格复现标准下，交出一份能真正跑在开源世界里的独立作品。\n参赛要求：1–3 人组队。如需组队，请点击【组队】。\n不止于使用。来魔搭 AI 公开赛，去贡献，去引领。",
+      "description": [
+        "赛事官网：https://modelscope.cn/active/AIHT2027",
+        "今天，魔搭 AI 公开赛 2027（AI Hackathon Tour 2027）正式启动！",
+        "在正式揭开今年 8 大前沿方向与首批硬核课题之前，我们想先回头看一眼去年点燃的那束光。",
+        "去年的 AI Hackathon Tour，清华大学、北京大学、复旦大学、浙江大学、上海交通大学等 11 所高校，以星星之火之势，在各自的校园里先后发起了线下的 Hackathon。在实验室的深夜灯光里、在阶梯教室的键盘敲击声中、在路演台前的思想交锋里，原本散落在不同院系与角落里的青年开发者走到了一起——校园里的开源力量，就这样被真实地唤醒、凝聚、生长出来。",
+        "而站在 2026 年末回望这一年，AI 世界又往前狂奔了一大步。",
+        "今天，调用一个大模型 API、在半小时内拼出一个能跑通的 Demo，已经变得前所未有地容易。也正因如此，我们忍不住在筹备新一届赛事时反问自己一个更本质的问题：",
+        "当“使用 AI”不再稀缺，一场真正值得青年开发者投入三个月的比赛，应该把大家带往哪里？"
+      ],
+      "organizer": "魔搭社区",
+      "platform": "ModelScope 魔搭",
+      "platformKey": "modelscope",
+      "region": "cn",
+      "kind": "hackathon",
+      "url": "https://modelscope.cn/events/455",
+      "tracks": [
+        "llm",
+        "science"
+      ],
+      "tags": [
+        "黑客松"
+      ],
+      "prizeText": "现金+实物奖品+真格合伙人 1v1+实习/校招机会+联合证书",
+      "prizeAmount": 1,
+      "prizeCurrency": "CNY",
+      "prizeCny": 1,
+      "teamSize": "最多 3 人/队",
+      "participants": 363,
+      "startAt": "2026-12-10T16:00:00.000Z",
+      "signupStartAt": "2026-12-10T16:00:00.000Z",
+      "signupDeadline": "2027-01-10T10:00:00.000Z",
+      "endAt": "2027-01-10T10:00:00.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-12-10T16:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "赛程/提交截止",
+          "at": "2027-01-10T10:00:00.000Z"
+        }
+      ],
+      "sourceIds": [
+        "modelscope:455"
+      ],
+      "sources": [
+        {
+          "name": "ModelScope 魔搭",
+          "url": "https://modelscope.cn/events/455",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "qwenpaw-6-735db5",
+      "title": "QwenPaw 开发大赛｜快速报名不组队，一人最多投 6 件",
+      "summary": "今天，由 ModelScope × QwenPaw × AgentScope Platform 联合发起的 QwenPaw 开发大赛，正式启动。",
+      "description": [
+        "今天，由 ModelScope × QwenPaw × AgentScope Platform 联合发起的 QwenPaw 开发大赛，正式启动。",
+        "去把 Agent 塞进你真实的日常里，让它扛住复杂场景的毒打",
+        "去死磕那些让人头疼的边界问题，把体验从“能用”磨到“好用”；",
+        "去挑战多智能体协作、去深挖长上下文记忆、去打磨那些别人懒得碰的细节。",
+        "我们不缺惊艳的 5 分钟 Demo，我们缺的是能陪你走过 5 个月、5 年的硬核应用。",
+        "Make It Work. Make It Reproducible. Make It Reusable.",
+        "做得成，可复现，别人能接着用。"
+      ],
+      "organizer": "魔搭社区 / QwenPaw / AgentScope Platform",
+      "platform": "ModelScope 魔搭",
+      "platformKey": "modelscope",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://modelscope.cn/events/463",
+      "signupUrl": "https://platform.agentscope.io/qwenpaw-contest",
+      "tracks": [
+        "agent",
+        "llm"
+      ],
+      "tags": [
+        "应用开发赛"
+      ],
+      "prizeText": "¥20,000 Token奖池",
+      "prizeAmount": 20000,
+      "prizeCurrency": "CNY",
+      "prizeCny": 20000,
+      "teamSize": "单人参赛",
+      "startAt": "2026-12-12T03:29:16.000Z",
+      "signupStartAt": "2026-12-12T03:29:16.000Z",
+      "signupDeadline": "2027-01-12T15:59:00.000Z",
+      "endAt": "2027-01-12T15:59:00.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-12-12T03:29:16.000Z"
+        },
+        {
+          "type": "end",
+          "label": "赛程/提交截止",
+          "at": "2027-01-12T15:59:00.000Z"
+        }
+      ],
+      "sourceIds": [
+        "modelscope:463"
+      ],
+      "sources": [
+        {
+          "name": "ModelScope 魔搭",
+          "url": "https://modelscope.cn/events/463",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "optimise-quantum-circuits-b1f3af",
+      "title": "Optimise Quantum Circuits",
+      "summary": "Google Quantum AI 发起的AI / 机器学习竞赛（平台：Kaggle）。",
+      "description": [
+        "Google Quantum AI 在 Kaggle 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "Google Quantum AI",
+      "platform": "Kaggle",
+      "platformKey": "kaggle",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://kaggle.com/competitions/google-verifiable-quantum-circuit-compilation",
+      "tracks": [
+        "agent",
+        "science"
+      ],
+      "tags": [
+        "computer science",
+        "agents",
+        "code",
+        "optimisation",
+        "physics",
+        "science",
+        "measurable"
+      ],
+      "prizeText": "$150,000",
+      "prizeAmount": 150000,
+      "prizeCurrency": "USD",
+      "prizeCny": 1080000,
+      "startAt": "2026-10-22T00:00:00.000Z",
+      "signupDeadline": "2027-01-13T23:59:59.000Z",
+      "endAt": "2027-01-20T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-10-22T00:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-01-13T23:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-01-20T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:b1f3af91"
+      ],
+      "sources": [
+        {
+          "name": "Kaggle",
+          "url": "https://kaggle.com/competitions/google-verifiable-quantum-circuit-compilation",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "ventured-2027-705db0",
+      "title": "VentureD黑客松2027上海站",
+      "summary": "VentureD黑客松2027上海站正式开启招募！",
+      "description": [
+        "VentureD黑客松2027上海站正式开启招募！"
+      ],
+      "organizer": "VentureD",
+      "platform": "ModelScope 魔搭",
+      "platformKey": "modelscope",
+      "region": "cn",
+      "kind": "hackathon",
+      "url": "https://modelscope.cn/events/466",
+      "signupUrl": "https://wj.qq.com/s2/29041844/f4pa/?wj_lang=zhs",
+      "tracks": [
+        "general"
+      ],
+      "tags": [
+        "应用开发赛"
+      ],
+      "prizeText": "直通港科大百万奖金创业大赛上海赛区复赛环节",
+      "prizeCurrency": "CNY",
+      "teamSize": "单人参赛",
+      "startAt": "2026-12-21T08:32:54.000Z",
+      "signupStartAt": "2026-12-21T08:32:54.000Z",
+      "signupDeadline": "2027-01-15T15:59:00.000Z",
+      "endAt": "2027-01-15T15:59:00.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-12-21T08:32:54.000Z"
+        },
+        {
+          "type": "end",
+          "label": "赛程/提交截止",
+          "at": "2027-01-15T15:59:00.000Z"
+        }
+      ],
+      "sourceIds": [
+        "modelscope:466"
+      ],
+      "sources": [
+        {
+          "name": "ModelScope 魔搭",
+          "url": "https://modelscope.cn/events/466",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "santa-2026-write-short-programs-ac4f4d",
+      "title": "Santa 2026: Write Short Programs To Solve Arithmetic Puzzles",
+      "summary": "Kaggle 发起的AI / 机器学习竞赛。",
+      "description": [
+        "Kaggle 在 Kaggle 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "Kaggle",
+      "platform": "Kaggle",
+      "platformKey": "kaggle",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://kaggle.com/competitions/santa-2026",
+      "tracks": [
+        "general"
+      ],
+      "tags": [
+        "optimisation",
+        "efficiency",
+        "programming",
+        "code",
+        "custom metric"
+      ],
+      "prizeText": "$50,000",
+      "prizeAmount": 50000,
+      "prizeCurrency": "USD",
+      "prizeCny": 360000,
+      "startAt": "2026-11-18T00:00:00.000Z",
+      "signupDeadline": "2027-01-21T23:59:59.000Z",
+      "endAt": "2027-01-28T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-11-18T00:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-01-21T23:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-01-28T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:ac4f4dd0"
+      ],
+      "sources": [
+        {
+          "name": "Kaggle",
+          "url": "https://kaggle.com/competitions/santa-2026",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "cad-png2svg-c4c10a",
+      "title": "第二届国际工程智能大赛-工程智能图模CAD+赛道：工程图纸矢量重建（PNG2SVG）",
+      "summary": "第二届国际工程智能大赛-工程智能图模CAD+赛道：工程图纸矢量重建（PNG2SVG）。面向工程档案整理与改造设计中的图纸复用需求，参赛团队研发工程图纸矢量重建智能体：以工程图纸PNG图像及配套说明为输入，完成图像解析、图元重建、工程语义标注、文字识别与结果校验，输出可编辑、可检索的SVG矢量图纸，任务涵盖建筑施工图与结构施工图。由华建集团牵头发布，依托“基于图模融合的泛工业矢量多模态人工智能中试基地”。",
+      "description": [
+        "第二届国际工程智能大赛-工程智能图模CAD+赛道：工程图纸矢量重建（PNG2SVG）。面向工程档案整理与改造设计中的图纸复用需求，参赛团队研发工程图纸矢量重建智能体：以工程图纸PNG图像及配套说明为输入，完成图像解析、图元重建、工程语义标注、文字识别与结果校验，输出可编辑、可检索的SVG矢量图纸，任务涵盖建筑施工图与结构施工图。由华建集团牵头发布，依托“基于图模融合的泛工业矢量多模态人工智能中试基地”。"
+      ],
+      "organizer": "阿里云天池",
+      "platform": "天池大赛",
+      "platformKey": "tianchi",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532537",
+      "tracks": [
+        "agent",
+        "multimodal",
+        "cv",
+        "science"
+      ],
+      "tags": [],
+      "prizeText": "100000",
+      "prizeAmount": 100000,
+      "prizeCurrency": "CNY",
+      "prizeCny": 100000,
+      "teamsCount": 684,
+      "startAt": "2026-11-29T16:00:00.000Z",
+      "signupStartAt": "2026-11-29T16:00:00.000Z",
+      "signupDeadline": "2027-02-15T15:59:59.000Z",
+      "endAt": "2027-03-11T15:59:59.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-11-29T16:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-02-15T15:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2027-03-11T15:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "tianchi:532537"
+      ],
+      "sources": [
+        {
+          "name": "天池大赛",
+          "url": "https://tianchi.aliyun.com/competition/entrance/532537",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "cad-cad-bim-cad2bim-c7c10e",
+      "title": "第二届国际工程智能大赛-工程智能图模CAD+赛道：基于CAD图纸的BIM重建（CAD2BIM）",
+      "summary": "第二届国际工程智能大赛-工程智能图模CAD+赛道：基于CAD图纸的BIM重建（CAD2BIM）。面向设计施工协同与既有建筑改造中的模型重建需求，团队研发CAD2BIM智能体：以同一单体工程的成套建筑施工图、结构施工图（DXF）及配套任务说明为输入，完成多图纸信息提取、跨图关联、构件识别、三维重建与自检修正，交付符合IFC标准（IFC2X3或IFC4）的建筑信息模型，覆盖梁、板与基础及屋面、柱、墙、门、窗与幕墙、楼梯、栏杆八类构件。由华建",
+      "description": [
+        "第二届国际工程智能大赛-工程智能图模CAD+赛道：基于CAD图纸的BIM重建（CAD2BIM）。面向设计施工协同与既有建筑改造中的模型重建需求，团队研发CAD2BIM智能体：以同一单体工程的成套建筑施工图、结构施工图（DXF）及配套任务说明为输入，完成多图纸信息提取、跨图关联、构件识别、三维重建与自检修正，交付符合IFC标准（IFC2X3或IFC4）的建筑信息模型，覆盖梁、板与基础及屋面、柱、墙、门、窗与幕墙、楼梯、栏杆八类构件。由华建集团牵头发布，依托“基于图模融合的泛工业矢量多模态人工智能中试基地”。"
+      ],
+      "organizer": "阿里云天池",
+      "platform": "天池大赛",
+      "platformKey": "tianchi",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532538",
+      "tracks": [
+        "agent",
+        "cv",
+        "science"
+      ],
+      "tags": [],
+      "prizeText": "100000",
+      "prizeAmount": 100000,
+      "prizeCurrency": "CNY",
+      "prizeCny": 100000,
+      "teamsCount": 451,
+      "startAt": "2026-11-29T16:00:00.000Z",
+      "signupStartAt": "2026-11-29T16:00:00.000Z",
+      "signupDeadline": "2027-02-15T15:59:59.000Z",
+      "endAt": "2027-03-11T15:59:59.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-11-29T16:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-02-15T15:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2027-03-11T15:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "tianchi:532538"
+      ],
+      "sources": [
+        {
+          "name": "天池大赛",
+          "url": "https://tianchi.aliyun.com/competition/entrance/532538",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "build-an-agent-that-plays-36e412",
+      "title": "Build an Agent That Plays New Browser Games",
+      "summary": "GARC (Generalist Agent Research Collective) 发起的AI / 机器学习竞赛（平台：Kaggle）。",
+      "description": [
+        "GARC (Generalist Agent Research Collective) 在 Kaggle 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "GARC (Generalist Agent Research Collective)",
+      "platform": "Kaggle",
+      "platformKey": "kaggle",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://kaggle.com/competitions/generalist-gaming-agent",
+      "tracks": [
+        "agent"
+      ],
+      "tags": [
+        "agents",
+        "measurable",
+        "control"
+      ],
+      "prizeText": "$50,000",
+      "prizeAmount": 50000,
+      "prizeCurrency": "USD",
+      "prizeCny": 360000,
+      "startAt": "2026-11-23T00:00:00.000Z",
+      "signupDeadline": "2027-02-22T23:59:59.000Z",
+      "endAt": "2027-03-01T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-11-23T00:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-02-22T23:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-03-01T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:36e412d4"
+      ],
+      "sources": [
+        {
+          "name": "Kaggle",
+          "url": "https://kaggle.com/competitions/generalist-gaming-agent",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "predict-cancer-risk-from-clinical-c9d037",
+      "title": "Predict Cancer Risk from Clinical and Biomarker Factors",
+      "summary": "Novartis 发起的AI / 机器学习竞赛（平台：Kaggle）。",
+      "description": [
+        "Novartis 在 Kaggle 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "Novartis",
+      "platform": "Kaggle",
+      "platformKey": "kaggle",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://kaggle.com/competitions/novartis-breastcancer",
+      "tracks": [
+        "science",
+        "tabular"
+      ],
+      "tags": [
+        "healthcare",
+        "medicine",
+        "tabular",
+        "measurable"
+      ],
+      "prizeText": "$50,000",
+      "prizeAmount": 50000,
+      "prizeCurrency": "USD",
+      "prizeCny": 360000,
+      "startAt": "2026-12-17T00:00:00.000Z",
+      "signupDeadline": "2027-03-11T23:59:59.000Z",
+      "endAt": "2027-03-18T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-12-17T00:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-03-11T23:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-03-18T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:c9d037d4"
+      ],
+      "sources": [
+        {
+          "name": "Kaggle",
+          "url": "https://kaggle.com/competitions/novartis-breastcancer",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "openlet-56bbdf",
+      "title": "OpenLET 具身智能挑战赛",
+      "summary": "OpenLET 具身智能挑战赛面向高校实验室、企业研发团队与个人开发者，赛事按赛季组织，围绕真实工业任务开放数据、工具与评测支持。参赛队伍可在赛季内持续提交、改进方案，参与月度揭榜与季度评选。首阶段安排冬季仿真赛、春季仿真与真机赛，优秀队伍可争取全球总决赛参赛资格。",
+      "description": [
+        "OpenLET 具身智能挑战赛面向高校实验室、企业研发团队与个人开发者，赛事按赛季组织，围绕真实工业任务开放数据、工具与评测支持。参赛队伍可在赛季内持续提交、改进方案，参与月度揭榜与季度评选。首阶段安排冬季仿真赛、春季仿真与真机赛，优秀队伍可争取全球总决赛参赛资格。"
+      ],
+      "organizer": "阿里云天池",
+      "platform": "天池大赛",
+      "platformKey": "tianchi",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532515",
+      "tracks": [
+        "embodied"
+      ],
+      "tags": [
+        "机器人",
+        "Industrial manufacturing",
+        "Third-party competition"
+      ],
+      "prizeText": "500000",
+      "prizeAmount": 500000,
+      "prizeCurrency": "CNY",
+      "prizeCny": 500000,
+      "teamsCount": 581,
+      "startAt": "2026-09-22T16:00:00.000Z",
+      "signupStartAt": "2026-09-22T16:00:00.000Z",
+      "signupDeadline": "2027-05-31T15:59:59.000Z",
+      "endAt": "2027-05-31T15:59:59.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-09-22T16:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-05-31T15:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2027-05-31T15:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "tianchi:532515"
+      ],
+      "sources": [
+        {
+          "name": "天池大赛",
+          "url": "https://tianchi.aliyun.com/competition/entrance/532515",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "optimal-square-packing-3febcd",
+      "title": "Optimal Square Packing",
+      "summary": "Kaggle 发起的AI / 机器学习竞赛。",
+      "description": [
+        "Kaggle 在 Kaggle 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "Kaggle",
+      "platform": "Kaggle",
+      "platformKey": "kaggle",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://kaggle.com/competitions/squares-in-squares",
+      "tracks": [
+        "general"
+      ],
+      "tags": [
+        "optimisation",
+        "mathematics",
+        "measurable"
+      ],
+      "prizeText": "$50,000",
+      "prizeAmount": 50000,
+      "prizeCurrency": "USD",
+      "prizeCny": 360000,
+      "startAt": "2026-10-21T00:00:00.000Z",
+      "signupDeadline": "2027-07-11T23:59:59.000Z",
+      "endAt": "2027-07-18T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-10-21T00:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-07-11T23:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-07-18T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:3febcd23"
+      ],
+      "sources": [
+        {
+          "name": "Kaggle",
+          "url": "https://kaggle.com/competitions/squares-in-squares",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "myocardia-segment-myocarditis-lesions-in-8d15f9",
+      "title": "MYOCARDIA: Segment Myocarditis Lesions in Cardiac MRI",
+      "summary": "Organised by MIRACL.ai, the cardiovascular imaging research platform of AP-HP (Greater Paris University Hospitals), with the French Health Data Hub. Prize pool of EUR 25,000 (12,000 / 8,000 / 5,000). Teams of 1 to 5.",
+      "description": [
+        "Organised by MIRACL.ai, the cardiovascular imaging research platform of AP-HP (Greater Paris University Hospitals), with the French Health Data Hub. Prize pool of EUR 25,000 (12,000 / 8,000 / 5,000). Teams of 1 to 5."
+      ],
+      "organizer": "MIRACL.ai (AP-HP), Health Data Hub",
+      "platform": "Independent",
+      "platformKey": "independent",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://aphp-data-challenges.org/en/myocardia",
+      "tracks": [
+        "cv",
+        "science"
+      ],
+      "tags": [
+        "medical",
+        "cardiology",
+        "vision",
+        "segmentation",
+        "supervised",
+        "measurable"
+      ],
+      "prizeText": "$27,000",
+      "prizeAmount": 27000,
+      "prizeCurrency": "USD",
+      "prizeCny": 194400,
+      "startAt": "2027-01-11T00:00:00.000Z",
+      "signupDeadline": "2027-03-31T23:59:59.000Z",
+      "endAt": "2027-03-31T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2027-01-11T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-03-31T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:8d15f99b"
+      ],
+      "sources": [
+        {
+          "name": "Independent",
+          "url": "https://aphp-data-challenges.org/en/myocardia",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "ccl25-eval-2-596e8c",
+      "title": "【打榜赛】CCL25-Eval 任务2：第三届汉语框架语义解析评测",
+      "summary": "框架语义解析（Frame Semantic Parsing，FSP）是一项基于框架语义学的细粒度语义分析任务，其目标是从句子中提取框架语义结构，实现对句子中事件或情境的深层理解。框架语义解析对阅读理解、文本摘要、关系抽取等下游任务具有重要意义。",
+      "description": [
+        "框架语义解析（Frame Semantic Parsing，FSP）是一项基于框架语义学的细粒度语义分析任务，其目标是从句子中提取框架语义结构，实现对句子中事件或情境的深层理解。框架语义解析对阅读理解、文本摘要、关系抽取等下游任务具有重要意义。"
+      ],
+      "organizer": "阿里云天池",
+      "platform": "天池大赛",
+      "platformKey": "tianchi",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532338",
+      "tracks": [
+        "nlp"
+      ],
+      "tags": [
+        "NLP"
+      ],
+      "prizeText": "5000",
+      "prizeAmount": 5000,
+      "prizeCurrency": "CNY",
+      "prizeCny": 5000,
+      "teamsCount": 762,
+      "startAt": "2025-06-19T16:00:00.000Z",
+      "signupStartAt": "2025-06-19T16:00:00.000Z",
+      "signupDeadline": "2027-05-24T15:59:59.000Z",
+      "endAt": "2027-05-25T15:59:59.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2025-06-19T16:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-05-24T15:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2027-05-25T15:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "tianchi:532338"
+      ],
+      "sources": [
+        {
+          "name": "天池大赛",
+          "url": "https://tianchi.aliyun.com/competition/entrance/532338",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "tianchi-51bbd7",
+      "title": "面向生物医学全文的特定患者表型概念识别任务-赛后评测",
+      "summary": "第十二届中国健康信息处理大会（CHIP 2026）评测-赛后评测",
+      "description": [
+        "第十二届中国健康信息处理大会（CHIP 2026）评测-赛后评测"
+      ],
+      "organizer": "阿里云天池",
+      "platform": "天池大赛",
+      "platformKey": "tianchi",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532512",
+      "tracks": [
+        "llm",
+        "cv",
+        "science",
+        "nlp"
+      ],
+      "tags": [
+        "Medical Health",
+        "NLP",
+        "‌LLM"
+      ],
+      "teamsCount": 702,
+      "startAt": "2026-10-02T16:00:00.000Z",
+      "signupStartAt": "2026-10-02T16:00:00.000Z",
+      "signupDeadline": "2027-09-30T15:59:59.000Z",
+      "endAt": "2027-09-30T15:59:59.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-10-02T16:00:00.000Z"
+        },
+        {
+          "type": "signup_deadline",
+          "label": "报名截止",
+          "at": "2027-09-30T15:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2027-09-30T15:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "tianchi:532512"
+      ],
+      "sources": [
+        {
+          "name": "天池大赛",
+          "url": "https://tianchi.aliyun.com/competition/entrance/532512",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "registration"
+    },
+    {
+      "slug": "2026ccl-e23b71",
+      "title": "2026CCL系列赛",
+      "summary": "CCL是中国中文信息学会(CIPS)的重要会议，是中国最大的自然语言处理学者和专家的社区。经过三十年的发展，CCL被广泛认为是最权威的，全国最具影响力、规模最大的NLP会议。随着计算机语言处理在中国的发展，CCL已经成为在全国范围内传播计算语言新学术和技术工作的主要论坛。会议网站：http://cips-cl.org/static/CCL2026/index.html本次大会继续组织中文语言处理技术评测CCL26-Eval。经过前期评测",
+      "description": [
+        "CCL是中国中文信息学会(CIPS)的重要会议，是中国最大的自然语言处理学者和专家的社区。经过三十年的发展，CCL被广泛认为是最权威的，全国最具影响力、规模最大的NLP会议。随着计算机语言处理在中国的发展，CCL已经成为在全国范围内传播计算语言新学术和技术工作的主要论坛。会议网站：http://cips-cl.org/static/CCL2026/index.html本次大会继续组织中文语言处理技术评测CCL26-Eval。经过前期评测任务征集，CCL26-Eval组织委员会已确定14个评测任务，涵盖语义分析、篇章、语用分析，跨语言、小语种、低资源自然语言处理，知识图谱，自然语言处理与医疗、教育、人文、司法等领域结合应用，生成式AI与大模型核心能力等研究方向。欢迎广大研究者参与评测竞赛。每个评测任务都会根据比赛结果设立一、二、三等奖若干名，由中国中文信息学会颁发官方荣誉证书。评测的总结论文和优秀技术报告将被CCL Anthology和ACL Anthology收录。"
+      ],
+      "organizer": "阿里云天池",
+      "platform": "天池大赛",
+      "platformKey": "tianchi",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://tianchi.aliyun.com/competition/entrance/36",
+      "tracks": [
+        "nlp"
+      ],
+      "tags": [
+        "Academic Topics Paper Presentation"
+      ],
+      "prizeText": "40000",
+      "prizeAmount": 40000,
+      "prizeCurrency": "CNY",
+      "prizeCny": 40000,
+      "teamsCount": 1938,
+      "startAt": "2026-05-14T16:00:00.000Z",
+      "signupStartAt": "2026-05-14T16:00:00.000Z",
+      "endAt": "2026-12-31T15:59:59.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-05-14T16:00:00.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "CCL2026-Eval 任务：跨主流语言与低资源语言对齐的…结束",
+          "at": "2026-06-30T15:59:59.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "CCL2026-Eval 任务：非字面翻译和理解评测结束",
+          "at": "2026-06-30T15:59:59.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "CCL2026-Eval 任务：中文电子病历疾病与手术ICD…结束",
+          "at": "2026-06-30T15:59:59.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "CCL2026-Eval 任务：第二届古诗词赏析结束",
+          "at": "2026-09-30T15:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2026-12-31T15:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "tianchi:36"
+      ],
+      "sources": [
+        {
+          "name": "天池大赛",
+          "url": "https://tianchi.aliyun.com/competition/entrance/36",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "2026ccks-e53b76",
+      "title": "2026CCKS系列赛",
+      "summary": "CCSK2026系列赛由中国中文信息学会语言与知识计算专业委员会主办，聚焦知识与大模型在复杂应用场景下的正确性、可靠性与可解释性，围绕当前知识与大模型落地的关键难题，设置大模型知识编辑评测、复杂约束下的文本属性抽取、生成文本检测与溯源等八大赛道。",
+      "description": [
+        "CCSK2026系列赛由中国中文信息学会语言与知识计算专业委员会主办，聚焦知识与大模型在复杂应用场景下的正确性、可靠性与可解释性，围绕当前知识与大模型落地的关键难题，设置大模型知识编辑评测、复杂约束下的文本属性抽取、生成文本检测与溯源等八大赛道。"
+      ],
+      "organizer": "阿里云天池",
+      "platform": "天池大赛",
+      "platformKey": "tianchi",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://tianchi.aliyun.com/competition/entrance/35",
+      "tracks": [
+        "llm",
+        "cv",
+        "nlp"
+      ],
+      "tags": [
+        "NLP",
+        "‌LLM",
+        "Academic Topics Paper Presentation"
+      ],
+      "teamsCount": 1445,
+      "startAt": "2026-04-30T16:00:00.000Z",
+      "signupStartAt": "2026-04-30T16:00:00.000Z",
+      "endAt": "2026-12-31T15:59:59.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-04-30T16:00:00.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "CCKS2026-任务六：大模型生成文本检测及溯源结束",
+          "at": "2026-07-10T15:59:59.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "CCKS2026-任务五：复杂约束条件下的文本属性抽取结束",
+          "at": "2026-07-16T15:59:59.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "CCKS2026-任务八：法律知识图谱增强的声明判定与可解释…结束",
+          "at": "2026-07-19T15:59:59.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "CCKS2026-任务三：大模型知识编辑评测结束",
+          "at": "2026-08-02T04:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2026-12-31T15:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "tianchi:35"
+      ],
+      "sources": [
+        {
+          "name": "天池大赛",
+          "url": "https://tianchi.aliyun.com/competition/entrance/35",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "build-autonomous-agent-harnesses-for-232ce2",
+      "title": "Build Autonomous Agent Harnesses for Physical Engineering",
+      "summary": "Google 发起的AI / 机器学习竞赛（平台：Kaggle）。",
+      "description": [
+        "Google 在 Kaggle 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "Google",
+      "platform": "Kaggle",
+      "platformKey": "kaggle",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://kaggle.com/competitions/physical-engineerings-last-exam",
+      "tracks": [
+        "agent",
+        "llm",
+        "embodied",
+        "nlp"
+      ],
+      "tags": [
+        "engineering",
+        "nlp",
+        "llm",
+        "agents",
+        "subjective",
+        "measurable",
+        "writing"
+      ],
+      "prizeText": "$400,000",
+      "prizeAmount": 400000,
+      "prizeCurrency": "USD",
+      "prizeCny": 2880000,
+      "startAt": "2026-11-09T00:00:00.000Z",
+      "endAt": "2027-01-05T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-11-09T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-01-05T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:232ce243"
+      ],
+      "sources": [
+        {
+          "name": "Kaggle",
+          "url": "https://kaggle.com/competitions/physical-engineerings-last-exam",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "where-the-wild-features-are-aee961",
+      "title": "Where the Wild Features Are",
+      "summary": "the Wild Features Are Predict kindergarteners' end-of-year reading scores from literacy screening audio on the K-12 AI Infrastructure Platform, and discover which speech features carry signal beyond c",
+      "description": [
+        "the Wild Features Are Predict kindergarteners' end-of-year reading scores from literacy screening audio on the K-12 AI Infrastructure Platform, and discover which speech features carry signal beyond correctness scores.",
+        "DrivenData 平台发布的 MIT Gabrieli Lab 主题数据科学竞赛，旨在用机器学习解决真实社会问题。"
+      ],
+      "organizer": "MIT Gabrieli Lab",
+      "platform": "DrivenData 合作赛",
+      "platformKey": "drivendata",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://platform.k12-ai-infrastructure.org/competitions/4/literacy-speech-modeling",
+      "tracks": [
+        "speech"
+      ],
+      "tags": [],
+      "prizeText": "$50,000",
+      "prizeAmount": 50000,
+      "prizeCurrency": "USD",
+      "prizeCny": 360000,
+      "startAt": "2026-11-19T00:00:00.000Z",
+      "endAt": "2027-01-19T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "UTC / 美东时间（以官网为准）",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-11-19T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-01-19T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "drivendata:aee9610b"
+      ],
+      "sources": [
+        {
+          "name": "DrivenData 合作赛",
+          "url": "https://platform.k12-ai-infrastructure.org/competitions/4/literacy-speech-modeling",
+          "confidence": "official_html"
+        }
+      ],
+      "confidence": "official_html",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "speaking-fast-and-slow-134560",
+      "title": "Speaking Fast and Slow",
+      "summary": "Fast and Slow This competition evaluates speech rate conversion systems that slow English speech while preserving speaker identity and natural prosody.",
+      "description": [
+        "Fast and Slow This competition evaluates speech rate conversion systems that slow English speech while preserving speaker identity and natural prosody.",
+        "DrivenData 平台发布的 Mozilla Data Collective 主题数据科学竞赛，旨在用机器学习解决真实社会问题。"
+      ],
+      "organizer": "Mozilla Data Collective",
+      "platform": "DrivenData 合作赛",
+      "platformKey": "drivendata",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://competitions.mozilladatacollective.com/competitions/6/speaking-fast-and-slow/page/17",
+      "tracks": [
+        "speech"
+      ],
+      "tags": [],
+      "prizeText": "$10,000",
+      "prizeAmount": 10000,
+      "prizeCurrency": "USD",
+      "prizeCny": 72000,
+      "startAt": "2026-12-08T00:00:00.000Z",
+      "endAt": "2027-01-19T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "UTC / 美东时间（以官网为准）",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-12-08T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-01-19T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "drivendata:13456026"
+      ],
+      "sources": [
+        {
+          "name": "DrivenData 合作赛",
+          "url": "https://competitions.mozilladatacollective.com/competitions/6/speaking-fast-and-slow/page/17",
+          "confidence": "official_html"
+        }
+      ],
+      "confidence": "official_html",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "2026-4556ad",
+      "title": "2026全国大数据与计算智能挑战赛",
+      "summary": "算法竞赛，由和鲸社区承办。",
+      "description": [
+        "算法竞赛，由和鲸社区承办。"
+      ],
+      "organizer": "和鲸社区",
+      "platform": "和鲸 Heywhale",
+      "platformKey": "heywhale",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://heywhale.com/home/competition/6abcb6076e5beff2fc8c0ca6",
+      "tracks": [
+        "general"
+      ],
+      "tags": [],
+      "startAt": "2025-12-31T16:00:00.000Z",
+      "signupStartAt": "2025-12-31T16:00:00.000Z",
+      "endAt": "2027-01-30T16:00:00.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "比赛开始",
+          "at": "2025-12-31T16:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2027-01-30T16:00:00.000Z"
+        }
+      ],
+      "sourceIds": [
+        "heywhale:6abcb6076e5beff2fc8c0ca6"
+      ],
+      "sources": [
+        {
+          "name": "和鲸 Heywhale",
+          "url": "https://heywhale.com/home/competition/6abcb6076e5beff2fc8c0ca6",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "snomed-ct-entity-linking-benchmark-af780d",
+      "title": "SNOMED CT Entity Linking Benchmark",
+      "summary": "DrivenData 平台发布的 SNOMED International 主题数据科学竞赛，旨在用机器学习解决真实社会问题。",
+      "description": [
+        "DrivenData 平台发布的 SNOMED International 主题数据科学竞赛，旨在用机器学习解决真实社会问题。"
+      ],
+      "organizer": "SNOMED International",
+      "platform": "DrivenData",
+      "platformKey": "drivendata",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://drivendata.org/benchmarks/310/benchmark-snomed-ct",
+      "tracks": [
+        "science"
+      ],
+      "tags": [],
+      "participants": 198,
+      "startAt": "2026-02-18T00:00:00.000Z",
+      "endAt": "2027-02-01T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "UTC / 美东时间（以官网为准）",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-02-18T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-02-01T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "drivendata:af780d63"
+      ],
+      "sources": [
+        {
+          "name": "DrivenData",
+          "url": "https://drivendata.org/benchmarks/310/benchmark-snomed-ct",
+          "confidence": "official_html"
+        }
+      ],
+      "confidence": "official_html",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "predict-cognitive-outcomes-from-digital-7f9a19",
+      "title": "Predict Cognitive Outcomes from Digital Clock Drawings",
+      "summary": "Sage Bionetworks 发起的AI / 机器学习竞赛（平台：Synapse）。",
+      "description": [
+        "Sage Bionetworks 在 Synapse 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "Sage Bionetworks",
+      "platform": "Synapse",
+      "platformKey": "synapse",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://synapse.org/Synapse:syn68634259/wiki/633407",
+      "tracks": [
+        "science"
+      ],
+      "tags": [
+        "medical",
+        "science",
+        "timeseries",
+        "supervised",
+        "measurable"
+      ],
+      "startAt": "2026-11-06T00:00:00.000Z",
+      "endAt": "2027-02-17T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-11-06T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-02-17T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:7f9a1903"
+      ],
+      "sources": [
+        {
+          "name": "Synapse",
+          "url": "https://synapse.org/Synapse:syn68634259/wiki/633407",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "data-to-discovery-advancing-space-2df97e",
+      "title": "Data to Discovery: Advancing Space Crops & Astronaut Health",
+      "summary": "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space cr",
+      "description": [
+        "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space crop viability. 321 joined",
+        "DrivenData 平台发布的 NASA Tournament Lab 主题数据科学竞赛，旨在用机器学习解决真实社会问题。"
+      ],
+      "organizer": "NASA Tournament Lab",
+      "platform": "DrivenData",
+      "platformKey": "drivendata",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://drivendata.org/competitions/314/data-to-discovery-propose",
+      "tracks": [
+        "science"
+      ],
+      "tags": [],
+      "prizeText": "$380,000",
+      "prizeAmount": 380000,
+      "prizeCurrency": "USD",
+      "prizeCny": 2736000,
+      "participants": 322,
+      "startAt": "2026-12-10T00:00:00.000Z",
+      "endAt": "2027-02-23T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "UTC / 美东时间（以官网为准）",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-12-10T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-02-23T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "drivendata:2df97e17"
+      ],
+      "sources": [
+        {
+          "name": "DrivenData",
+          "url": "https://drivendata.org/competitions/314/data-to-discovery-propose",
+          "confidence": "official_html"
+        }
+      ],
+      "confidence": "official_html",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "build-a-fundraising-system-for-1eda1b",
+      "title": "Build a Fundraising System for Pet Shelters",
+      "summary": "PetFinder.my 发起的黑客松（平台：Kaggle）。",
+      "description": [
+        "PetFinder.my 在 Kaggle 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "PetFinder.my",
+      "platform": "Kaggle",
+      "platformKey": "kaggle",
+      "region": "global",
+      "kind": "hackathon",
+      "url": "https://kaggle.com/competitions/petfinder-ai-fur-good",
+      "tracks": [
+        "general"
+      ],
+      "tags": [
+        "hackathon",
+        "subjective"
+      ],
+      "prizeText": "$50,000",
+      "prizeAmount": 50000,
+      "prizeCurrency": "USD",
+      "prizeCny": 360000,
+      "startAt": "2026-12-15T00:00:00.000Z",
+      "endAt": "2027-02-28T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-12-15T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-02-28T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:1eda1bda"
+      ],
+      "sources": [
+        {
+          "name": "Kaggle",
+          "url": "https://kaggle.com/competitions/petfinder-ai-fur-good",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "ccl25-eval-e536f9",
+      "title": "CCL25-Eval 打榜赛系列赛",
+      "summary": "天池打榜赛，欢迎打榜",
+      "description": [
+        "天池打榜赛，欢迎打榜"
+      ],
+      "organizer": "阿里云天池",
+      "platform": "天池大赛",
+      "platformKey": "tianchi",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://tianchi.aliyun.com/competition/entrance/19",
+      "tracks": [
+        "general"
+      ],
+      "tags": [],
+      "prizeText": "11000",
+      "prizeAmount": 11000,
+      "prizeCurrency": "CNY",
+      "prizeCny": 11000,
+      "teamsCount": 3156,
+      "startAt": "2025-06-19T16:00:00.000Z",
+      "signupStartAt": "2025-06-19T16:00:00.000Z",
+      "endAt": "2027-05-25T15:59:59.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2025-06-19T16:00:00.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "【打榜赛】CCL25-Eval 任务10：细粒度中文仇恨识别…结束",
+          "at": "2026-07-01T15:59:59.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "【打榜赛】CCL25-Eval 任务5：第一届中文古诗词赏析…结束",
+          "at": "2026-08-24T15:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2027-05-25T15:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "tianchi:19"
+      ],
+      "sources": [
+        {
+          "name": "天池大赛",
+          "url": "https://tianchi.aliyun.com/competition/entrance/19",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    },
+    {
+      "slug": "q-f13b89",
+      "title": "Q力星期四",
+      "summary": "Q力星期四系列赛",
+      "description": [
+        "Q力星期四系列赛"
+      ],
+      "organizer": "阿里云天池",
+      "platform": "天池大赛",
+      "platformKey": "tianchi",
+      "region": "cn",
+      "kind": "competition",
+      "url": "https://tianchi.aliyun.com/competition/entrance/39",
+      "tracks": [
+        "general"
+      ],
+      "tags": [],
+      "teamsCount": 471,
+      "startAt": "2026-07-15T16:00:00.000Z",
+      "signupStartAt": "2026-07-15T16:00:00.000Z",
+      "endAt": "2027-07-31T15:59:59.000Z",
+      "dateOnly": false,
+      "timezoneLabel": "北京时间",
+      "milestones": [
+        {
+          "type": "phase",
+          "label": "Q力星期四 ·海信AI智能体大赛结束",
+          "at": "2026-06-26T15:59:59.000Z"
+        },
+        {
+          "type": "start",
+          "label": "报名/开赛",
+          "at": "2026-07-15T16:00:00.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "Q力星期四·世界杯冠军预测Agent开发挑战赛结束",
+          "at": "2026-07-16T15:59:59.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "Q力星期四 · 阿里云OPC先锋创新挑战赛-垂直行业 Age…结束",
+          "at": "2026-08-10T15:59:59.000Z"
+        },
+        {
+          "type": "phase",
+          "label": "Q力星期四·小鹏 AI 出行服务编排 Agent挑战赛结束",
+          "at": "2026-08-20T15:59:59.000Z"
+        },
+        {
+          "type": "end",
+          "label": "比赛结束",
+          "at": "2027-07-31T15:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "tianchi:39"
+      ],
+      "sources": [
+        {
+          "name": "天池大赛",
+          "url": "https://tianchi.aliyun.com/competition/entrance/39",
+          "confidence": "official_api"
+        }
+      ],
+      "confidence": "official_api",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:30:24.452Z",
+      "lastSeenAt": "2026-12-22T14:37:11.977Z",
+      "status": "ongoing"
+    }
+  ]
+}

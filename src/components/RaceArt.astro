@@ -1,0 +1,18 @@
+---
+import { renderRaceArt, type RaceMotif } from '../lib/race-art'
+
+interface Props {
+  seed: string
+  tracks?: string[]
+  motif?: RaceMotif
+  label?: string
+}
+
+const { seed, tracks = [], motif, label } = Astro.props
+const svg = renderRaceArt(seed, tracks, motif)
+---
+
+<div class="race-art">
+  <Fragment set:html={svg} />
+  {label && <span class="race-art__plate mono">{label}</span>}
+</div>

@@ -9,6 +9,20 @@ import Seal from '../components/Seal.astro'
 import { products, labProjects } from '../data/projects'
 import { site, principles } from '../data/site'
 import { sortByDateDesc } from '../lib/utils'
+import { computeStatus, formatBjShort, nextDeadlineInfo, sortByUrgency } from '../lib/competitions'
+import compData from '../data/competitions.json'
+import type { CompetitionItem } from '../types/competition'
+
+const compNow = Date.now()
+const compActive = sortByUrgency(
+  (compData.items as CompetitionItem[]).filter((i) => computeStatus(i, compNow) !== 'ended'),
+  compNow
+)
+const compNext = compActive
+  .map((item) => ({ item, next: nextDeadlineInfo(item, compNow) }))
+  .filter((x): x is { item: CompetitionItem; next: NonNullable<ReturnType<typeof nextDeadlineInfo>> } => Boolean(x.next))
+  .sort((a, b) => a.next.ts - b.next.ts)
+const compUrgentCount = compNext.filter((x) => x.next.ts - compNow <= 7 * 86400000).length
 import qiyeReader from '../assets/projects/qiye-reader.webp'
 import gatherEditor from '../assets/projects/gather-editor.webp'
 import pixelsoundStudio from '../assets/projects/pixelsound-studio.webp'
@@ -219,6 +233,36 @@ const jsonLd = {
             下载中心
             <Icon name="download" size={14} />
           </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="radar-band" aria-label="AI 赛事雷达">
+      <div class="shell radar-band__grid reveal">
+        <div>
+          <div class="radar-band__eyebrow"><i></i>LIVE RADAR / AI 赛事雷达</div>
+          <h2>在赛情报板</h2>
+          <p class="radar-band__stats">
+            正在追踪 <strong>{compActive.length}</strong> 场赛事与黑客松 · 7 天内 <strong>{compUrgentCount}</strong> 个节点截止
+          </p>
+        </div>
+        <ul class="radar-band__upcoming">
+          {compNext.slice(0, 3).map(({ item, next }) => (
+            <li>
+              <a href={`/competitions/${item.slug}/`}>
+                <span class="radar-band__date">{formatBjShort(next.at, true)}</span>
+                <span class="radar-band__title">{item.title}</span>
+                <span class="radar-band__plat">{next.label} · {item.platform}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="radar-band__cta">
+          <a class="btn btn--red btn--small" href="/competitions/">
+            进入赛事看板
+            <Icon name="arrow-right" size={14} />
+          </a>
+          <small>ICS 日历订阅 · 12H 自动同步</small>
         </div>
       </div>
     </section>

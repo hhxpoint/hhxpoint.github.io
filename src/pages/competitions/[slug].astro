@@ -1,0 +1,439 @@
+---
+import fs from 'node:fs'
+import path from 'node:path'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Icon from '../../components/Icon.astro'
+import CompetitionCard from '../../components/CompetitionCard.astro'
+import CompetitionSeal from '../../components/CompetitionSeal.astro'
+import {
+  STATUS_META,
+  computeStatus,
+  formatBjDateTime,
+  formatBjShort,
+  formatBjTime,
+  formatBjWeekday,
+  formatPrize,
+  nextDeadlineInfo,
+  relatedCompetitions,
+  trackLabel
+} from '../../lib/competitions'
+import { googleCalendarUrl } from '../../lib/ics'
+import dataJson from '../../data/competitions.json'
+import type { CompetitionItem, CompetitionsData } from '../../types/competition'
+import '../../styles/competitions.css'
+
+export function getStaticPaths() {
+  const data = dataJson as unknown as CompetitionsData
+  return data.items.map((item) => ({
+    params: { slug: item.slug },
+    props: { item: item as CompetitionItem }
+  }))
+}
+
+interface Props {
+  item: CompetitionItem
+}
+
+const { item: rawItem } = Astro.props
+const allItems = (dataJson as unknown as CompetitionsData).items as CompetitionItem[]
+const now = Date.now()
+const item: CompetitionItem = { ...rawItem, status: computeStatus(rawItem, now) }
+const meta = STATUS_META[item.status]
+const next = nextDeadlineInfo(item, now)
+const related = relatedCompetitions(item, allItems, 3)
+
+const confLabels: Record<string, string> = {
+  official_api: '官方接口直采',
+  official_html: '官方页面解析',
+  aggregator: '聚合索引交叉核对',
+  curated: '人工核对校准'
+}
+
+const issueUrl = `https://github.com/hhxpoint/hhxpoint.github.io/issues/new?title=${encodeURIComponent(`[赛事纠错] ${item.title}`)}&body=${encodeURIComponent(`赛事 slug：${item.slug}\n详情页：https://hhxpoint.github.io/competitions/${item.slug}/\n\n需要修正的字段（截止时间 / 奖金 / 日期 / 简介 / 其他）：\n\n正确信息来源（官网链接或截图说明）：\n`)}`
+
+const ogLocal = path.join(process.cwd(), 'public', 'og', 'competitions', `${item.slug}.png`)
+const ogImage = fs.existsSync(ogLocal) ? `/og/competitions/${item.slug}.png` : '/og/competitions.png'
+
+const gcalUrl = googleCalendarUrl(item)
+
+// Build clean milestone sequence
+interface NodePoint {
+  label: string
+  at: string
+  kind: 'reg' | 'start' | 'end' | 'phase'
+}
+
+const rawPoints: NodePoint[] = []
+if (item.signupStartAt) rawPoints.push({ label: '报名开始', at: item.signupStartAt, kind: 'reg' })
+if (item.startAt && item.startAt !== item.signupStartAt) rawPoints.push({ label: '比赛开始', at: item.startAt, kind: 'start' })
+if (item.signupDeadline) rawPoints.push({ label: '报名截止', at: item.signupDeadline, kind: 'reg' })
+for (const m of item.milestones || []) {
+  if (m.type === 'phase') rawPoints.push({ label: m.label, at: m.at, kind: 'phase' })
+}
+if (item.endAt) rawPoints.push({ label: '比赛结束', at: item.endAt, kind: 'end' })
+
+rawPoints.sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+const deduped: NodePoint[] = []
+for (const p of rawPoints) {
+  const prev = deduped[deduped.length - 1]
+  if (prev && Math.abs(Date.parse(prev.at) - Date.parse(p.at)) < 60000) {
+    if (!prev.label.includes(p.label) && !p.label.includes(prev.label)) {
+      prev.label = `${prev.label} / ${p.label}`
+    }
+    if (p.kind === 'end') prev.kind = 'end'
+    continue
+  }
+  deduped.push({ ...p })
+}
+const nodes = deduped.slice(0, 8)
+const nodeCount = Math.max(1, nodes.length)
+
+let todayPosPct = 0
+let nextIdx = -1
+nodes.forEach((n, i) => {
+  if (nextIdx === -1 && Date.parse(n.at) > now) nextIdx = i
+})
+if (nodes.length) {
+  const times = nodes.map((n) => Date.parse(n.at))
+  if (now <= times[0]) todayPosPct = 0
+  else if (now >= times[times.length - 1]) todayPosPct = ((nodeCount - 1) / nodeCount) * 100
+  else {
+    for (let i = 0; i < times.length - 1; i++) {
+      if (now >= times[i] && now <= times[i + 1]) {
+        const ratio = (now - times[i]) / Math.max(1, times[i + 1] - times[i])
+        todayPosPct = ((i + ratio) / nodeCount) * 100
+        break
+      }
+    }
+  }
+}
+if (nodes.length === 1) todayPosPct = Date.parse(nodes[0].at) < now ? 100 : 0
+
+const clockInit = (() => {
+  if (!next) return null
+  const totalSec = Math.max(0, Math.floor((next.ts - now) / 1000))
+  return {
+    d: String(Math.floor(totalSec / 86400)).padStart(2, '0'),
+    h: String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0'),
+    m: String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0'),
+    s: String(totalSec % 60).padStart(2, '0')
+  }
+})()
+
+const uniqueParas = [...new Set([item.summary, ...item.description])].filter(Boolean)
+const siteOrigin = Astro.site?.origin || 'https://hhxpoint.github.io'
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: item.title,
+  description: item.summary,
+  url: item.url,
+  image: `${siteOrigin}${ogImage}`,
+  startDate: item.startAt || item.signupStartAt || item.signupDeadline || item.endAt,
+  endDate: item.endAt || item.signupDeadline,
+  eventStatus: item.status === 'ended' ? 'https://schema.org/EventCompleted' : 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+  location: { '@type': 'VirtualLocation', url: item.url },
+  organizer: { '@type': 'Organization', name: item.organizer || item.platform, url: item.url }
+}
+---
+
+<BaseLayout
+  title={`${item.title} — 赛程、奖金与报名截止 | AI 赛事雷达`}
+  description={`${item.title}（${item.organizer || item.platform}）：${item.summary.slice(0, 110)}`}
+  image={ogImage}
+  type="article"
+  jsonLd={jsonLd}
+  bodyClass="comp-page comp-detail-page"
+>
+  <div class="comp-root detail-root" data-detail-root>
+    <script type="application/json" id="comp-detail-data" set:html={JSON.stringify(item).replace(/</g, '\\u003c')} />
+
+    <header class="detail-hero">
+      <div class="shell">
+        <nav class="detail-breadcrumb mono" aria-label="面包屑">
+          <a href="/">首页</a><span>/</span>
+          <a href="/competitions/">AI 赛事雷达</a><span>/</span>
+          <span class="detail-crumb-here">{item.platform}</span>
+        </nav>
+
+        <div class="detail-hero__grid">
+          <div class="detail-hero__main">
+            <div class="detail-hero__badges">
+              <span class="detail-kind-pill">{item.kind === 'hackathon' ? '黑客松 · Hackathon' : '正式竞赛 · Competition'}</span>
+              <span class="mono detail-plat-pill">{item.platform} · {item.region === 'cn' ? '国内' : '海外'}</span>
+              <span class="mono detail-conf-pill">{confLabels[item.confidence] || '公开信息聚合'}</span>
+            </div>
+
+            <h1 class="detail-title">{item.title}</h1>
+            <p class="detail-lede">{item.summary}</p>
+
+            <div class="detail-actions">
+              <a class="btn btn--red" href={item.url} target="_blank" rel="noopener noreferrer">
+                前往赛事官网 <Icon name="arrow-up-right" size={15} />
+              </a>
+              {item.signupUrl && item.signupUrl !== item.url && (
+                <a class="btn btn--quiet" href={item.signupUrl} target="_blank" rel="noopener noreferrer">直接报名 ↗</a>
+              )}
+              <a class="btn btn--quiet" href={`/competitions/${item.slug}.ics`} download>
+                日历提醒 .ics <Icon name="download" size={14} />
+              </a>
+              <button type="button" class="btn btn--quiet fav-btn--detail" data-fav-btn={item.slug} aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m12 3.4 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.5l5.8-.8Z" fill="currentColor" /></svg>
+                <span data-fav-text>收藏这场赛事</span>
+              </button>
+            </div>
+
+            <div class="detail-tracks-row">
+              <span class="mono">赛道方向</span>
+              {item.tracks.map((t) => (
+                <a class="detail-track-link" href={`/competitions/?track=${t}`}>{trackLabel(t)}</a>
+              ))}
+            </div>
+          </div>
+
+          <aside class="detail-clock-card" aria-label="赛事状态与倒计时">
+            <div class="detail-clock-card__top">
+              <CompetitionSeal status={item.status} live />
+              <div>
+                <div class="mono clock-card-code">{meta.en.toUpperCase()}</div>
+                <div class="clock-card-state" data-status-label>{meta.short}</div>
+              </div>
+            </div>
+            <div class="detail-clock-card__body">
+              <div class="detail-next-label mono" data-detail-next-label>{next ? `距${next.label}` : item.status === 'ended' ? '赛程已落幕' : '以官网通知为准'}</div>
+              {clockInit && next ? (
+                <div class="detail-clock" data-detail-clock>
+                  <span class="cd-num">{clockInit.d}</span><small>天</small>
+                  <span class="cd-num">{clockInit.h}</span><small>时</small>
+                  <span class="cd-num">{clockInit.m}</span><small>分</small>
+                  <span class="cd-num cd-num--sec">{clockInit.s}</span><small>秒</small>
+                </div>
+              ) : (
+                <div class="detail-clock" data-detail-clock><span class="cd-ended mono">{item.status === 'ended' ? 'ENDED' : 'TBA'}</span></div>
+              )}
+              <div class="detail-next-date mono" data-detail-next-date>{next && item.dateOnly && next.kind === 'end' ? `${next.at.slice(0, 10).replace(/-/g, '.')}（日期精度）` : ''}</div>
+              <div class="detail-clock-card__time mono">
+                {next ? `${formatBjDateTime(next.at, item.dateOnly)} · ${formatBjWeekday(next.at)}` : item.endAt ? `结束于 ${formatBjDateTime(item.endAt)}` : '关注官网公告'}
+              </div>
+            </div>
+            <dl class="detail-clock-facts">
+              <div><dt>奖金 / 奖励</dt><dd>{formatPrize(item)}</dd></div>
+              <div><dt>队伍规模</dt><dd>{item.teamSize || '官网为准'}</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </header>
+
+    <!-- TIMELINE -->
+    {nodes.length > 0 && (
+      <section class="detail-timeline-sec">
+        <div class="shell">
+          <div class="timeline-card">
+            <div class="timeline-card__head">
+              <div>
+                <div class="eyebrow">Schedule · 赛程手绘时间轴</div>
+                <h2 class="display">一眼看清节点先后</h2>
+              </div>
+              <div class="timeline-legend mono">
+                <span><i class="tl-dot tl-dot--past"></i>已发生</span>
+                <span><i class="tl-dot tl-dot--next"></i>下一节点</span>
+                <span class="tl-today-key"><i></i>今天</span>
+              </div>
+            </div>
+
+            <div class="timeline-scroll">
+              <div class="timeline" style={`--node-count:${nodeCount}`}>
+                <div class="timeline-rail" aria-hidden="true">
+                  <svg viewBox="0 0 1200 14" preserveAspectRatio="none"><path d="M3 7 C 140 4.2, 260 8.8, 400 6.6 S 680 5.4, 820 7.4 S 1060 8.2, 1197 6.5" fill="none" stroke="#3f3123" stroke-width="2" stroke-opacity="0.5" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg>
+                </div>
+
+                <div class="timeline-today-flag" style={`left:calc(18px + (100% - 36px) * ${Math.min(0.88, todayPosPct / 100).toFixed(4)})`} title="今天所在位置">
+                  <span class="today-flag-tag mono">今天 {formatBjShort(new Date(now).toISOString())}</span>
+                </div>
+
+                <ol class="timeline-nodes">
+                  {nodes.map((n, i) => {
+                    const t = Date.parse(n.at)
+                    const isPast = t < now
+                    const isNext = i === nextIdx
+                    const diff = t - now
+                    return (
+                      <li class:list={['tl-node', { 'is-past': isPast, 'is-next': isNext, 'is-future': !isPast && !isNext }]}>
+                        <div class="tl-dot-wrap">
+                          <span class="tl-marker" aria-hidden="true"></span>
+                          {isNext && <span class="tl-next-flag">下一站</span>}
+                        </div>
+                        <div class="tl-content">
+                          <span class="tl-date mono">{formatBjDateTime(n.at, item.dateOnly).slice(0, 10)}</span>
+                          <span class="tl-time mono">{item.dateOnly ? '全天' : formatBjTime(n.at)}</span>
+                          <strong class="tl-label">{n.label}</strong>
+                          <span class="tl-rel mono">{isPast ? `${Math.max(0, Math.round(-diff / 86400000))} 天前` : isNext ? `还有 ${Math.floor(diff / 86400000)} 天` : `${Math.round(diff / 86400000)} 天后`}</span>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- BODY 7:3 -->
+    <div class="shell detail-body-grid">
+      <article class="detail-prose">
+        <section class="detail-sec">
+          <div class="detail-sec__head">
+            <span class="mono">01</span>
+            <h2>赛事情报与背景</h2>
+          </div>
+          <div class="prose-paper">
+            {uniqueParas.map((p) => <p>{p}</p>)}
+            {uniqueParas.length <= 1 && (
+              <p class="prose-note">该赛事的公开摘要较短，完整赛题背景、数据集说明与评审规则请查看赛事官网页面。</p>
+            )}
+          </div>
+        </section>
+
+        <section class="detail-sec">
+          <div class="detail-sec__head">
+            <span class="mono">02</span>
+            <h2>奖励、规则与方向</h2>
+          </div>
+          <div class="prize-ledger">
+            <div class="prize-ledger__main">
+              <span class="mono">PRIZE / 奖励</span>
+              <strong>{item.prizeText || formatPrize(item)}</strong>
+              {item.prizeCny && item.prizeCny >= 10000 && <small class="mono">折合约 ¥{(item.prizeCny / 10000).toFixed(1)} 万（汇率估算仅供参考）</small>}
+            </div>
+            {item.prizeDetail && <p class="prize-ledger__detail">{item.prizeDetail}</p>}
+            <div class="spec-grid">
+              <div><span>队伍人数</span><strong>{item.teamSize || '未注明 / 见官网'}</strong></div>
+              <div><span>评审指标</span><strong>{item.metrics || '见官网评审细则'}</strong></div>
+              <div><span>参赛资格</span><strong>{item.eligibility || '公开报名（以官网为准）'}</strong></div>
+              <div><span>赛道方向</span><strong>{item.tracks.map(trackLabel).join(' / ')}</strong></div>
+            </div>
+            {item.tags.length > 0 && (
+              <div class="detail-tag-row">
+                {item.tags.map((t) => <span class="mini-tag">{t}</span>)}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section class="detail-sec">
+          <div class="detail-sec__head">
+            <span class="mono">03</span>
+            <h2>关键时间核对表</h2>
+          </div>
+          <div class="time-table-wrap">
+            <table class="time-table">
+              <thead><tr><th>节点</th><th>北京时间 (UTC+8)</th><th>星期</th><th>UTC 原始时间</th></tr></thead>
+              <tbody>
+                {[
+                  ['报名开始', item.signupStartAt],
+                  ['报名截止', item.signupDeadline],
+                  ['比赛开始', item.startAt],
+                  ['比赛/提交结束', item.endAt]
+                ].map(([label, iso]) => iso ? (
+                  <tr class:list={{ 'is-highlight': (label === '报名截止' && item.status === 'registration') || (label === '比赛/提交结束' && item.status === 'ongoing') }}>
+                    <td><strong>{label}</strong></td>
+                    <td class="mono">{formatBjDateTime(iso, item.dateOnly)}</td>
+                    <td>{formatBjWeekday(iso)}</td>
+                    <td class="mono utc-col">{new Date(iso).toISOString().replace('T', ' ').slice(0, 16)} UTC</td>
+                  </tr>
+                ) : null)}
+              </tbody>
+            </table>
+          </div>
+          {item.dateOnly && <p class="table-note mono">* 来源仅提供日期未提供具体时刻（dateOnly），当天按全天事件理解，具体截止时刻请以官网倒计时为准。</p>}
+        </section>
+
+        <section class="detail-sec">
+          <div class="detail-sec__head">
+            <span class="mono">04</span>
+            <h2>来源与核验记录</h2>
+          </div>
+          <div class="source-verify-list">
+            {item.sources.map((s) => (
+              <a class="source-verify-card" href={s.url} target="_blank" rel="noopener noreferrer">
+                <div>
+                  <strong>{s.name}</strong>
+                  <span class="mono">{s.url.replace(/^https?:\/\//, '').split('/')[0]}</span>
+                </div>
+                <span class="mono source-conf">{confLabels[s.confidence] || s.confidence} ↗</span>
+              </a>
+            ))}
+            <div class="verify-meta mono">
+              <span>首次收录：{formatBjDateTime(item.firstSeenAt)}</span>
+              <span>最近核验：{formatBjDateTime(item.lastSeenAt)}</span>
+            </div>
+            <p class="table-note">赛事信息由脚本每 12 小时自动抓取公开接口与页面。临场改期、名额调整或临时赛规变更，请以赛事官网公告为最终依据。</p>
+          </div>
+        </section>
+      </article>
+
+      <aside class="detail-aside">
+        <div class="memo-card memo-card--calendar">
+          <div class="memo-card__tape" aria-hidden="true"></div>
+          <div class="eyebrow">Calendar · 提醒设置</div>
+          <h3 class="display">把截止日写进日历</h3>
+          <p>支持系统日历订阅或下载单场提醒。订阅文件自带提前 24 小时与提前 1 小时双闹钟。</p>
+          <div class="memo-actions">
+            <a class="btn btn--red btn--small btn--block" href={`/competitions/${item.slug}.ics`} download>下载本场 .ics <Icon name="download" size={13} /></a>
+            {gcalUrl && <a class="btn btn--quiet btn--small btn--block" href={gcalUrl} target="_blank" rel="noopener noreferrer">加入 Google 日历 ↗</a>}
+            <a class="btn btn--quiet btn--small btn--block" href="/competitions/calendar.ics">订阅全量赛事日历</a>
+          </div>
+          <div class="memo-share-row">
+            <button type="button" class="memo-text-btn mono" data-copy-link><span data-copy-text>复制分享链接</span></button>
+            <button type="button" class="memo-text-btn mono" data-print-page>打印这张情报单</button>
+          </div>
+        </div>
+
+        <div class="memo-card">
+          <div class="eyebrow">Profile · 速览</div>
+          <dl class="memo-dl">
+            <div><dt>主办方</dt><dd>{item.organizer || item.platform}</dd></div>
+            <div><dt>承载平台</dt><dd>{item.platform}</dd></div>
+            <div><dt>赛事类型</dt><dd>{item.kind === 'hackathon' ? '黑客松 / 开发挑战' : '正式算法/应用竞赛'}</dd></div>
+            <div><dt>地区</dt><dd>{item.region === 'cn' ? '国内赛事' : '国际 / 海外赛事'}</dd></div>
+            {item.participants && <div><dt>报名人数</dt><dd class="mono">{item.participants.toLocaleString('zh-CN')} 人</dd></div>}
+            {item.teamsCount && <div><dt>组队队伍</dt><dd class="mono">{item.teamsCount.toLocaleString('zh-CN')} 支</dd></div>}
+          </dl>
+          <a class="memo-all-link mono" href="/competitions/">← 返回赛事雷达看板</a>
+        </div>
+
+        <div class="memo-card memo-card--fix">
+          <div class="memo-card__stamp" aria-hidden="true">勘误</div>
+          <h3 class="memo-fix-title">发现日期或奖金有误？</h3>
+          <p>人工校准优先级高于爬虫。提一条 Issue 写明官网链接和正确时间，下一次同步就会生效。</p>
+          <a class="btn btn--quiet btn--small btn--block" href={issueUrl} target="_blank" rel="noopener noreferrer">提交赛事纠错 ↗</a>
+        </div>
+      </aside>
+    </div>
+
+    {related.length > 0 && (
+      <section class="related-sec">
+        <div class="shell">
+          <div class="related-head">
+            <div>
+              <div class="eyebrow">Related · 同赛道/同平台</div>
+              <h2 class="display">这几场也值得顺手看看</h2>
+            </div>
+            <a class="text-link" href="/competitions/">回到全部赛事 <Icon name="arrow-right" size={14} /></a>
+          </div>
+          <div class="race-grid race-grid--related">
+            {related.map((r, i) => <CompetitionCard item={{ ...r, status: computeStatus(r, now) }} index={i} />)}
+          </div>
+        </div>
+      </section>
+    )}
+  </div>
+  <script>
+    import '../../scripts/competitions'
+  </script>
+</BaseLayout>
