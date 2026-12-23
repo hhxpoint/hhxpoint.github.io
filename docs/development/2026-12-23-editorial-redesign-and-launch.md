@@ -88,12 +88,32 @@
 ### 3.3 修复方案与取舍
 
 - **导航链接统一带斜杠 `/resume/`**：`Header` 等站内链接写 `/resume/`。线上 GitHub Pages 收到 `/resume` 也会 301 到 `/resume/`，所以带斜杠两边都稳。
-- **只加一个 dev-only 中间件**：在 `astro.config.mjs` 的 `vite.plugins` 里注册 `resume-dev-directory-index`（`enforce: 'pre'`），当 `pathname === '/resume' || pathname === '/resume/'` 且 `public/resume/index.html` 存在（`fs.existsSync` 兜底，不存在就 `next()`）时，直接以 `text/html; charset=utf-8` 返回该 HTML 并 `res.end()`。
-- **为什么 `/resume`（不带斜杠）本地 dev 还是 404**：因为它在栈顶的 `trailingSlashMiddleware` 就被 404 了。这是全站 `trailingSlash: 'always'` 的统一行为，不为单页去关掉全站 trailingSlash 规则；所有真实入口都走带斜杠的 `/resume/`，已实测通过。
+- **dev-only 插件让本地 `/resume/` 和 `/resume` 行为与线上完全一致**：在 `astro.config.mjs` 的 `vite.plugins` 里注册 `resume-dev-directory-index`（`enforce: 'post'`），在 `configureServer` 里**返回一个 post hook**，在 hook 内调用 `server.middlewares.stack.unshift({ route: '', handle })`。
+  - 为什么这样写才能同时修好带斜杠和不带斜杠：Vite 在 `createServer` 里按 `getSortedPluginHooks`（`pre` → normal → `post`）顺序调用 `configureServer` 收集返回的 post hook，再统一 `postHooks.forEach(fn => fn())`。`astro:server` 是普通优先级，它的 post hook 先执行（把 `trailingSlashMiddleware` `unshift` 到栈顶）；我们的插件声明 `enforce: 'post'`，post hook **在 `astro:server` 之后执行**，这时再 `unshift` 就插到了**索引 0**（在 `trailingSlashMiddleware` 上面）。对比之下，普通 `server.middlewares.use` 或 `enforce: 'pre'`（连 pre 插件返回的 post hook 也会先于 `astro:server` 的 post hook 跑）都会被 Astro 随后的 `unshift` 压在下面。
+  - hook 内行为：`pathname === '/resume/'` 且 `public/resume/index.html` 存在 → 直接以 `text/html; charset=utf-8` 返回文件内容（200）；`pathname === '/resume'` 且文件存在 → 301 跳转到 `/resume/`（和线上 GitHub Pages 一模一样）；文件还没构建或路径不匹配 → `next()` 放行。
+  - 全程只改 dev server 中间件，不影响 `astro build` 产物与线上行为；不修改全站 `trailingSlash` 设置。
+- **运维提醒（本次实测踩到）**：本地 dev server（4321）长时间开着时执行 `git switch` 切到旧分支再 `git merge` 回来，`astro.config.mjs` 会在一秒内连续变动，Vite 可能停在「不含新插件的旧配置」重启状态（表现为 `/resume/index.html` 200 但 `/resume/` 仍是 Astro 404）。遇到这种情况把 4321 的 `astro dev` 进程干净重启即可。验收本地环境不要只看 `curl` 状态码，要用 Playwright 从 `/about/` 真实点击导航并断言 `.paper-frame` 与姓名渲染出来。
 - **明确不做的三件事**：
   - 不加 `src/pages/resume.astro`——会和 `dist/resume/index.html` 在构建时打架或覆盖 React 入口；
   - 不加 Astro `redirects`——线上本来就有真实内容，跳走是多此一举；
   - 不改 `trailingSlash` 全局配置——不影响既有 URL 规则。
+
+### 3.4 线上救场：CI 全绿但 `/resume/` 还是旧页面——同名项目仓库 Pages 抢占了路径
+
+这是本次上线最关键的一次排查，**「GitHub Actions 绿灯 + 产物构建正确」不等于「线上 URL 就是你部署的内容」**。
+
+- **现象**：第一次推送 `8e47e2c` 后，`deploy.yml` 全流程绿灯（run `51282549796`，build + deploy 全成功）。线上 `/about/`、`/work/` 已经是新版手稿页面，但 Playwright 在 `https://hhxpoint.github.io/resume/` 等不到 `.paper-frame`。
+- **证据**：
+  - `curl -sI https://hhxpoint.github.io/resume/` 返回 200，但 `Last-Modified: Sat, 12 Dec 2026 13:21:49 GMT`（11 天前），HTML `<title>` 是 `简历与模板 · hhxpoint`，内容是「3 套可编辑 PPT 模板 + 在线简历编辑器」的旧静态展示页（还链着废弃的 `.io` 域名）。
+  - `gh api repos/hhxpoint/resume/pages` 查到：`hhxpoint/resume` 这个独立仓库开着 GitHub Pages（`build_type: workflow`，`html_url: https://hhxpoint.github.io/resume/`）。
+- **根因（GitHub Pages 官方路由优先级）**：对于用户主页站点 `https://<owner>.github.io/` 的子路径 `/<repo>/`，只要 `<owner>/<repo>` 这个同名仓库自己开启了 GitHub Pages，**项目 Pages 站点会优先于用户主页站点接管整个 `/<repo>/` 命名空间**。所以无论 `hhxpoint.github.io` 的 `dist/resume/` 构建得多正确、部署多少次，GitHub 边缘路由都会把 `/resume/` 发给 `hhxpoint/resume` 仓库的 Pages 部署。CI 里的 `verify-site.mjs` 虽然检查了 `dist/resume/index.html` 存在，但它管不到 GitHub 平台层的另一个仓库路由。
+- **处置前安全检查**：先确认旧 Pages 站点没有在提供不可断的资源——抓取旧页全部 `href/src` 与脚本，确认它只是静态展示页（3 张预览图 + 指向 GitHub 仓库源码的链接），`.pptx` 文件只存在仓库 `templates/` 目录里、页面没有直链下载。且 `hhxpoint/resume` 的 `builder/` 源码与现在的 `resume/` 子应用是同一编辑器的新旧两代。
+- **修复步骤（可逆、零代码丢失）**：
+  1. 关闭旧仓库的 Pages 发布（**只关 Pages 服务，不删仓库、不删任何文件和 PPT 模板**，随时可重新开启）：`gh api -X DELETE repos/hhxpoint/resume/pages` → 返回 `204`，复查 `gh api repos/hhxpoint/resume --jq .has_pages` 为 `false`。
+  2. **必须重新发布一次主站 Pages**：关闭旧 Pages 后立刻 `curl` `/resume/` 仍是旧标题（除了 CDN `Cache-Control: max-age=600`，还因为用户站点的 Pages 子路径路由表不会自动把新释放的路径认领回来）。执行 `gh workflow run deploy.yml --ref main` 触发主站重新部署（run `51283766092`）后，`https://hhxpoint.github.io/resume/` 立即变为 `<title>简历工坊 · hhxpoint</title>`，从线上 `/about/` 点击导航「简历」也直达简历工坊。
+- **以后防再犯**：
+  - **不要给名字与主站路径撞车的仓库开启 GitHub Pages**（例如 `resume`、`work`、`about`、`writing`、`competitions`、`downloads` 等）。旧工具仓库若只是存档源码，保持 `has_pages: false`，入口统一由主站提供。
+  - 每次上线后用真实浏览器访问线上 URL 检查 `<title>` 和 `Last-Modified`（或直接看 `X-GitHub-Request-Id` / 页面特有标记），并用 Playwright **点击线上页面的真实导航链接**验证落地页，绝不只看 Actions 绿灯。
 
 ---
 
@@ -196,4 +216,19 @@ ink-editorial-design/
 
 ### 7.2 线上真实浏览器验收
 
-（合并推送、CI 绿灯后用 Playwright 对线上 URL 实测，实测数据记录于此。）
+- **CI 记录**：
+  - push `8e47e2c` 触发 run `51282549796`：`Check and build`（`npm ci` / `npm run check` / `npm run build` / `npm run verify` / 上传 artifact）与 `Deploy` 全部 success，总耗时 `1m59s`（其中 `Deploy` 17s）。
+  - 关闭旧 `hhxpoint/resume` Pages 后手动触发 run `51283766092`（`workflow_dispatch`）：success，`https://hhxpoint.github.io/resume/` 正确切换到新版简历工坊。
+- **线上 Playwright 实测（对 `https://hhxpoint.github.io`，带防缓存时间戳）**：
+
+| 场景 | 实测结果 |
+| --- | --- |
+| 桌面 1440：`/`、`/work/`、`/about/`、`/writing/`、`/competitions/`、`/resume/` | 全部 HTTP 200，`overflow = 0`，`is404 = false`，标题正确；作品页含 `TABULA I` 手稿 SVG，关于页含 `SCHEDA AUCTORIS` 棱镜档案卡，简历页含 `.paper-frame`（含范例姓名「陈亦然」） |
+| 线上从 `/about/` 点导航「简历」 | 落到 `https://hhxpoint.github.io/resume/`，标题 `简历工坊 · hhxpoint`，`.paper-frame` 渲染，`is404: false`，`overflow: 0` |
+| 线上从 `/work/` 点导航「简历」 | 同样直达 `https://hhxpoint.github.io/resume/` 简历工坊 |
+| 线上访问 `/resume`（不带斜杠） | 自动跳转到 `/resume/`（最终 200，简历工坊正常挂载） |
+| 手机 390（dpr 2）：`/work/`、`/about/`、`/resume/` | 全部 HTTP 200，`overflow = 0`；简历页 `ctaRight = 376 <= 390`，纸面 `frameRight = 377 <= 390`，「导出 PDF 简历」独占一行完整可见（截图已目检） |
+| 冷缓存首屏可交互时间（等到 `.paper-frame` 出现，`domcontentloaded` 后实测） | 桌面 1440 约 `2.4s`、手机 390 约 `1.7s`（自托管中文字库带 `font-display: swap` 后台渐进替换，不阻塞正文显示） |
+| 运行时 JS 错误 | `pageerrors: []`（全程 0 报错） |
+
+- **本地预览（`http://127.0.0.1:4321`）同步验收**：重启干净的 dev server 后，`/resume/` 直接 200；`/resume` 不带斜杠 301 到 `/resume/` 后 200；从 `/about/` 点击导航「简历」Playwright 实测落地 `/resume/`、`.paper-frame` 含「陈亦然」、`is404: false`、`overflow: 0`。

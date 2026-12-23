@@ -109,11 +109,24 @@ node scripts/shot.mjs --url http://127.0.0.1:4321/about/ --out D:/tmp/p --pdf D:
 场景：主站 Astro（`trailingSlash: 'always'`），独立 React/Vite 子应用构建到 `public/resume/`（`base: '/resume/'`，`outDir: '../public/resume'`，`.gitignore` 忽略 `public/resume/`，CI 先 `build:resume` 再 `astro build` 原样复制到 `dist/resume/`）。
 
 - **线上 GitHub Pages**：请求 `/resume/` 会原生映射到 `resume/index.html`（200），请求 `/resume` 会 301 到 `/resume/`。已用静态服务器实测 `dist/` 下 `/resume/` 200 且 React 正常挂载。
+- **高危大坑：同名项目仓库 Pages 会抢占主站子路径（CI 全绿也白搭）**：
+  - GitHub Pages 路由规则：若 `<owner>` 下存在一个与用户站子路径**同名的独立仓库** `<owner>/<dir>`（如 `hhxpoint/resume`）且它自己开了 Pages，**项目 Pages 会接管 `https://<owner>.github.io/<dir>/` 整个路径**，优先级高于用户站仓库（`<owner>.github.io`）部署的 `dist/<dir>/`。
+  - 真实症状：主站 `deploy.yml` 全绿、`dist/resume/index.html` 也在 artifact 里，线上 `/about/` 已是新版，但 `/resume/` 仍是另一个仓库 11 天前部署的旧页（HTTP 200，`Last-Modified` 很旧，`<title>` 不对，等不到子应用挂载节点）。
+  - 排查命令：`gh api repos/<owner>/<dir> --jq '{has_pages, html_url}'` 和 `gh api repos/<owner>/<dir>/pages`；同时 `curl -sI` 看 `Last-Modified`、`curl -s` 看 `<title>`。
+  - 修法（先确认旧 Pages 没有正在提供必须保留的直链下载/资源）：
+    1. `gh api -X DELETE repos/<owner>/<dir>/pages` 关闭旧仓库 Pages（返回 `204`，**仓库代码和文件完全不删**，`has_pages` 变 `false`，随时可重开，无损可逆）；
+    2. **必须再重新部署一次用户主站**（`gh workflow run deploy.yml --ref main` 或推一个 commit）——只关掉旧 Pages 不够，主站 Pages 路由表要重新发布才会认领回这个子路径（另注意 CDN `Cache-Control: max-age=600`）；
+    3. 以后不要给名字等于主站目录名的仓库开 Pages。
+  - **线上验收铁律**：CI 绿灯后必须用 Playwright 在**线上域名**从 `/about/` 等页面**真实点击导航** `a[href="/<dir>/"]`，断言 URL、`<title>`、挂载节点（如 `.paper-frame`）与 `is404 === false`，不能只看 `gh run` 绿灯或本地 `dist`。
 - **本地 Astro dev（4321）**：
   - `/resume/index.html` 直接命中 `public/` 文件 → 200；
   - `/resume/` 找不到同名文件后进入 Astro 路由表 → **404（显示「这一页，还没写。」）**；
-  - `/resume`（不带斜杠无扩展名）更早被 `trailingSlash: 'always'` 触发的 `trailingSlashMiddleware` 拦截（Astro 在 post hook 用 `middlewares.stack.unshift` 把它放到栈顶，普通 `configureServer` 插件拦在它后面），统一返回 404——**站点所有不带斜杠路径（`/about`、`/work`）在 dev 下都这样**，导航链接统一写带斜杠的 `/resume/` 即可。
-- **修法（只对 dev 生效，绝不影响构建产物）**：在 `astro.config.mjs` 的 `vite.plugins` 加一个 `configureServer` 中间件，拦截 `pathname === '/resume' || pathname === '/resume/'`，若 `public/resume/index.html` 存在就直接以 `text/html; charset=utf-8` 返回文件内容并 `res.end()`（存在性检查兜底：`fs.existsSync` 不满足就 `next()`，提示先跑一次 `npm run build:resume`）。
+  - `/resume`（不带斜杠无扩展名）更早被 `trailingSlash: 'always'` 触发的 `trailingSlashMiddleware` 拦截并直接写回 404——它在 `astro:server`（`vite-plugin-astro-server`）的 **post hook** 里用 `middlewares.stack.unshift` 放到栈顶（`trailing-slash.js` 里直接 `writeHtmlResponse(res, 404, ...)` 不调 `next()`），所以普通 `server.middlewares.use(...)`、`enforce: 'pre'` 甚至 pre 插件返回的 post hook（排在普通插件 `astro:server` 的 post hook 之前执行）全都排在它后面，拦不到。这也是 `/about`、`/work` 不带斜杠在 dev 下都 404 的原因。
+- **修法（只对 dev 生效，绝不影响构建产物，连 `/resume` 不带斜杠也能修好）**：利用 Vite `createServer` 中 `postHooks.forEach(fn => fn())` 按 `getSortedPluginHooks`（`pre` → normal → `post`）顺序执行的规则，让插件 **`enforce: 'post'` 并在 `configureServer` 里返回 post hook**，这样它**晚于 `astro:server` 的 post hook 执行**，此时调用 `server.middlewares.stack.unshift({ route: '', handle })` 会插到整个中间件栈真正的栈顶（索引 0），排在 `trailingSlashMiddleware` 和 `baseMiddleware` 之前：
+  - `pathname === '/resume/'` 且 `fs.existsSync(resumeIndexFile)`：以 `text/html; charset=utf-8` 返回 `public/resume/index.html` 内容并 `res.end()`；
+  - `pathname === '/resume'` 且文件存在：`res.statusCode = 301; res.setHeader('Location', '/resume/'); res.end()`（与线上 GitHub Pages 的 301 行为完全一致）；
+  - `fs.existsSync` 不满足（还没跑 `build:resume`）或其他路径：一律 `next()` 放行给后续 `servePublicMiddleware` / Astro 处理。
+  - 切勿写 `enforce: 'pre'` + 普通 `server.middlewares.use`，也切勿 `enforce: 'pre'` + post hook 里 `unshift`——两者都会被 `astro:server` 随后的 `unshift` 压在 `trailingSlashMiddleware` 下面。
 - **千万不要做的事**：
   - 不要加 `src/pages/resume.astro`（会和 `dist/resume/index.html` 在 `astro build` 时冲突或覆盖掉 React 入口 HTML）；
   - 不要加 Astro `redirects` 跳走（线上本来就有内容，跳走是多此一举）；
