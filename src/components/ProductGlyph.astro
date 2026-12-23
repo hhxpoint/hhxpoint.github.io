@@ -1,0 +1,178 @@
+---
+import { sline, hatch, scircle, handRow } from '../lib/sketch'
+
+interface Props {
+  slug: string
+  uid?: string
+}
+
+const { slug, uid = `pg-${slug}` } = Astro.props
+const INK = '#2a241b'
+const SOFT = '#5a4f40'
+const SEPIA = '#6e6250'
+const RED = '#b73519'
+const PAPER = '#f5efe1'
+const PAPER_DEEP = '#efe7d4'
+
+const pixelCells: { x: number; y: number; tone: number }[] = []
+for (let r = 0; r < 6; r++) {
+  for (let c = 0; c < 6; c++) {
+    const ridge = 3.4 - Math.abs(c - 1.7) * 0.95 - (c === 4 ? -0.5 : 0)
+    const tone = r >= ridge ? 2 : r >= ridge - 1.1 ? 1 : 0
+    pixelCells.push({ x: 22 + c * 7.4, y: 25 + r * 7.4, tone })
+  }
+}
+
+const soundArcs = [9, 16.5, 24, 31].map((r, i) => {
+  const cx = 77
+  const cy = 47
+  const a0 = (-52 * Math.PI) / 180
+  const a1 = (52 * Math.PI) / 180
+  const x0 = cx + r * Math.cos(a0)
+  const y0 = cy + r * Math.sin(a0)
+  const x1 = cx + r * Math.cos(a1)
+  const y1 = cy + r * Math.sin(a1)
+  return { d: `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`, w: 1.05 - i * 0.16 }
+})
+
+const wavePts: string[] = []
+for (let i = 0; i <= 48; i++) {
+  const x = 20 + i * 1.7
+  const env = Math.sin((i / 48) * Math.PI)
+  const y = 92 + env * 5.2 * Math.sin(i * 0.82)
+  wavePts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)
+}
+
+const gaugeTicks = Array.from({ length: 21 }, (_, i) => {
+  const a = ((150 + i * 12) * Math.PI) / 180
+  const major = i % 5 === 0
+  const r0 = major ? 21 : 23.5
+  const r1 = 26.5
+  const x0 = 56 + Math.cos(a) * r0
+  const y0 = 52 + Math.sin(a) * r0
+  const x1 = 56 + Math.cos(a) * r1
+  const y1 = 52 + Math.sin(a) * r1
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}`
+}).join('')
+const needleTip = [56 + Math.cos((305 * Math.PI) / 180) * 22, 52 + Math.sin((305 * Math.PI) / 180) * 22]
+const needleBack = [56 - Math.cos((305 * Math.PI) / 180) * 6, 52 - Math.sin((305 * Math.PI) / 180) * 6]
+
+const leftRows = [42, 50, 58, 66, 74].map((y, i) => handRow(26, y, 25 + (i % 2) * 3, 3100 + i, 0.62))
+const rightRows = [70, 78].map((y, i) => handRow(65, y, 25, 3120 + i, 0.6))
+const gatherRows = [35, 43, 51, 59, 67, 75].map((y, i) => handRow(45, y, i % 3 === 2 ? 28 : 38, 3200 + i, 0.68))
+---
+
+<svg class="product-glyph-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={`${slug} 图元素描`}>
+  <defs>
+    <clipPath id={`${uid}-pixels`}><rect x={21} y={24} width={45.4} height={45.4} /></clipPath>
+    <clipPath id={`${uid}-nib`}>
+      <polygon points="78,96 88,76 98,82 112,58 106,54 92,74" />
+    </clipPath>
+  </defs>
+  <rect width="120" height="120" fill={PAPER} />
+  <rect x="5.5" y="5.5" width="109" height="109" fill="none" stroke={INK} stroke-width="0.4" opacity="0.45" />
+
+  {slug === 'qiye' && (
+    <g>
+      {/* open codex */}
+      <path d="M21 33L57 37V91L21 86Z" fill={PAPER_DEEP} stroke={INK} stroke-width="0.75" />
+      <path d="M99 33L63 37V91L99 86Z" fill={PAPER_DEEP} stroke={INK} stroke-width="0.75" />
+      <path d="M22 30Q40 30 60 35Q80 30 98 30V84Q80 84 60 89Q40 84 22 84Z" fill={PAPER} stroke={INK} stroke-width="1" stroke-linejoin="round" />
+      <path d={sline(60, 35, 60, 89, 3010, 0.3, 4)} stroke={INK} stroke-width="0.8" fill="none" />
+      {/* page curvature lines */}
+      <path d="M24 32Q40 32 57 37M63 37Q80 32 96 32" stroke={SOFT} stroke-width="0.4" fill="none" opacity="0.6" />
+      <path d={leftRows.join('')} stroke={INK} stroke-width="0.55" fill="none" opacity="0.78" />
+      {/* figure chart on right page */}
+      <rect x="65" y="41" width="27" height="22" fill="none" stroke={INK} stroke-width="0.6" />
+      <path d="M68 60V52M73 60V47M78 60V50M83 60V44M88 60V48" stroke={INK} stroke-width="1.6" opacity="0.7" />
+      <path d={rightRows.join('')} stroke={INK} stroke-width="0.55" fill="none" opacity="0.78" />
+      {/* vermilion bookmark */}
+      <path d="M59 89H62.4V100L60.7 97.6L59 100Z" fill={RED} />
+      {/* magnifier */}
+      <path d="M98 83L108 95" stroke={INK} stroke-width="4.2" stroke-linecap="round" />
+      <path d="M98 83L108 95" stroke={PAPER_DEEP} stroke-width="2.2" stroke-linecap="round" />
+      <circle cx="88" cy="71" r="13" fill="#fbf7ee" fill-opacity="0.88" stroke={INK} stroke-width="1.25" />
+      <circle cx="88" cy="71" r="10.6" fill="none" stroke={INK} stroke-width="0.45" />
+      <path d="M81 67L93 68M80 72L94 73M83 77L92 78" stroke={INK} stroke-width="0.85" opacity="0.8" fill="none" />
+      <path d={sline(81, 62, 86, 59, 3011, 0.1, 1)} stroke="#ffffff" stroke-width="1.2" opacity="0.9" />
+      <text x="12" y="109" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={SEPIA}>lectio</text>
+    </g>
+  )}
+
+  {slug === 'gather' && (
+    <g>
+      {/* stacked sheets */}
+      <g transform="rotate(-6 58 58)">
+        <rect x="22" y="24" width="64" height="66" fill={PAPER_DEEP} stroke={INK} stroke-width="0.85" />
+      </g>
+      <g transform="rotate(-2 58 58)">
+        <rect x="25" y="22" width="64" height="66" fill="#f8f3e7" stroke={INK} stroke-width="0.85" />
+      </g>
+      <g transform="rotate(3 58 58)">
+        <path d="M28 20H79L91 32V88H28Z" fill={PAPER} stroke={INK} stroke-width="1" stroke-linejoin="round" />
+        <path d="M79 20V32H91" fill="none" stroke={INK} stroke-width="0.8" />
+        <path d={sline(39, 26, 39, 83, 3210, 0.2, 4)} stroke={SEPIA} stroke-width="0.5" fill="none" opacity="0.6" />
+        <path d={gatherRows.join('')} stroke={INK} stroke-width="0.58" fill="none" opacity="0.82" />
+      </g>
+      {/* dip-pen nib */}
+      <polygon points="76,97 86,77 96,83 110,59 104,55 90,75" fill={PAPER_DEEP} stroke={INK} stroke-width="1" stroke-linejoin="round" />
+      <g clip-path={`url(#${uid}-nib)`}>
+        {hatch(88, 60, 24, 34, -35, 2.2, 3211, 0.42, 0.4).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      </g>
+      <path d="M76 97L89 83" stroke={INK} stroke-width="0.85" />
+      <circle cx="90" cy="82" r="1.5" fill={PAPER} stroke={INK} stroke-width="0.75" />
+      <text x="12" y="109" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={SEPIA}>scriptio</text>
+    </g>
+  )}
+
+  {slug === 'pixelsound' && (
+    <g>
+      {/* pixel plate */}
+      <rect x="18" y="21" width="51.4" height="51.4" fill={PAPER} stroke={INK} stroke-width="1" />
+      <g clip-path={`url(#${uid}-pixels)`}>
+        {pixelCells.map((c) =>
+          c.tone === 2 ? (
+            <rect x={c.x + 0.5} y={c.y + 0.5} width={6.4} height={6.4} fill={INK} opacity="0.78" />
+          ) : c.tone === 1 ? (
+            <path d={`M${c.x + 1} ${c.y + 1}L${c.x + 6.4} ${c.y + 6.4}M${c.x + 6.4} ${c.y + 1}L${c.x + 1} ${c.y + 6.4}`} stroke={INK} stroke-width="0.55" opacity="0.6" />
+          ) : null
+        )}
+      </g>
+      {/* sound arcs */}
+      <circle cx="77" cy="47" r="2.6" fill={INK} />
+      {soundArcs.map((a) => <path d={a.d} stroke={INK} stroke-width={a.w} fill="none" stroke-linecap="round" />)}
+      {/* waveform trace */}
+      <path d="M18 92H108" stroke={SOFT} stroke-width="0.4" opacity="0.5" />
+      <path d={wavePts.join('')} stroke={INK} stroke-width="0.95" fill="none" />
+      <circle cx="104" cy="92" r="1.6" fill={RED} />
+      <text x="12" y="109" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={SEPIA}>imago et vox</text>
+    </g>
+  )}
+
+  {slug === 'tokenpanel' && (
+    <g>
+      {/* base plinth */}
+      <path d="M40 98H72L76 103H36Z" fill={PAPER_DEEP} stroke={INK} stroke-width="0.9" stroke-linejoin="round" />
+      <path d="M52 84H60V98H52Z" fill={PAPER} stroke={INK} stroke-width="0.85" />
+      {/* dial */}
+      <path d={scircle(56, 52, 32, 32, 3301)} fill={PAPER} stroke={INK} stroke-width="1.15" />
+      <circle cx="56" cy="52" r="27" fill="none" stroke={INK} stroke-width="0.5" />
+      <path d={gaugeTicks} stroke={INK} stroke-width="0.7" fill="none" />
+      <path d="M42 29A25 25 0 0 1 74 34" stroke={SOFT} stroke-width="1.4" fill="none" opacity="0.25" />
+      <path d={`M${needleBack[0].toFixed(1)} ${needleBack[1].toFixed(1)}L${needleTip[0].toFixed(1)} ${needleTip[1].toFixed(1)}`} stroke={INK} stroke-width="1.5" stroke-linecap="round" />
+      <circle cx="56" cy="52" r="3" fill={PAPER_DEEP} stroke={INK} stroke-width="0.95" />
+      {/* counter window */}
+      <rect x="46" y="64" width="20" height="11" fill={PAPER_DEEP} stroke={INK} stroke-width="0.7" />
+      <text x="56" y="72" text-anchor="middle" font-family="var(--mono)" font-size="7.2" fill={INK}>42k</text>
+      {/* stacked token weights */}
+      {[84, 80, 76, 72, 68].map((y) => (
+        <g>
+          <path d={`M86 ${y}V${y + 4}A11 3.5 0 0 0 108 ${y + 4}V${y}`} fill={PAPER} stroke={INK} stroke-width="0.75" />
+          <ellipse cx="97" cy={y} rx={11} ry={3.5} fill={PAPER_DEEP} stroke={INK} stroke-width="0.8" />
+        </g>
+      ))}
+      <path d="M97 66V63" stroke={RED} stroke-width="1.2" />
+      <text x="12" y="110" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={SEPIA}>mensura</text>
+    </g>
+  )}
+</svg>

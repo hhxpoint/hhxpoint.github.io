@@ -1,0 +1,848 @@
+---
+import { sline, hatch, scircle } from '../lib/sketch'
+
+interface Props {
+  uid?: string
+}
+
+const { uid = 'leonardo-codex' } = Astro.props
+const INK = '#2a241b'
+const SOFT = '#5a4f40'
+const SEPIA = '#6e6250'
+const RED = '#b73519'
+const PAPER = '#f5efe1'
+const PAPER_DEEP = '#efe7d4'
+
+const f1 = (n: number) => Math.round(n * 10) / 10
+const rad = (deg: number) => (deg * Math.PI) / 180
+const deg = (a: number) => (a * 180) / Math.PI
+const polar = (cx: number, cy: number, r: number, a: number): [number, number] => [cx + Math.cos(a) * r, cy + Math.sin(a) * r]
+const fmtP = (p: [number, number]) => `${f1(p[0])} ${f1(p[1])}`
+const polyStr = (pts: [number, number][]) => pts.map(fmtP).join(' ')
+
+type Pt = [number, number]
+type Seg = [Pt, Pt]
+
+function gearShape(cx: number, cy: number, rOut: number, rRoot: number, teeth: number, phase: number) {
+  const step = (Math.PI * 2) / teeth
+  const roots: Pt[] = []
+  const mids: Pt[] = []
+  let d = ''
+  const pts: Pt[] = []
+  for (let i = 0; i < teeth; i++) {
+    const a = phase + i * step
+    roots.push(polar(cx, cy, rRoot, a - step * 0.3))
+    mids.push(polar(cx, cy, rRoot, a + step * 0.5))
+  }
+  d = `M${fmtP(roots[0])}`
+  for (let i = 0; i < teeth; i++) {
+    const a = phase + i * step
+    const tip1 = polar(cx, cy, rOut, a - step * 0.2)
+    const tip2 = polar(cx, cy, rOut, a + step * 0.2)
+    const r3 = polar(cx, cy, rRoot, a + step * 0.3)
+    const nextRoot = roots[(i + 1) % teeth]
+    d += `L${fmtP(tip1)}A${f1(rOut)} ${f1(rOut)} 0 0 1 ${fmtP(tip2)}L${fmtP(r3)}A${f1(rRoot)} ${f1(rRoot)} 0 0 1 ${fmtP(nextRoot)}`
+    pts.push(roots[i], tip1, tip2, r3, mids[i])
+  }
+  return { d: d + 'Z', pts }
+}
+
+function cross(a: Pt, b: Pt, c: Pt): number {
+  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+}
+
+function ptSeg(p: Pt, a: Pt, b: Pt): number {
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  const l2 = dx * dx + dy * dy || 1
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
+}
+
+function segDist(s1: Seg, s2: Seg): number {
+  const o1 = cross(s1[0], s1[1], s2[0])
+  const o2 = cross(s1[0], s1[1], s2[1])
+  const o3 = cross(s2[0], s2[1], s1[0])
+  const o4 = cross(s2[0], s2[1], s1[1])
+  if (o1 * o2 < 0 && o3 * o4 < 0) return 0
+  return Math.min(ptSeg(s1[0], s2[0], s2[1]), ptSeg(s1[1], s2[0], s2[1]), ptSeg(s2[0], s1[0], s1[1]), ptSeg(s2[1], s1[0], s1[1]))
+}
+
+function minClearance(pts1: Pt[], pts2: Pt[], near: Pt, radius: number): number {
+  const pick = (pts: Pt[]) => {
+    const out: Seg[] = []
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i]
+      const b = pts[(i + 1) % pts.length]
+      if (Math.hypot((a[0] + b[0]) / 2 - near[0], (a[1] + b[1]) / 2 - near[1]) <= radius) out.push([a, b])
+    }
+    return out
+  }
+  const s1 = pick(pts1)
+  const s2 = pick(pts2)
+  let minD = 999
+  for (const a of s1) {
+    for (const b of s2) {
+      const d = segDist(a, b)
+      if (d < minD) minD = d
+      if (minD === 0) return 0
+    }
+  }
+  return minD
+}
+
+function meshMatePhase(
+  pts1: Pt[],
+  cx1: number,
+  cy1: number,
+  rPitch1: number,
+  phase1: number,
+  n1: number,
+  cx2: number,
+  cy2: number,
+  rPitch2: number,
+  rOut2: number,
+  rRoot2: number,
+  n2: number
+): number {
+  const step1 = (Math.PI * 2) / n1
+  const step2 = (Math.PI * 2) / n2
+  const th12 = Math.atan2(cy2 - cy1, cx2 - cx1)
+  const th21 = th12 + Math.PI
+  const u1 = (((th12 - phase1) / step1) % 1 + 1) % 1
+  const base = th21 - (u1 + 0.5) * step2
+  const pitchPt = polar(cx1, cy1, rPitch1, th12)
+  let best = base
+  let bestScore = -1
+  for (let k = -36; k <= 36; k++) {
+    const ph = base + (k / 36) * 0.08 * step2
+    const g2 = gearShape(cx2, cy2, rOut2, rRoot2, n2, ph)
+    const score = minClearance(pts1, g2.pts, pitchPt, Math.min(28, rPitch1 * 0.4, rPitch2 * 0.7))
+    if (score > bestScore) {
+      bestScore = score
+      best = ph
+    }
+  }
+  return best
+}
+
+function circleSub(cx: number, cy: number, r: number): string {
+  return `M${f1(cx - r)} ${f1(cy)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0Z`
+}
+
+function ringD(cx: number, cy: number, rOuter: number, rInner: number): string {
+  return `${circleSub(cx, cy, rOuter)} ${circleSub(cx, cy, rInner)}`
+}
+
+function sectorPts(cx: number, cy: number, r: number, a0: number, a1: number): Pt[] {
+  const out: Pt[] = [[cx, cy]]
+  for (let i = 0; i <= 24; i++) out.push(polar(cx, cy, r, rad(a0 + ((a1 - a0) * i) / 24)))
+  return out
+}
+
+function spokePts(cx: number, cy: number, aDeg: number, rIn: number, rOut: number, hIn: number, hOut: number): Pt[] {
+  const a = rad(aDeg)
+  return [
+    polar(cx, cy, rIn, a - rad(hIn)),
+    polar(cx, cy, rOut, a - rad(hOut)),
+    polar(cx, cy, rOut, a + rad(hOut)),
+    polar(cx, cy, rIn, a + rad(hIn))
+  ]
+}
+
+const m = 5
+const NA = 36
+const RP_A = (m * NA) / 2
+const RO_A = RP_A + 0.78 * m
+const RR_A = RP_A - 0.95 * m
+
+const NB = 15
+const RP_B = (m * NB) / 2
+const RO_B = RP_B + 0.78 * m
+const RR_B = RP_B - 0.95 * m
+
+const NC = 26
+const RP_C = (m * NC) / 2
+const RO_C = RP_C + 0.78 * m
+const RR_C = RP_C - 0.95 * m
+
+// Gear centers: A at lower-left, C's gear ring at upper-right, pinion B above the line of centers.
+const AX = 192
+const AY = 272
+const CX_G = 382
+const CY_G = 214
+const OX_D = 406
+const OY_D = 226
+const RD = 49
+
+const dAB = RP_A + RP_B
+const dBC = RP_B + RP_C
+const dxAC = CX_G - AX
+const dyAC = CY_G - AY
+const dAC = Math.hypot(dxAC, dyAC)
+const aInt = (dAB * dAB - dBC * dBC + dAC * dAC) / (2 * dAC)
+const hInt = Math.sqrt(Math.max(0, dAB * dAB - aInt * aInt))
+const ux = dxAC / dAC
+const uy = dyAC / dAC
+const BX = AX + aInt * ux - hInt * uy
+const BY = AY + aInt * uy + hInt * ux
+
+const phaseA = rad(-24)
+const gA = gearShape(AX, AY, RO_A, RR_A, NA, phaseA)
+const phaseBExact = meshMatePhase(gA.pts, AX, AY, RP_A, phaseA, NA, BX, BY, RP_B, RO_B, RR_B, NB)
+const gB = gearShape(BX, BY, RO_B, RR_B, NB, phaseBExact)
+const phaseC = meshMatePhase(gB.pts, BX, BY, RP_B, phaseBExact, NB, CX_G, CY_G, RP_C, RO_C, RR_C, NC)
+const gCFinal = gearShape(CX_G, CY_G, RO_C, RR_C, NC, phaseC)
+
+interface SpokeModel {
+  d: string
+  points: string
+  hatch: ReturnType<typeof hatch>
+  tenon: string
+}
+
+function buildSpokes(
+  cx: number,
+  cy: number,
+  count: number,
+  rIn: number,
+  rOut: number,
+  hIn: number,
+  hOut: number,
+  phaseDeg: number,
+  seed: number
+): SpokeModel[] {
+  const baseDeg = ((phaseDeg % (360 / count)) + 360) % (360 / count)
+  return Array.from({ length: count }, (_, i) => {
+    const a = baseDeg + (i * 360) / count
+    const pts = spokePts(cx, cy, a, rIn, rOut, hIn, hOut)
+    const d = `M${fmtP(pts[0])}L${fmtP(pts[1])}L${fmtP(pts[2])}L${fmtP(pts[3])}Z`
+    const t0 = polar(cx, cy, rOut - 4, rad(a) - rad(hOut))
+    const t1 = polar(cx, cy, rOut - 4, rad(a) + rad(hOut))
+    return {
+      d,
+      points: polyStr(pts),
+      hatch: hatch(Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])) - Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1])) - Math.min(...pts.map((p) => p[1])), 58, 2.9, seed + i * 13, 0.45, 0.42),
+      tenon: sline(t0[0], t0[1], t1[0], t1[1], seed + 200 + i, 0.2, 1)
+    }
+  })
+}
+
+function gearViewModel(
+  key: string,
+  cx: number,
+  cy: number,
+  shapeD: string,
+  phase: number,
+  rRoot: number,
+  ri: number,
+  rHub: number,
+  spokeCount: number,
+  hIn: number,
+  hOut: number,
+  keySize: number,
+  seed: number
+) {
+  const spokes = buildSpokes(cx, cy, spokeCount, rHub - 1, ri + 1.2, hIn, hOut, deg(phase), seed)
+  return {
+    key,
+    cx,
+    cy,
+    d: shapeD,
+    rimClip: `${uid}-${key}-rim`,
+    shadeClip: `${uid}-${key}-shade`,
+    ring: ringD(cx, cy, rRoot + 0.4, ri),
+    sector: polyStr(sectorPts(cx, cy, rRoot + 4, -22, 112)),
+    rimHatch: hatch(cx - rRoot, cy - rRoot, rRoot * 2, rRoot * 2, 58, 3.3, seed + 1, 0.46, 0.42),
+    rimCross: hatch(cx - rRoot, cy - rRoot, rRoot * 2, rRoot * 2, -38, 3.5, seed + 2, 0.45, 0.38),
+    innerCircle: scircle(cx, cy, ri, ri, seed + 3),
+    spokes,
+    hubR: rHub,
+    hubCircle: scircle(cx, cy, rHub, rHub, seed + 4),
+    hubInner: scircle(cx, cy, rHub * 0.58, rHub * 0.58, seed + 5),
+    hubHatch: hatch(cx - rHub, cy - rHub, rHub * 2, rHub * 2, 58, 2.4, seed + 6, 0.45, 0.4),
+    keySize
+  }
+}
+
+const gears = [
+  gearViewModel('ga', AX, AY, gA.d, phaseA, RR_A, 74, 22, 5, 8.5, 4.6, 12, 300),
+  gearViewModel('gb', BX, BY, gB.d, phaseBExact, RR_B, 24.5, 10.5, 4, 11, 7, 8, 500),
+  gearViewModel('gc', CX_G, CY_G, gCFinal.d, phaseC, RR_C, 51, 14, 5, 9, 5, 9, 700)
+]
+
+// Spoke clip ids for defs
+const spokeClips = gears.flatMap((g) => g.spokes.map((s, i) => ({ id: `${uid}-${g.key}-sp${i}`, pts: s.points })))
+
+// Spoke & hub geometry above; mesh alignment verified by meshMatePhase.
+
+// A-frame timber struts (drawn behind wheels)
+function strutPoly(x0: number, y0: number, x1: number, y1: number, w: number): { pts: Pt[]; d: string; bb: [number, number, number, number] } {
+  const dx = x1 - x0
+  const dy = y1 - y0
+  const len = Math.hypot(dx, dy)
+  const nx = (-dy / len) * (w / 2)
+  const ny = (dx / len) * (w / 2)
+  const pts: Pt[] = [
+    [x0 + nx, y0 + ny],
+    [x1 + nx, y1 + ny],
+    [x1 - nx, y1 - ny],
+    [x0 - nx, y0 - ny]
+  ]
+  return {
+    pts,
+    d: `M${fmtP(pts[0])}L${fmtP(pts[1])}L${fmtP(pts[2])}L${fmtP(pts[3])}Z`,
+    bb: [
+      Math.min(x0, x1) - w,
+      Math.min(y0, y1) - w,
+      Math.abs(x1 - x0) + 2 * w,
+      Math.abs(y1 - y0) + 2 * w
+    ]
+  }
+}
+
+const strutL = strutPoly(278, 434, AX, AY, 14)
+const strutR = strutPoly(366, 434, OX_D, OY_D, 13)
+const tiePoly = strutPoly(250, 390, 380, 398, 11)
+
+// Rotation arrow around A (counterclockwise in screen view -> angle decreasing)
+const arrowA0 = polar(AX, AY, RO_A + 13, rad(154))
+const arrowA1 = polar(AX, AY, RO_A + 13, rad(110))
+const tanA: Pt = [Math.sin(rad(110)), -Math.cos(rad(110))]
+const tanLen = Math.hypot(tanA[0], tanA[1])
+const tuA: Pt = [tanA[0] / tanLen, tanA[1] / tanLen]
+const nA: Pt = [-tuA[1], tuA[0]]
+const barbA1: Pt = [arrowA1[0] - tuA[0] * 8 + nA[0] * 3.6, arrowA1[1] - tuA[1] * 8 + nA[1] * 3.6]
+const barbA2: Pt = [arrowA1[0] - tuA[0] * 8 - nA[0] * 3.6, arrowA1[1] - tuA[1] * 8 - nA[1] * 3.6]
+
+// Rope geometry on drum C: wrapped band around barrel + vertical tangent on right
+const X_ROPE = OX_D + RD + 2.4
+const ropeLeftX = X_ROPE - 1.5
+const ropeRightX = X_ROPE + 1.5
+const weightTopY = 316
+const weightBotY = 380
+const weightCx = X_ROPE
+const ropeTwists = Array.from({ length: 10 }, (_, i) => {
+  const y = 234 + i * 6.8
+  return sline(ropeLeftX, y + 2.4, ropeRightX, y - 0.6, 880 + i, 0.12, 1)
+})
+const drumTwistTicks = Array.from({ length: 48 }, (_, i) => {
+  const a = (i / 48) * Math.PI * 2
+  const p0 = polar(OX_D, OY_D, RD + 0.3, a)
+  const p1 = polar(OX_D, OY_D, RD + 4.3, a + 0.025)
+  return `M${fmtP(p0)}L${fmtP(p1)}`
+}).join('')
+
+// Lantern pinion (Fig. 2) geometry
+const LP_CX = 132
+const LP_TY = 534
+const LP_BY = 576
+const LP_RX = 46
+const LP_RY = 14
+const pins = Array.from({ length: 9 }, (_, j) => {
+  const a = rad(j * 40 + 10)
+  return {
+    x: LP_CX + LP_RX * Math.cos(a),
+    yTop: LP_TY + LP_RY * Math.sin(a),
+    yBot: LP_BY + LP_RY * Math.sin(a),
+    sin: Math.sin(a)
+  }
+}).sort((p, q) => p.sin - q.sin)
+const lpRivets = Array.from({ length: 6 }, (_, i) => {
+  const a = rad(i * 60 + 30)
+  return [LP_CX + 41 * Math.cos(a), LP_TY + 12.5 * Math.sin(a)] as Pt
+})
+
+// Sectioned screw (Fig. 3) single closed polygon for both outline and hatch clip
+const screwTeethX = [274, 298, 322, 346, 370, 394, 418]
+function buildScrewD(): string {
+  let top = `M266 539`
+  for (const tx of screwTeethX) top += `L${tx - 9} 539L${tx - 5} 528L${tx + 5} 528L${tx + 9} 539`
+  top += `L448 539L448 565`
+  for (const tx of [...screwTeethX].reverse()) top += `L${tx + 9} 565L${tx + 5} 576L${tx - 5} 576L${tx - 9} 565`
+  top += `L266 565Z`
+  return top
+}
+const screwD = buildScrewD()
+
+// Zhao Shuang's Xiantu (弦图) dissection: square on hypotenuse c = 88 (3-4-5 ratio, legs 52.8 & 70.4),
+// four right triangles (朱实) around a central square of side (b - a) = 17.6 (黄实).
+const fig4x0 = 532
+const fig4y0 = 494
+const fig4S = 88
+const legA4 = 52.8
+const legB4 = 70.4
+const fig4V: Pt[] = [
+  [fig4x0, fig4y0 + fig4S],
+  [fig4x0 + fig4S, fig4y0 + fig4S],
+  [fig4x0 + fig4S, fig4y0],
+  [fig4x0, fig4y0]
+]
+const fig4Q: Pt[] = fig4V.map((A, i) => {
+  const B = fig4V[(i + 1) % 4]
+  const ux = (B[0] - A[0]) / fig4S
+  const uy = (B[1] - A[1]) / fig4S
+  const nx = uy
+  const ny = -ux
+  const t = (legB4 * legB4) / fig4S
+  const h = (legA4 * legB4) / fig4S
+  return [A[0] + ux * t + nx * h, A[1] + uy * t + ny * h] as Pt
+})
+const fig4Tris = fig4V.map((A, i) => [A, fig4V[(i + 1) % 4], fig4Q[i]] as Pt[])
+const fig4Mid = (p: Pt, q: Pt): Pt => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
+const fig4LabelA = fig4Mid(fig4V[2], fig4Q[1])
+const fig4LabelB = fig4Mid(fig4V[1], fig4Q[1])
+
+const bPointerTarget = polar(BX, BY, RO_B + 0.6, Math.atan2(353 - BY, 278 - BX))
+const aPointerTarget = polar(AX, AY, RO_A + 0.5, rad(166))
+const cPointerTarget = polar(CX_G, CY_G, RO_C + 0.6, Math.atan2(114 - CY_G, 392 - CX_G))
+
+const mirrorTopLeft = ['apri e guarda dentro', 'ogni dente ha ragione', 'prima la prova']
+const mirrorMargin = ['del moto e del peso', 'la misura non falla', 'chi non misura', 'inganna se stesso']
+const legenda = [
+  ['a', '主动轮', 'ruota motrice'],
+  ['b', '从动小轮', 'pignone'],
+  ['c', '卷筒齿轮', 'tamburo'],
+  ['d', '吊索', 'corda'],
+  ['e', '配重', 'contrappeso'],
+  ['f', '木支架', 'puntello']
+]
+---
+
+<svg
+  class="leonardo-codex-svg"
+  viewBox="0 0 700 668"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-labelledby={`${uid}-title ${uid}-desc`}
+>
+  <title id={`${uid}-title`}>匠人造物手记第一页：齿轮传动、卷绳配重、灯笼齿轮细部、螺杆剖面与比例证明</title>
+  <desc id={`${uid}-desc`}>纯代码钢笔素描图版：主动轮经从动小轮带动卷筒，吊索提起配重；下方附灯笼齿轮轴测细部、螺杆纵剖面与勾股弦图剖分，旁配镜像意文批注。</desc>
+  <defs>
+    <radialGradient id={`${uid}-vig`} cx="50%" cy="48%" r="74%">
+      <stop offset="70%" stop-color="#c8b48a" stop-opacity="0" />
+      <stop offset="100%" stop-color="#b89d68" stop-opacity="0.14" />
+    </radialGradient>
+    <filter id={`${uid}-paper`} x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="23" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.37  0 0 0 0 0.24  0 0 0 0.045 0" />
+    </filter>
+
+    {gears.map((g) => (
+      <>
+        <clipPath id={g.rimClip}><path d={g.ring} clip-rule="evenodd" /></clipPath>
+        <clipPath id={g.shadeClip}><polygon points={g.sector} /></clipPath>
+      </>
+    ))}
+    {spokeClips.map((s) => (
+      <clipPath id={s.id}><polygon points={s.pts} /></clipPath>
+    ))}
+
+    <clipPath id={`${uid}-strutL`}><path d={strutL.d} /></clipPath>
+    <clipPath id={`${uid}-strutR`}><path d={strutR.d} /></clipPath>
+    <clipPath id={`${uid}-tie`}><path d={tiePoly.d} /></clipPath>
+    <clipPath id={`${uid}-hubC`}><circle cx={OX_D} cy={OY_D} r={13} /></clipPath>
+    <clipPath id={`${uid}-weight`}>
+      <polygon points={`${weightCx - 19},${weightTopY} ${weightCx + 19},${weightTopY} ${weightCx + 24},${weightBotY} ${weightCx - 24},${weightBotY}`} />
+    </clipPath>
+    <clipPath id={`${uid}-weightBand`}>
+      <rect x={weightCx - 24} y={346} width={48} height={8} />
+    </clipPath>
+    <clipPath id={`${uid}-screw`}><path d={screwD} /></clipPath>
+    <clipPath id={`${uid}-screwLower`}><rect x={260} y={552} width={196} height={28} /></clipPath>
+    <clipPath id={`${uid}-nutL`}><rect x={256} y={522} width={12} height={60} /></clipPath>
+    <clipPath id={`${uid}-nutR`}><rect x={446} y={522} width={12} height={60} /></clipPath>
+    {fig4Tris.map((t, i) => (
+      <clipPath id={`${uid}-fig4tri${i}`}><polygon points={polyStr(t)} /></clipPath>
+    ))}
+    <clipPath id={`${uid}-fig4csq`}><polygon points={polyStr(fig4Q)} /></clipPath>
+    <clipPath id={`${uid}-shaftLP`}><rect x={126} y={498} width={12} height={36} /></clipPath>
+    <clipPath id={`${uid}-lpTop`}><ellipse cx={LP_CX} cy={LP_TY} rx={LP_RX - 0.8} ry={LP_RY - 0.4} /></clipPath>
+    <clipPath id={`${uid}-lpTopShade`}><rect x={LP_CX - 50} y={LP_TY + 4} width={100} height={12} /></clipPath>
+  </defs>
+
+  <!-- paper ground, vignette, grain and booklet fold crease -->
+  <rect width="700" height="668" fill={PAPER} />
+  <rect width="700" height="668" fill={`url(#${uid}-vig)`} />
+  <rect width="700" height="668" fill="none" filter={`url(#${uid}-paper)`} />
+  <path d={sline(350, 18, 350, 650, 1201, 0.9, 12)} stroke="#a68d5b" stroke-width="1.1" opacity="0.14" fill="none" />
+
+  <!-- double hand-drawn frame -->
+  <path
+    d={sline(10, 10, 690, 10, 11, 0.5, 14) + sline(690, 10, 690, 658, 12, 0.5, 14) + sline(690, 658, 10, 658, 13, 0.5, 14) + sline(10, 658, 10, 10, 14, 0.5, 14)}
+    fill="none"
+    stroke={INK}
+    stroke-width="0.95"
+  />
+  <path
+    d={sline(16, 16, 684, 16, 15, 0.35, 14) + sline(684, 16, 684, 652, 16, 0.35, 14) + sline(684, 652, 16, 652, 17, 0.35, 14) + sline(16, 652, 16, 16, 18, 0.35, 14)}
+    fill="none"
+    stroke={INK}
+    stroke-width="0.38"
+    opacity="0.72"
+  />
+
+  <!-- running head -->
+  <rect x="27" y="25" width="4.5" height="4.5" fill={RED} />
+  <text x="38" y="31" font-family="var(--mono)" font-size="8.8" letter-spacing="1.8" fill={INK}>CODEX DE OFFICINA</text>
+  <text x="188" y="32" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="14" fill="#4b4133">De motu, pondere et proportione</text>
+  <text x="672" y="31" text-anchor="end" font-family="var(--mono)" font-size="8.2" letter-spacing="1.2" fill={SEPIA}><tspan fill={RED} font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="14" letter-spacing="0.4">c. 1r</tspan><tspan dx="11">STUDIO · MMXXVI</tspan></text>
+  <path d={sline(26, 41, 674, 41, 19, 0.3, 12)} stroke={INK} stroke-width="0.6" fill="none" opacity="0.8" />
+
+  <!-- top-left mirror notes above driving wheel: flush right like right-to-left script -->
+  <text x="222" y="60" text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={SEPIA}>Avertimenti del fabbro</text>
+  {mirrorTopLeft.map((line, i) => (
+    <g transform={`translate(222 ${79 + i * 20}) scale(-1 1)`}>
+      <text x={0} y={0} text-anchor="start" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.8" fill={INK}>{line}</text>
+    </g>
+  ))}
+  <path d={sline(112, 129, 222, 129, 922, 0.25, 4)} stroke={SOFT} stroke-width="0.45" opacity="0.55" fill="none" />
+
+  <!-- ground line & ground shadow hatch -->
+  <path d={hatch(36, 433, 460, 10, -18, 3.1, 940, 0.42, 0.34).map((h) => h.d).join('')} stroke={INK} stroke-width="0.45" opacity="0.34" fill="none" />
+  <path d={sline(34, 432, 498, 432, 941, 0.45, 10)} stroke={INK} stroke-width="0.95" fill="none" opacity="0.85" />
+
+  <!-- timber cross-tie, struts and foot blocks (behind gears) -->
+  <g>
+    <path d={tiePoly.d} fill={PAPER_DEEP} stroke={INK} stroke-width="0.85" />
+    <g clip-path={`url(#${uid}-tie)`}>
+      {hatch(tiePoly.bb[0], tiePoly.bb[1], tiePoly.bb[2], tiePoly.bb[3], 38, 3.2, 951, 0.45, 0.4).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+  </g>
+  {[
+    { s: strutL, id: `${uid}-strutL`, seed: 960 },
+    { s: strutR, id: `${uid}-strutR`, seed: 970 }
+  ].map(({ s, id, seed }) => (
+    <g>
+      <path d={s.d} fill="#f0e7d3" stroke={INK} stroke-width="0.95" stroke-linejoin="round" />
+      <g clip-path={`url(#${id})`}>
+        {hatch(s.bb[0], s.bb[1], s.bb[2], s.bb[3], 58, 3.4, seed, 0.44, 0.34).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+        {hatch(s.bb[0], s.bb[1], s.bb[2], s.bb[3], -30, 4.2, seed + 1, 0.42, 0.3).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      </g>
+    </g>
+  ))}
+  <rect x="267" y="427" width="23" height="6" fill={PAPER_DEEP} stroke={INK} stroke-width="0.85" />
+  <rect x="355" y="427" width="23" height="6" fill={PAPER_DEEP} stroke={INK} stroke-width="0.85" />
+
+  <!-- gear train: A, B, and back gear ring of C -->
+  {gears.map((g, gi) => (
+    <g class={`gear-${g.key}`}>
+      <circle cx={g.cx} cy={g.cy} r={g.hubR + (gi === 0 ? 73 : gi === 1 ? 14 : 37)} fill="none" />
+      {/* pitch circle construction line */}
+      <circle
+        cx={g.cx}
+        cy={g.cy}
+        r={gi === 0 ? RP_A : gi === 1 ? RP_B : RP_C}
+        fill="none"
+        stroke={SOFT}
+        stroke-width="0.42"
+        stroke-dasharray="5 3 1.2 3"
+        opacity="0.5"
+      />
+      {/* teeth body paper fill */}
+      <path d={g.d} fill={PAPER} stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+      {/* rim band hatching */}
+      <g clip-path={`url(#${g.rimClip})`}>
+        {g.rimHatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+        <g clip-path={`url(#${g.shadeClip})`}>
+          {g.rimCross.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+        </g>
+      </g>
+      {/* inner rim line */}
+      <path d={g.innerCircle} fill="none" stroke={INK} stroke-width="0.7" />
+      {/* spokes */}
+      {g.spokes.map((s, si) => (
+        <g>
+          <path d={s.d} fill={PAPER} stroke={INK} stroke-width="0.88" stroke-linejoin="round" />
+          <g clip-path={`url(#${uid}-${g.key}-sp${si})`}>
+            {s.hatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+          </g>
+          <path d={s.tenon} stroke={INK} stroke-width="0.5" fill="none" opacity="0.7" />
+        </g>
+      ))}
+      {/* hub */}
+      <path d={g.hubCircle} fill={PAPER_DEEP} stroke={INK} stroke-width="0.95" />
+      <path d={g.hubInner} fill="none" stroke={INK} stroke-width="0.55" opacity="0.8" />
+      <rect
+        x={g.cx - g.keySize / 2}
+        y={g.cy - g.keySize / 2}
+        width={g.keySize}
+        height={g.keySize}
+        fill={PAPER}
+        stroke={INK}
+        stroke-width="0.9"
+      />
+      {/* centerlines */}
+      <path
+        d={`M${f1(g.cx - g.hubR - 8)} ${f1(g.cy)}H${f1(g.cx + g.hubR + 8)}M${f1(g.cx)} ${f1(g.cy - g.hubR - 8)}V${f1(g.cy + g.hubR + 8)}`}
+        stroke={SOFT}
+        stroke-width="0.4"
+        opacity="0.65"
+      />
+    </g>
+  ))}
+
+  {/* axial ribs between back gear C and front rope drum (oblique offset) */}
+  {Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2
+    const p0 = polar(CX_G, CY_G, RR_C - 1, a)
+    const p1 = polar(OX_D, OY_D, RD + 4, a)
+    return <path d={sline(p0[0], p0[1], p1[0], p1[1], 1000 + i, 0.2, 2)} stroke={INK} stroke-width="0.85" fill="none" />
+  })}
+
+  <!-- front rope drum on C -->
+  <g>
+    <circle cx={OX_D} cy={OY_D} r={RD} fill={PAPER} stroke={INK} stroke-width="1.05" />
+    <circle cx={OX_D} cy={OY_D} r={RD - 5.5} fill="none" stroke={SOFT} stroke-width="0.45" opacity="0.65" />
+    {/* barrel staves on end face */}
+    {Array.from({ length: 8 }, (_, i) => {
+      const a = rad(i * 45 + 12)
+      const p0 = polar(OX_D, OY_D, 14, a)
+      const p1 = polar(OX_D, OY_D, RD - 6, a)
+      return <path d={sline(p0[0], p0[1], p1[0], p1[1], 1030 + i, 0.25, 3)} stroke={SOFT} stroke-width="0.42" opacity="0.5" fill="none" />
+    })}
+    {/* rope wraps band */}
+    <circle cx={OX_D} cy={OY_D} r={RD + 2.2} fill="none" stroke={PAPER_DEEP} stroke-width="4.4" />
+    <circle cx={OX_D} cy={OY_D} r={RD} fill="none" stroke={INK} stroke-width="0.85" />
+    <circle cx={OX_D} cy={OY_D} r={RD + 4.4} fill="none" stroke={INK} stroke-width="0.85" />
+    <path d={drumTwistTicks} stroke={INK} stroke-width="0.5" opacity="0.65" fill="none" />
+    {/* hub & axle */}
+    <circle cx={OX_D} cy={OY_D} r={13} fill={PAPER_DEEP} stroke={INK} stroke-width="0.95" />
+    <g clip-path={`url(#${uid}-hubC)`}>
+      {hatch(OX_D - 13, OY_D - 13, 26, 26, 58, 2.4, 1050, 0.42, 0.4).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <rect x={OX_D - 4} y={OY_D - 4} width={8} height={8} fill={PAPER} stroke={INK} stroke-width="0.85" />
+  </g>
+
+  {/* hanging rope from drum right tangent */}
+  <path d={`M${f1(ropeLeftX)} ${OY_D}V296M${f1(ropeRightX)} ${OY_D}V296`} stroke={INK} stroke-width="0.9" fill="none" />
+  <path d={ropeTwists.join('')} stroke={INK} stroke-width="0.5" opacity="0.7" fill="none" />
+
+  <!-- counterweight (contrappeso) -->
+  <g>
+    <circle cx={weightCx} cy={301} r={5} fill="none" stroke={INK} stroke-width="1.1" />
+    <path d={`M${weightCx} 306L${weightCx - 17} ${weightTopY}M${weightCx} 306L${weightCx + 17} ${weightTopY}`} stroke={INK} stroke-width="1" fill="none" />
+    <polygon
+      points={`${weightCx - 19},${weightTopY} ${weightCx + 19},${weightTopY} ${weightCx + 24},${weightBotY} ${weightCx - 24},${weightBotY}`}
+      fill={PAPER}
+      stroke={INK}
+      stroke-width="1.05"
+      stroke-linejoin="round"
+    />
+    <g clip-path={`url(#${uid}-weight)`}>
+      {hatch(weightCx - 24, weightTopY, 48, weightBotY - weightTopY, 58, 3.2, 1100, 0.46, 0.38).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      {hatch(weightCx + 8, weightTopY, 20, weightBotY - weightTopY, -38, 3.0, 1101, 0.45, 0.42).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    {/* iron strap & rivets */}
+    <rect x={weightCx - 23} y={346} width={46} height={8} fill={PAPER_DEEP} stroke={INK} stroke-width="0.85" />
+    <g clip-path={`url(#${uid}-weightBand)`}>
+      {hatch(weightCx - 24, 346, 48, 8, 58, 2.0, 1102, 0.45, 0.45).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    {[weightCx - 14, weightCx - 4, weightCx + 6, weightCx + 16].map((rx) => (
+      <circle cx={rx} cy={350} r={1.05} fill={INK} />
+    ))}
+  </g>
+
+  {/* rising motion arrow (C turns CCW when A turns CCW via two external meshes -> right rope goes up) */}
+  <path d="M475 288V252" stroke={INK} stroke-width="0.85" stroke-dasharray="3 2" fill="none" />
+  <path d="M471 258L475 251L479 258" stroke={INK} stroke-width="0.95" fill="none" stroke-linecap="round" />
+  <text x="482" y="271" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12" fill={INK}>sale</text>
+
+  <!-- A rotation arrow (CCW) -->
+  <path d={`M${fmtP(arrowA0)}A${f1(RO_A + 13)} ${f1(RO_A + 13)} 0 0 0 ${fmtP(arrowA1)}`} stroke={INK} stroke-width="0.95" fill="none" />
+  <path d={`${sline(arrowA1[0], arrowA1[1], barbA1[0], barbA1[1], 1131, 0.15, 1)}${sline(arrowA1[0], arrowA1[1], barbA2[0], barbA2[1], 1132, 0.15, 1)}`} stroke={INK} stroke-width="0.95" fill="none" stroke-linecap="round" />
+  <text x="80" y="353" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill={INK}>moto</text>
+
+  <!-- part letter pointers a-f: leaders touch exact part outlines; haloed letters on rope & weight -->
+  <g font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="15" fill={INK}>
+    <path d={sline(aPointerTarget[0], aPointerTarget[1], 80, 302, 1150, 0.2, 2)} stroke={INK} stroke-width="0.55" fill="none" />
+    <text x="71" y="309" text-anchor="middle" paint-order="stroke" stroke={PAPER} stroke-width="3">a</text>
+
+    <path d={sline(bPointerTarget[0], bPointerTarget[1], 284, 340, 1151, 0.2, 2)} stroke={INK} stroke-width="0.55" fill="none" />
+    <text x="278" y="353" text-anchor="middle" paint-order="stroke" stroke={PAPER} stroke-width="3">b</text>
+
+    <path d={sline(cPointerTarget[0], cPointerTarget[1], 392, 120, 1152, 0.2, 2)} stroke={INK} stroke-width="0.55" fill="none" />
+    <text x="392" y="119" text-anchor="middle" paint-order="stroke" stroke={PAPER} stroke-width="3">c</text>
+
+    <text x={f1(X_ROPE)} y="293" text-anchor="middle" paint-order="stroke" stroke={PAPER} stroke-width="4">d</text>
+    <text x={f1(weightCx)} y="339" text-anchor="middle" paint-order="stroke" stroke={PAPER} stroke-width="4">e</text>
+
+    <path d={sline(255, 408, 233, 414, 1155, 0.2, 1)} stroke={INK} stroke-width="0.55" fill="none" />
+    <text x="227" y="420" text-anchor="middle" paint-order="stroke" stroke={PAPER} stroke-width="3">f</text>
+  </g>
+
+  {/* right marginalia column */}
+  <path d={sline(505, 52, 505, 446, 1160, 0.4, 8)} stroke={INK} stroke-width="0.45" opacity="0.55" fill="none" />
+  <text x="515" y="65" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={SEPIA}>Nota a specchio</text>
+  {mirrorMargin.map((line, i) => (
+    <g transform={`translate(670 ${85 + i * 19.5}) scale(-1 1)`}>
+      <text x={0} y={0} text-anchor="start" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill={INK}>{line}</text>
+    </g>
+  ))}
+  <path d={sline(556, 155, 670, 155, 1171, 0.25, 4)} stroke={SOFT} stroke-width="0.45" opacity="0.55" fill="none" />
+
+  <text x="515" y="180" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill={INK}>Legenda</text>
+  <text x="566" y="179" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="10" fill={SOFT}>部件对照</text>
+  <path d={sline(515, 186, 670, 186, 1173, 0.2, 4)} stroke={INK} stroke-width="0.6" fill="none" opacity="0.8" />
+  {legenda.map(([l, zh, la], i) => (
+    <g>
+      <text x="515" y={208 + i * 24} font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13.5" fill={RED}>{l}.</text>
+      <text x="535" y={208 + i * 24} font-family="'Noto Serif SC', 'Songti SC', serif" font-size="11" fill={INK}>{zh}</text>
+      <text x="670" y={208 + i * 24} text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={SOFT}>{la}</text>
+      {i < 5 && <path d={`M515 ${216 + i * 24}H670`} stroke={INK} stroke-width="0.4" stroke-dasharray="1 3" opacity="0.28" />}
+    </g>
+  ))}
+
+  <text x="515" y="384" font-family="'Ma Shan Zheng', serif" font-size="16" fill={RED} transform="rotate(-4 515 384)">拆开来才看得清</text>
+  <text x="515" y="409" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={SEPIA}>misura, poi taglia</text>
+  <text x="515" y="436" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12" fill={INK}>del. H. H. Xuan</text>
+  <g transform="rotate(-8 655 426)">
+    <rect x="643" y="414" width="24" height="24" fill="none" stroke={RED} stroke-width="1.15" />
+    <rect x="645.3" y="416.3" width="19.4" height="19.4" fill="none" stroke={RED} stroke-width="0.45" />
+    <text x="655" y="431" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="15" fill={RED}>H</text>
+  </g>
+
+  <!-- bottom detail row separators -->
+  <path d={sline(26, 458, 674, 458, 1180, 0.3, 12)} stroke={INK} stroke-width="0.65" fill="none" opacity="0.8" />
+  <path d={sline(246, 466, 246, 644, 1181, 0.3, 4)} stroke={INK} stroke-width="0.45" opacity="0.6" fill="none" />
+  <path d={sline(476, 466, 476, 644, 1182, 0.3, 4)} stroke={INK} stroke-width="0.45" opacity="0.6" fill="none" />
+
+  <!-- Fig. 2: lantern pinion in oblique view -->
+  <g>
+    <text x="34" y="482" font-family="var(--mono)" font-size="8.2" letter-spacing="1.2" fill={RED}>FIG. 2</text>
+    <text x="78" y="483" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13.5" fill={INK}>pignone a lanterna</text>
+
+    {/* bottom disk */}
+    <ellipse cx={LP_CX} cy={LP_BY} rx={LP_RX} ry={LP_RY} fill={PAPER_DEEP} stroke={INK} stroke-width="1" />
+    <ellipse cx={LP_CX} cy={LP_BY} rx={LP_RX - 8} ry={LP_RY - 2.4} fill="none" stroke={SOFT} stroke-width="0.45" opacity="0.65" />
+
+    {/* trundle pins back-to-front */}
+    {pins.map((p, i) => (
+      <g>
+        <rect x={p.x - 3.2} y={p.yTop} width={6.4} height={p.yBot - p.yTop} fill={PAPER} />
+        <path d={`M${f1(p.x + 0.6)} ${f1(p.yTop + 1)}V${f1(p.yBot - 1)}M${f1(p.x + 1.9)} ${f1(p.yTop + 1.4)}V${f1(p.yBot - 1.4)}`} stroke={INK} stroke-width="0.45" opacity="0.55" fill="none" />
+        <path d={`M${f1(p.x - 3.2)} ${f1(p.yTop)}V${f1(p.yBot)}M${f1(p.x + 3.2)} ${f1(p.yTop)}V${f1(p.yBot)}`} stroke={INK} stroke-width="0.88" fill="none" />
+        <ellipse cx={p.x} cy={p.yBot} rx={3.2} ry={1.05} fill={PAPER_DEEP} stroke={INK} stroke-width="0.65" />
+      </g>
+    ))}
+
+    {/* top disk drawn over pin tops */}
+    <ellipse cx={LP_CX} cy={LP_TY} rx={LP_RX} ry={LP_RY} fill={PAPER} stroke={INK} stroke-width="1.05" />
+    <ellipse cx={LP_CX} cy={LP_TY} rx={LP_RX - 7} ry={LP_RY - 2.1} fill="none" stroke={INK} stroke-width="0.45" opacity="0.65" />
+    {/* crescent shade on top disk */}
+    <g clip-path={`url(#${uid}-lpTop)`}>
+      <g clip-path={`url(#${uid}-lpTopShade)`}>
+        {hatch(LP_CX - 50, LP_TY + 4, 100, 12, 58, 2.2, 1201, 0.42, 0.36).map((h) => (
+          <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />
+        ))}
+      </g>
+    </g>
+    {lpRivets.map(([rx, ry]) => (
+      <circle cx={rx} cy={ry} r={1.2} fill={PAPER_DEEP} stroke={INK} stroke-width="0.65" />
+    ))}
+    {/* center axle hole */}
+    <ellipse cx={LP_CX} cy={LP_TY} rx={8.5} ry={2.7} fill={PAPER_DEEP} stroke={INK} stroke-width="0.85" />
+
+    {/* rising square-sectioned shaft */}
+    <rect x={126} y={498} width={12} height={34} fill={PAPER} />
+    <g clip-path={`url(#${uid}-shaftLP)`}>
+      {hatch(126, 498, 12, 36, 58, 2.4, 1202, 0.42, 0.38).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <path d="M126 498V533M138 498V533M132 498V533" stroke={INK} stroke-width="0.8" fill="none" />
+    <ellipse cx={132} cy={498} rx={6} ry={1.9} fill={PAPER_DEEP} stroke={INK} stroke-width="0.9" />
+    <ellipse cx={132} cy={533} rx={12} ry={3.6} fill={PAPER} stroke={INK} stroke-width="0.8" />
+
+    {/* pin label */}
+    <path d={sline(180.5, 560, 199, 567, 1203, 0.15, 2)} stroke={INK} stroke-width="0.5" fill="none" />
+    <text x="205" y="572" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill={INK} paint-order="stroke" stroke={PAPER} stroke-width="2.5">g</text>
+
+    <g transform="translate(34 612) scale(-1 1)">
+      <text x={0} y={0} text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={SOFT}>nove perni di ferro</text>
+    </g>
+    <text x="34" y="631" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="10.5" fill={INK}>灯笼小齿轮细部</text>
+    <text x="230" y="631" text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11" fill={SEPIA}>g. 销柱</text>
+  </g>
+
+  <!-- Fig. 3: screw in longitudinal section -->
+  <g>
+    <text x="258" y="482" font-family="var(--mono)" font-size="8.2" letter-spacing="1.2" fill={RED}>FIG. 3</text>
+    <text x="304" y="483" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13.5" fill={INK}>vite in sezione</text>
+    <text x="392" y="482" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="10" fill={SOFT}>螺杆纵剖</text>
+
+    {/* nut housing outer hidden lines */}
+    <path d="M256 522H458M256 582H458" stroke={SOFT} stroke-width="0.5" stroke-dasharray="4 2.5" fill="none" opacity="0.7" />
+
+    {/* screw body & thread section */}
+    <path d={screwD} fill={PAPER} />
+    <g clip-path={`url(#${uid}-screw)`}>
+      {hatch(260, 524, 196, 56, 55, 2.8, 1210, 0.46, 0.46).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      <g clip-path={`url(#${uid}-screwLower)`}>
+        {hatch(260, 552, 196, 28, -38, 3.6, 1211, 0.44, 0.36).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      </g>
+    </g>
+    <path d={screwD} fill="none" stroke={INK} stroke-width="0.95" stroke-linejoin="round" />
+    {/* shaft axis */}
+    <path d="M258 552H458" stroke={INK} stroke-width="0.45" stroke-dasharray="8 2.5 1.5 2.5" opacity="0.75" />
+
+    {/* sectioned nut end walls */}
+    <rect x="256" y="522" width="12" height="60" fill={PAPER_DEEP} />
+    <rect x="446" y="522" width="12" height="60" fill={PAPER_DEEP} />
+    <g clip-path={`url(#${uid}-nutL)`}>
+      {hatch(256, 522, 12, 60, 55, 2.1, 1212, 0.45, 0.5).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      {hatch(256, 522, 12, 60, -38, 2.6, 1213, 0.45, 0.42).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <g clip-path={`url(#${uid}-nutR)`}>
+      {hatch(446, 522, 12, 60, 55, 2.1, 1214, 0.45, 0.5).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      {hatch(446, 522, 12, 60, -38, 2.6, 1215, 0.45, 0.42).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <path d="M256 522H268V582H256ZM446 522H458V582H446Z" fill="none" stroke={INK} stroke-width="1" />
+
+    {/* thread label */}
+    <path d={sline(356, 507, 332, 526, 1220, 0.2, 2)} stroke={INK} stroke-width="0.5" fill="none" />
+    <text x="360" y="510" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={INK}>filetto</text>
+    <text x="400" y="509" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="10" fill={SOFT}>螺纹</text>
+
+    {/* pitch dimension */}
+    <path d="M274 578V614M298 578V614" stroke={SOFT} stroke-width="0.42" fill="none" />
+    <path d={sline(271, 608, 301, 608, 1221, 0.15, 1)} stroke={INK} stroke-width="0.75" fill="none" />
+    <path d="M277 605L273 608L277 611M295 605L299 608L295 611" stroke={INK} stroke-width="0.85" fill="none" />
+    <text x="308" y="612" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12" fill={INK}>passo</text>
+    <text x="342" y="611" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="10" fill={SOFT}>螺距</text>
+
+    <g transform="translate(258 631) scale(-1 1)">
+      <text x={0} y={0} text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11" fill={SOFT}>linee di sezione</text>
+    </g>
+  </g>
+
+  <!-- Fig. 4: Xiantu dissection proof (a² + b² = c²) -->
+  <g>
+    <text x="486" y="482" font-family="var(--mono)" font-size="8.2" letter-spacing="1.2" fill={RED}>FIG. 4</text>
+    <text x="530" y="483" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13.5" fill={INK}>proporzione</text>
+    <text x="598" y="482" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="10" fill={SOFT}>勾股弦图</text>
+
+    <rect x={fig4x0} y={fig4y0} width={fig4S} height={fig4S} fill={PAPER} />
+    {fig4Tris.map((t, i) => (
+      <g>
+        <polygon points={polyStr(t)} fill={RED} fill-opacity="0.055" />
+        <g clip-path={`url(#${uid}-fig4tri${i})`}>
+          {hatch(524, 488, 104, 100, 58, 3.5, 1232 + i * 7, 0.42, 0.3).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+        </g>
+        <polygon points={polyStr(t)} fill="none" stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+      </g>
+    ))}
+    <polygon points={polyStr(fig4Q)} fill={PAPER_DEEP} stroke={INK} stroke-width="0.9" stroke-linejoin="round" />
+    <g clip-path={`url(#${uid}-fig4csq)`}>
+      {hatch(532, 494, 88, 88, -38, 3.0, 1240, 0.42, 0.3).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <rect x={fig4x0} y={fig4y0} width={fig4S} height={fig4S} fill="none" stroke={INK} stroke-width="1.05" />
+
+    <g font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12" fill={INK}>
+      <text x={f1(fig4LabelA[0])} y={f1(fig4LabelA[1] + 4)} text-anchor="middle" paint-order="stroke" stroke={PAPER} stroke-width="3">a</text>
+      <text x={f1(fig4LabelB[0] + 2)} y={f1(fig4LabelB[1] + 4)} text-anchor="middle" paint-order="stroke" stroke={PAPER} stroke-width="3">b</text>
+      <text x={fig4x0 + fig4S / 2} y={fig4y0 + fig4S + 14} text-anchor="middle">c</text>
+    </g>
+
+    <text x="486" y="632" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="14" fill={INK}>a² + b² = c²</text>
+    <text x="580" y="631" font-family="'Ma Shan Zheng', serif" font-size="14.5" fill={RED} transform="rotate(-3 580 631)">量准再下刀</text>
+  </g>
+</svg>

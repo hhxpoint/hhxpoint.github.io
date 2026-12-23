@@ -49,7 +49,9 @@ const server = http.createServer((request, response) => {
   response.writeHead(200, { 'content-type': mime[path.extname(file)] ?? 'application/octet-stream' })
   fs.createReadStream(file).pipe(response)
 })
-await new Promise((resolve) => server.listen(4321, '127.0.0.1', resolve))
+const port = Number(process.env.CAPTURE_PORT || 4338)
+await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
+const origin = `http://127.0.0.1:${port}`
 
 const shotDir = path.join(root, 'docs', 'screenshots')
 fs.mkdirSync(shotDir, { recursive: true })
@@ -63,16 +65,18 @@ const desktop = [
   ['pixelsound', '/work/pixelsound/'],
   ['tokenpanel', '/work/tokenpanel/'],
   ['writing', '/writing/'],
+  ['competitions', '/competitions/'],
   ['about', '/about/'],
-  ['downloads', '/downloads/']
+  ['downloads', '/downloads/'],
+  ['resume', '/resume/']
 ]
 
 for (const [name, url] of desktop) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, deviceScaleFactor: 1 })
-  await page.goto(`http://127.0.0.1:4321${url}`, { waitUntil: 'networkidle' })
+  await page.goto(`${origin}${url}`, { waitUntil: 'load' })
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(450)
-  await page.screenshot({ path: path.join(shotDir, `${name}.png`) })
+  await page.screenshot({ path: path.join(shotDir, `${name}.png`), animations: 'disabled' })
   await page.close()
 }
 
@@ -81,10 +85,10 @@ const mobile = await browser.newPage({
   deviceScaleFactor: 1,
   isMobile: true
 })
-await mobile.goto('http://127.0.0.1:4321/', { waitUntil: 'networkidle' })
+await mobile.goto(`${origin}/`, { waitUntil: 'load' })
 await mobile.evaluate(() => document.fonts.ready)
 await mobile.waitForTimeout(400)
-await mobile.screenshot({ path: path.join(shotDir, 'mobile-home.png') })
+await mobile.screenshot({ path: path.join(shotDir, 'mobile-home.png'), animations: 'disabled' })
 await mobile.close()
 
 await browser.close()

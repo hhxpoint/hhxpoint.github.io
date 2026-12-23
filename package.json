@@ -17,6 +17,7 @@
     "brand": "node scripts/make-brand.mjs",
     "og": "node scripts/make-post-og.mjs",
     "capture": "node scripts/capture.mjs",
+    "readme:codex": "node scripts/make-readme-codex.mjs",
     "sync:competitions": "node scripts/competitions/sync.mjs",
     "test:competitions": "node --test scripts/competitions/self-test.mjs",
     "og:competitions": "node scripts/make-competitions-og.mjs"

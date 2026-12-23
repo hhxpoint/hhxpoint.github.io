@@ -1,0 +1,190 @@
+---
+import { sline, hatch } from '../lib/sketch'
+
+interface Props {
+  kind: 'local' | 'review' | 'verify'
+  uid?: string
+}
+
+const { kind, uid = `cd-${kind}` } = Astro.props
+const INK = '#2a241b'
+const SOFT = '#5a4f40'
+const SEPIA = '#6e6250'
+const RED = '#b73519'
+const PAPER = '#f5efe1'
+const PAPER_DEEP = '#efe7d4'
+
+// review: tilted balance beam endpoints and suspension geometry
+const beamL = [62, 60]
+const beamR = [198, 36]
+const pivot = [130, 48]
+
+// verify: divider tips land on exact ticks of the graduated rule
+const ruleX0 = 36
+const tickStep = 4.6
+const tipLX = ruleX0 + 10 * tickStep
+const tipRX = ruleX0 + 32 * tickStep
+const ruleTicks = Array.from({ length: 41 }, (_, i) => {
+  const x = ruleX0 + i * tickStep
+  const major = i % 5 === 0
+  return `M${x.toFixed(1)} 112V${major ? 103.5 : 107.5}`
+}).join('')
+
+const groundHatch = hatch(18, 117, 224, 9, -20, 3.4, kind === 'local' ? 4101 : kind === 'review' ? 4201 : 4301, 0.42, 0.32)
+---
+
+<svg class="craft-diagram-svg" viewBox="0 0 260 136" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={`${kind} 原理机械素描`}>
+  <defs>
+    <clipPath id={`${uid}-chestFront`}><rect x="56" y="44" width="108" height="64" /></clipPath>
+    <clipPath id={`${uid}-chestSide`}><polygon points="164,44 176,34 176,98 164,108" /></clipPath>
+    <clipPath id={`${uid}-plumb`}><polygon points="126,98 134,98 130,109" /></clipPath>
+    <clipPath id={`${uid}-fulcrum`}><polygon points="130,78 112,114 148,114" /></clipPath>
+  </defs>
+
+  {kind === 'local' && (
+    <g>
+      <path d={groundHatch.map((h) => h.d).join('')} stroke={INK} stroke-width="0.42" opacity="0.32" fill="none" />
+      <path d={sline(24, 116, 244, 116, 4110, 0.4, 8)} stroke={INK} stroke-width="0.85" fill="none" />
+
+      {/* strongbox 3D body */}
+      <polygon points="56,44 68,34 176,34 164,44" fill={PAPER} stroke={INK} stroke-width="1" stroke-linejoin="round" />
+      <polygon points="164,44 176,34 176,98 164,108" fill={PAPER_DEEP} stroke={INK} stroke-width="1" stroke-linejoin="round" />
+      <g clip-path={`url(#${uid}-chestSide)`}>
+        {hatch(164, 34, 12, 74, -38, 2.2, 4111, 0.44, 0.45).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      </g>
+      <rect x="56" y="44" width="108" height="64" fill={PAPER} stroke={INK} stroke-width="1.05" />
+      <g clip-path={`url(#${uid}-chestFront)`}>
+        {hatch(56, 96, 108, 12, 58, 2.6, 4112, 0.44, 0.36).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+        {/* wood grain */}
+        <path d={sline(62, 58, 158, 59, 4113, 0.7, 6) + sline(62, 84, 158, 83, 4114, 0.8, 6) + sline(62, 98, 158, 99, 4115, 0.6, 6)} stroke={SOFT} stroke-width="0.4" opacity="0.45" fill="none" />
+      </g>
+
+      {/* dovetail finger joints on left edge */}
+      {[46, 60, 74, 88].map((y) => (
+        <polygon points={`56,${y} 63,${y + 1.5} 63,${y + 8.5} 56,${y + 10}`} fill={PAPER_DEEP} stroke={INK} stroke-width="0.65" />
+      ))}
+
+      {/* iron straps */}
+      {[72, 146].map((sx) => (
+        <g>
+          <rect x={sx} y={34} width={7} height={10} fill={PAPER_DEEP} stroke={INK} stroke-width="0.7" />
+          <rect x={sx} y={44} width={7} height={64} fill={PAPER_DEEP} stroke={INK} stroke-width="0.8" />
+          <circle cx={sx + 3.5} cy={52} r={1} fill={INK} />
+          <circle cx={sx + 3.5} cy={100} r={1} fill={INK} />
+        </g>
+      ))}
+      {/* lid seam */}
+      <path d={sline(56, 54, 164, 54, 4116, 0.2, 4)} stroke={INK} stroke-width="0.65" fill="none" />
+
+      {/* lock plate & keyhole */}
+      <rect x="108" y="63" width="20" height="28" rx="2" fill={PAPER_DEEP} stroke={INK} stroke-width="1" />
+      <circle cx="118" cy="72" r="3.8" fill={INK} />
+      <path d="M116.4 73L115 84H121L119.6 73Z" fill={INK} />
+      <circle cx="112" cy="67" r="0.9" fill={INK} />
+      <circle cx="124" cy="67" r="0.9" fill={INK} />
+      <circle cx="112" cy="87" r="0.9" fill={INK} />
+      <circle cx="124" cy="87" r="0.9" fill={INK} />
+
+      {/* key lying beside */}
+      <circle cx="192" cy="109" r="8" fill={PAPER} stroke={INK} stroke-width="1.05" />
+      <circle cx="192" cy="109" r="3.8" fill={PAPER} stroke={INK} stroke-width="0.8" />
+      <path d="M200 107.2H232M200 110.8H226" stroke={INK} stroke-width="1" fill="none" />
+      <path d="M224 110.8V118H228V113.5H232V118H235V108" fill="none" stroke={INK} stroke-width="1" stroke-linejoin="round" />
+
+      <text x="56" y="28" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={SEPIA}>cassetta in domo</text>
+      <text x="242" y="28" text-anchor="end" font-family="'Ma Shan Zheng', serif" font-size="13" fill={RED} transform="rotate(-4 242 28)">钥匙在手里</text>
+    </g>
+  )}
+
+  {kind === 'review' && (
+    <g>
+      <path d={groundHatch.map((h) => h.d).join('')} stroke={INK} stroke-width="0.42" opacity="0.32" fill="none" />
+      <path d={sline(18, 116, 242, 116, 4210, 0.4, 8)} stroke={INK} stroke-width="0.85" fill="none" />
+
+      {/* plumb reference & line */}
+      <path d="M130 48V114" stroke={SOFT} stroke-width="0.42" stroke-dasharray="2.5 2.5" fill="none" opacity="0.7" />
+      <path d="M130 48V99" stroke={INK} stroke-width="0.8" fill="none" />
+      <polygon points="126,98 134,98 130,109" fill={PAPER_DEEP} stroke={INK} stroke-width="0.85" />
+      <g clip-path={`url(#${uid}-plumb)`}>
+        {hatch(125, 98, 10, 12, 58, 1.8, 4211, 0.42, 0.4).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      </g>
+
+      {/* fulcrum */}
+      <polygon points="130,78 112,114 148,114" fill={PAPER_DEEP} stroke={INK} stroke-width="1" stroke-linejoin="round" />
+      <g clip-path={`url(#${uid}-fulcrum)`}>
+        {hatch(112, 78, 36, 36, 58, 2.4, 4212, 0.45, 0.42).map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      </g>
+      <path d="M124 78H136" stroke={INK} stroke-width="1.2" />
+
+      {/* suspension cords (3 per pan from hook point) */}
+      <path d={`M62 60L38 92M62 60L62 95M62 60L86 92`} stroke={INK} stroke-width="0.75" fill="none" />
+      <path d={`M198 36L174 68M198 36L198 71M198 36L222 68`} stroke={INK} stroke-width="0.75" fill="none" />
+
+      {/* left pan with diff sheet */}
+      <path d="M38 92A24 12 0 0 0 86 92Z" fill={PAPER} stroke={INK} stroke-width="1" />
+      <path d="M44 97A20 8 0 0 0 80 97" stroke={SOFT} stroke-width="0.5" fill="none" opacity="0.6" />
+      <rect x="49" y="74" width="26" height="18" fill={PAPER} stroke={INK} stroke-width="0.85" transform="rotate(-4 62 83)" />
+      <g transform="rotate(-4 62 83)">
+        <path d="M53 79H63M53 83H66" stroke={INK} stroke-width="0.85" />
+        <path d="M53 88H57M55 86V90" stroke={RED} stroke-width="1" />
+        <path d="M64 88H70" stroke={INK} stroke-width="0.85" />
+      </g>
+      <text x="62" y="111" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={SEPIA}>diff visus</text>
+
+      {/* right pan with model proposal cube */}
+      <path d="M174 68A24 12 0 0 0 222 68Z" fill={PAPER} stroke={INK} stroke-width="1" />
+      <polygon points="187,54 193,49 209,49 203,54" fill={PAPER} stroke={INK} stroke-width="0.85" />
+      <rect x="187" y="54" width="16" height="14" fill={PAPER} stroke={INK} stroke-width="0.9" />
+      <polygon points="203,54 209,49 209,63 203,68" fill={PAPER_DEEP} stroke={INK} stroke-width="0.85" />
+      <text x="198" y="89" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={SEPIA}>proposta</text>
+
+      {/* beam */}
+      <path d="M62 57.4L198 33.4L198 38.6L62 62.6Z" fill={PAPER_DEEP} stroke={INK} stroke-width="0.95" stroke-linejoin="round" />
+      <path d="M64 60L196 36" stroke={SOFT} stroke-width="0.45" stroke-dasharray="3 2" fill="none" />
+      <circle cx="130" cy="48" r="5.5" fill={PAPER} stroke={INK} stroke-width="1" />
+      <circle cx="130" cy="48" r="1.5" fill={INK} />
+      <circle cx="62" cy="60" r="2" fill={INK} />
+      <circle cx="198" cy="36" r="2" fill={INK} />
+
+      <text x="14" y="24" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={SEPIA}>ante scripturam, iudicium</text>
+      <text x="244" y="24" text-anchor="end" font-family="'Ma Shan Zheng', serif" font-size="13" fill={RED} transform="rotate(-3 244 24)">看清再落笔</text>
+    </g>
+  )}
+
+  {kind === 'verify' && (
+    <g>
+      {/* graduated rule */}
+      <rect x="32" y="112" width={42 * tickStep} height="11" fill={PAPER_DEEP} stroke={INK} stroke-width="0.9" />
+      <path d={ruleTicks} stroke={INK} stroke-width="0.55" fill="none" />
+      {[0, 10, 20, 30, 40].map((k, i) => (
+        <text x={ruleX0 + k * tickStep} y="121.2" text-anchor="middle" font-family="var(--mono)" font-size="5.8" fill={INK}>{i}</text>
+      ))}
+
+      {/* compass legs */}
+      <polygon points={`125,29 ${tipLX},112 ${tipLX + 3.4},112.6 131,31`} fill={PAPER} stroke={INK} stroke-width="0.95" stroke-linejoin="round" />
+      <polygon points={`135,29 ${tipRX},112 ${tipRX - 3.4},112.6 129,31`} fill={PAPER_DEEP} stroke={INK} stroke-width="0.95" stroke-linejoin="round" />
+      {/* steel points cross-hatch */}
+      <path d={`M${tipLX - 1.5} 99L${tipLX + 2.4} 100.5M${tipRX + 1.5} 99L${tipRX - 2.4} 100.5`} stroke={INK} stroke-width="0.65" />
+
+      {/* adjustment arc & nut */}
+      <path d={`M${112} 65Q130 75 148 62`} stroke={INK} stroke-width="1.6" fill="none" />
+      <path d={`M${112} 65Q130 75 148 62`} stroke={PAPER_DEEP} stroke-width="0.6" fill="none" />
+      <rect x="126" y="67" width="10" height="7" fill={PAPER_DEEP} stroke={INK} stroke-width="0.85" />
+      <path d="M128.5 67V74M131 67V74M133.5 67V74" stroke={INK} stroke-width="0.5" />
+
+      {/* hinge */}
+      <rect x="127.5" y="13" width="5" height="7" fill={PAPER} stroke={INK} stroke-width="0.85" />
+      <circle cx="130" cy="10.5" r="3.4" fill={PAPER} stroke={INK} stroke-width="0.95" />
+      <circle cx="130" cy="27" r="7.5" fill={PAPER_DEEP} stroke={INK} stroke-width="1.1" />
+      <circle cx="130" cy="27" r="3" fill={PAPER} stroke={INK} stroke-width="0.8" />
+
+      {/* vermilion verification seal */}
+      <circle cx="208" cy="88" r="14" fill="none" stroke={RED} stroke-width="1" opacity="0.85" />
+      <circle cx="208" cy="88" r="11" fill="none" stroke={RED} stroke-width="0.45" opacity="0.85" />
+      <path d="M202 88.5L206.5 93L214 83.5" stroke={RED} stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="164" y="66" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12" fill={RED} transform="rotate(-6 164 66)">verificato</text>
+
+      <text x="14" y="24" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={SEPIA}>compasso et mensura</text>
+    </g>
+  )}
+</svg>
