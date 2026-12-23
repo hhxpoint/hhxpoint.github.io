@@ -1,7 +1,10 @@
 ---
 import { renderCollage } from '../lib/collage'
 
-const svg = renderCollage()
+const { wide, compact } = renderCollage()
 ---
 
-<div class="collage-band" aria-hidden="true" set:html={svg} />
+<div class="collage-band" aria-hidden="true">
+  <div class="collage-band__wide" set:html={wide} />
+  <div class="collage-band__compact" set:html={compact} />
+</div>

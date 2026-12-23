@@ -166,7 +166,7 @@ const jsonLd = {
               <span class="mono detail-conf-pill">{confLabels[item.confidence] || '公开信息聚合'}</span>
             </div>
 
-            <h1 class="detail-title">{item.title}</h1>
+            <h1 class:list={['detail-title', !/[\u3400-\u9fff\uf900-\ufaff]/.test(item.title) ? 'detail-title--serif' : 'detail-title--cjk']}>{item.title}</h1>
             <p class="detail-lede">{item.summary}</p>
 
             <div class="detail-actions">
@@ -176,7 +176,7 @@ const jsonLd = {
               {item.signupUrl && item.signupUrl !== item.url && (
                 <a class="btn btn--quiet" href={item.signupUrl} target="_blank" rel="noopener noreferrer">直接报名 ↗</a>
               )}
-              <a class="btn btn--quiet" href={`/competitions/${item.slug}.ics`} download>
+              <a class="btn btn--quiet" href={`/competitions/${item.slug}.ics${import.meta.env.DEV ? '/' : ''}`} download>
                 日历提醒 .ics <Icon name="download" size={14} />
               </a>
               <button type="button" class="btn btn--quiet fav-btn--detail" data-fav-btn={item.slug} aria-pressed="false">
@@ -384,7 +384,7 @@ const jsonLd = {
           <h3 class="display">把截止日写进日历</h3>
           <p>支持系统日历订阅或下载单场提醒。订阅文件自带提前 24 小时与提前 1 小时双闹钟。</p>
           <div class="memo-actions">
-            <a class="btn btn--red btn--small btn--block" href={`/competitions/${item.slug}.ics`} download>下载本场 .ics <Icon name="download" size={13} /></a>
+            <a class="btn btn--red btn--small btn--block" href={`/competitions/${item.slug}.ics${import.meta.env.DEV ? '/' : ''}`} download>下载本场 .ics <Icon name="download" size={13} /></a>
             {gcalUrl && <a class="btn btn--quiet btn--small btn--block" href={gcalUrl} target="_blank" rel="noopener noreferrer">加入 Google 日历 ↗</a>}
             <a class="btn btn--quiet btn--small btn--block" href="/competitions/calendar.ics">订阅全量赛事日历</a>
           </div>

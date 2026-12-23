@@ -272,7 +272,7 @@ function drawRadar(rng: Rng): string {
   return s
 }
 
-export function renderRaceArt(seed: string, tracks: string[] = [], motifHint?: RaceMotif): string {
+export function renderRaceArt(seed: string, tracks: string[] = [], motifHint?: RaceMotif, compact = false): string {
   const motif = motifHint || pickMotif(seed, tracks)
   const rng = mulberry32(hashSeed(`${motif}:${seed}`))
   let inner = ''
@@ -285,10 +285,11 @@ export function renderRaceArt(seed: string, tracks: string[] = [], motifHint?: R
 
   // subtle background drafting grid marks
   let bg = ''
-  for (let x = 24; x <= 336; x += 26) {
+  for (let x = 40; x <= 320; x += 28) {
     bg += `<line x1="${x}" y1="8" x2="${x}" y2="12" stroke="${FAINT}" stroke-width="0.8"/>`
   }
-  return `<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="手绘赛事插画" class="race-art-svg"><g>${bg}${inner}</g></svg>`
+  const viewBox = compact ? '40 8 286 172' : '0 0 360 190'
+  return `<svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="手绘赛事插画" class="race-art-svg"><g>${bg}${inner}</g></svg>`
 }
 
 export interface RadarBlip {

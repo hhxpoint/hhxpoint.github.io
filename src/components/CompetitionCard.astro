@@ -3,7 +3,9 @@ import type { CompetitionItem } from '../types/competition'
 import {
   STATUS_META,
   computeStatus,
+  formatBjDateTime,
   formatBjShort,
+  formatBjWeekday,
   formatCountdown,
   formatPrize,
   nextDeadlineInfo,
@@ -22,11 +24,51 @@ const now = Date.now()
 const status = computeStatus(item, now)
 const meta = STATUS_META[status]
 const next = nextDeadlineInfo(item, now)
+const dayMs = 86400000
 const regTs = item.signupDeadline ? Date.parse(item.signupDeadline) : 0
 const endTs = item.endAt ? Date.parse(item.endAt) : 0
 const startTs = item.startAt ? Date.parse(item.startAt) : 0
 const searchBlob = `${item.title} ${item.organizer} ${item.platform} ${item.summary} ${item.tags.join(' ')} ${item.tracks.map(trackLabel).join(' ')}`.toLowerCase()
-const regSoon = regTs > now && regTs - now < 7 * 86400000
+
+const t0 = startTs || (regTs ? regTs - 30 * dayMs : now - 20 * dayMs)
+const rawEnd = endTs || (regTs ? regTs + 20 * dayMs : now + 45 * dayMs)
+const t1 = rawEnd > t0 ? rawEnd : t0 + dayMs
+const clampPct = (v: number) => Math.min(99, Math.max(1, Math.round(v * 10) / 10))
+const nowPct = clampPct(((now - t0) / (t1 - t0)) * 100)
+const rawRegPct = regTs && regTs > t0 && regTs < t1 ? ((regTs - t0) / (t1 - t0)) * 100 : null
+const regPct = rawRegPct !== null ? Math.min(95, Math.max(5, rawRegPct)) : null
+
+const compactNum = (n: number) => (n >= 10000 ? `${(n / 10000).toFixed(1)}万` : n.toLocaleString('zh-CN'))
+const teamShort = item.teamSize ? item.teamSize.replace(/\s+/g, '') : ''
+const scaleFull = item.teamsCount
+  ? `${compactNum(item.teamsCount)} 队参赛`
+  : item.participants
+    ? `${compactNum(item.participants)} 人参与`
+    : ''
+const scaleShort = item.teamsCount
+  ? `${compactNum(item.teamsCount)}队`
+  : item.participants
+    ? `${compactNum(item.participants)}人`
+    : ''
+const factLabel = teamShort ? '组队' : scaleFull ? '规模' : '开赛'
+const factValue = teamShort || scaleFull || (item.startAt ? formatBjShort(item.startAt) : '以官网为准')
+const rawPrize = formatPrize(item)
+const prizeParts = rawPrize.split('+').map((s) => s.trim()).filter(Boolean)
+const shortPrize = rawPrize.length > 11 && prizeParts.length > 2 ? `${prizeParts[0]}+${prizeParts[1]} 等` : rawPrize
+
+const nextLabel = next ? (next.kind === 'signup' ? '报名截止' : '比赛结束') : status === 'ended' ? '赛程状态' : '下一节点'
+const nextDate = next
+  ? formatBjShort(next.at, item.dateOnly)
+  : item.endAt
+    ? formatBjShort(item.endAt, item.dateOnly)
+    : '待定'
+const nextUrgent = Boolean(next && next.ts - now <= 7 * dayMs)
+const endWeekday = item.endAt && !item.dateOnly ? formatBjWeekday(item.endAt) : ''
+const moreTracks = Math.max(0, item.tracks.length - 3)
+const platformShort = item.platformKey === 'modelscope' ? 'ModelScope' : item.platform
+// Dev server enforces trailingSlash: 'always' on dynamic endpoints; build emits exact .ics files.
+const icsHref = `/competitions/${item.slug}.ics${import.meta.env.DEV ? '/' : ''}`
+const titleIsLatin = !/[\u3400-\u9fff\uf900-\ufaff]/.test(item.title)
 ---
 
 <article
@@ -48,12 +90,12 @@ const regSoon = regTs > now && regTs - now < 7 * 86400000
 >
   <div class="race-card__top">
     <div class="race-card__status">
-      <CompetitionSeal status={status} small live />
       <span class="race-card__status-text" data-status-label>{meta.short}</span>
+      {item.kind === 'hackathon' && <span class="race-card__kind">黑客松</span>}
     </div>
     <div class="race-card__top-right">
-      <span class="race-card__platform mono">
-        {item.platformKey === 'modelscope' ? 'ModelScope' : item.platform} · {item.region === 'cn' ? '国内' : '海外'}
+      <span class="race-card__platform mono" title={item.platform}>
+        {platformShort} · {item.region === 'cn' ? '国内' : '海外'}
       </span>
       <button
         type="button"
@@ -63,59 +105,95 @@ const regSoon = regTs > now && regTs - now < 7 * 86400000
         aria-pressed="false"
         title="收藏到本地（仅存在当前浏览器）"
       >
-        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m12 3.4 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.5l5.8-.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="m12 3.4 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.5l5.8-.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
       </button>
     </div>
   </div>
 
-  <a class="race-card__art" href={`/competitions/${item.slug}/`} aria-label={`查看 ${item.title} 详情`}>
-    <RaceArt seed={item.slug} tracks={item.tracks} label={`PLATE ${String(index + 1).padStart(2, '0')}`} />
-    {item.kind === 'hackathon' && <span class="race-card__kind">黑客松</span>}
-    <span class="race-card__prize mono" title="奖金 / 奖励">{formatPrize(item)}</span>
-  </a>
-
   <div class="race-card__body">
-    <h3 class="race-card__title">
-      <a href={`/competitions/${item.slug}/`}>{item.title}</a>
-    </h3>
-    <p class="race-card__summary">{item.summary}</p>
+    <div class="race-card__hero">
+      <a class="race-card__art" href={`/competitions/${item.slug}/`} aria-label={`查看 ${item.title} 详情`}>
+        <span class="race-card__plate mono" data-plate-num>{String(index + 1).padStart(2, '0')}</span>
+        <RaceArt seed={item.slug} tracks={item.tracks} compact />
+        <span class="race-card__stamp">
+          <CompetitionSeal status={status} small live />
+        </span>
+      </a>
 
-    <div class="race-card__tracks">
-      {item.tracks.slice(0, 3).map((t) => (
-        <button type="button" class="track-chip" data-track-chip={t}>{trackLabel(t)}</button>
-      ))}
+      <div class="race-card__prize-box">
+        <div class="race-card__prize-kicker mono">
+          <span>PRIZE · 奖金</span>
+        </div>
+        <a class="race-card__prize" href={`/competitions/${item.slug}/`} title={item.prizeDetail || item.prizeText || rawPrize}>
+          {shortPrize}
+        </a>
+        <dl class="race-card__facts">
+          <div class="race-card__fact">
+            <dt>主办</dt>
+            <dd title={item.organizer || item.platform}>{item.organizer || item.platform}</dd>
+          </div>
+          <div class="race-card__fact">
+            <dt>{factLabel}</dt>
+            <dd title={`${factValue}${scaleFull && teamShort ? ` · ${scaleFull}` : ''}`}>{factValue}</dd>
+            {factLabel === '组队' && scaleShort && <span class="race-card__fact-num mono">{scaleShort}</span>}
+          </div>
+        </dl>
+      </div>
     </div>
 
-    <dl class="race-card__dates">
-      <div class:list={['race-card__date-row', { 'is-urgent': regSoon && status === 'registration' }]}>
-        <dt>报名截止</dt>
-        <dd>
-          <span class="mono">{item.signupDeadline ? formatBjShort(item.signupDeadline, item.dateOnly) : '—'}</span>
-          {item.signupDeadline && (
-            <small class="mono" data-countdown-at={item.signupDeadline}>
-              {status === 'registration' ? formatCountdown(Date.parse(item.signupDeadline) - now, true) : '已截止'}
-            </small>
-          )}
-        </dd>
+    <h3 class:list={['race-card__title', titleIsLatin ? 'race-card__title--serif' : 'race-card__title--cjk']} title={item.title}>
+      <a href={`/competitions/${item.slug}/`}>{item.title}</a>
+    </h3>
+    <p class="race-card__summary" title={item.summary}>{item.summary || item.tags.slice(0, 3).join(' · ') || '前往赛事档案查看赛题详情与规则。'}</p>
+
+    {item.tracks.length > 0 && (
+      <div class="race-card__tracks">
+        {item.tracks.slice(0, 3).map((t) => (
+          <button type="button" class="track-chip" data-track-chip={t}>{trackLabel(t)}</button>
+        ))}
+        {moreTracks > 0 && <span class="race-card__more-tracks mono" title={item.tracks.slice(3).map(trackLabel).join('、')}>+{moreTracks}</span>}
       </div>
-      <div class="race-card__date-row">
-        <dt>比赛结束</dt>
-        <dd>
-          <span class="mono">{item.endAt ? formatBjShort(item.endAt, item.dateOnly) : '待定'}</span>
-          {item.endAt && next?.kind === 'end' && (
-            <small class="mono" data-countdown-at={item.endAt}>{formatCountdown(Date.parse(item.endAt) - now, true)}</small>
-          )}
-        </dd>
+    )}
+
+    <div class="race-card__schedule">
+      <div
+        class:list={['race-card__next', { 'is-urgent': nextUrgent }]}
+        title={next ? formatBjDateTime(next.at, item.dateOnly) : '以赛事官网通知为准'}
+      >
+        <span class="race-card__next-label" data-next-label>{nextLabel}</span>
+        <div class="race-card__next-val">
+          <strong class="mono" data-next-date>{nextDate}</strong>
+          <small class="mono" data-next-cd data-countdown-at={next ? next.at : undefined}>
+            {next ? formatCountdown(next.ts - now, true) : status === 'ended' ? '已结束' : '以官网为准'}
+          </small>
+        </div>
       </div>
-    </dl>
+
+      <div
+        class="race-card__tl"
+        style={`--now-pct:${nowPct}%;${regPct !== null ? `--reg-pct:${regPct}%;` : ''}`}
+        title="赛程时间尺：左为开赛、右为结束；红菱形为报名截止，墨圆点为今天位置"
+        aria-hidden="true"
+      >
+        <span class="race-card__tl-track"></span>
+        <span class="race-card__tl-elapsed"></span>
+        {regPct !== null && <span class="race-card__tl-reg"></span>}
+        <span class="race-card__tl-now"></span>
+      </div>
+      <div class="race-card__range mono">
+        <span>{item.startAt ? `${formatBjShort(item.startAt)} 开赛` : '开赛待定'}</span>
+        <span>{endWeekday ? `${formatBjShort(item.endAt)} ${endWeekday}` : item.endAt ? `${formatBjShort(item.endAt)} 结束` : '结束待定'}</span>
+      </div>
+    </div>
   </div>
 
   <div class="race-card__foot">
     <a class="race-card__detail-link" href={`/competitions/${item.slug}/`}>
-      查看完整情报 <span aria-hidden="true">→</span>
+      完整情报 <span aria-hidden="true">→</span>
     </a>
-    <a class="race-card__site-link" href={item.url} target="_blank" rel="noopener noreferrer" title="前往赛事官网">
-      官网 ↗
-    </a>
+    <div class="race-card__foot-links">
+      <a class="race-card__ics-link mono" href={icsHref} download title="下载本场日历提醒 (.ics)">.ics</a>
+      <a class="race-card__site-link" href={item.url} target="_blank" rel="noopener noreferrer" title="前往赛事官网">官网 ↗</a>
+    </div>
   </div>
 </article>

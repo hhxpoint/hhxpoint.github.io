@@ -134,8 +134,7 @@ const newItemIssue = `${issueRepo}/issues/new?title=${encodeURIComponent('[赛�
               <span class="mono">LIVE RADAR · EVERY 12H · 8+ SOURCES</span>
             </div>
             <h1 class="comp-hero__title">
-              <span>AI 赛事</span>
-              <span class="comp-hero__title-row">雷达<span class="comp-dot">。</span></span>
+              <span class="comp-hero__ai">AI</span><span class="comp-hero__cjk">赛事雷达</span><span class="comp-hero__mark" aria-hidden="true"></span>
             </h1>
             <p class="comp-hero__en serif">The field moves fast. <em>Keep your mark on it.</em></p>
             <p class="comp-hero__lede">
@@ -334,6 +333,10 @@ const newItemIssue = `${issueRepo}/issues/new?title=${encodeURIComponent('[赛�
         <p class="board-result mono" data-result-summary>
           正在展示 {allItems.length} 场赛事 · 数据基准 {syncedLabel}（浏览器会按当前时间实时校正状态）
         </p>
+        <div class="board-tl-legend mono" aria-hidden="true" title="卡片内时间尺：左端为开赛日，右端为比赛结束日">
+          <span><i class="lg-dia"></i>报名截止</span>
+          <span><i class="lg-now"></i>今天</span>
+        </div>
         <noscript><p class="board-noscript">未开启 JavaScript：当前展示完整静态列表，开启后可使用筛选、月历翻页与本地收藏。</p></noscript>
       </div>
 

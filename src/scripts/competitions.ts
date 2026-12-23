@@ -3,6 +3,8 @@ import {
   STATUS_META,
   beijingYmd,
   computeStatus,
+  formatBjDateTime,
+  formatBjShort,
   formatCountdown,
   nextDeadlineInfo,
   trackLabel,
@@ -242,6 +244,44 @@ function initIndex() {
           const st = getLiveStatus(it)
           el.dataset.status = st
           updateSealDom(el, st)
+
+          const plate = el.querySelector<HTMLElement>('[data-plate-num]')
+          if (plate) plate.textContent = String((orderedSlugs.get(slug) || 0) + 1).padStart(2, '0')
+
+          const next = nextDeadlineInfo(it, now)
+          const nextWrap = el.querySelector<HTMLElement>('.race-card__next')
+          const nextLabelEl = el.querySelector<HTMLElement>('[data-next-label]')
+          const nextDateEl = el.querySelector<HTMLElement>('[data-next-date]')
+          const nextCdEl = el.querySelector<HTMLElement>('[data-next-cd]')
+          if (nextLabelEl) nextLabelEl.textContent = next ? (next.kind === 'signup' ? '报名截止' : '比赛结束') : st === 'ended' ? '赛程状态' : '下一节点'
+          if (nextDateEl) nextDateEl.textContent = next ? formatBjShort(next.at, it.dateOnly) : it.endAt ? formatBjShort(it.endAt, it.dateOnly) : '待定'
+          if (nextCdEl) {
+            if (next) {
+              nextCdEl.setAttribute('data-countdown-at', next.at)
+              nextCdEl.textContent = formatCountdown(next.ts - now, true)
+            } else {
+              nextCdEl.removeAttribute('data-countdown-at')
+              nextCdEl.textContent = st === 'ended' ? '已结束' : '以官网为准'
+            }
+          }
+          if (nextWrap) {
+            nextWrap.classList.toggle('is-urgent', Boolean(next && next.ts - now <= 7 * 86400000))
+            nextWrap.title = next ? formatBjDateTime(next.at, it.dateOnly) : '以赛事官网通知为准'
+          }
+
+          const tlEl = el.querySelector<HTMLElement>('.race-card__tl')
+          if (tlEl) {
+            const dayMs = 86400000
+            const regMs = it.signupDeadline ? Date.parse(it.signupDeadline) : 0
+            const endMs = it.endAt ? Date.parse(it.endAt) : 0
+            const startMs = it.startAt ? Date.parse(it.startAt) : 0
+            const t0 = startMs || (regMs ? regMs - 30 * dayMs : now - 20 * dayMs)
+            const rawEnd = endMs || (regMs ? regMs + 20 * dayMs : now + 45 * dayMs)
+            const t1 = rawEnd > t0 ? rawEnd : t0 + dayMs
+            const pct = (ratio: number) => `${Math.min(99, Math.max(1, ratio * 100)).toFixed(1)}%`
+            tlEl.style.setProperty('--now-pct', `${Math.min(99, Math.max(1, ((now - t0) / (t1 - t0)) * 100)).toFixed(1)}%`)
+            if (regMs && regMs > t0 && regMs < t1) tlEl.style.setProperty('--reg-pct', pct((regMs - t0) / (t1 - t0)))
+          }
         }
       }
     })

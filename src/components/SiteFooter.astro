@@ -8,20 +8,53 @@ const year = new Date().getFullYear()
 <footer class="site-footer">
   <div class="shell">
     <div class="footer-top">
-      <div>
-        <div class="eyebrow footer-kicker">Say hello / 保持联系</div>
-        <a
-          class="footer-title"
-          href={site.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="在 GitHub 联系黄瀚轩"
-        >
-          一起做点<br /><em>安静</em>而有用的东西<span class="red">。</span>
-        </a>
-        <p class="footer-meta">
-          <span>最好的入口是 GitHub。代码、问题与边界都在那里。</span>
-        </p>
+      <div class="footer-intro">
+        <div class="footer-kicker-row">
+          <span class="eyebrow footer-kicker">Say hello / 保持联系</span>
+          <span class="footer-greek-tag" lang="el">Στοιχεῖα · Lib. I</span>
+        </div>
+        <div class="footer-motto-grid">
+          <div class="footer-motto-main">
+            <a
+              class="footer-title"
+              href={site.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="在 GitHub 联系黄瀚轩"
+            >
+              一起做点<br /><span class="footer-rubric">安静</span>而有用的东西<span class="footer-stop" aria-hidden="true"></span>
+            </a>
+            <p class="footer-epigraph">
+              <span class="footer-greek" lang="el">ὅπερ ἔδει δεῖξαι</span>
+              <span class="footer-epigraph-sep" aria-hidden="true">·</span>
+              <em>Q.E.D.</em>
+            </p>
+            <p class="footer-lede">最好的入口是 GitHub。代码、问题与边界都在那里。</p>
+          </div>
+          <figure class="footer-geom" aria-hidden="true">
+            <svg viewBox="0 0 208 152" xmlns="http://www.w3.org/2000/svg" fill="none">
+              <circle cx="104" cy="88" r="76" stroke="#7c7163" stroke-width="0.65" stroke-opacity="0.34" />
+              <path d="M28 88 A76 76 0 0 1 180 88" stroke="#2b251d" stroke-width="1.25" stroke-opacity="0.88" />
+              <path d="M28 88 H180" stroke="#2b251d" stroke-width="1.1" stroke-opacity="0.85" />
+              <path d="M28 88 L130 16.59 L180 88" stroke="#2b251d" stroke-width="1.15" stroke-opacity="0.88" stroke-linejoin="round" />
+              <path d="M130 88 V16.59" stroke="#df4726" stroke-width="1.45" stroke-opacity="0.92" />
+              <path d="M124.27 20.6 L128.29 26.34 L134.01 22.32" stroke="#2b251d" stroke-width="0.85" stroke-opacity="0.78" />
+              <path d="M26 84.5 V91.5 M182 84.5 V91.5 M104 84 V92" stroke="#2b251d" stroke-width="0.8" stroke-opacity="0.55" />
+              <circle cx="104" cy="88" r="1.7" fill="#2b251d" />
+              <circle cx="130" cy="88" r="1.8" fill="#df4726" />
+              <circle cx="130" cy="16.59" r="2.1" fill="#df4726" />
+              <g font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="11.5" fill="#4a4035">
+                <text x="10" y="92">Α</text>
+                <text x="190" y="92">Β</text>
+                <text x="134" y="102">Γ</text>
+                <text x="100" y="102">Ο</text>
+                <text x="136" y="15">Δ</text>
+              </g>
+              <path d="M8 138 H200" stroke="#7c7163" stroke-width="0.5" stroke-opacity="0.35" />
+            </svg>
+            <figcaption>FIG. I · EUCLID III.31</figcaption>
+          </figure>
+        </div>
       </div>
 
       <div class="footer-side">
