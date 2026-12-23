@@ -59,12 +59,18 @@ const jsonLd = {
   description,
   datePublished: post.data.date.toISOString(),
   dateModified: (post.data.updated ?? post.data.date).toISOString(),
-  author: {
-    '@type': 'Person',
-    name: '黄瀚轩',
-    alternateName: 'hhxpoint',
-    url: site.url
-  },
+  author: post.data.repostAuthor
+    ? {
+        '@type': 'Person',
+        name: post.data.repostAuthor,
+        url: post.data.repostFrom
+      }
+    : {
+        '@type': 'Person',
+        name: '黄瀚轩',
+        alternateName: 'hhxpoint',
+        url: site.url
+      },
   publisher: {
     '@type': 'Person',
     name: '黄瀚轩',
@@ -136,7 +142,7 @@ const jsonLd = {
       </div>
     </header>
 
-    <div class="shell">
+    <div class="shell article-body-shell">
       <div class="article-layout">
         <div class="article-main">
           {post.data.legacy && (
@@ -146,11 +152,20 @@ const jsonLd = {
               原文迁移到新站，保留内容与公式，排版与题图做了重新整理。作者：黄瀚轩。
             </div>
           )}
+          {post.data.repostFrom && (
+            <div class="article-legacy article-repost">
+              <strong>转载同步 · 原文作者 {post.data.repostAuthor ?? '原作者'}</strong>
+              <br />
+              全文同步自 <a href={post.data.repostFrom} target="_blank" rel="noopener noreferrer">Junie&apos;s Blog</a>，保留全部正文、代码、表格与脚注，仅适配本站阅读排版。版权归原作者，推荐阅读<a href={post.data.repostFrom} target="_blank" rel="noopener noreferrer">原文</a>。
+            </div>
+          )}
           <div class="prose">
             <Content />
           </div>
 
-          <div class="article-end">END / 黄瀚轩 · {formatDate(post.data.date)}</div>
+          <div class="article-end">
+            {post.data.repostAuthor ? `END / 原文 ${post.data.repostAuthor}` : 'END / 黄瀚轩'} · {formatDate(post.data.date)}
+          </div>
 
           {related.length > 0 && (
             <section class="article-related" aria-label="相关文章">

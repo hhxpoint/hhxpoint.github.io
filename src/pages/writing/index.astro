@@ -6,6 +6,7 @@ import CoverArt from '../../components/CoverArt.astro'
 import PostRow from '../../components/PostRow.astro'
 import { sortByDateDesc, formatDate, readingTime } from '../../lib/utils'
 import { site } from '../../data/site'
+import { renderNotebookLeaf } from '../../lib/notebook'
 import '../../styles/writing.css'
 
 const posts = sortByDateDesc(await getCollection('writing', ({ data }) => !data.draft))
@@ -20,7 +21,8 @@ posts.forEach((post) => {
 const sortedTags = [...tagCounts.entries()].sort(
   (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hans-CN')
 )
-const cardPosts = posts.filter((post) => post.id !== featured.id).slice(0, 6)
+const cardPosts = posts.filter((post) => post.id !== featured.id).slice(0, 4)
+const notebookLeaf = renderNotebookLeaf()
 
 const groups = posts.reduce<Record<string, typeof posts>>((acc, post) => {
   const year = String(post.data.date.getFullYear())
@@ -43,32 +45,40 @@ const description =
   type="website"
 >
   <div class="writing-index">
-    <section class="page-cover">
-      <div class="shell page-cover-grid">
-        <div>
-          <div class="eyebrow">Writing / {years.at(-1)}—{years[0]}</div>
-          <h1>
-            把判断，<br /><em>留下来。</em>
-          </h1>
-          <div class="writing-stats">
-            <div class="writing-stat">
-              <strong>{String(posts.length).padStart(2, '0')}</strong>
-              <span>Notes</span>
-            </div>
-            <div class="writing-stat">
-              <strong>{String(categories.length).padStart(2, '0')}</strong>
-              <span>Categories</span>
-            </div>
-            <div class="writing-stat">
-              <strong>{String(tags.length).padStart(2, '0')}</strong>
-              <span>Tags</span>
-            </div>
+    <section class="page-cover writing-cover">
+      <div class="shell writing-cover__grid">
+        <div class="writing-cover__main">
+          <div class="writing-cover__kicker">
+            <span class="eyebrow">Field notes / {years.at(-1)}—{years[0]}</span>
+            <span class="writing-cover__folio">Cahier III · 观察与批注</span>
           </div>
-        </div>
-        <div class="page-cover-copy">
-          <p>
+          <h1 class="writing-cover__title">
+            把<span class="writing-underline">判断<svg viewBox="0 0 80 12" aria-hidden="true" preserveAspectRatio="none"><path d="M2 7.5 Q22 3.5 41 6.5 T78 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /><path d="M6 10 Q36 7 72 8.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.6" /></svg></span>，<br />留下来<span class="writing-cover__stop" aria-hidden="true"></span>
+          </h1>
+          <p class="writing-cover__en serif">Field notes on judgment, <em>craft &amp; natural philosophy.</em></p>
+          <p class="writing-cover__lede">
             关于工程判断、产品边界与学习的记录。旧站的文章被重新排版保留，新文章尽量说明为什么这样做，以及哪些地方还没做到。
           </p>
+          <div class="writing-cover__bottom">
+            <div class="writing-stats">
+              <div class="writing-stat">
+                <strong>{String(posts.length).padStart(2, '0')}</strong>
+                <span>Notes</span>
+              </div>
+              <div class="writing-stat">
+                <strong>{String(categories.length).padStart(2, '0')}</strong>
+                <span>Categories</span>
+              </div>
+              <div class="writing-stat">
+                <strong>{String(tags.length).padStart(2, '0')}</strong>
+                <span>Tags</span>
+              </div>
+            </div>
+            <a class="rss-link" href={site.rss}>
+              <Icon name="rss" size={12} />
+              RSS 订阅
+            </a>
+          </div>
           <div class="writing-categories">
             {categories.map((category) => (
               <a class="tag" href={`/writing/category/${encodeURIComponent(category)}/`}>
@@ -76,10 +86,10 @@ const description =
               </a>
             ))}
           </div>
-          <a class="rss-link" href={site.rss} style="margin-top: 22px;">
-            <Icon name="rss" size={12} />
-            RSS 订阅
-          </a>
+        </div>
+        <div class="writing-cover__plate">
+          <div class="writing-cover__tape" aria-hidden="true"></div>
+          <div set:html={notebookLeaf} />
         </div>
       </div>
     </section>
@@ -87,9 +97,10 @@ const description =
     <section class="writing-feature-wrap">
       <div class="shell">
         <a class="writing-feature" href={`/writing/${featured.id}/`}>
-          <div>
+          <span class="writing-feature__bars" aria-hidden="true"></span>
+          <div class="writing-feature__copy">
             <div class="writing-feature__meta">
-              <span>{featured.data.featured ? 'Featured / 置顶' : 'Latest / 最新'}</span>
+              <span class="writing-feature__flag">{featured.data.featured ? 'PROPOSITION I · 置顶命题' : 'PROPOSITION I · 最新'}</span>
               <span class="dot" />
               <span>{featured.data.category}</span>
               <span class="dot" />
@@ -97,22 +108,28 @@ const description =
             </div>
             <h2>{featured.data.title}</h2>
             <p>{featured.data.description}</p>
+            <div class="writing-feature__cta">
+              <span class="serif-italic">Read the entry</span>
+              <span class="writing-feature__read">
+                阅读 {readingTime(featured.body ?? '')}
+                <Icon name="arrow-up-right" size={14} />
+              </span>
+            </div>
           </div>
           <div class="writing-feature__side">
             <div
               class="writing-feature__art"
               transition:name={`post-cover-${featured.id}`}
-              data-parallax="0.05"
             >
               <CoverArt seed={featured.id} category={featured.data.category} tone="cream" />
               <span class="writing-feature__number">
-                {String(posts.findIndex((post) => post.id === featured.id) + 1).padStart(2, '0')}
+                PL. {String(posts.findIndex((post) => post.id === featured.id) + 1).padStart(2, '0')}
               </span>
             </div>
-            <span class="writing-feature__read">
-              阅读 {readingTime(featured.body ?? '')}
-              <Icon name="arrow-up-right" size={14} />
-            </span>
+            <div class="writing-feature__plate-cap mono">
+              <span>FIG. 01 — SPECIMEN OF JUDGMENT</span>
+              <span>Q.E.D.</span>
+            </div>
           </div>
         </a>
       </div>
@@ -121,8 +138,8 @@ const description =
     <section class="writing-cards-section">
       <div class="shell">
         <div class="writing-toolbar">
-          <span class="writing-toolbar__label">最新 / Latest notes</span>
-          <span class="mono tiny">{String(cardPosts.length).padStart(2, '0')} / CARDS</span>
+          <span class="writing-toolbar__label">图版 / Specimen plates</span>
+          <span class="mono tiny">{String(cardPosts.length).padStart(2, '0')} PLATES · 最近记录</span>
         </div>
         <div class="writing-cards">
           {cardPosts.map((post, i) => (
@@ -131,7 +148,7 @@ const description =
                 <CoverArt seed={post.id} category={post.data.category} />
               </div>
               <div class="post-card__meta">
-                <span class="post-card__index">{String(i + 1).padStart(2, '0')}</span>
+                <span class="post-card__index">PL. {String(i + 2).padStart(2, '0')}</span>
                 <span>{post.data.category}</span>
                 <span class="dot" />
                 <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
@@ -151,7 +168,7 @@ const description =
     <section class="writing-list-section">
       <div class="shell">
         <div class="writing-toolbar">
-          <span class="writing-toolbar__label">全部文章 / All notes</span>
+          <span class="writing-toolbar__label">编目 / Index of entries</span>
           <label class="writing-search">
             <input
               type="search"
@@ -171,7 +188,7 @@ const description =
 
         {years.map((year) => (
           <div class="writing-year">
-            <div class="writing-year__label">{year}</div>
+            <div class="writing-year__label">{year}<span class="writing-year__count">{groups[year].length} {groups[year].length === 1 ? 'ENTRY' : 'ENTRIES'}</span></div>
             <div class="writing-year__posts">
               {groups[year].map((post) => {
                 rowIndex += 1

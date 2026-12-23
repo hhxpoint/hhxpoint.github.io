@@ -249,6 +249,20 @@ function setupTocSpy(): void {
   })
   if (headings.length === 0) return
 
+  const nav = links[0]?.closest<HTMLElement>('.toc') ?? null
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  const revealInNav = (link: HTMLElement) => {
+    if (!nav || nav.scrollHeight <= nav.clientHeight + 2) return
+    const top = link.offsetTop
+    const bottom = top + link.offsetHeight
+    const viewTop = nav.scrollTop
+    const viewBottom = viewTop + nav.clientHeight
+    if (top >= viewTop + 8 && bottom <= viewBottom - 8) return
+    const target = top < viewTop ? Math.max(0, top - 24) : bottom - nav.clientHeight + 24
+    nav.scrollTo({ top: target, behavior: reducedMotion ? 'auto' : 'smooth' })
+  }
+
   const setActive = () => {
     const line = window.innerHeight * 0.28
     let current: HTMLElement | null = null
@@ -257,12 +271,17 @@ function setupTocSpy(): void {
       else break
     }
     links.forEach((link) => link.classList.remove('is-active'))
-    if (current) byId.get(current.id)?.classList.add('is-active')
+    const activeLink = current ? byId.get(current.id) : undefined
+    activeLink?.classList.add('is-active')
+    if (activeLink && window.scrollY > 80) revealInNav(activeLink)
   }
   tocController = new AbortController()
   setActive()
   window.addEventListener('scroll', setActive, { passive: true, signal: tocController.signal })
   window.addEventListener('resize', setActive, { signal: tocController.signal })
+  links.forEach((link) => {
+    link.addEventListener('click', () => revealInNav(link), { signal: tocController?.signal })
+  })
 }
 
 function init(): void {

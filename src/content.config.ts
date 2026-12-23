@@ -12,6 +12,8 @@ const writing = defineCollection({
     tags: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
     legacy: z.boolean().default(false),
+    repostFrom: z.string().url().optional(),
+    repostAuthor: z.string().optional(),
     draft: z.boolean().default(false)
   })
 })
