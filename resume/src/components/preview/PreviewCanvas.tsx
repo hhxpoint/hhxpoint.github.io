@@ -22,6 +22,18 @@ export default function PreviewCanvas({
   const scale = resume.theme.scale
 
   useEffect(() => {
+    const mq = window.matchMedia('(max-width: 820px)')
+    const fitNarrow = () => {
+      if (!mq.matches || !canvasRef.current) return
+      const available = canvasRef.current.clientWidth - 24
+      setTheme({ scale: clamp(Math.round((available / width) * 100) / 100, 0.35, 1.2) })
+    }
+    fitNarrow()
+    mq.addEventListener('change', fitNarrow)
+    return () => mq.removeEventListener('change', fitNarrow)
+  }, [width, setTheme])
+
+  useEffect(() => {
     const element = pageRef.current
     if (!element) return
     const observer = new ResizeObserver(() => {
@@ -77,6 +89,7 @@ export default function PreviewCanvas({
         className="paper-stage"
         style={{ width: width * scale, height: Math.max(height, pageRef.current?.scrollHeight ?? height) * scale }}
       >
+        <div className="stage-marks no-print" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="print-root" ref={printRef}>
           <div
             className="paper-frame"
@@ -97,7 +110,7 @@ export default function PreviewCanvas({
           </div>
         </div>
       </div>
-      <p className="preview-note no-print">点击右侧任意模块，可快速定位到左侧对应编辑区 · 纸张尺寸：{resume.theme.pageSize}</p>
+      <p className="preview-note no-print">点击预览中的模块，可快速定位到对应编辑区 · 纸张尺寸：{resume.theme.pageSize}</p>
     </div>
   )
 }

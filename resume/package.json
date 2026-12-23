@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "hhxpoint.io/resume — 所见即所得的智能简历编辑器，矢量 PDF 导出。",
+  "description": "hhxpoint.github.io/resume — 所见即所得的智能简历编辑器，矢量 PDF 导出。",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

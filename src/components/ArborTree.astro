@@ -1,0 +1,850 @@
+---
+import { rng, sline, hatch, stipplePath, scircle, gearD, bez3 } from '../lib/sketch'
+import type { HatchGroup } from '../lib/sketch'
+
+interface Group {
+  label: string
+  items: readonly string[]
+}
+interface Props {
+  groups: readonly Group[]
+  uid?: string
+}
+const { groups, uid = 'arbor' } = Astro.props
+
+const INK = '#2a241b'
+const INK_SOFT = '#5a4f40'
+const RED = '#b73519'
+const PAPER = '#f5efe1'
+const f1 = (n: number) => Math.round(n * 10) / 10
+
+type Pt = [number, number]
+
+function cubicPts(p0: Pt, c1: Pt, c2: Pt, p3: Pt, n = 28): Pt[] {
+  const out: Pt[] = []
+  for (let i = 0; i <= n; i++) {
+    const t = i / n
+    out.push([bez3(p0[0], c1[0], c2[0], p3[0], t), bez3(p0[1], c1[1], c2[1], p3[1], t)])
+  }
+  return out
+}
+
+function samplePoly(pts: Pt[], u: number): Pt {
+  const idx = Math.min(pts.length - 1, Math.max(0, u * (pts.length - 1)))
+  const i = Math.floor(idx)
+  const j = Math.min(pts.length - 1, i + 1)
+  const f = idx - i
+  return [pts[i][0] + (pts[j][0] - pts[i][0]) * f, pts[i][1] + (pts[j][1] - pts[i][1]) * f]
+}
+
+function tangentAt(pts: Pt[], u: number): Pt {
+  const a = samplePoly(pts, Math.max(0, u - 0.025))
+  const b = samplePoly(pts, Math.min(1, u + 0.025))
+  const dx = b[0] - a[0], dy = b[1] - a[1]
+  const l = Math.hypot(dx, dy) || 1
+  return [dx / l, dy / l]
+}
+
+function smoothOpen(pts: Pt[]): string {
+  if (pts.length === 0) return ''
+  if (pts.length === 1) return `M${f1(pts[0][0])} ${f1(pts[0][1])}`
+  let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i][0] + pts[i + 1][0]) / 2
+    const my = (pts[i][1] + pts[i + 1][1]) / 2
+    d += `Q${f1(pts[i][0])} ${f1(pts[i][1])} ${f1(mx)} ${f1(my)}`
+  }
+  const last = pts[pts.length - 1]
+  return `${d}L${f1(last[0])} ${f1(last[1])}`
+}
+
+function pointInPoly(x: number, y: number, poly: Pt[]): boolean {
+  let inside = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1]
+    const xj = poly[j][0], yj = poly[j][1]
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi + 1e-12) + xi) inside = !inside
+  }
+  return inside
+}
+
+interface LimbGeom {
+  id: number
+  pts: Pt[]
+  w0: number
+  w1: number
+  up: Pt[]
+  lo: Pt[]
+  poly: Pt[]
+  fillD: string
+  bandOuterD: string
+  bandCoreD: string
+  hatchOuter: HatchGroup[]
+  hatchCore: HatchGroup[]
+  stippleD: string
+}
+let limbSeq = 1
+
+function makeLimb(rawPts: Pt[], w0: number, w1: number, seed: number): LimbGeom {
+  const r = rng(seed)
+  const n = rawPts.length
+  const phase = r() * 6.28
+  const phase2 = r() * 6.28
+  const amp = Math.min(2.1, w0 * 0.13)
+  // gentle hand-drawn waviness on the centerline, pinned at root and tip so junctions stay exact
+  const pts: Pt[] = rawPts.map((p, i) => {
+    const t = i / (n - 1)
+    const a = rawPts[Math.max(0, i - 1)]
+    const b = rawPts[Math.min(n - 1, i + 1)]
+    const dx = b[0] - a[0], dy = b[1] - a[1]
+    const len = Math.hypot(dx, dy) || 1
+    const nx = -dy / len, ny = dx / len
+    const env = Math.sin(t * Math.PI)
+    const w = env * amp * (0.7 * Math.sin(t * 7.5 + phase) + 0.3 * Math.sin(t * 19 + phase2))
+    return [p[0] + nx * w, p[1] + ny * w] as Pt
+  })
+  const up: Pt[] = []
+  const lo: Pt[] = []
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)]
+    const b = pts[Math.min(n - 1, i + 1)]
+    const dx = b[0] - a[0], dy = b[1] - a[1]
+    const len = Math.hypot(dx, dy) || 1
+    const nx = -dy / len, ny = dx / len
+    const t = i / (n - 1)
+    const hw = (w0 / 2) * (1 - t) + (w1 / 2) * t
+    const wob = Math.sin(t * 9 + seed) * 0.12 * Math.min(1, w0 / 6) + (r() - 0.5) * 0.12
+    up.push([pts[i][0] - nx * (hw + wob), pts[i][1] - ny * (hw + wob)])
+    lo.push([pts[i][0] + nx * (hw + wob), pts[i][1] + ny * (hw + wob)])
+  }
+
+  const poly = [...up, ...lo.slice().reverse()]
+  let fillD = `M${f1(poly[0][0])} ${f1(poly[0][1])}`
+  for (let i = 1; i < poly.length; i++) fillD += `L${f1(poly[i][0])} ${f1(poly[i][1])}`
+  fillD += 'Z'
+
+  // tonal shading bands along the lower (shaded) side of the limb, clipped to exact contour
+  const bandPoly = (fInner: (t: number) => number, t0: number, t1: number): string => {
+    const innerPts: Pt[] = []
+    const outerPts: Pt[] = []
+    const steps = 26
+    for (let k = 0; k <= steps; k++) {
+      const t = t0 + ((t1 - t0) * k) / steps
+      const p = samplePoly(pts, t)
+      const tv = tangentAt(pts, t)
+      const nx = -tv[1], ny = tv[0]
+      const hw = (w0 / 2) * (1 - t) + (w1 / 2) * t
+      const fi = fInner(t)
+      innerPts.push([p[0] + nx * hw * fi, p[1] + ny * hw * fi])
+      outerPts.push([p[0] + nx * hw * 1.08, p[1] + ny * hw * 1.08])
+    }
+    const all = [...innerPts, ...outerPts.reverse()]
+    let d = `M${f1(all[0][0])} ${f1(all[0][1])}`
+    for (let i = 1; i < all.length; i++) d += `L${f1(all[i][0])} ${f1(all[i][1])}`
+    return d + 'Z'
+  }
+
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1])
+  const bx = Math.min(...xs) - w0, by = Math.min(...ys) - w0
+  const bw = Math.max(...xs) - Math.min(...xs) + w0 * 2
+  const bh = Math.max(...ys) - Math.min(...ys) + w0 * 2
+  const mt = tangentAt(pts, 0.5)
+  const tanDeg = (Math.atan2(mt[1], mt[0]) * 180) / Math.PI
+
+  let bandOuterD = ''
+  let bandCoreD = ''
+  let hatchOuter: HatchGroup[] = []
+  let hatchCore: HatchGroup[] = []
+  if (w0 >= 2.7) {
+    bandOuterD = bandPoly((t) => -0.2 + 0.15 * Math.sin(t * 12 + seed), 0.03, 0.97)
+    hatchOuter = hatch(bx, by, bw, bh, tanDeg + 56, w0 >= 6 ? 1.75 : 2.1, seed + 401, 0.3, w0 >= 6 ? 0.5 : 0.4)
+  }
+  if (w0 >= 5.5) {
+    bandCoreD = bandPoly((t) => 0.3 + 0.12 * Math.sin(t * 17 + seed * 1.3), 0.06, 0.93)
+    hatchCore = hatch(bx, by, bw, bh, tanDeg - 38, 2.2, seed + 809, 0.28, 0.32)
+  }
+
+  let stippleD = ''
+  if (w0 >= 4) {
+    const count = Math.round(w0 * 4)
+    for (let i = 0; i < count; i++) {
+      const t = 0.06 + r() * 0.86
+      const p = samplePoly(pts, t)
+      const tv = tangentAt(pts, t)
+      const nx = -tv[1], ny = tv[0]
+      const hw = (w0 / 2) * (1 - t) + (w1 / 2) * t
+      const off = hw * (0.3 + r() * 0.58)
+      const sx = p[0] + nx * off + (r() - 0.5) * 1.2
+      const sy = p[1] + ny * off + (r() - 0.5) * 1.2
+      const sr = 0.24 + r() * 0.18
+      stippleD += `M${f1(sx - sr)} ${f1(sy)}a${f1(sr)} ${f1(sr)} 0 1 0 ${f1(sr * 2)} 0a${f1(sr)} ${f1(sr)} 0 1 0 ${f1(-sr * 2)} 0`
+    }
+  }
+
+  return { id: limbSeq++, pts, w0, w1, up, lo, poly, fillD, bandOuterD, bandCoreD, hatchOuter, hatchCore, stippleD }
+}
+
+interface RenderedLimb {
+  id: number
+  fillD: string
+  upperD: string
+  lowerD: string
+  tipD: string
+  retraceD: string
+  bandOuterD: string
+  bandCoreD: string
+  hatchOuter: HatchGroup[]
+  hatchCore: HatchGroup[]
+  stippleD: string
+}
+
+function partialRun(arr: Pt[], u0: number, u1: number): Pt[] {
+  if (arr.length < 4) return []
+  const i0 = Math.max(0, Math.floor(u0 * (arr.length - 1)))
+  const i1 = Math.min(arr.length, Math.ceil(u1 * (arr.length - 1)))
+  return i1 - i0 >= 2 ? arr.slice(i0, i1) : []
+}
+
+// Painter's algorithm: each limb is painted (paper fill + ink) strictly in draw order.
+// Contours only trim their leading in-body portion and exit at the exact polygon crossing.
+function inkFor(g: LimbGeom, drawnBefore: LimbGeom[], laterLimbs: LimbGeom[]): RenderedLimb {
+  const insideDrawn = (p: Pt) => {
+    for (let i = drawnBefore.length - 1; i >= 0; i--) {
+      if (pointInPoly(p[0], p[1], drawnBefore[i].poly)) return true
+    }
+    return false
+  }
+
+  const trimLeading = (arr: Pt[]): Pt[] => {
+    if (!arr.length) return []
+    if (!insideDrawn(arr[0])) return arr
+    let k = -1
+    for (let i = 1; i < arr.length; i++) {
+      if (!insideDrawn(arr[i])) { k = i; break }
+    }
+    if (k < 0) return []
+    const a = arr[k - 1], b = arr[k]
+    let t0 = 0, t1 = 1
+    for (let it = 0; it < 22; it++) {
+      const tm = (t0 + t1) / 2
+      const mx = a[0] + (b[0] - a[0]) * tm, my = a[1] + (b[1] - a[1]) * tm
+      if (insideDrawn([mx, my])) t0 = tm
+      else t1 = tm
+    }
+    const crossPt: Pt = [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1]
+    return [crossPt, ...arr.slice(k)]
+  }
+
+  const upOut = trimLeading(g.up)
+  const loOut = trimLeading(g.lo)
+
+  const tipMid = g.pts[g.pts.length - 1]
+  const coveredByLater = laterLimbs.some((l) => pointInPoly(tipMid[0], tipMid[1], l.poly))
+  const tipVisible = !coveredByLater && !insideDrawn(tipMid) && upOut.length > 0 && loOut.length > 0
+  const lu = upOut.length ? upOut[upOut.length - 1] : null
+  const ll = loOut.length ? loOut[loOut.length - 1] : null
+  const tipD = tipVisible && lu && ll
+    ? `M${f1(ll[0])} ${f1(ll[1])}Q${f1(tipMid[0])} ${f1(tipMid[1])} ${f1(lu[0])} ${f1(lu[1])}`
+    : ''
+
+  const rSeg = partialRun(loOut, 0.08, 0.46) || partialRun(loOut, 0.5, 0.88)
+  const retraceD = g.w0 >= 3.4 && rSeg.length >= 2
+    ? smoothOpen(rSeg.map((p, i) => [p[0], p[1] - 0.35 - (i % 2) * 0.12] as Pt))
+    : ''
+
+  return {
+    id: g.id,
+    fillD: g.fillD,
+    upperD: smoothOpen(upOut),
+    lowerD: smoothOpen(loOut),
+    tipD,
+    retraceD,
+    bandOuterD: g.bandOuterD,
+    bandCoreD: g.bandCoreD,
+    hatchOuter: g.hatchOuter,
+    hatchCore: g.hatchCore,
+    stippleD: g.stippleD,
+  }
+}
+
+const isCJK = (s: string) => /[\u4e00-\u9fff]/.test(s)
+
+// ---------------- geometry ----------------
+
+const trunkPts = cubicPts([96, 434], [142, 428], [214, 390], [284, 346], 40)
+const trunkLimb = makeLimb(trunkPts, 23, 13, 101)
+
+const rootSpecs: [Pt, Pt, Pt, Pt, number][] = [
+  [[104, 426], [86, 434], [68, 444], [48, 450], 7.5],
+  [[112, 432], [102, 448], [92, 458], [78, 466], 8],
+  [[122, 432], [130, 448], [140, 458], [152, 465], 6.5],
+  [[98, 420], [82, 420], [68, 424], [58, 430], 5],
+]
+const rootLimbs = rootSpecs.map((s, i) => makeLimb(cubicPts(s[0], s[1], s[2], s[3], 18), s[4], 1.1, 301 + i * 17))
+const rootletD = [
+  sline(64, 447, 56, 458, 501, 0.5, 3),
+  sline(70, 444, 62, 453, 502, 0.5, 3),
+  sline(90, 462, 84, 473, 503, 0.4, 3),
+  sline(95, 460, 98, 472, 504, 0.4, 3),
+  sline(142, 461, 146, 472, 505, 0.4, 3),
+  sline(132, 452, 126, 462, 506, 0.4, 3),
+].join(' ')
+const soilHatch = hatch(44, 440, 118, 30, -11, 2.8, 41, 0.42, 0.34)
+
+const bDefs = [
+  { u: 0.86, start: samplePoly(trunkPts, 0.86), end: [414, 158] as Pt, c1: [336, 316] as Pt, c2: [338, 158] as Pt, labelX: 376 },
+  { u: 0.69, start: samplePoly(trunkPts, 0.69), end: [414, 308] as Pt, c1: [290, 376] as Pt, c2: [326, 308] as Pt, labelX: 376 },
+  { u: 0.51, start: samplePoly(trunkPts, 0.51), end: [414, 458] as Pt, c1: [246, 396] as Pt, c2: [320, 458] as Pt, labelX: 376 },
+  { u: 0.33, start: samplePoly(trunkPts, 0.33), end: [414, 608] as Pt, c1: [212, 422] as Pt, c2: [316, 608] as Pt, labelX: 376 },
+]
+const ramNums = ['I', 'II', 'III', 'IV']
+const branchLimbs: LimbGeom[] = []
+const branchMeta: { labelY: number; ramY: number }[] = []
+
+bDefs.forEach((b, i) => {
+  const pts = cubicPts(b.start, b.c1, b.c2, b.end, 42)
+  branchLimbs.push(makeLimb(pts, 13, 5.4, 700 + i * 31))
+  let minY = Infinity
+  for (const p of pts) {
+    if (p[0] >= 338 && p[0] <= 412) minY = Math.min(minY, p[1])
+  }
+  branchMeta.push({ labelY: minY - 26, ramY: minY - 11 })
+})
+
+interface LeafTarget {
+  label: string
+  y: number
+  cjk: boolean
+}
+interface TwigInfo {
+  limb: LimbGeom
+  terminal: boolean
+  leafAnchor: Pt
+  leafAngle: number
+  budAnchor: Pt
+  budAngle: number
+  leafScale: number
+  leafLabel?: LeafTarget
+}
+const twigInfos: TwigInfo[] = []
+const allTwigLimbs: LimbGeom[] = []
+const X_TIP = 834
+const nextXByLevel = [548, 664, 744]
+
+function pushTwig(rawPts: Pt[], w0: number, w1: number, seed: number, terminal: boolean, leaf?: LeafTarget) {
+  const limb = makeLimb(rawPts, w0, w1, seed)
+  allTwigLimbs.push(limb)
+  if (terminal && leaf) {
+    const rr = rng(seed + 77)
+    const pts = limb.pts
+    const latIdx = Math.round(pts.length * (0.86 + rr() * 0.05))
+    const anchor = pts[latIdx]
+    const side = rr() > 0.32 ? -1 : 1
+    const angle = side < 0 ? -34 - rr() * 16 : 26 + rr() * 14
+    const tip = pts[pts.length - 1]
+    const prev = pts[pts.length - 3]
+    const tipAng = (Math.atan2(tip[1] - prev[1], tip[0] - prev[0]) * 180) / Math.PI - 10 - rr() * 14
+    twigInfos.push({
+      limb,
+      terminal: true,
+      leafAnchor: anchor,
+      leafAngle: angle,
+      budAnchor: tip,
+      budAngle: tipAng,
+      leafScale: 0.76 + rr() * 0.16,
+      leafLabel: leaf,
+    })
+  } else {
+    twigInfos.push({ limb, terminal: false, leafAnchor: [0, 0], leafAngle: 0, budAnchor: [0, 0], budAngle: 0, leafScale: 1 })
+  }
+}
+
+function grow(leaves: LeafTarget[], fx: number, fy: number, fw: number, ptx: number, pty: number, level: number, seedBase: number, flip: boolean) {
+  const backOff = Math.min(7, Math.max(2.2, fw * 1.35))
+  const sx = fx - ptx * backOff
+  const sy = fy - pty * backOff
+
+  const terminalTwig = (lf: LeafTarget, s: number) => {
+    const span = X_TIP - sx
+    const dy = lf.y - sy
+    const pts = cubicPts(
+      [sx, sy],
+      [sx + ptx * span * 0.32, sy + pty * span * 0.32],
+      [X_TIP - span * 0.36, lf.y - dy * 0.06],
+      [X_TIP, lf.y],
+      40,
+    )
+    pushTwig(pts, Math.max(1.35, fw), 0.95, s, true, lf)
+  }
+
+  if (leaves.length === 1) {
+    terminalTwig(leaves[0], seedBase + 11)
+    return
+  }
+  const n = leaves.length
+  const ratio = n === 6 ? 0.5 : flip ? 0.42 : 0.58
+  const k = Math.max(1, Math.min(n - 1, Math.round(n * ratio)))
+  const groupsL = [leaves.slice(0, k), leaves.slice(k)]
+  const nx = Math.min(nextXByLevel[Math.min(level, nextXByLevel.length - 1)], X_TIP - 120)
+  groupsL.forEach((grp, gi) => {
+    const gy = grp.reduce((a, b) => a + b.y, 0) / grp.length
+    if (grp.length === 1) {
+      terminalTwig(grp[0], seedBase + 23 * (gi + 1) + level * 7)
+    } else {
+      const cy = fy + (gy - fy) * 0.8
+      const dx = nx - fx
+      const dy = cy - fy
+      const pts = cubicPts(
+        [sx, sy],
+        [sx + ptx * dx * 0.42, sy + pty * dx * 0.42],
+        [nx - dx * 0.36, cy - dy * 0.16],
+        [nx, cy],
+        36,
+      )
+      const childW0 = fw
+      const childW1 = childW0 * 0.85
+      pushTwig(pts, childW0, childW1, seedBase + 31 * (gi + 1) + level * 13, false)
+      const tan = tangentAt(pts, 1)
+      grow(grp, nx, cy, childW1, tan[0], tan[1], level + 1, seedBase + 97 * (gi + 2) + level * 41, !flip)
+    }
+  })
+}
+
+const centers = [158, 308, 458, 608]
+groups.forEach((g, bi) => {
+  const n = g.items.length
+  const yTop = centers[bi] - (n - 1) * 12
+  const leaves: LeafTarget[] = g.items.map((label, i) => ({ label, y: yTop + i * 24, cjk: isCJK(label) }))
+  const bt = tangentAt(branchLimbs[bi].pts, 1)
+  grow(leaves, bDefs[bi].end[0], bDefs[bi].end[1], 5.4, bt[0], bt[1], 0, 3000 + bi * 503, bi % 2 === 0)
+})
+
+function findAnchor(ptsList: Pt[][], pred: (p: Pt) => boolean, score: (p: Pt) => number): { p: Pt; tan: Pt } | null {
+  let best: Pt | null = null
+  let bestS = Infinity
+  for (const pts of ptsList) {
+    for (let i = 0; i < pts.length; i++) {
+      if (pred(pts[i])) {
+        const s = score(pts[i])
+        if (s < bestS) { bestS = s; best = pts[i] }
+      }
+    }
+  }
+  if (!best) return null
+  const bi = ptsList.findIndex((pts) => pts.some((p) => p[0] === best![0] && p[1] === best![1]))
+  const pts = ptsList[bi]
+  let idx = 0
+  for (let i = 0; i < pts.length; i++) if (pts[i][0] === best[0] && pts[i][1] === best[1]) idx = i
+  const a = pts[Math.max(0, idx - 1)], b = pts[Math.min(pts.length - 1, idx + 1)]
+  const dx = b[0] - a[0], dy = b[1] - a[1]
+  const l = Math.hypot(dx, dy) || 1
+  return { p: best, tan: [dx / l, dy / l] }
+}
+
+const allExistingPts = [...branchLimbs.map((l) => l.pts), ...allTwigLimbs.map((l) => l.pts)]
+const anchorDefs = [
+  findAnchor(allExistingPts, (p) => p[0] >= 440 && p[0] <= 480 && p[1] > 95 && p[1] < 165, (p) => p[1]),
+  findAnchor(allExistingPts, (p) => p[0] >= 434 && p[0] <= 468 && p[1] > 255 && p[1] < 305, (p) => p[1]),
+  findAnchor([branchLimbs[3].pts], (p) => Math.abs(p[0] - 358) < 4, (p) => Math.abs(p[0] - 358)),
+]
+
+const extinctLimbs: LimbGeom[] = []
+const extinctMeta: { dotD: string; crossD: string; tag: Pt }[] = []
+const extinctTurn = [-1.15, -1.05, 1.15]
+anchorDefs.forEach((a, i) => {
+  if (!a) return
+  const baseAng = Math.atan2(a.tan[1], a.tan[0])
+  const ang = baseAng + extinctTurn[i]
+  const dx = Math.cos(ang), dy = Math.sin(ang)
+  const nx = -dy, ny = dx
+  const p0 = a.p
+  const p3: Pt = [p0[0] + dx * 32, p0[1] + dy * 32]
+  const c1: Pt = [p0[0] + dx * 13 + nx * 2, p0[1] + dy * 13 + ny * 2]
+  const c2: Pt = [p0[0] + dx * 24 + nx * 2, p0[1] + dy * 24 + ny * 2]
+  const pts = cubicPts(p0, c1, c2, p3, 20)
+  extinctLimbs.push(makeLimb(pts, 4.2, 1.2, 8800 + i * 29))
+  const dotEnd: Pt = [p3[0] + dx * 17, p3[1] + dy * 17]
+  const dotD = sline(p3[0], p3[1], dotEnd[0], dotEnd[1], 990 + i, 0.35, 4)
+  const s2 = 2.5
+  extinctMeta.push({
+    dotD,
+    crossD: `M${f1(dotEnd[0] - s2)} ${f1(dotEnd[1] - s2)}L${f1(dotEnd[0] + s2)} ${f1(dotEnd[1] + s2)}M${f1(dotEnd[0] - s2)} ${f1(dotEnd[1] + s2)}L${f1(dotEnd[0] + s2)} ${f1(dotEnd[1] - s2)}`,
+    tag: [dotEnd[0] + 6, dotEnd[1] - 1],
+  })
+})
+
+// Strict painter's order. Each item renders its own paper fill immediately before its ink,
+// so fills erase underlying ink exactly along polygon boundaries and never hide sibling ink.
+type RenderItem =
+  | { kind: 'root'; r: RenderedLimb }
+  | { kind: 'trunk'; r: RenderedLimb }
+  | { kind: 'branch'; r: RenderedLimb }
+  | { kind: 'twig'; r: RenderedLimb; info: TwigInfo }
+  | { kind: 'extinct'; r: RenderedLimb; m: (typeof extinctMeta)[number] }
+
+const twigByLimb = new Map<number, TwigInfo>()
+for (const t of twigInfos) twigByLimb.set(t.limb.id, t)
+const twigsByStart = [...allTwigLimbs].sort((a, b) => {
+  const ax = a.pts[0][0], bx = b.pts[0][0]
+  if (Math.abs(ax - bx) > 0.5) return ax - bx
+  return a.pts[0][1] - b.pts[0][1]
+})
+
+const orderedLimbs: { g: LimbGeom; make: (r: RenderedLimb) => RenderItem }[] = [
+  ...rootLimbs.map((g) => ({ g, make: (r: RenderedLimb): RenderItem => ({ kind: 'root', r }) })),
+  { g: trunkLimb, make: (r): RenderItem => ({ kind: 'trunk', r }) },
+  ...[3, 2, 1, 0].map((idx) => {
+    const g = branchLimbs[idx]
+    return { g, make: (r: RenderedLimb): RenderItem => ({ kind: 'branch', r }) }
+  }),
+  ...twigsByStart.map((g) => {
+    const info = twigByLimb.get(g.id)!
+    return { g, make: (r: RenderedLimb): RenderItem => ({ kind: 'twig', r, info }) }
+  }),
+  ...extinctLimbs.map((g, i) => ({
+    g,
+    make: (r: RenderedLimb): RenderItem => ({ kind: 'extinct', r, m: extinctMeta[i] }),
+  })),
+]
+
+const renderItems: RenderItem[] = orderedLimbs.map(({ g, make }, idx) =>
+  make(inkFor(g, orderedLimbs.slice(0, idx).map((o) => o.g), orderedLimbs.slice(idx + 1).map((o) => o.g))),
+)
+
+const terminalTwigs = twigInfos.filter((t) => t.terminal && t.leafLabel)
+
+const leafBladeD =
+  'M0 0Q1.8 -2.8 4 -3.3L4.8 -4.3L5.8 -3.5L6.9 -4.5L7.9 -3.5L9 -4L10 -3.1Q12.6 -1.8 14.5 0Q11.4 2.5 7.6 2.2Q3.4 1.8 0 0Z'
+const leafVeinD = 'M0.8 0.1Q7 -0.2 12.8 0'
+
+const guideXs = [210, 430, 650]
+
+const figHatch = [
+  hatch(1066, 183, 72, 10, -22, 2.3, 9101, 0.42, 0.36),
+  hatch(1066, 333, 72, 10, -22, 2.3, 9102, 0.42, 0.36),
+  hatch(1064, 486, 76, 9, -22, 2.3, 9103, 0.42, 0.36),
+  hatch(1066, 632, 72, 10, -22, 2.3, 9104, 0.42, 0.36),
+]
+const flaskStipple = stipplePath(1102, 474, 14, 30, 955, 0.3, 0.52)
+const flaskShade = hatch(1092, 438, 30, 40, 62, 2.4, 956, 0.38, 0.28)
+
+const timeTicks = [
+  { x: 210, y: '2021', note: 'first code' },
+  { x: 430, y: '2024', note: 'ML notes' },
+  { x: 650, y: '2026', note: 'four works' },
+  { x: 834, y: 'hodie', note: 'now' },
+]
+---
+
+<svg class="arbor-svg" viewBox="0 0 1200 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby={`${uid}-title`}>
+  <title id={`${uid}-title`}>技能谱系树达尔文手稿：四条主枝与逐级分叉代表四组技术，现存枝抵达今日截面，枯枝代表中止的尝试</title>
+  <defs>
+    <radialGradient id={`${uid}-vig`} cx="48%" cy="46%" r="72%">
+      <stop offset="70%" stop-color="#c8b48a" stop-opacity="0" />
+      <stop offset="100%" stop-color="#b89d68" stop-opacity="0.13" />
+    </radialGradient>
+    <filter id={`${uid}-paper`} x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="17" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.37  0 0 0 0 0.24  0 0 0 0.045 0" />
+    </filter>
+    <clipPath id={`${uid}-soil`}>
+      <path d="M44 448Q66 437 96 437Q132 438 156 447Q162 458 148 468Q114 475 74 470Q46 464 44 448Z" />
+    </clipPath>
+    {renderItems.filter((it) => it.r.hatchOuter.length > 0 || it.r.hatchCore.length > 0).map((it) => (
+      <g>
+        <clipPath id={`${uid}-body-${it.r.id}`}>
+          <path d={it.r.fillD} />
+        </clipPath>
+        {it.r.bandOuterD && (
+          <clipPath id={`${uid}-bo-${it.r.id}`}>
+            <path d={it.r.bandOuterD} />
+          </clipPath>
+        )}
+        {it.r.bandCoreD && (
+          <clipPath id={`${uid}-bc-${it.r.id}`}>
+            <path d={it.r.bandCoreD} />
+          </clipPath>
+        )}
+      </g>
+    ))}
+  </defs>
+
+  <rect width="1200" height="780" fill={PAPER} />
+  <rect width="1200" height="780" fill={`url(#${uid}-vig)`} />
+  <rect width="1200" height="780" fill="none" filter={`url(#${uid}-paper)`} />
+
+  <!-- hand-ruled double frame -->
+  <path d={sline(12, 12, 1188, 12, 1, 0.45, 12) + ' ' + sline(1188, 12, 1188, 768, 2, 0.45, 8) + ' ' + sline(1188, 768, 12, 768, 3, 0.45, 12) + ' ' + sline(12, 768, 12, 12, 4, 0.45, 8)} fill="none" stroke={INK} stroke-width="0.95" />
+  <path d={sline(17.5, 17.5, 1182.5, 17.5, 5, 0.35, 12) + ' ' + sline(1182.5, 17.5, 1182.5, 762.5, 6, 0.35, 8) + ' ' + sline(1182.5, 762.5, 17.5, 762.5, 7, 0.35, 12) + ' ' + sline(17.5, 762.5, 17.5, 17.5, 8, 0.35, 8)} fill="none" stroke={INK} stroke-width="0.42" opacity="0.7" />
+
+  <!-- running head -->
+  <text x="36" y="39" font-family="var(--mono)" font-size="10" letter-spacing="2" fill={RED}>TABULA II</text>
+  <text x="126" y="39.5" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="16" fill="#3d3428">Arbor studiorum — ad verum disposita</text>
+  <path d={sline(36, 47, 1164, 47, 21, 0.3, 10)} stroke={INK} stroke-width="0.65" fill="none" opacity="0.85" />
+  <path d={sline(36, 50.5, 1164, 50.5, 22, 0.25, 10)} stroke={INK} stroke-width="0.35" fill="none" opacity="0.55" />
+
+  <!-- faint notebook time ruling -->
+  {guideXs.map((gx) => (
+    <path d={`M${gx} 64V696`} stroke={INK_SOFT} stroke-width="0.55" stroke-dasharray="1.3 4.8" opacity="0.22" fill="none" />
+  ))}
+  <path d={sline(834, 64, 834, 694, 33, 0.4, 8)} stroke={INK_SOFT} stroke-width="0.65" stroke-dasharray="3 3.5" opacity="0.45" fill="none" />
+  <text x="834" y="63" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13.5" fill={INK_SOFT}>hodie</text>
+
+  <!-- right legend column divider -->
+  <path d={sline(1024, 64, 1024, 680, 44, 0.4, 8)} stroke={INK} stroke-width="0.6" opacity="0.42" fill="none" />
+
+  <!-- soil hatching beneath roots -->
+  <g clip-path={`url(#${uid}-soil)`}>
+    {soilHatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o * 0.85} fill="none" />)}
+  </g>
+  <path d={sline(38, 450, 74, 447, 45, 0.5, 3) + ' ' + sline(122, 448, 166, 451, 46, 0.5, 3)} stroke={INK_SOFT} stroke-width="0.5" fill="none" opacity="0.45" />
+
+  <!-- PAINTER'S PASS: each limb's paper fill + its own clipped pen hatching + contours, strictly in draw order -->
+  {renderItems.map((item) => {
+    const { r } = item
+    const shade = (
+      <g clip-path={`url(#${uid}-body-${r.id})`}>
+        {r.bandOuterD && (
+          <g clip-path={`url(#${uid}-bo-${r.id})`}>
+            {r.hatchOuter.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" stroke-linecap="round" />)}
+          </g>
+        )}
+        {r.bandCoreD && (
+          <g clip-path={`url(#${uid}-bc-${r.id})`}>
+            {r.hatchCore.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" stroke-linecap="round" />)}
+          </g>
+        )}
+        <path d={r.stippleD} fill={INK} opacity="0.32" />
+      </g>
+    )
+    if (item.kind === 'root') {
+      return (
+        <g>
+          <path d={r.fillD} fill={PAPER} />
+          {shade}
+          <path d={r.upperD} stroke={INK} stroke-width="0.72" fill="none" stroke-linecap="round" />
+          <path d={r.lowerD} stroke={INK} stroke-width="0.92" fill="none" stroke-linecap="round" />
+          {r.tipD && <path d={r.tipD} stroke={INK} stroke-width="0.7" fill="none" />}
+        </g>
+      )
+    }
+    if (item.kind === 'trunk') {
+      return (
+        <g>
+          <path d={r.fillD} fill={PAPER} />
+          {shade}
+          <path d={scircle(110, 424, 3.3, 2, 808, -14)} fill="none" stroke={INK} stroke-width="0.5" opacity="0.55" />
+          <path d={r.retraceD} stroke={INK} stroke-width="0.42" fill="none" opacity="0.55" stroke-linecap="round" />
+          <path d={r.upperD} stroke={INK} stroke-width="0.95" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <path d={r.lowerD} stroke={INK} stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          {r.tipD && <path d={r.tipD} stroke={INK} stroke-width="1" fill="none" />}
+        </g>
+      )
+    }
+    if (item.kind === 'branch') {
+      return (
+        <g>
+          <path d={r.fillD} fill={PAPER} />
+          {shade}
+          <path d={r.retraceD} stroke={INK} stroke-width="0.4" fill="none" opacity="0.5" stroke-linecap="round" />
+          <path d={r.upperD} stroke={INK} stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <path d={r.lowerD} stroke={INK} stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          {r.tipD && <path d={r.tipD} stroke={INK} stroke-width="0.95" fill="none" />}
+        </g>
+      )
+    }
+    if (item.kind === 'twig') {
+      const { info } = item
+      return (
+        <g>
+          <path d={r.fillD} fill={PAPER} />
+          {shade}
+          {r.retraceD && <path d={r.retraceD} stroke={INK} stroke-width="0.32" fill="none" opacity="0.42" stroke-linecap="round" />}
+          <path d={r.upperD} stroke={INK} stroke-width={info.terminal ? '0.7' : '0.9'} fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <path d={r.lowerD} stroke={INK} stroke-width={info.terminal ? '0.9' : '1.1'} fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          {r.tipD && <path d={r.tipD} stroke={INK} stroke-width="0.7" fill="none" />}
+        </g>
+      )
+    }
+    const { m } = item
+    return (
+      <g opacity="0.84">
+        <path d={r.fillD} fill={PAPER} />
+        {shade}
+        <path d={r.upperD} stroke={INK_SOFT} stroke-width="0.72" fill="none" />
+        <path d={r.lowerD} stroke={INK_SOFT} stroke-width="0.88" fill="none" />
+        <path d={m.dotD} stroke={INK_SOFT} stroke-width="0.85" stroke-dasharray="1 3.2" stroke-linecap="round" fill="none" />
+        <path d={m.crossD} stroke={INK_SOFT} stroke-width="0.85" stroke-linecap="round" />
+        <text x={m.tag[0]} y={m.tag[1]} font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill="#857866">exst.</text>
+      </g>
+    )
+  })}
+
+  <path d={rootletD} stroke={INK} stroke-width="0.5" fill="none" opacity="0.7" stroke-linecap="round" />
+
+  <text x="82" y="404" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="14" fill={INK_SOFT}>A</text>
+
+  <!-- terminal leaf blades + names aligned at hodie -->
+  {terminalTwigs.map((info) => {
+    const l = info.leafLabel!
+    return (
+      <g>
+        <g transform={`translate(${f1(info.leafAnchor[0])} ${f1(info.leafAnchor[1])}) rotate(${f1(info.leafAngle)})`}>
+          <g transform={`translate(-2.6 0) scale(${f1(info.leafScale)})`}>
+            <path d="M0 0L3.2 0" stroke={INK} stroke-width="0.55" stroke-linecap="round" />
+            <path d={leafBladeD} fill="#f1e8d0" stroke={INK} stroke-width="0.62" stroke-linejoin="round" />
+            <path d={leafVeinD} stroke={INK_SOFT} stroke-width="0.38" fill="none" opacity="0.8" />
+            <path d="M4.5 -0.05L6.2 -2.2M7.2 0L9.2 -2.4M4.5 0.1L6.4 1.6M7.4 0.1L9.4 1.5" stroke={INK_SOFT} stroke-width="0.26" fill="none" opacity="0.65" />
+          </g>
+        </g>
+        <g transform={`translate(${f1(info.budAnchor[0] - 1.5)} ${f1(info.budAnchor[1])}) rotate(${f1(info.budAngle)}) scale(0.72)`}>
+          <path d={leafBladeD} fill="#f1e8d0" stroke={INK} stroke-width="0.66" stroke-linejoin="round" />
+          <path d={leafVeinD} stroke={INK_SOFT} stroke-width="0.4" fill="none" opacity="0.8" />
+        </g>
+        <text
+          x="848"
+          y={f1(l.y + (l.cjk ? 5.8 : 6.8))}
+          font-family={l.cjk ? "'Noto Serif SC', 'Songti SC', serif" : "'Instrument Serif', Georgia, serif"}
+          font-style={l.cjk ? 'normal' : 'italic'}
+          font-weight={l.cjk ? 500 : 400}
+          font-size={l.cjk ? '15.5' : '19.5'}
+          letter-spacing={l.cjk ? '0.4' : undefined}
+          fill={INK}
+        >{l.label}</text>
+      </g>
+    )
+  })}
+
+  <!-- main branch labels in open valleys -->
+  {branchMeta.map((m, i) => (
+    <g>
+      <text x={bDefs[i].labelX} y={f1(m.labelY)} text-anchor="middle" font-family="'Noto Serif SC', 'Songti SC', serif" font-weight="600" font-size="13.5" letter-spacing="1.2" fill={INK}>{groups[i].label}</text>
+      <text x={bDefs[i].labelX} y={f1(m.ramY)} text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill="#6e6250">ramus {ramNums[i]}.</text>
+    </g>
+  ))}
+
+  <!-- vermilion margin annotation -->
+  <g>
+    <text x="52" y="114" font-family="'Ma Shan Zheng', serif" font-size="17" fill={RED} transform="rotate(-4 52 114)">从课程练习里长出来</text>
+    <text x="55" y="132" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={RED} opacity="0.78">ex radice orta</text>
+    <path d="M92 140C84 214 90 302 128 394M128 394l-6.4 -1.6M128 394l-0.2 -6.5" fill="none" stroke={RED} stroke-width="0.95" opacity="0.88" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- root labels -->
+  <text x="44" y="488" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill={INK_SOFT}>radix</text>
+  <text x="44" y="502" font-family="var(--mono)" font-size="8.2" letter-spacing="0.6" fill="#857866">C++ / Java</text>
+
+  <!-- left lower Latin note + legenda -->
+  <text x="48" y="534" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="15" fill="#6e6250" transform="rotate(-3 48 534)">rami adhuc crescunt</text>
+  <path d={sline(50, 542, 162, 538, 77, 0.5, 4)} stroke={INK_SOFT} stroke-width="0.45" fill="none" opacity="0.45" />
+
+  <g>
+    <path d={sline(50, 592, 80, 590, 401, 0.3, 2)} stroke={INK} stroke-width="1.1" fill="none" />
+    <g transform="translate(66 590.8) rotate(-36)">
+      <path d={leafBladeD} fill="#eee4cb" stroke={INK} stroke-width="0.5" />
+      <path d={leafVeinD} stroke={INK_SOFT} stroke-width="0.3" fill="none" />
+    </g>
+    <text x="90" y="596" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill={INK_SOFT}>ramus vivus</text>
+
+    <path d={sline(50, 616, 68, 615, 402, 0.3, 2)} stroke={INK_SOFT} stroke-width="1" fill="none" />
+    <path d={sline(68, 615, 82, 614, 403, 0.2, 2)} stroke={INK_SOFT} stroke-width="0.8" stroke-dasharray="1 2.6" fill="none" />
+    <path d="M80.4 612.4L84.4 616.4M80.4 616.4L84.4 612.4" stroke={INK_SOFT} stroke-width="0.85" stroke-linecap="round" />
+    <text x="90" y="620" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill="#7a6f5e">ramus exstinctus</text>
+
+    <text x="50" y="646" font-family="var(--mono)" font-size="7.2" letter-spacing="1.1" fill="#8c806d">RADIX → RAMI → HODIE</text>
+  </g>
+
+  <!-- right specimen miniatures -->
+  <g>
+    {figHatch[0].map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    <g transform="rotate(-5 1092 152)">
+      <rect x="1070" y="134" width="44" height="32" fill="#f7f2e7" stroke={INK} stroke-width="0.8" />
+      <path d="M1070 141h44" stroke={INK} stroke-width="0.55" />
+    </g>
+    <g transform="rotate(3.5 1106 154)">
+      <rect x="1084" y="136" width="44" height="32" fill="#f8f4ea" stroke={INK} stroke-width="0.8" />
+      <path d="M1084 143h44" stroke={INK} stroke-width="0.55" />
+    </g>
+    <rect x="1080" y="141" width="46" height="34" fill="#fbf8f0" stroke={INK} stroke-width="1" />
+    <path d="M1080 149h46" stroke={INK} stroke-width="0.65" />
+    <circle cx="1085" cy="145" r="1.2" fill={RED} />
+    <circle cx="1089.5" cy="145" r="1.1" fill="none" stroke={INK} stroke-width="0.45" />
+    <circle cx="1093.5" cy="145" r="1.1" fill="none" stroke={INK} stroke-width="0.45" />
+    <path d="M1085 155h24M1085 160h29M1085 165h19M1085 170h26" stroke={INK} stroke-width="0.65" opacity="0.65" />
+    <path d="M1114 166l10 3-4.2 2.6 2.4 4.8-2.6 1.2-2.4-4.8-3.6 3.4Z" fill="#fbf8f0" stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+    <text x="1102" y="202" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill="#6e6250">fig. 1</text>
+  </g>
+
+  <g>
+    {figHatch[1].map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    <rect x="1074" y="282" width="17" height="50" fill="#f7f2e7" stroke={INK} stroke-width="0.9" />
+    <path d="M1079 282v50M1086 282v50" stroke={INK} stroke-width="0.5" />
+    {[286, 302, 318].map((fy) => (
+      <g>
+        <rect x="1074.8" y={fy} width="2.4" height="3.4" fill="none" stroke={INK} stroke-width="0.4" />
+        <rect x="1088.8" y={fy} width="2.4" height="3.4" fill="none" stroke={INK} stroke-width="0.4" />
+        <rect x="1074.8" y={fy + 9} width="2.4" height="3.4" fill="none" stroke={INK} stroke-width="0.4" />
+        <rect x="1088.8" y={fy + 9} width="2.4" height="3.4" fill="none" stroke={INK} stroke-width="0.4" />
+      </g>
+    ))}
+    <path d="M1080 296l3 -5 3 6M1080 311l3 -3 3 4M1080 324l3 -6 3 5" fill="none" stroke={INK_SOFT} stroke-width="0.5" />
+    <path d="M1098 280H1122L1130 288V330H1098Z" fill="#fbf8f0" stroke={INK} stroke-width="0.95" stroke-linejoin="round" />
+    <path d="M1122 280V288H1130" fill="none" stroke={INK} stroke-width="0.7" />
+    <path d="M1103 292h15M1103 298h20M1103 304h18M1103 316h20M1103 322h14" stroke={INK} stroke-width="0.6" opacity="0.65" />
+    <path d="M1103 310h15" stroke={RED} stroke-width="0.9" />
+    <path d="M1104 311.5h13" stroke={RED} stroke-width="0.45" opacity="0.7" />
+    <text x="1102" y="352" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill="#6e6250">fig. 2</text>
+  </g>
+
+  <g>
+    {figHatch[2].map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    <path d="M1082 484h40l5 4h-50Z" fill="#f3ecdc" stroke={INK} stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M1086 484l4 4M1093 484l4 4M1100 484l4 4M1107 484l4 4M1114 484l4 4M1089 488l4 -4M1097 488l4 -4M1105 488l4 -4M1113 488l4 -4" stroke={INK} stroke-width="0.35" opacity="0.6" />
+    <path d="M1093 431h18l1.5 3h-21Z" fill="#f7f2e7" stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+    <path d="M1094.5 434V448L1082 480Q1081 483 1085 483H1119Q1123 483 1122 480L1109.5 448V434" fill="#f9f6ee" stroke={INK} stroke-width="1" stroke-linejoin="round" />
+    <path d="M1088.4 460Q1102 462.5 1115.6 460L1122 480Q1123 483 1119 483H1085Q1081 483 1082 480Z" fill={RED} opacity="0.1" />
+    <path d="M1088.4 460Q1102 462.8 1115.6 460" fill="none" stroke={INK} stroke-width="0.75" />
+    <path d="M1088.4 460.9Q1102 463.7 1115.6 460.9" fill="none" stroke={INK_SOFT} stroke-width="0.35" opacity="0.55" />
+    <path d={flaskStipple} fill={INK} opacity="0.34" />
+    <clipPath id={`${uid}-flask`}>
+      <path d="M1094.5 434V448L1082 480Q1081 483 1085 483H1119Q1123 483 1122 480L1109.5 448V434Z" />
+    </clipPath>
+    <g clip-path={`url(#${uid}-flask)`}>
+      {flaskShade.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <circle cx="1095" cy="473" r="1.4" fill="none" stroke={INK} stroke-width="0.45" />
+    <circle cx="1106" cy="476" r="1.1" fill="none" stroke={INK} stroke-width="0.45" />
+    <circle cx="1101" cy="468" r="0.95" fill="none" stroke={INK} stroke-width="0.4" />
+    <path d="M1097.2 436V448L1086.8 477" stroke="#ffffff" stroke-width="1.8" fill="none" opacity="0.9" />
+    <path d="M1115 419L1105 446" stroke={INK} stroke-width="1.9" stroke-linecap="round" />
+    <path d="M1115 419L1105 446" stroke="#fbf8f0" stroke-width="0.75" stroke-linecap="round" />
+    <text x="1102" y="508" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill="#6e6250">fig. 3</text>
+  </g>
+
+  <g>
+    {figHatch[3].map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    <path d={gearD(1094, 604, 21.5, 17.5, 14, 0.11)} fill="#f8f3e8" stroke={INK} stroke-width="0.95" stroke-linejoin="round" />
+    <circle cx="1094" cy="604" r="12.2" fill="none" stroke={INK} stroke-width="0.45" opacity="0.7" />
+    <circle cx="1094" cy="604" r="4.2" fill={PAPER} stroke={INK} stroke-width="0.85" />
+    {[0, 90, 180, 270].map((a) => {
+      const rad = ((a + 45) * Math.PI) / 180
+      return <circle cx={f1(1094 + Math.cos(rad) * 8.4)} cy={f1(604 + Math.sin(rad) * 8.4)} r="2.1" fill={PAPER} stroke={INK} stroke-width="0.55" />
+    })}
+    <path d={gearD(1115.7, 579.9, 12.2, 9.2, 9, 0.46)} fill="#f8f3e8" stroke={INK} stroke-width="0.9" stroke-linejoin="round" />
+    <circle cx="1115.7" cy="579.9" r="3.1" fill={PAPER} stroke={INK} stroke-width="0.75" />
+    <path d="M1081 614a15 15 0 0 0 16 4M1084 611a11 11 0 0 0 11 3" fill="none" stroke={INK_SOFT} stroke-width="0.4" opacity="0.55" />
+    <text x="1102" y="652" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill="#6e6250">fig. 4</text>
+  </g>
+
+  <!-- time axis -->
+  <path d="M52 704H1146M1146 704l-6 -2.8M1146 704l-6 2.8" stroke={INK} stroke-width="0.9" fill="none" stroke-linecap="round" />
+  {timeTicks.map((t) => (
+    <g>
+      <path d={`M${t.x} 698V710`} stroke={t.y === 'hodie' ? RED : INK} stroke-width="0.9" />
+      <text x={t.x} y="726" text-anchor="middle" font-family={t.y === 'hodie' ? "'Instrument Serif', Georgia, serif" : "var(--mono)"} font-style={t.y === 'hodie' ? 'italic' : 'normal'} font-size={t.y === 'hodie' ? '14' : '10.5'} fill={t.y === 'hodie' ? RED : INK}>{t.y}</text>
+      <text x={t.x} y="741" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill="#857866">{t.note}</text>
+    </g>
+  ))}
+  <text x="1144" y="692" text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill={INK_SOFT}>tempus →</text>
+  <text x="1158" y="39" text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill="#6e6250">f. 43.</text>
+</svg>

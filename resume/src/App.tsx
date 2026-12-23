@@ -80,10 +80,10 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header no-print">
-        <div className="brand">
-          <span className="brand-mark">H</span>
-          <span className="brand-text"><strong>简历工坊</strong><small>hhxpoint.io / resume</small></span>
-        </div>
+        <a className="brand" href="/" title="返回主站首页">
+          <span className="brand-mark" aria-hidden="true">H</span>
+          <span className="brand-text"><strong>简历工坊</strong><small>hhxpoint.github.io/resume</small></span>
+        </a>
 
         <div className="doc-meta">
           <input

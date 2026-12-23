@@ -1,0 +1,208 @@
+---
+import { rng, sline, hatch } from '../lib/sketch'
+
+interface Props {
+  uid?: string
+}
+const { uid = 'prism' } = Astro.props
+const INK = '#2a241b'
+const INK_SOFT = '#5a4f40'
+const RED = '#b73519'
+const f1 = (n: number) => Math.round(n * 10) / 10
+
+// Front triangular face A(222,88) B(164,216) C(280,216); slope of legs = 128/58
+const slope = 128 / 58
+const leftX = (y: number) => 222 - (y - 88) / slope
+const rightX = (y: number) => 222 + (y - 88) / slope
+
+// Collimator slit at x=72, opening y=154.5..166.5; 3 parallel rays
+const inYs = [157.2, 160.5, 163.8]
+const inRays = inYs.map((y) => ({ x0: 73.5, y0: y, x1: leftX(y), y1: y }))
+const entryX = leftX(160.5)
+const entryY = 160.5
+
+// Refracted fan inside glass: red deviates least (top), violet most (bottom).
+// Dispersion angle intentionally exaggerated as on historical plates; labelled "dispersio aucta".
+const outYs = [161.6, 166.4, 171.2, 176.0, 180.8, 185.6, 190.4, 195.2]
+const midRays = outYs.map((oy) => ({ x0: entryX, y0: entryY, x1: rightX(oy), y1: oy }))
+
+// External spectrum from each exact right-leg exit point onto curved white screen.
+// outYs strictly increasing and specTargets strictly increasing -> non-crossing fan.
+const specTargets = [126, 139, 152, 165, 178, 190, 201, 212]
+const screenLeftX = (ty: number) => 397 + 9 * Math.sin((Math.PI * (ty - 104)) / 122)
+const specRays = specTargets.map((ty, i) => {
+  const sy = outYs[i]
+  return { sx: rightX(sy), sy, tx: screenLeftX(ty), ty, red: i === 0, violet: i === specTargets.length - 1 }
+})
+const fraunhofer = ['B', 'C', 'D', 'E', 'F', 'G', 'H', 'K']
+
+const innerShade1 = hatch(176, 168, 104, 50, 56, 3.3, 601, 0.42, 0.34)
+const innerShade2 = hatch(196, 186, 84, 32, -36, 3.8, 602, 0.38, 0.26)
+const sideShade = hatch(272, 78, 34, 142, 62, 3.0, 603, 0.45, 0.36)
+const groundHatch = hatch(152, 236, 144, 10, -14, 2.3, 604, 0.42, 0.34)
+const slitHatch = hatch(34, 144, 8, 32, 45, 2.2, 605, 0.42, 0.45)
+
+// glass stage base coordinate
+const stageBotY = 231
+
+// small mottled ink touches inside glass (deterministic)
+const r = rng(612)
+let glassStipple = ''
+for (let i = 0; i < 70; i++) {
+  const sx = 198 + r() * 56
+  const sy = 184 + r() * 30
+  const pr = 0.32 + r() * 0.28
+  glassStipple += `M${f1(sx - pr)} ${f1(sy)}a${f1(pr)} ${f1(pr)} 0 1 0 ${f1(pr * 2)} 0a${f1(pr)} ${f1(pr)} 0 1 0 ${f1(-pr * 2)} 0`
+}
+---
+
+<svg class="prism-svg" viewBox="0 0 460 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby={`${uid}-title`}>
+  <title id={`${uid}-title`}>棱镜分光钢笔素描：准直仪射出的白光束经玻璃三棱镜色散为光谱，投在分划屏上</title>
+  <defs>
+    <radialGradient id={`${uid}-vig`} cx="50%" cy="48%" r="72%">
+      <stop offset="72%" stop-color="#c8b48a" stop-opacity="0" />
+      <stop offset="100%" stop-color="#b89d68" stop-opacity="0.13" />
+    </radialGradient>
+    <filter id={`${uid}-paper`} x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="23" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.37  0 0 0 0 0.24  0 0 0 0.045 0" />
+    </filter>
+    <clipPath id={`${uid}-face`}>
+      <polygon points="222,88 164,216 280,216" />
+    </clipPath>
+    <clipPath id={`${uid}-shade`}>
+      <polygon points="188,172 272,184 280,216 164,216" />
+    </clipPath>
+    <clipPath id={`${uid}-side`}>
+      <polygon points="280,216 296,206 238,78 222,88" />
+    </clipPath>
+    <clipPath id={`${uid}-slit`}>
+      <rect x="33" y="143" width="8" height="35" />
+    </clipPath>
+  </defs>
+
+  <rect width="460" height="296" fill="#f5efe1" />
+  <rect width="460" height="296" fill={`url(#${uid}-vig)`} />
+  <rect width="460" height="296" fill="none" filter={`url(#${uid}-paper)`} />
+
+  <!-- inner plate frame & running head -->
+  <path d={sline(9, 9, 451, 9, 1, 0.5, 8) + sline(451, 9, 451, 287, 2, 0.5, 6) + sline(451, 287, 9, 287, 3, 0.5, 8) + sline(9, 287, 9, 9, 4, 0.5, 6)} fill="none" stroke={INK} stroke-width="0.85" />
+  <text x="22" y="28" font-family="var(--mono)" font-size="8.5" letter-spacing="1.8" fill={RED}>FIG. 0</text>
+  <text x="80" y="29" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13.5" fill="#4b4133">De compositione lucis — ad verum</text>
+  <text x="438" y="28" text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill="#6e6250">fig. α</text>
+  <path d={sline(22, 36, 438, 36, 9, 0.3, 8)} stroke={INK} stroke-width="0.55" fill="none" opacity="0.75" />
+
+  <!-- ground shadow -->
+  {groundHatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+  <path d={sline(150, 234, 300, 234, 21, 0.4, 5)} stroke={INK_SOFT} stroke-width="0.5" fill="none" opacity="0.45" />
+
+  <!-- collimator tube (left) with flanged slit stop -->
+  <g>
+    <!-- stand & base -->
+    <path d="M50 172V190M44 190H56M34 193H66" stroke={INK} stroke-width="1.1" stroke-linecap="round" />
+    <path d="M52 172V190" stroke={INK_SOFT} stroke-width="0.45" opacity="0.6" />
+    <path d="M35 194.5h30" stroke={INK_SOFT} stroke-width="0.45" opacity="0.4" />
+    <!-- barrel -->
+    <rect x="39" y="148" width="31" height="24" fill="#f7f1e3" stroke={INK} stroke-width="0.95" />
+    <path d="M42 152H69M42 168H69" stroke={INK_SOFT} stroke-width="0.42" opacity="0.55" />
+    <path d="M41 149.5H69" stroke="#ffffff" stroke-width="1.1" opacity="0.8" />
+    <!-- left flange ring -->
+    <rect x="34" y="143" width="6" height="34" fill="#efe6d2" stroke={INK} stroke-width="0.95" />
+    <g clip-path={`url(#${uid}-slit)`}>
+      {slitHatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <!-- right slit stop (aperture y=154.5..166.5) -->
+    <path d="M70 145H74V154.5H70ZM70 166.5H74V175H70Z" fill="#efe6d2" stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+    <text x="40" y="138" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={INK_SOFT}>fissura</text>
+    <path d={sline(46, 140, 47, 145, 55, 0.2, 1)} stroke={INK_SOFT} stroke-width="0.45" />
+  </g>
+
+  <!-- incoming parallel white-light bundle -->
+  {inRays.map((ray, i) => (
+    <path d={`M${f1(ray.x0)} ${f1(ray.y0)}L${f1(ray.x1)} ${f1(ray.y1)}`} stroke={INK} stroke-width={i === 1 ? 0.9 : 0.5} opacity={i === 1 ? 0.85 : 0.5} fill="none" />
+  ))}
+  <text x="104" y="147" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill={INK_SOFT}>lux</text>
+  <path d={sline(108, 151, 108, 155, 61, 0.2, 1)} stroke={INK_SOFT} stroke-width="0.45" opacity="0.6" />
+
+  <!-- prism back edges & right side face -->
+  <path d="M222 88L238 78L296 206L280 216Z" fill="#e8ebe4" />
+  <g clip-path={`url(#${uid}-side)`}>
+    {sideShade.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+  </g>
+  <path d="M222 88L238 78L296 206L280 216ZM238 78L180 206L296 206" fill="none" stroke={INK} stroke-width="0.72" stroke-linejoin="round" opacity="0.68" />
+  <path d={sline(180, 206, 222, 88, 71, 0.3, 6)} stroke={INK_SOFT} stroke-width="0.45" fill="none" opacity="0.45" />
+
+  <!-- front triangular glass face -->
+  <polygon points="222,88 164,216 280,216" fill="#faf8f1" />
+  <g clip-path={`url(#${uid}-face)`}>
+    <g clip-path={`url(#${uid}-shade)`}>
+      {innerShade1.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+      {innerShade2.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <path d={glassStipple} fill={INK} opacity="0.26" />
+    <!-- refracted dispersion fan inside glass -->
+    {midRays.map((mr, i) => (
+      <path
+        d={`M${f1(mr.x0)} ${f1(mr.y0)}L${f1(mr.x1)} ${f1(mr.y1)}`}
+        stroke={i === 0 ? RED : INK}
+        stroke-width={i === 0 ? 1.05 : i === midRays.length - 1 ? 0.65 : 0.48}
+        opacity={i === 0 ? 0.92 : i === midRays.length - 1 ? 0.78 : 0.56}
+        fill="none"
+      />
+    ))}
+    <!-- glass specular highlights -->
+    <path d="M217 102L181 194" stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.85" />
+    <path d="M213.5 112L185 186" stroke={INK_SOFT} stroke-width="0.35" fill="none" opacity="0.28" />
+  </g>
+  <polygon points="222,88 164,216 280,216" fill="none" stroke={INK} stroke-width="1.12" stroke-linejoin="round" />
+  <path d="M225.5 87L283.5 215" stroke={INK_SOFT} stroke-width="0.45" fill="none" opacity="0.45" />
+  <ellipse cx="222" cy="88" rx="1.5" ry="1.2" fill={INK} opacity="0.7" />
+
+  <!-- circular prism stage & pedestal (front half only, so prism base line stays clean) -->
+  <g>
+    <path d="M179 218A43 5.5 0 0 0 265 218L265 219.5A43 5.5 0 0 1 179 219.5Z" fill="#f2ead8" stroke="none" />
+    <path d="M179 218A43 5.5 0 0 0 265 218" fill="none" stroke={INK} stroke-width="0.85" />
+    <path d="M180 219.5A43 5.5 0 0 0 264 219.5" fill="none" stroke={INK_SOFT} stroke-width="0.38" opacity="0.55" />
+    <path d="M218 224V229M226 224V229" stroke={INK} stroke-width="0.9" />
+    <path d={sline(204, stageBotY, 240, stageBotY, 74, 0.3, 2)} stroke={INK} stroke-width="1.2" stroke-linecap="round" />
+  </g>
+
+  <!-- receiving screen on the right (curved card with thickness) -->
+  <path d="M397 104Q406 165 397 226L408 224Q417 165 408 106Z" fill="#fbf7ee" stroke={INK} stroke-width="0.9" stroke-linejoin="round" />
+  <path d="M400 106Q409 165 400 224" fill="none" stroke={INK_SOFT} stroke-width="0.35" opacity="0.45" />
+
+  <!-- dispersed spectrum fan -->
+  {specRays.map((sr, i) => (
+    <g>
+      <path
+        d={`M${f1(sr.sx)} ${f1(sr.sy)}L${f1(sr.tx)} ${f1(sr.ty)}`}
+        stroke={sr.red ? RED : INK}
+        stroke-width={sr.red ? 1.35 : sr.violet ? 0.72 : 0.56}
+        opacity={sr.red ? 0.96 : sr.violet ? 0.85 : 0.6}
+        fill="none"
+      />
+      <path d={`M${f1(sr.tx - 2.6)} ${sr.ty}H${f1(sr.tx + 1.4)}`} stroke={sr.red ? RED : INK} stroke-width="0.6" opacity="0.8" />
+      <circle cx={f1(sr.tx + 0.6)} cy={sr.ty} r={sr.red ? 2.4 : 1.25} fill={sr.red ? RED : INK} opacity={sr.red ? 0.96 : 0.62} />
+      <text x={f1(sr.tx + 12.5)} y={sr.ty + 2.6} font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="8.2" fill="#6e6250">{fraunhofer[i]}</text>
+    </g>
+  ))}
+  <text x="342" y="130" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={RED} opacity="0.88">ruber</text>
+  <text x="268" y="234" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={INK_SOFT}>purpureus</text>
+  <path d={sline(292, 229, 310, 214, 82, 0.2, 2)} stroke={INK_SOFT} stroke-width="0.4" opacity="0.55" />
+  <text x="344" y="268" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill="#857866">(dispersio aucta)</text>
+  <path d={sline(344, 257, 340, 183, 81, 0.3, 3)} stroke={INK_SOFT} stroke-width="0.4" opacity="0.5" />
+
+  <!-- vermilion margin note & short pointer -->
+  <g>
+    <text x="300" y="70" font-family="'Ma Shan Zheng', serif" font-size="16" fill={RED} transform="rotate(-3 300 70)">拆开来，才看得清</text>
+    <text x="302" y="86" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11" fill={RED} opacity="0.8">singula inspecta</text>
+    <path d="M308 93C313 100 318 105 323 111M323 111l-5.8 -0.6M323 111l-0.2 -5.8" fill="none" stroke={RED} stroke-width="0.9" opacity="0.88" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- pencil captions -->
+  <text x="164" y="262" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12.5" fill={INK_SOFT}>prisma vitreum</text>
+  <path d={sline(196, 251, 208, 241, 31, 0.3, 2)} stroke={INK_SOFT} stroke-width="0.45" fill="none" opacity="0.6" />
+  <text x="352" y="246" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={INK_SOFT}>tabula lucis</text>
+  <path d={sline(390, 236, 399, 227, 32, 0.2, 1)} stroke={INK_SOFT} stroke-width="0.45" fill="none" opacity="0.6" />
+  <text x="24" y="278" font-family="var(--mono)" font-size="7.6" letter-spacing="1.1" fill="#857866">AD NAT. DEL. · LUX → PRISMA → SPECTRUM</text>
+</svg>

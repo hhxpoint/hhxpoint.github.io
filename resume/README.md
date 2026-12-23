@@ -2,7 +2,7 @@
 
 挂在个人站 `/resume/` 路径下的在线简历编辑器：**左侧结构化编辑、右侧真实纸张实时预览、浏览器原生矢量 PDF 导出**。所有数据只存本机 `localStorage`，不上传、无后端、无追踪器。
 
-线上：`https://hhxpoint.github.io/resume/`（自定义域 `hhxpoint.io/resume/`）
+线上：`https://hhxpoint.github.io/resume/`
 
 ## 快速开始
 

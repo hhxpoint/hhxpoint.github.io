@@ -1,0 +1,782 @@
+---
+import { rng, sline, hatch, stipplePath, handRow, curveRow, scircle, gearD, bez3 } from '../lib/sketch'
+
+interface Props {
+  uid?: string
+}
+const { uid = 'tabula' } = Astro.props
+
+const INK = '#2a241b'
+const INK_SOFT = '#4b4235'
+const RED = '#b73519'
+
+function bezMapper(px: number[], py: number[]) {
+  const samples: [number, number][] = []
+  for (let i = 0; i <= 100; i++) {
+    const t = i / 100
+    samples.push([bez3(px[0], px[1], px[2], px[3], t), bez3(py[0], py[1], py[2], py[3], t)])
+  }
+  return (x: number) => {
+    for (let i = 1; i < samples.length; i++) {
+      if (samples[i][0] >= x || i === samples.length - 1) {
+        const [x0, y0] = samples[i - 1]
+        const [x1, y1] = samples[i]
+        const k = x1 === x0 ? 0 : (x - x0) / (x1 - x0)
+        return y0 + (y1 - y0) * Math.max(0, Math.min(1, k))
+      }
+    }
+    return py[3]
+  }
+}
+
+// Fig. 1 open book geometry
+const lxTop = bezMapper([185, 156, 126, 100], [180, 164, 164, 172])
+const lxBot = bezMapper([185, 156, 126, 100], [236, 222, 222, 228])
+const rxTop = bezMapper([185, 214, 244, 270], [180, 164, 164, 172])
+const rxBot = bezMapper([185, 214, 244, 270], [236, 222, 222, 228])
+
+function pageStackRows(side: 'l' | 'r') {
+  const rows: string[] = []
+  for (let i = 0; i < 12; i++) {
+    const frac = 0.14 + i * 0.066
+    const path =
+      side === 'l'
+        ? curveRow(113, 173, (x) => lxTop(x) + (lxBot(x) - lxTop(x)) * frac, 100 + i, 0.86)
+        : curveRow(197, 256, (x) => rxTop(x) + (rxBot(x) - rxTop(x)) * frac, 200 + i, 0.86)
+    rows.push(path)
+  }
+  return rows
+}
+const leftTextRows = pageStackRows('l')
+const rightTextRows = pageStackRows('r').slice(0, 3)
+
+// Plot box on right page, lower half (outside magnifier handle zone)
+const plotBox = (() => {
+  const x0 = 200, x1 = 252
+  const yTop0 = rxTop(x0) + (rxBot(x0) - rxTop(x0)) * 0.46
+  const yTop1 = rxTop(x1) + (rxBot(x1) - rxTop(x1)) * 0.46
+  const yBot0 = rxTop(x0) + (rxBot(x0) - rxTop(x0)) * 0.88
+  const yBot1 = rxTop(x1) + (rxBot(x1) - rxTop(x1)) * 0.88
+  const frame = `M${x0} ${yTop0.toFixed(1)}Q226 ${((yTop0 + yTop1) / 2 - 1.5).toFixed(1)} ${x1} ${yTop1.toFixed(1)}L${x1} ${yBot1.toFixed(1)}Q226 ${((yBot0 + yBot1) / 2 - 1.5).toFixed(1)} ${x0} ${yBot0.toFixed(1)}Z`
+  const axis = `M${x0 + 5} ${yTop0 + 4}L${x0 + 5} ${yBot0 - 4}L${x1 - 4} ${yBot1 - 4}`
+  const pts = [
+    [x0 + 8, yBot0 - 7],
+    [x0 + 17, yBot0 - 11],
+    [x0 + 27, yTop0 + 14],
+    [x0 + 36, yTop1 + 9],
+  ]
+  const poly = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('')
+  const err = pts.map((p) => `M${p[0]} ${(p[1] - 3.2).toFixed(1)}v6.4M${p[0] - 1.4} ${(p[1] - 3.2).toFixed(1)}h2.8M${p[0] - 1.4} ${(p[1] + 3.2).toFixed(1)}h2.8`).join('')
+  return { frame, axis, poly, err }
+})()
+
+// Magnifier placement
+const mgx = 226, mgy = 148, mgR = 30, mgOuter = 35
+const mgAng = (48 * Math.PI) / 180
+const cosA = Math.cos(mgAng), sinA = Math.sin(mgAng)
+const handle = (() => {
+  const p = (dist: number, side: number) => [mgx + cosA * dist - sinA * side, mgy + sinA * dist + cosA * side]
+  const [ax, ay] = p(mgOuter - 2, -4.6)
+  const [bx, by] = p(mgOuter + 12, -3.8)
+  const [cx, cy] = p(102, -5.6)
+  const [dx, dy] = p(102, 5.6)
+  const [ex, ey] = p(mgOuter + 12, 3.8)
+  const [fx, fy] = p(mgOuter - 2, 4.6)
+  const neck = `M${f1(ax)} ${f1(ay)}L${f1(bx)} ${f1(by)}L${f1(ex)} ${f1(ey)}L${f1(fx)} ${f1(fy)}`
+  const grip = `M${f1(bx)} ${f1(by)}Q${f1((bx + cx) / 2 - 2.2)} ${f1((by + cy) / 2 + 2)} ${f1(cx)} ${f1(cy)}Q${f1(cx + sinA * 4.5)} ${f1(cy - cosA * 4.5)} ${f1(dx)} ${f1(dy)}Q${f1((dx + ex) / 2 + 2.2)} ${f1((dy + ey) / 2 - 2)} ${f1(ex)} ${f1(ey)}Z`
+  const grain = [0.45, 0, -0.45].map((k) => {
+    const [gx0, gy0] = p(mgOuter + 16, k * 9)
+    const [gx1, gy1] = p(96, k * 10)
+    return sline(gx0, gy0, gx1, gy1, 910 + Math.round(k * 100), 0.45, 4)
+  }).join('')
+  return { neck, grip, grain, ferrule: `M${f1(bx - sinA * 1.4)} ${f1(by + cosA * 1.4)}L${f1(ex - sinA * 1.4)} ${f1(ey + cosA * 1.4)}` }
+})()
+function f1(n: number) { return Math.round(n * 10) / 10 }
+
+// Enlarged text inside magnifier lens
+const lensRows = [0, 1, 2, 3, 4, 5].map((i) =>
+  curveRow(mgx - 24, mgx + 23, () => mgy - 14 + i * 5.6, 700 + i, 1.25)
+).join('')
+
+// Fig. 1 stipple & hatching for book shadow and lens ring
+const bookShadowHatch = hatch(96, 236, 178, 20, 12, 3.2, 301, 0.5, 0.36)
+// Curved concentric strokes on the brass bezel, skipping the top-left specular highlight
+const lensRingArcs = (() => {
+  const rr = rng(302)
+  const paths = [
+    { r: mgR + 1.1, w: 0.45, o: 0.55, d: '' },
+    { r: mgR + 2.2, w: 0.5, o: 0.5, d: '' },
+    { r: mgR + 3.3, w: 0.5, o: 0.45, d: '' },
+    { r: mgR + 4.2, w: 0.45, o: 0.4, d: '' },
+  ]
+  for (const p of paths) {
+    let deg = -32
+    while (deg < 196) {
+      const seg = 10 + rr() * 16
+      const gap = 2.5 + rr() * 4
+      // leave lighter tone near top-left highlight
+      const a0 = (deg * Math.PI) / 180
+      const a1 = ((deg + seg) * Math.PI) / 180
+      const x0 = mgx + Math.cos(a0) * p.r, y0 = mgy + Math.sin(a0) * p.r
+      const x1 = mgx + Math.cos(a1) * p.r, y1 = mgy + Math.sin(a1) * p.r
+      p.d += `M${f1(x0)} ${f1(y0)}A${f1(p.r)} ${f1(p.r)} 0 0 1 ${f1(x1)} ${f1(y1)}`
+      deg += seg + gap
+    }
+  }
+  return paths
+})()
+
+// Fig. 2 manuscript, compass, ruler
+const msRows = Array.from({ length: 17 }, (_, i) => {
+  const w = 86 + ((i * 37) % 24)
+  return handRow(458, 124 + i * 6.7, w, 400 + i, 0.95)
+})
+const diffLineY = 124 + 7 * 6.7
+
+// Ruler rotated bar
+const rulerGroup = (() => {
+  const ticks: string[] = []
+  for (let i = 0; i <= 32; i++) {
+    const x = 4 + i * 3.2
+    const h = i % 10 === 0 ? 8.5 : i % 5 === 0 ? 6 : 3.8
+    ticks.push(sline(x, 0.8, x + (i % 2 ? 0.1 : -0.1), h, 500 + i, 0.12, 1))
+  }
+  return { ticks: ticks.join('') }
+})()
+
+// Compass legs (tapered rods with inner shading)
+const hipX = 616, hipY = 106
+const lTipX = 562, lTipY = 236
+const rTipX = 668, rTipY = 238
+function legPaths(x0: number, y0: number, x1: number, y1: number, wTop: number, wBot: number, seed: number) {
+  const dx = x1 - x0, dy = y1 - y0
+  const len = Math.hypot(dx, dy)
+  const nx = -dy / len, ny = dx / len
+  const p = (t: number, s: number) => [x0 + dx * t + nx * s, y0 + dy * t + ny * s] as [number, number]
+  const a = p(0, -wTop / 2), b = p(0.78, -wBot / 2), c = p(1, 0), d = p(0.78, wBot / 2), e = p(0, wTop / 2)
+  const body = `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(c[0])} ${f1(c[1])}L${f1(d[0])} ${f1(d[1])}L${f1(e[0])} ${f1(e[1])}Z`
+  let shade = ''
+  for (let k = 0; k < 4; k++) {
+    const off0 = -wTop * 0.12 + k * (wTop * 0.11)
+    const s0 = p(0.05, off0), s1 = p(0.74, off0 * 0.8)
+    shade += sline(s0[0], s0[1], s1[0], s1[1], seed + k, 0.2, 3)
+  }
+  return { body, shade }
+}
+const legL = legPaths(hipX - 6, hipY + 8, lTipX, lTipY, 8.5, 2.2, 610)
+const legR = legPaths(hipX + 6, hipY + 8, rTipX, rTipY - 18, 8.5, 3.2, 620)
+
+// Pencil held in right leg (from 72% to 100% along right tip)
+const pTop: [number, number] = [hipX + 6 + (rTipX - hipX - 6) * 0.72, hipY + 8 + (rTipY - hipY - 8) * 0.72]
+const pdx = rTipX - pTop[0], pdy = rTipY - pTop[1]
+const plen = Math.hypot(pdx, pdy)
+const pnx = -pdy / plen, pny = pdx / plen
+const pencilBody = `M${f1(pTop[0] + pnx * 3.2)} ${f1(pTop[1] + pny * 3.2)}L${f1(rTipX - pdx * 0.22 + pnx * 2.8)} ${f1(rTipY - pdy * 0.22 + pny * 2.8)}L${f1(rTipX)} ${f1(rTipY)}L${f1(rTipX - pdx * 0.22 - pnx * 2.8)} ${f1(rTipY - pdy * 0.22 - pny * 2.8)}L${f1(pTop[0] - pnx * 3.2)} ${f1(pTop[1] - pny * 3.2)}Z`
+
+const adjBarY = hipY + 44
+const adjT = (adjBarY - (hipY + 8)) / (lTipY - hipY - 8)
+const adjL = hipX - 6 + (lTipX - hipX + 6) * adjT
+const adjR = hipX + 6 + (rTipX - hipX - 6) * adjT
+const adjTicks = Array.from({ length: 9 }, (_, i) => {
+  const x = adjL + 9 + i * ((adjR - adjL - 18) / 8)
+  return sline(x, adjBarY - 1.4, x, adjBarY - (i % 2 === 0 ? 5.2 : 3.4), 650 + i, 0.1, 1)
+}).join('')
+
+// Fig. 3 waveform & cubes
+const waveData = (() => {
+  const baseY = 408
+  const x0 = 68, x1 = 260
+  const yAt = (t: number) => {
+    const env = Math.pow(Math.sin(Math.PI * t), 0.65)
+    const amp = 26 * env * (0.74 + 0.26 * Math.sin(2 * Math.PI * t * 3.1))
+    return baseY - amp * Math.sin(2 * Math.PI * t * 8.5 + 0.6)
+  }
+  let curve = ''
+  let vert = ''
+  const N = 140
+  for (let i = 0; i <= N; i++) {
+    const t = i / N
+    const x = x0 + (x1 - x0) * t
+    const y = yAt(t)
+    curve += `${i === 0 ? 'M' : 'L'}${f1(x)} ${f1(y)}`
+  }
+  for (let x = x0 + 1; x <= x1 - 1; x += 2.5) {
+    const t = (x - x0) / (x1 - x0)
+    const y = yAt(t)
+    if (Math.abs(baseY - y) > 1) vert += `M${f1(x)} ${f1(y)}L${f1(x)} ${f1(baseY)}`
+  }
+  const sampleTs = Array.from({ length: 7 }, (_, i) => (84 + i * 27 - x0) / (x1 - x0))
+  const dots = sampleTs.map((t) => [x0 + (x1 - x0) * t, yAt(t)] as [number, number])
+  const stems = dots.map((p) => `M${f1(p[0])} ${f1(p[1] + 3)}L${f1(p[0])} 458`).join('')
+  return { curve, vert, baseY, dots, stems }
+})()
+
+const cubes = Array.from({ length: 7 }, (_, i) => {
+  const cx = 84 + i * 27
+  const cyTop = 466
+  const hw = 10.5, hh = 5.2, ch = 15
+  const topD = `M${cx} ${cyTop - hh}L${cx + hw} ${cyTop}L${cx} ${cyTop + hh}L${cx - hw} ${cyTop}Z`
+  const leftD = `M${cx - hw} ${cyTop}L${cx} ${cyTop + hh}L${cx} ${cyTop + hh + ch}L${cx - hw} ${cyTop + ch}Z`
+  const rightD = `M${cx + hw} ${cyTop}L${cx} ${cyTop + hh}L${cx} ${cyTop + hh + ch}L${cx + hw} ${cyTop + ch}Z`
+  // diagonal hatch segments computed inside parallelograms (no extra clipPaths needed)
+  // exact param hatch on side parallelograms: P(u,v) = P0 + u*E1 + v*E2
+  const paraLines = (px: number, py: number, e1x: number, e1y: number, slope: number, spacing: number, seed: number) => {
+    const r = rng(seed)
+    let d = ''
+    const m = (slope * e1x - e1y) / ch
+    for (let off = -1; off <= 1; off += spacing) {
+      const cand: [number, number][] = []
+      for (const u of [0, 1]) {
+        const v = m * u + off
+        if (v >= 0 && v <= 1) cand.push([u, v])
+      }
+      for (const v of [0, 1]) {
+        const u = (v - off) / m
+        if (u >= 0 && u <= 1) cand.push([u, v])
+      }
+      if (cand.length >= 2) {
+        const [u0, v0] = cand[0]
+        const [u1, v1] = cand[1]
+        const x0 = px + u0 * e1x, y0 = py + u0 * e1y + v0 * ch
+        const x1 = px + u1 * e1x, y1 = py + u1 * e1y + v1 * ch
+        const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + (r() - 0.5) * 0.5
+        d += `M${f1(x0)} ${f1(y0)}Q${f1(mx)} ${f1(my)} ${f1(x1)} ${f1(y1)}`
+      }
+    }
+    return d
+  }
+  const hLeft = paraLines(cx - hw, cyTop, hw, hh, 1.35, 0.19, 970 + i)
+  const hRight = paraLines(cx, cyTop + hh, hw, -hh, -1.35, 0.16, 980 + i) + paraLines(cx, cyTop + hh, hw, -hh, 1.35, 0.24, 990 + i)
+  const shadow = `M${cx - hw} ${cyTop + ch}L${cx} ${cyTop + hh + ch}L${cx + hw} ${cyTop + ch}L${cx + 4} ${cyTop + hh + ch + 3}L${cx - hw + 2} ${cyTop + ch + 3}Z`
+  return { topD, leftD, rightD, hLeft, hRight, shadow, tinted: i === 1 || i === 4 }
+})
+
+// Fig. 4 dial details
+const dialShadow = hatch(500, 492, 94, 13, 6, 2.8, 1010, 0.5, 0.4)
+const bezelTicks = (() => {
+  let d = ''
+  for (let deg = 0; deg < 360; deg += 5) {
+    const a = (deg * Math.PI) / 180
+    // highlight gap around -135 deg (225 deg)
+    const diff = Math.abs(((deg - 225 + 540) % 360) - 180)
+    if (diff < 22) continue
+    const r0 = diff < 38 ? 56.5 : 53.5
+    d += `M${f1(546 + Math.cos(a) * r0)} ${f1(428 + Math.sin(a) * r0)}L${f1(546 + Math.cos(a) * 59)} ${f1(428 + Math.sin(a) * 59)}`
+  }
+  return d
+})()
+const dialTicks = (() => {
+  let minor = '', major = ''
+  for (let i = 0; i <= 40; i++) {
+    const a = ((150 + i * 6) * Math.PI) / 180
+    const isMajor = i % 5 === 0
+    const r0 = isMajor ? 38 : 42
+    const seg = `M${f1(546 + Math.cos(a) * r0)} ${f1(428 + Math.sin(a) * r0)}L${f1(546 + Math.cos(a) * 47)} ${f1(428 + Math.sin(a) * 47)}`
+    if (isMajor) major += seg
+    else minor += seg
+  }
+  return { minor, major }
+})()
+const dialNums = [0, 1, 2, 3, 4, 5].map((k) => {
+  const a = ((150 + k * 8 * 6) * Math.PI) / 180
+  return { x: 546 + Math.cos(a) * 29, y: 428 + Math.sin(a) * 29, label: String(k * 20) }
+})
+const needle = (() => {
+  const a = (317 * Math.PI) / 180
+  const ux = Math.cos(a), uy = Math.sin(a)
+  const nx = -uy, ny = ux
+  const tipX = 546 + ux * 44, tipY = 428 + uy * 44
+  const d = `M${f1(546 + nx * 1.4)} ${f1(428 + ny * 1.4)}L${f1(tipX)} ${f1(tipY)}L${f1(546 - nx * 1.4)} ${f1(428 - ny * 1.4)}Z`
+  return { x: tipX, y: tipY, d, tailX: 546 - ux * 13, tailY: 428 - uy * 13 }
+})()
+const tubeMidHatch = (() => {
+  let d = ''
+  for (let y = 448; y < 479; y += 2.5) d += `M442.6 ${y}h6.8`
+  return d
+})()
+const tubeRightHatch = (() => {
+  let d = ''
+  for (let y = 436; y < 479; y += 2.5) d += `M462.6 ${y}h6.8`
+  return d
+})()
+
+// Foxing spots (age spots on paper)
+const foxR = rng(42)
+const foxSpots = Array.from({ length: 26 }, () => ({
+  x: +(30 + foxR() * 720).toFixed(1),
+  y: +(50 + foxR() * 580).toFixed(1),
+  r: +(0.5 + foxR() * 1.2).toFixed(2),
+  o: +(0.1 + foxR() * 0.14).toFixed(2),
+}))
+
+const secHatch = (x: number, y: number, w: number, h: number, ang: number) =>
+  hatch(x, y, w, h, ang, 2.7, Math.round(x * 13), 0.48, 0.7).map((g) => g.d).join('')
+const secHatchL = secHatch(419, 73, 7, 24, 45)
+const secHatchR = secHatch(450, 73, 7, 24, -45)
+const secHatchN = secHatch(421, 64, 34, 6, 45)
+const threadLines = Array.from({ length: 10 }, (_, i) => {
+  const y = 73.5 + i * 2.75
+  return `M426 ${y.toFixed(1)}h24`
+}).join('')
+---
+<svg
+  class="tabula-sketch"
+  viewBox="0 0 780 660"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-labelledby={`${uid}-title`}
+>
+  <title id={`${uid}-title`}>TABULA I — 四件作品的博物学钢笔素描手稿，附局部放大与批注</title>
+  <defs>
+    <radialGradient id={`${uid}-vig`} cx="50%" cy="48%" r="68%">
+      <stop offset="72%" stop-color="#c8b48a" stop-opacity="0" />
+      <stop offset="100%" stop-color="#b89d68" stop-opacity="0.17" />
+    </radialGradient>
+    <filter id={`${uid}-paper`} x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="11" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.37  0 0 0 0 0.24  0 0 0 0.055 0" />
+    </filter>
+    <clipPath id={`${uid}-lens`}><circle cx={mgx} cy={mgy} r={mgR - 0.6} /></clipPath>
+    <linearGradient id={`${uid}-gutter`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b8a074" stop-opacity="0" />
+      <stop offset="44%" stop-color="#a88d58" stop-opacity="0.11" />
+      <stop offset="50%" stop-color="#8f7344" stop-opacity="0.16" />
+      <stop offset="58%" stop-color="#fffaf0" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#b8a074" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id={`${uid}-secL`}><rect x="419" y="73" width="7" height="24" /></clipPath>
+    <clipPath id={`${uid}-secR`}><rect x="450" y="73" width="7" height="24" /></clipPath>
+    <clipPath id={`${uid}-secN`}><rect x="421" y="64" width="34" height="6" /></clipPath>
+    <clipPath id={`${uid}-lshade`}>
+      <path d="M185 182C156 166 126 166 100 174L100 228C128 222 156 222 185 236Z" />
+    </clipPath>
+    <clipPath id={`${uid}-rshade`}>
+      <path d="M185 182C214 166 244 166 270 174L270 228C244 222 214 222 185 236Z" />
+    </clipPath>
+    <clipPath id={`${uid}-zoomA`}><circle cx="334" cy="94" r="23.4" /></clipPath>
+    <clipPath id={`${uid}-zoomB`}><circle cx="438" cy="88" r="21.4" /></clipPath>
+  </defs>
+
+  <!-- Paper sheet -->
+  <rect x="0" y="0" width="780" height="660" fill="#f5efe1" />
+  <rect x="0" y="0" width="780" height="660" fill="url(#${uid}-vig)" />
+  <rect x="0" y="0" width="780" height="660" filter={`url(#${uid}-paper)`} />
+  {foxSpots.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#9c7d49" opacity={s.o} />)}
+
+  <!-- Hand-drawn double frame -->
+  <path d={sline(10, 10, 770, 10, 1, 0.7, 10) + sline(770, 10, 770, 650, 2, 0.7, 10) + sline(770, 650, 10, 650, 3, 0.7, 10) + sline(10, 650, 10, 10, 4, 0.7, 10)} fill="none" stroke={INK} stroke-width="1.15" />
+  <path d={sline(15, 15, 765, 15, 5, 0.5, 10) + sline(765, 15, 765, 645, 6, 0.5, 10) + sline(765, 645, 15, 645, 7, 0.5, 10) + sline(15, 645, 15, 15, 8, 0.5, 10)} fill="none" stroke={INK} stroke-width="0.45" opacity="0.75" />
+
+  <!-- Notebook center gutter crease -->
+  <rect x="376" y="14" width="28" height="632" fill="url(#${uid}-gutter)" />
+  <path d={sline(390, 15, 390, 645, 14, 0.35, 12)} stroke="#8f7448" stroke-width="0.5" opacity="0.22" fill="none" />
+
+  <!-- Registration crosses at outer corners -->
+  <path d="M4 5h8M8 1v8M768 5h8M772 1v8M4 655h8M8 651v8M768 655h8M772 651v8" stroke={INK_SOFT} stroke-width="0.6" opacity="0.7" />
+
+
+
+  <!-- Header -->
+  <text x="44" y="35" font-family="var(--mono)" font-size="9.5" letter-spacing="2" fill={RED}>TABULA I</text>
+  <text x="118" y="36" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="14.5" fill="#4b4133">Instrumenta quatuor, ad nat. del.</text>
+  <text x="364" y="35" text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill="#6e6250">f. 41.</text>
+  <text x="416" y="35" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="14.5" fill="#4b4133">Cahier d'expériences</text>
+  <text x="736" y="35" text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill="#6e6250">f. 42.</text>
+  <path d={sline(42, 44, 364, 44, 11, 0.35, 8)} stroke={INK} stroke-width="0.8" fill="none" />
+  <path d={sline(416, 44, 738, 44, 13, 0.35, 8)} stroke={INK} stroke-width="0.8" fill="none" />
+  <path d={sline(42, 47, 364, 47, 12, 0.3, 8)} stroke={INK} stroke-width="0.35" fill="none" opacity="0.7" />
+  <path d={sline(416, 47, 738, 47, 15, 0.3, 8)} stroke={INK} stroke-width="0.35" fill="none" opacity="0.7" />
+
+  <!-- Pencil construction lines between quadrants (not ink dividers) -->
+  <g stroke="#5c5040" stroke-width="0.55" opacity="0.22" fill="none">
+
+    <path d={sline(44, 320, 736, 320, 21, 0.6, 12)} stroke-dasharray="2.5 3.5" />
+    <circle cx="388" cy="320" r="4" />
+  </g>
+  <!-- Faint construction circle around magnifier -->
+  <path d={scircle(mgx, mgy, mgOuter + 4.5, mgOuter + 4.1, 31)} fill="none" stroke="#5c5040" stroke-width="0.45" opacity="0.2" />
+
+  <!-- ================= FIG. I : QIYE ================= -->
+  <g>
+    <!-- soft ground shadow under book -->
+    <path d={bookShadowHatch.map((g) => g.d).join('')} stroke={INK} stroke-width="0.5" opacity="0.34" fill="none" />
+
+    <!-- stacked page thickness -->
+    <path d="M185 185.5C156 169.5 126 169.5 95.5 177.5L95.5 233C124 227 156 227 185 241.5Z" fill="#e7ddc7" stroke={INK_SOFT} stroke-width="0.6" />
+    <path d="M185 183C156 167 126 167 97.5 175L97.5 230.5C126 224.5 156 224.5 185 238.5Z" fill="#efe7d5" stroke={INK_SOFT} stroke-width="0.55" />
+    <path d="M185 185.5C214 169.5 244 169.5 274.5 177.5L274.5 233C244 227 214 227 185 241.5Z" fill="#e7ddc7" stroke={INK_SOFT} stroke-width="0.6" />
+    <path d="M185 183C214 167 244 167 272.5 175L272.5 230.5C244 224.5 214 224.5 185 238.5Z" fill="#efe7d5" stroke={INK_SOFT} stroke-width="0.55" />
+
+    <!-- top pages -->
+    <path d="M185 180C156 164 126 164 100 172L100 228C128 222 156 222 185 236Z" fill="#fbf7ee" stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+    <path d="M185 180C214 164 244 164 270 172L270 228C244 222 214 222 185 236Z" fill="#fcf9f1" stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+
+    <!-- page gutter shading -->
+    <g clip-path={`url(#${uid}-lshade)`}>
+      {hatch(160, 160, 28, 80, 70, 2.3, 330, 0.45, 0.4).map((g) => <path d={g.d} stroke={INK} stroke-width={g.w} opacity={g.o} fill="none" />)}
+    </g>
+    <g clip-path={`url(#${uid}-rshade)`}>
+      {hatch(182, 160, 22, 80, 110, 2.5, 331, 0.45, 0.32).map((g) => <path d={g.d} stroke={INK} stroke-width={g.w} opacity={g.o} fill="none" />)}
+      {hatch(246, 168, 26, 66, -45, 3, 332, 0.45, 0.22).map((g) => <path d={g.d} stroke={INK} stroke-width={g.w} opacity={g.o} fill="none" />)}
+    </g>
+
+    <!-- text rows following page curvature -->
+    <g fill="none" stroke="#5b5041" stroke-width="0.52" stroke-linecap="round" opacity="0.78">
+      {leftTextRows.map((d) => <path d={d} />)}
+      {rightTextRows.map((d) => <path d={d} />)}
+    </g>
+    <!-- small running header on right page -->
+    <path d={sline(204, 177.2, 248, 175.8, 99, 0.3, 4)} stroke={INK} stroke-width="0.4" fill="none" opacity="0.45" />
+
+    <!-- plot figure inside right page -->
+    <path d={plotBox.frame} fill="#faf6ec" stroke={INK} stroke-width="0.65" />
+    <path d={plotBox.axis} fill="none" stroke={INK} stroke-width="0.65" />
+    <path d={plotBox.poly} fill="none" stroke={INK} stroke-width="0.75" />
+    <path d={plotBox.err} fill="none" stroke={INK} stroke-width="0.5" />
+
+    <!-- magnifier shadow on page -->
+    <path d={scircle(mgx + 5, mgy + 6.5, mgOuter, mgOuter - 0.8, 88)} fill="#6b5a3e" opacity="0.13" />
+    <path d={sline(mgx + 24, mgy + 26, mgx + 68, mgy + 60, 89, 0.6, 3)} stroke="#5c4d36" stroke-width="6" opacity="0.08" stroke-linecap="round" />
+
+    <!-- magnifier handle -->
+    <path d={handle.grip} fill="#e2cfab" stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+    <path d={handle.grain} fill="none" stroke="#6b5638" stroke-width="0.5" opacity="0.6" />
+    <path d={handle.neck} fill="#efe4cb" stroke={INK} stroke-width="0.9" />
+    <path d={handle.ferrule} stroke={INK} stroke-width="0.55" fill="none" />
+
+    <!-- brass ring -->
+    <circle cx={mgx} cy={mgy} r={mgOuter} fill="#d9c69c" stroke={INK} stroke-width="1.25" />
+    {lensRingArcs.map((p) => <path d={p.d} stroke={INK} stroke-width={p.w} opacity={p.o} fill="none" stroke-linecap="round" />)}
+    <!-- highlight arc on brass rim (drawn after hatch to keep bright) -->
+    <path d={`M${mgx - 31} ${mgy - 17}A35 35 0 0 1 ${mgx + 8} ${mgy - 34}`} fill="none" stroke="#faf4e4" stroke-width="2" opacity="0.85" stroke-linecap="round" />
+
+    <!-- glass lens -->
+    <circle cx={mgx} cy={mgy} r={mgR} fill="#f8f5ec" stroke={INK} stroke-width="1" />
+    <g clip-path={`url(#${uid}-lens)`}>
+      <path d={lensRows} fill="none" stroke="#3d3429" stroke-width="0.78" stroke-linecap="round" opacity="0.85" />
+      <!-- lens refraction edge shade -->
+      {hatch(mgx - 32, mgy + 12, 64, 20, -20, 2.2, 340, 0.4, 0.22).map((g) => <path d={g.d} stroke={INK} stroke-width={g.w} opacity={g.o} fill="none" />)}
+    </g>
+    <path d={`M${mgx - 21} ${mgy - 10}A23 23 0 0 1 ${mgx - 4} ${mgy - 24}`} fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.85" stroke-linecap="round" />
+    <path d={`M${mgx - 17} ${mgy - 3}L${mgx + 12} ${mgy - 22}M${mgx - 10} ${mgy + 3}L${mgx + 16} ${mgy - 15}`} stroke="#ffffff" stroke-width="0.8" opacity="0.5" />
+
+    <!-- callout: zoom window a (paper fiber & ink grain) -->
+    <path d={scircle(262, 173, 8, 5.5, 51, 20)} fill="none" stroke={INK_SOFT} stroke-width="0.6" stroke-dasharray="1.6 1.8" />
+    <path d={sline(268, 168, 316, 110, 52, 0.6, 3)} fill="none" stroke={INK_SOFT} stroke-width="0.6" />
+    <path d={sline(316, 110, 322, 106, 53, 0.3, 1)} fill="none" stroke={INK_SOFT} stroke-width="0.6" />
+    <circle cx="334" cy="94" r="25.5" fill="#faf6ec" stroke={INK} stroke-width="1.05" />
+    <circle cx="334" cy="94" r="23.5" fill="none" stroke={INK} stroke-width="0.45" />
+    <g clip-path={`url(#${uid}-zoomA)`}>
+      <path d="M310 88C320 82 328 94 340 88S356 84 362 90M308 97C320 103 332 90 344 98S356 102 362 96M314 80C326 92 342 78 356 88M312 108C326 98 340 110 358 100M322 72C330 86 346 100 350 116" fill="none" stroke="#8c7c62" stroke-width="0.65" opacity="0.8" />
+      <path d="M326 89c3-3 8-2 9 1s-2 5-5 4-6-2-4-5ZM341 97c2-2 6-1 6 1.5s-3 3-5 2-2-2-1-3.5Z" fill="#2c251c" />
+      <path d={stipplePath(336, 93, 19, 55, 53, 0.3, 0.6)} fill="#5b4d3b" opacity="0.6" />
+    </g>
+    <text x="362" y="120" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12" fill={INK}>a.</text>
+
+    <!-- red annotation Fig 1 -->
+    <text x="54" y="96" font-family="'Ma Shan Zheng', serif" font-size="15" fill={RED} transform="rotate(-3 54 96)">原文留在本地</text>
+    <text x="56" y="111" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={RED} opacity="0.78">textus in dispositivo</text>
+    <path d="M142 96C166 92 186 104 198 120M198 120l-5.6-1.8M198 120l0.4-5.8" fill="none" stroke={RED} stroke-width="0.95" opacity="0.88" stroke-linecap="round" stroke-linejoin="round" />
+    <path d={scircle(mgx + 2, mgy + 1, 40, 38, 61, -12)} fill="none" stroke={RED} stroke-width="0.7" opacity="0.45" stroke-dasharray="42 5" />
+
+    <!-- label -->
+    <text x="44" y="298" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="14.5" fill={RED}>Fig. 1.</text>
+    <text x="80" y="296" font-family="var(--mono)" font-size="9" letter-spacing="1.6" fill={INK}>QIYE</text>
+    <text x="132" y="297" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill="#6e6250">folia et lens ad lucem</text>
+  </g>
+
+  <!-- ================= FIG. II : GATHER ================= -->
+  <g>
+    <!-- sheet shadow -->
+    <path d="M450 110L588 102L596 260L456 268Z" fill="#6b5a3e" opacity="0.11" />
+    <!-- manuscript sheet -->
+    <g transform="rotate(-4 516 180)">
+      <path d="M446 104H568L584 120V258H446Z" fill="#f9f4e7" stroke={INK} stroke-width="1" stroke-linejoin="round" />
+      <path d="M568 104V120H584Z" fill="#e5dac2" stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+      <path d="M569 106l12 13" stroke="#8c7c62" stroke-width="0.5" />
+      <g fill="none" stroke="#473d30" stroke-width="0.62" stroke-linecap="round" opacity="0.82">
+        {msRows.map((d) => <path d={d} />)}
+      </g>
+      <!-- pen ink annotation (diff) -->
+      <path d={sline(457, diffLineY - 0.8, 524, diffLineY - 1.2, 701, 0.9, 6)} stroke={RED} stroke-width="0.95" fill="none" opacity="0.9" />
+      <path d={handRow(458, diffLineY - 5.5, 62, 777, 0.85)} stroke={RED} stroke-width="0.62" fill="none" opacity="0.9" stroke-linecap="round" />
+      <path d="M523 177C538 172 544 166 546 158M546 158l-4.5 1.5M546 158l1 4.5" fill="none" stroke={RED} stroke-width="0.85" opacity="0.9" stroke-linecap="round" />
+      <path d={scircle(493, diffLineY - 2, 39, 9, 702)} fill="none" stroke={RED} stroke-width="0.65" opacity="0.55" />
+    </g>
+
+    <!-- steel ruler -->
+    <g transform="translate(422 236) rotate(18)">
+      <rect x="1.5" y="3" width="108" height="14" fill="#5c4d36" opacity="0.14" />
+      <rect x="0" y="0" width="108" height="14" fill="#e6dcc4" stroke={INK} stroke-width="0.95" />
+      <line x1="0.8" y1="2.2" x2="107" y2="2.2" stroke="#fbf7ee" stroke-width="1.3" />
+      <path d={rulerGroup.ticks} stroke={INK} stroke-width="0.55" fill="none" />
+      <circle cx="101" cy="9" r="2.2" fill="#d5c8ab" stroke={INK} stroke-width="0.6" />
+    </g>
+
+    <!-- compass ground shadow -->
+    <ellipse cx={lTipX + 12} cy={lTipY + 5} rx="16" ry="3.4" fill="#5c4d36" opacity="0.16" />
+    <ellipse cx={rTipX + 14} cy={rTipY + 4} rx="18" ry="3.6" fill="#5c4d36" opacity="0.15" />
+    <!-- compass point prick & faint circle trace on table -->
+    <path d={`M${lTipX - 10} ${lTipY + 2}A28 28 0 0 1 ${lTipX + 4} ${lTipY - 26}`} fill="none" stroke={INK_SOFT} stroke-width="0.5" opacity="0.35" />
+    <circle cx={lTipX} cy={lTipY} r="1.5" fill={INK} />
+
+    <!-- adjustment bar between legs -->
+    <path d={`M${f1(adjL - 2)} ${f1(adjBarY)}Q${hipX} ${adjBarY + 4} ${f1(adjR + 2)} ${f1(adjBarY)}`} fill="none" stroke={INK} stroke-width="2.6" stroke-linecap="round" />
+    <path d={`M${f1(adjL - 2)} ${f1(adjBarY - 0.6)}Q${hipX} ${adjBarY + 3.4} ${f1(adjR + 2)} ${f1(adjBarY - 0.6)}`} fill="none" stroke="#f6efe0" stroke-width="1" />
+    <path d={adjTicks} stroke={INK} stroke-width="0.55" />
+
+    <!-- compass legs -->
+    <path d={legL.body} fill="#e8dfcb" stroke={INK} stroke-width="1" stroke-linejoin="round" />
+    <path d={legL.shade} stroke={INK} stroke-width="0.5" opacity="0.62" fill="none" />
+    <path d={legR.body} fill="#e8dfcb" stroke={INK} stroke-width="1" stroke-linejoin="round" />
+    <path d={legR.shade} stroke={INK} stroke-width="0.5" opacity="0.62" fill="none" />
+    <!-- collar rings on legs -->
+    <path d={`M${hipX - 22} ${hipY + 34}l7.4 2.4M${hipX + 11} ${hipY + 36}l7.4 -2.4`} stroke={INK} stroke-width="1.2" />
+
+    <!-- pencil in right leg -->
+    <path d={pencilBody} fill="#e9d5a7" stroke={INK} stroke-width="0.9" stroke-linejoin="round" />
+    <path d={`M${f1(pTop[0] + pnx * 1.1)} ${f1(pTop[1] + pny * 1.1)}L${f1(rTipX - pdx * 0.22 + pnx * 1)} ${f1(rTipY - pdy * 0.22 + pny * 1)}`} stroke="#8f7344" stroke-width="0.6" />
+    <path d={`M${f1(rTipX - pdx * 0.07 + pnx * 1)} ${f1(rTipY - pdy * 0.07 + pny * 1)}L${f1(rTipX)} ${f1(rTipY)}L${f1(rTipX - pdx * 0.07 - pnx * 1)} ${f1(rTipY - pdy * 0.07 - pny * 1)}Z`} fill="#2b251c" />
+
+    <!-- hinge head & knurled nut -->
+    <path d={`M${hipX - 6} ${hipY - 14}h12l1.4 6h-14.8Z`} fill="#d8c8a6" stroke={INK} stroke-width="0.95" stroke-linejoin="round" />
+    <path d={`M${hipX - 3.5} ${hipY - 13}v4.6M${hipX - 1.2} ${hipY - 13}v4.6M${hipX + 1.2} ${hipY - 13}v4.6M${hipX + 3.5} ${hipY - 13}v4.6`} stroke={INK} stroke-width="0.5" />
+    <circle cx={hipX} cy={hipY} r="11.5" fill="#e6d8b7" stroke={INK} stroke-width="1.15" />
+    <circle cx={hipX} cy={hipY} r="7.5" fill="none" stroke={INK} stroke-width="0.55" />
+    <circle cx={hipX} cy={hipY} r="3.2" fill="#cbb78b" stroke={INK} stroke-width="0.8" />
+    <path d={`M${hipX - 2} ${hipY - 1.4}l4 2.8`} stroke={INK} stroke-width="0.8" />
+    <path d={`M${hipX - 8} ${hipY - 7}A10.6 10.6 0 0 1 ${hipX + 2} ${hipY - 10.6}`} fill="none" stroke="#fbf7ee" stroke-width="1.4" />
+
+    <!-- callout: zoom window b (adjustment thread detail) -->
+    <path d={sline(604, hipY - 2, 449, 88, 710, 0.6, 5)} stroke={INK_SOFT} stroke-width="0.55" stroke-dasharray="2 2.2" fill="none" opacity="0.6" />
+    <circle cx="428" cy="81" r="23" fill="#faf6ec" stroke={INK} stroke-width="1" />
+    <circle cx="428" cy="81" r="21.2" fill="none" stroke={INK} stroke-width="0.4" />
+    <g transform="translate(-10 -7)">
+      <rect x="419" y="73" width="7" height="24" fill="#f4ecda" />
+      <rect x="450" y="73" width="7" height="24" fill="#f4ecda" />
+      <rect x="421" y="64" width="34" height="6" fill="#f4ecda" />
+      <g clip-path={`url(#${uid}-secL)`}><path d={secHatchL} stroke={INK} stroke-width="0.48" opacity="0.7" /></g>
+      <g clip-path={`url(#${uid}-secR)`}><path d={secHatchR} stroke={INK} stroke-width="0.48" opacity="0.7" /></g>
+      <g clip-path={`url(#${uid}-secN)`}><path d={secHatchN} stroke={INK} stroke-width="0.48" opacity="0.7" /></g>
+      <path d="M419 73h7v24h-7ZM450 73h7v24h-7ZM421 70v-6h34v6" fill="none" stroke={INK} stroke-width="0.8" />
+      <!-- screw shank unsectioned with thread lines -->
+      <rect x="426" y="70" width="24" height="30" fill="#faf6ec" />
+      <path d="M426 70h24v30h-24Z" fill="none" stroke={INK} stroke-width="0.9" />
+      <path d={threadLines} stroke={INK} stroke-width="0.45" opacity="0.8" />
+      <path d="M426 73h24" stroke={INK} stroke-width="0.9" />
+      <!-- centerline chain -->
+      <path d="M438 61v46" stroke={INK} stroke-width="0.5" stroke-dasharray="6 1.8 1 1.8" fill="none" />
+      <path d="M416 85h44" stroke={INK} stroke-width="0.4" stroke-dasharray="5 1.8 1 1.8" fill="none" opacity="0.6" />
+    </g>
+    <text x="399" y="112" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={INK}>sec. b.</text>
+
+    <!-- red annotation Fig 2 -->
+    <text x="678" y="164" font-family="'Ma Shan Zheng', serif" font-size="14" fill={RED} transform="rotate(-5 678 164)">先审后写</text>
+    <path d="M678 169C640 163 584 166 540 171M540 171l5.6-2.2M540 171l5.2 2.8" fill="none" stroke={RED} stroke-width="0.9" opacity="0.88" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- label -->
+    <text x="408" y="298" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="14.5" fill={RED}>Fig. 2.</text>
+    <text x="444" y="296" font-family="var(--mono)" font-size="9" letter-spacing="1.6" fill={INK}>GATHER</text>
+    <text x="502" y="297" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill="#6e6250">calamus et circinus</text>
+  </g>
+
+  <!-- ================= FIG. III : PIXELSOUND ================= -->
+  <g>
+    <!-- faint pencil coordinate grid -->
+    <g stroke="#6b5d47" stroke-width="0.4" opacity="0.16" fill="none">
+      {Array.from({ length: 13 }, (_, i) => <path d={sline(66 + i * 16, 350, 66 + i * 16, 420, 800 + i, 0.3, 2)} />)}
+      <path d={sline(66, 384, 262, 384, 820, 0.3, 4)} />
+      <path d={sline(66, 360, 262, 360, 821, 0.3, 4)} />
+    </g>
+    <path d={sline(66, 352, 66, 420, 822, 0.4, 4)} stroke={INK} stroke-width="0.85" fill="none" />
+    <path d="M63.5 356L66 351l2.5 5" stroke={INK} stroke-width="0.8" fill="none" />
+    <text x="56" y="357" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12" fill={INK}>A</text>
+
+    <!-- vertical sonograph hatching between baseline and waveform -->
+    <path d={waveData.vert} stroke={INK} stroke-width="0.62" opacity="0.68" fill="none" />
+    <path d={sline(62, waveData.baseY, 266, waveData.baseY, 823, 0.35, 8)} stroke={INK} stroke-width="0.95" fill="none" />
+    <text x="268" y={waveData.baseY + 4} font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12" fill={INK}>t</text>
+
+    <!-- sampling stems & dots -->
+    <path d={waveData.stems} stroke={INK_SOFT} stroke-width="0.55" stroke-dasharray="2 2.4" opacity="0.55" fill="none" />
+    {waveData.dots.map((p) => <circle cx={f1(p[0])} cy={f1(p[1])} r="2.3" fill="#f5efe1" stroke={INK} stroke-width="0.85" />)}
+
+    <!-- isometric pixel cubes -->
+    {cubes.map((c, i) => (
+      <g>
+        <path d={c.shadow} fill="#5c4d36" opacity="0.16" />
+        <path d={c.leftD} fill={c.tinted ? '#c93e20' : '#e9e0cc'} stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+        <path d={c.rightD} fill={c.tinted ? '#a83218' : '#d5c9b0'} stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+        {!c.tinted && (
+          <g>
+            <path d={c.hLeft} stroke={INK} stroke-width="0.45" opacity="0.5" fill="none" />
+            <path d={c.hRight} stroke={INK} stroke-width="0.45" opacity="0.62" fill="none" />
+          </g>
+        )}
+        <path d={c.topD} fill={c.tinted ? '#df4726' : '#fcf9f2'} stroke={INK} stroke-width="0.9" stroke-linejoin="round" />
+      </g>
+    ))}
+    <!-- overlay curve on top -->
+    <path d={waveData.curve} fill="none" stroke={INK} stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- tuning fork -->
+    <path d="M305 426L305 476C305 486 309 490 310 492L310 502L314 502L314 492C315 490 319 486 319 476L319 426L315 426L315 474C315 479 313.5 482 312 482C310.5 482 309 479 309 474L309 426Z" fill="#e6dcc4" stroke={INK} stroke-width="1" stroke-linejoin="round" />
+    <path d="M306.4 430v44M317.6 430v44M312 486v14" stroke={INK} stroke-width="0.45" opacity="0.45" />
+    <path d="M306 502h12l2.5 4h-17Z" fill="#d9ccae" stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+    <g fill="none" stroke={INK} stroke-linecap="round">
+      <path d="M300 436A15 15 0 0 0 300 456" stroke-width="0.85" />
+      <path d="M293 431A23 23 0 0 0 293 461" stroke-width="0.65" />
+      <path d="M286 426A31 31 0 0 0 286 466" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.7" />
+      <path d="M324 436A15 15 0 0 1 324 456" stroke-width="0.85" />
+      <path d="M331 431A23 23 0 0 1 331 461" stroke-width="0.65" />
+      <path d="M338 426A31 31 0 0 1 338 466" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.7" />
+    </g>
+    <text x="342" y="424" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12" fill={INK}>f</text>
+    <text x="312" y="520" text-anchor="middle" font-family="var(--mono)" font-size="7.5" fill={INK_SOFT}>440 Hz</text>
+
+    <!-- callout: zoom window c (pixel grid) -->
+    <path d={sline(240, 486, 262, 514, 850, 0.5, 2)} stroke={INK_SOFT} stroke-width="0.55" stroke-dasharray="1.8 2" fill="none" opacity="0.7" />
+    <circle cx="268" cy="534" r="21.5" fill="#faf6ec" stroke={INK} stroke-width="1" />
+    <g>
+      {Array.from({ length: 3 }, (_, r) =>
+        Array.from({ length: 3 }, (_, col) => {
+          const gx = 254 + col * 9.2
+          const gy = 520 + r * 9.2
+          const isRed = r === 1 && col === 1
+          return (
+            <g>
+              {isRed && <rect x={gx} y={gy} width="9.2" height="9.2" fill="#df4726" opacity="0.85" />}
+              {(r === 0 && col === 2) || (r === 2 && col === 0) ? (
+                <path d={`M${gx} ${gy + 9}l9 -9M${gx} ${gy + 5}l4 -4M${gx + 5} ${gy + 9}l4 -4`} stroke={INK} stroke-width="0.55" />
+              ) : null}
+            </g>
+          )
+        })
+      )}
+      <path d={sline(253, 519, 281, 519.3, 860, 0.25, 3) + sline(253, 528.2, 281, 528.2, 861, 0.25, 3) + sline(253, 537.4, 281, 537.4, 862, 0.25, 3) + sline(253, 546.6, 281, 546.6, 863, 0.25, 3) + sline(253, 519, 253, 547, 864, 0.25, 3) + sline(262.2, 519, 262.2, 547, 865, 0.25, 3) + sline(271.4, 519, 271.4, 547, 866, 0.25, 3) + sline(280.6, 519, 280.6, 547, 867, 0.25, 3)} stroke={INK} stroke-width="0.65" fill="none" />
+    </g>
+    <text x="291" y="558" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={INK}>c.</text>
+
+    <!-- red annotation Fig 3 -->
+    <text x="64" y="526" font-family="'Ma Shan Zheng', serif" font-size="13.5" fill={RED} transform="rotate(-2 64 526)">原图不覆盖</text>
+    <path d="M100 515C98 507 92 499 86 490M86 490l5.2 1M86 490l-0.4 5.4" fill="none" stroke={RED} stroke-width="0.95" opacity="0.88" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- label -->
+    <text x="44" y="572" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="14.5" fill={RED}>Fig. 3.</text>
+    <text x="80" y="570" font-family="var(--mono)" font-size="9" letter-spacing="1.5" fill={INK}>PIXELSOUND</text>
+    <text x="158" y="571" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill="#6e6250">sonus in elementa</text>
+  </g>
+
+  <!-- ================= FIG. IV : TOKENPANEL ================= -->
+  <g>
+    <!-- ground shadow under dial -->
+    <path d={dialShadow.map((g) => g.d).join('')} stroke={INK} stroke-width="0.5" opacity="0.3" fill="none" />
+    <!-- pedestal foot -->
+    <path d="M519 484L573 484L584 495L508 495Z" fill="#e5d9be" stroke={INK} stroke-width="0.95" stroke-linejoin="round" />
+    <path d="M515 490h58M512 493h64" stroke={INK} stroke-width="0.45" opacity="0.5" />
+
+    <!-- faint construction circle outside dial -->
+    <path d={scircle(546, 428, 64.5, 63.8, 901)} fill="none" stroke="#5c5040" stroke-width="0.45" opacity="0.18" />
+
+    <!-- brass bezel -->
+    <circle cx="546" cy="428" r="60" fill="#e2d2ad" stroke={INK} stroke-width="1.2" />
+    <path d={bezelTicks} stroke={INK} stroke-width="0.55" opacity="0.78" fill="none" />
+    <circle cx="546" cy="428" r="52" fill="#faf5e9" stroke={INK} stroke-width="1" />
+    <circle cx="546" cy="428" r="49.5" fill="none" stroke={INK} stroke-width="0.4" opacity="0.45" />
+
+    <!-- scale ticks & numerals -->
+    <path d={dialTicks.minor} stroke={INK} stroke-width="0.55" fill="none" />
+    <path d={dialTicks.major} stroke={INK} stroke-width="1.05" fill="none" />
+    {dialNums.map((n) => (
+      <text x={f1(n.x)} y={f1(n.y + 3.6)} text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11" fill={INK}>{n.label}</text>
+    ))}
+    <path d="M546 388l3 3-3 3-3-3Z" fill={INK} opacity="0.75" />
+    <text x="546" y="460" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={INK_SOFT}>per hora</text>
+    <text x="546" y="470" text-anchor="middle" font-family="var(--mono)" font-size="6.2" letter-spacing="1" fill="#7d715e">NO. IV</text>
+
+    <!-- inner glass rim shading -->
+    <path d="M588 456A50 50 0 0 1 558 477" fill="none" stroke={INK} stroke-width="2.5" opacity="0.12" />
+
+    <!-- needle with shadow -->
+    <path d={`M546 428L${f1(needle.x + 2)} ${f1(needle.y + 2.5)}`} stroke={INK} stroke-width="1.6" opacity="0.16" stroke-linecap="round" />
+    <path d={needle.d} fill={INK} stroke={INK} stroke-width="0.4" stroke-linejoin="round" />
+    <circle cx={f1(needle.tailX)} cy={f1(needle.tailY)} r="3.6" fill="none" stroke={INK} stroke-width="1" />
+    <circle cx="546" cy="428" r="4.8" fill="#d5be8c" stroke={INK} stroke-width="1" />
+    <circle cx="544.6" cy="426.6" r="1.2" fill="#fbf7ee" />
+
+    <!-- glass reflection arcs -->
+    <path d="M505 412A45 45 0 0 1 532 386" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.85" stroke-linecap="round" />
+    <path d="M510 422L536 392M518 428L544 398" stroke="#ffffff" stroke-width="0.9" opacity="0.6" />
+
+    <!-- three communicating capillary tubes (left one empty = zero egress) -->
+    <g>
+      <rect x="417" y="485" width="59" height="5.5" fill="#e2d5b8" stroke={INK} stroke-width="0.85" />
+      <path d="M417 488.2h59" stroke={INK} stroke-width="0.45" opacity="0.5" />
+      <!-- liquid fills -->
+      <path d="M442 445Q446 446.8 450 445V478Q450 482.5 446 482.5Q442 482.5 442 478Z" fill={RED} opacity="0.2" />
+      <path d={tubeMidHatch} stroke={RED} stroke-width="0.6" opacity="0.55" fill="none" />
+      <path d="M462 433Q466 434.8 470 433V478Q470 482.5 466 482.5Q462 482.5 462 478Z" fill="#6b5d47" opacity="0.14" />
+      <path d={tubeRightHatch} stroke={INK} stroke-width="0.55" opacity="0.62" fill="none" />
+      <!-- menisci -->
+      <path d="M442 445Q446 447.2 450 445M462 433Q466 435.2 470 433" fill="none" stroke={INK} stroke-width="0.85" />
+      <!-- tube outlines -->
+      {[
+        { x: 426, yTop: 400 },
+        { x: 446, yTop: 400 },
+        { x: 466, yTop: 400 },
+      ].map((t) => (
+        <path d={`M${t.x - 6} ${t.yTop}H${t.x + 6}M${t.x - 4.5} ${t.yTop}V478Q${t.x - 4.5} 483 ${t.x} 483Q${t.x + 4.5} 483 ${t.x + 4.5} 478V${t.yTop}`} fill="none" stroke={INK} stroke-width="0.95" />
+      ))}
+      <path d="M424.4 406v70M444.4 406v70M464.4 406v70" stroke="#ffffff" stroke-width="1" opacity="0.8" />
+      <!-- connecting manifold -->
+      <path d="M426 483v4M446 483v4M466 483v4" stroke={INK} stroke-width="1.1" />
+      <!-- graduations on tubes -->
+      <path d="M431 412h2.6M431 422h2.6M431 432h2.6M431 442h2.6M431 452h2.6M431 462h2.6M451 412h2.6M451 422h2.6M451 432h2.6M451 442h2.6M451 452h2.6M451 462h2.6M471 412h2.6M471 422h2.6M471 432h2.6M471 442h2.6M471 452h2.6M471 462h2.6" stroke={INK} stroke-width="0.5" opacity="0.6" />
+    </g>
+
+    <!-- callout: zoom window d (meshing gears) -->
+    <path d={sline(602, 396, 664, 380, 920, 0.5, 3)} stroke={INK_SOFT} stroke-width="0.55" stroke-dasharray="1.8 2.2" fill="none" opacity="0.7" />
+    <circle cx="688" cy="368" r="28" fill="#faf6ec" stroke={INK} stroke-width="1.05" />
+    <circle cx="688" cy="368" r="26" fill="none" stroke={INK} stroke-width="0.4" />
+    <g>
+      <path d={gearD(680, 364, 15.8, 13, 18, 0.1)} fill="#efe6d2" stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+      <circle cx="680" cy="364" r="10.6" fill="none" stroke={INK} stroke-width="0.55" />
+      {[0, 1, 2, 3].map((k) => {
+        const a = 0.6 + k * (Math.PI / 2)
+        return <circle cx={f1(680 + Math.cos(a) * 6.6)} cy={f1(364 + Math.sin(a) * 6.6)} r="2.5" fill="#b7a582" stroke={INK} stroke-width="0.55" />
+      })}
+      <circle cx="680" cy="364" r="2.5" fill="#faf6ec" stroke={INK} stroke-width="0.85" />
+      <path d={gearD(700.3, 379.9, 10.4, 8.4, 12, 0.4)} fill="#efe6d2" stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+      <circle cx="700.3" cy="379.9" r="6.2" fill="none" stroke={INK} stroke-width="0.5" />
+      <circle cx="700.3" cy="379.9" r="1.9" fill="#faf6ec" stroke={INK} stroke-width="0.8" />
+      <path d={stipplePath(686, 372, 22, 34, 930, 0.3, 0.55)} fill="#5b4d3b" opacity="0.4" />
+    </g>
+    <text x="714" y="403" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill={INK}>d.</text>
+
+    <!-- red annotation Fig 4 -->
+    <text x="410" y="532" font-family="'Ma Shan Zheng', serif" font-size="14" fill={RED} transform="rotate(-4 410 532)">零上报</text>
+    <path d="M434 520C430 508 427 496 426 487M426 487l-2.8 4.6M426 487l3.6 4.2" fill="none" stroke={RED} stroke-width="0.95" opacity="0.88" stroke-linecap="round" stroke-linejoin="round" />
+
+
+    <!-- label -->
+    <text x="408" y="572" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="14.5" fill={RED}>Fig. 4.</text>
+    <text x="444" y="570" font-family="var(--mono)" font-size="9" letter-spacing="1.4" fill={INK}>TOKENPANEL</text>
+    <text x="522" y="571" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill="#6e6250">momentum et moduli</text>
+  </g>
+
+  <!-- Colophon / signature strip -->
+  <path d={sline(42, 588, 364, 588, 950, 0.35, 8)} stroke={INK} stroke-width="0.6" fill="none" opacity="0.85" />
+  <path d={sline(416, 588, 738, 588, 951, 0.35, 8)} stroke={INK} stroke-width="0.6" fill="none" opacity="0.85" />
+  <text x="44" y="610" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill={INK}>del. H. H. Xuan ad nat.</text>
+  <text x="44" y="626" font-family="var(--mono)" font-size="7.8" letter-spacing="1" fill="#857866">MMXXVI · DECEMBRIS</text>
+  <text x="364" y="610" text-anchor="end" font-family="var(--mono)" font-size="8" letter-spacing="1" fill="#51483b">TAB. I</text>
+  <text x="364" y="626" text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="11.5" fill="#857866">ex ipsa re, non ex imagine</text>
+
+  <text x="432" y="615" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="23" fill="#3a3126" transform="rotate(-3 432 615)">I think</text>
+  <path d="M429 620C448 616.5 474 621.5 498 617.5" fill="none" stroke={INK} stroke-width="0.85" opacity="0.75" />
+  <text x="503" y="604" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="13" fill={INK_SOFT} transform="rotate(8 503 604)">?</text>
+
+  <text x="736" y="610" text-anchor="end" font-family="var(--mono)" font-size="8.5" letter-spacing="0.8" fill="#51483b">fig. 1–4</text>
+  <text x="736" y="626" text-anchor="end" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="12" fill="#857866">ad verum, non promissum</text>
+</svg>
+
