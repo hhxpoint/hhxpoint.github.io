@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/readme/hero.webp" alt="hhxpoint.github.io 页脚的手绘拼贴版画：神庙、雕像侧脸、公牛、图表与手写公式" width="100%" />
+  <img src="docs/readme/hero.webp" alt="hhxpoint.github.io 页脚的铜版拼贴版画：橄榄枝、多立克柱头、浑天仪与圆规、代码审阅差异单与可审可验印章" width="100%" />
 </div>
 
 # hhxpoint.github.io
@@ -51,9 +51,11 @@
 - 中文标题使用毛笔楷书（Ma Shan Zheng），配合 SVG 位移滤镜做出墨线抖动；
 - 页面分隔线、卡片边框是带抖动的手绘线，不是 1px 直线；
 - 文章封面按分类换母题：学习笔记是植物枝叶、构建是等轴测方块、产品是星图轨道、站点是浏览器窗口、算法笔记是生命之树；
-- 页脚是一整幅拼贴版画：神庙、雕像侧脸、公牛、图表、色块与手写公式便签。
+- 页脚是一整幅铜版蚀刻风拼贴图版：橄榄枝、多立克柱头、浑天仪与圆规、代码 diff 审阅便签、打孔纸带与「可审可验」朱红印章，手机端单独构图。
 
 **所有插图都由代码生成**（`src/lib/cover.ts`、`src/lib/collage.ts`），仓库里没有位图素材，也不依赖任何图片生成服务。
+
+作品页 `TABULA I` 仪器手稿、关于页 `SCHEDA AUCTORIS` 档案卡与生命之树、简历活字工坊的设计细节、踩坑复盘与上线验收记录见 [2026-12-23 博物学手稿改版与上线记录](docs/development/2026-12-23-editorial-redesign-and-launch.md)；同款设计方法已沉淀为 Skill `ink-editorial-design`（位于 `.qoder/skills/ink-editorial-design/`）。
 
 ## 技术栈
 
