@@ -1,0 +1,3388 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//hhxpoint//AI Paper Codex CCF-7//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:AI 顶会截稿历（CCF 第七版）
+X-WR-TIMEZONE:Asia/Shanghai
+BEGIN:VEVENT
+UID:COLING-ARR承诺日-2026-12-24T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20261224T115959Z
+DTEND:20261224T122959Z
+SUMMARY:COLING ARR承诺日（CCF-B）
+DESCRIPTION:International Conference on Computational Linguistics\nCCF-B
+ （CCF 第七版）· 计算语言学\nARR承诺日，原始时区 UTC-12
+ \n地点：Macau SAR\, China / Online  会期：May 9-14 (in-person) and 
+ 6-7 (virtual)\, 2027\n官网：https://aclrollingreview.org/dates\nARR 
+ 最终承诺日 commitment（仅面向已有 ARR 审稿结果的稿件，
+ 非新稿投稿；新稿须走下一 ARR 周期）
+URL:https://aclrollingreview.org/dates
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:NAACL-ARR承诺日-2026-12-24T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20261224T115959Z
+DTEND:20261224T122959Z
+SUMMARY:NAACL ARR承诺日（CCF-B）
+DESCRIPTION:North American Chapter of the Association for Computational Li
+ nguistics\nCCF-B（CCF 第七版）· 自然语言处理（北美）\nARR
+ 承诺日，原始时区 UTC-12\n地点：San Francisco\, California\, US
+ A  会期：June 1-5\, 2027\n官网：https://aclrollingreview.org/dates\
+ nARR 最终承诺日 commitment（仅面向已有 ARR 审稿结果的稿
+ 件，非新稿投稿；新稿须走下一 ARR 周期）
+URL:https://aclrollingreview.org/dates
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:VLDB-全文截稿-2027-01-01T17:00:00-08:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270102T010000Z
+DTEND:20270102T013000Z
+SUMMARY:VLDB 全文截稿（CCF-A）
+DESCRIPTION:International Conference on Very Large Data Bases\nCCF-A（CCF
+  第七版）· 数据库旗舰（月度滚动）\n全文截稿，原始
+ 时区 PT\n地点：Athens\, Greece  会期：August 23 - August 27\, 202
+ 7\n官网：https://www.vldb.org/2027/\n月度滚动截稿：每月 1 日
+  17:00 PT 全文、上月 25 日摘要（下一轮全文为 2027-01-01，
+ 北京 01-02 09:00）；PVLDB Vol.20 滚动收录
+URL:https://www.vldb.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:VLDB-摘要/注册截稿-2026-12-25T17:00:00-08:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20261226T010000Z
+DTEND:20261226T013000Z
+SUMMARY:VLDB 摘要/注册截稿（CCF-A）
+DESCRIPTION:International Conference on Very Large Data Bases\nCCF-A（CCF
+  第七版）· 数据库旗舰（月度滚动）\n摘要/注册截稿，
+ 原始时区 PT\n地点：Athens\, Greece  会期：August 23 - August 27
+ \, 2027\n官网：https://www.vldb.org/2027/\n月度滚动截稿：每月
+  1 日 17:00 PT 全文、上月 25 日摘要（下一轮全文为 2027-01
+ -01，北京 01-02 09:00）；PVLDB Vol.20 滚动收录
+URL:https://www.vldb.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ACL-全文截稿-2027-01-05T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270105T115959Z
+DTEND:20270105T122959Z
+SUMMARY:ACL 全文截稿（CCF-A）
+DESCRIPTION:Annual Meeting of the Association for Computational Linguistic
+ s\nCCF-A（CCF 第七版）· 自然语言处理旗舰\n全文截稿，
+ 原始时区 UTC-12\n地点：Kyoto\, Japan  会期：August 20-22\, 2027
+ \n官网：https://aclrollingreview.org/dates\n适用于意向 ACL 2027 
+ 的新稿：经 ARR 评审后还须于 Commitment 日（2027-03-15）向 
+ ACL 提交承诺
+URL:https://aclrollingreview.org/dates
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ESORICS-全文截稿-2027-01-09T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270109T115959Z
+DTEND:20270109T122959Z
+SUMMARY:ESORICS 全文截稿（CCF-B）
+DESCRIPTION:European Symposium on Research in Computer Security\nCCF-B（C
+ CF 第七版）· 信息安全\n全文截稿，原始时区 AoE\n地点
+ ：Vienna\, Austria  会期：September 13-15\, 2027\n官网：https://ww
+ w.esorics2027.org/\n后续轮次：Spring 全文 4.21（北京）
+URL:https://www.esorics2027.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICME-全文截稿-2027-01-11T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270111T115959Z
+DTEND:20270111T122959Z
+SUMMARY:ICME 全文截稿（CCF-B）
+DESCRIPTION:IEEE International Conference on Multimedia &amp\; Expo\nCCF-B
+ （CCF 第七版）· IEEE 多媒体\n全文截稿，原始时区 AoE\n
+ 地点：Xiamen\, China  会期：July 13-17\, 2027\n官网：https://202
+ 7.ieeeicme.org/\n
+URL:https://2027.ieeeicme.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IJCAI-全文截稿-2027-01-12T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270112T115959Z
+DTEND:20270112T122959Z
+SUMMARY:IJCAI 全文截稿（CCF-B）
+DESCRIPTION:International Joint Conference on Artificial Intelligence\nCCF
+ -B（CCF 第七版）· 综合人工智能\n全文截稿，原始时区 A
+ oE\n地点：Kyoto\, Japan  会期：August 7-13\, 2027\n官网：https:/
+ /2027.ijcai.org/\n横琴卫星会场会期 8.15–17；注意 CCF 第七
+ 版 IJCAI 已由 A 降为 B
+URL:https://2027.ijcai.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IJCAI-摘要/注册截稿-2027-01-05T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270105T115959Z
+DTEND:20270105T122959Z
+SUMMARY:IJCAI 摘要/注册截稿（CCF-B）
+DESCRIPTION:International Joint Conference on Artificial Intelligence\nCCF
+ -B（CCF 第七版）· 综合人工智能\n摘要/注册截稿，原始
+ 时区 AoE\n地点：Kyoto\, Japan  会期：August 7-13\, 2027\n官网
+ ：https://2027.ijcai.org/\n横琴卫星会场会期 8.15–17；注意 C
+ CF 第七版 IJCAI 已由 A 降为 B
+URL:https://2027.ijcai.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ISSTA-全文截稿-2027-01-12T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270112T115959Z
+DTEND:20270112T122959Z
+SUMMARY:ISSTA 全文截稿（CCF-A）
+DESCRIPTION:International Symposium on Software Testing and Analysis\nCCF-
+ A（CCF 第七版）· 软件工程\n全文截稿，原始时区 AoE\n地
+ 点：Singapore  会期：September 7-10\, 2027\n官网：https://conf.re
+ searchr.org/home/issta-2027\n
+URL:https://conf.researchr.org/home/issta-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ISSTA-摘要/注册截稿-2027-01-09T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270109T115959Z
+DTEND:20270109T122959Z
+SUMMARY:ISSTA 摘要/注册截稿（CCF-A）
+DESCRIPTION:International Symposium on Software Testing and Analysis\nCCF-
+ A（CCF 第七版）· 软件工程\n摘要/注册截稿，原始时区 A
+ oE\n地点：Singapore  会期：September 7-10\, 2027\n官网：https://
+ conf.researchr.org/home/issta-2027\n
+URL:https://conf.researchr.org/home/issta-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGMETRICS-全文截稿-2027-01-12T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270112T115959Z
+DTEND:20270112T122959Z
+SUMMARY:SIGMETRICS 全文截稿（CCF-B）
+DESCRIPTION:International Conference on Measurement and Modeling of Comput
+ er Systems\nCCF-B（CCF 第七版）· 体系结构/系统\n全文截稿
+ ，原始时区 AoE\n地点：Atlanta\, Georgia\, USA  会期：June 7-10
+ \, 2027\n官网：https://www.sigmetrics.org/sigmetrics2027/\n
+URL:https://www.sigmetrics.org/sigmetrics2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGMETRICS-摘要/注册截稿-2027-01-05T11:59:59+00:00@hhxpoint.gith
+ ub.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270105T115959Z
+DTEND:20270105T122959Z
+SUMMARY:SIGMETRICS 摘要/注册截稿（CCF-B）
+DESCRIPTION:International Conference on Measurement and Modeling of Comput
+ er Systems\nCCF-B（CCF 第七版）· 体系结构/系统\n摘要/注册
+ 截稿，原始时区 AoE\n地点：Atlanta\, Georgia\, USA  会期：Jun
+ e 7-10\, 2027\n官网：https://www.sigmetrics.org/sigmetrics2027/\n
+URL:https://www.sigmetrics.org/sigmetrics2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:NOSSDAV-全文截稿-2027-01-12T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270112T115959Z
+DTEND:20270112T122959Z
+SUMMARY:NOSSDAV 全文截稿（CCF-B）
+DESCRIPTION:International Workshop on Network and Operating System Support
+  for Digital Audio and Video\nCCF-B（CCF 第七版）· 语音与声学\
+ n全文截稿，原始时区 AoE\n地点：Ghent\, Belgium  会期：Apri
+ l 2\, 2027\n官网：https://nossdav.org/2027/\n
+URL:https://nossdav.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICDCS-全文截稿-2027-01-14T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270114T115959Z
+DTEND:20270114T122959Z
+SUMMARY:ICDCS 全文截稿（CCF-B）
+DESCRIPTION:IEEE International Conference on Distributed Computing Systems
+ \nCCF-B（CCF 第七版）· 并行与分布式计算\n全文截稿，原
+ 始时区 AoE\n地点：Melbourne\, Australia  会期：July 5-8\, 2027\n
+ 官网：https://icdcs2027.icdcs.org/\n
+URL:https://icdcs2027.icdcs.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICDCS-摘要/注册截稿-2027-01-07T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270107T115959Z
+DTEND:20270107T122959Z
+SUMMARY:ICDCS 摘要/注册截稿（CCF-B）
+DESCRIPTION:IEEE International Conference on Distributed Computing Systems
+ \nCCF-B（CCF 第七版）· 并行与分布式计算\n摘要/注册截
+ 稿，原始时区 AoE\n地点：Melbourne\, Australia  会期：July 5-8
+ \, 2027\n官网：https://icdcs2027.icdcs.org/\n
+URL:https://icdcs2027.icdcs.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ISMB-全文截稿-2027-01-15T11:59:00+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270115T115900Z
+DTEND:20270115T122900Z
+SUMMARY:ISMB 全文截稿（CCF-B）
+DESCRIPTION:International conference on Intelligent Systems for Molecular 
+ Biology\nCCF-B（CCF 第七版）· 智能系统分子生物学\n全文
+ 截稿，原始时区 AoE\n地点：Copenhagen\, Denmark  会期：July 1
+ 8-22\, 2027\n官网：https://www.iscb.org/ismbeccb2027/\n
+URL:https://www.iscb.org/ismbeccb2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICWSM-全文截稿-2027-01-16T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270116T115959Z
+DTEND:20270116T122959Z
+SUMMARY:ICWSM 全文截稿（CCF-B）
+DESCRIPTION:The International AAAI Conference on Web and Social Media\nCCF
+ -B（CCF 第七版）· 网络与社交媒体计算\n全文截稿，原
+ 始时区 AoE\n地点：Edinburgh\, Scotland  会期：TBD\n官网：http
+ s://www.icwsm.org/2027/\n
+URL:https://www.icwsm.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CCS-全文截稿-2027-01-16T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270116T115959Z
+DTEND:20270116T122959Z
+SUMMARY:CCS 全文截稿（CCF-A）
+DESCRIPTION:ACM Conference on Computer and Communications Security\nCCF-A
+ （CCF 第七版）· 信息安全\n全文截稿，原始时区 AoE\n地
+ 点：Atlanta\, USA  会期：October 11-15\, 2027\n官网：https://www.
+ sigsac.org/ccs/CCS2027/\n后续轮次：Cycle 2 全文 4.20（北京）
+URL:https://www.sigsac.org/ccs/CCS2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CCS-摘要/注册截稿-2027-01-12T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270112T115959Z
+DTEND:20270112T122959Z
+SUMMARY:CCS 摘要/注册截稿（CCF-A）
+DESCRIPTION:ACM Conference on Computer and Communications Security\nCCF-A
+ （CCF 第七版）· 信息安全\n摘要/注册截稿，原始时区 Ao
+ E\n地点：Atlanta\, USA  会期：October 11-15\, 2027\n官网：https:
+ //www.sigsac.org/ccs/CCS2027/\n后续轮次：Cycle 2 全文 4.20（北
+ 京）
+URL:https://www.sigsac.org/ccs/CCS2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CHES-全文截稿-2027-01-16T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270116T115959Z
+DTEND:20270116T122959Z
+SUMMARY:CHES 全文截稿（CCF-B）
+DESCRIPTION:International Conference on Cryptographic Hardware and Embedde
+ d Systems\nCCF-B（CCF 第七版）· 密码学\n全文截稿，原始时
+ 区 AoE\n地点：Cancún\, Mexico  会期：September 6 - 9\, 2027\n官
+ 网：https://ches.iacr.org/2027/\n后续轮次：Schedule for TCHES Volu
+ me 2027/4 全文 4.16（北京）
+URL:https://ches.iacr.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGMOD-全文截稿-2027-01-17T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270117T115959Z
+DTEND:20270117T122959Z
+SUMMARY:SIGMOD 全文截稿（CCF-A）
+DESCRIPTION:ACM SIGMOD Conference\nCCF-A（CCF 第七版）· 数据库系
+ 统旗舰\n全文截稿，原始时区 AoE\n地点：Seoul\, South Korea 
+  会期：June 17-23\, 2028\n官网：https://2028.sigmod.org/calls/sigmo
+ d-research/\nRound 1（全年 4 轮：1/4/7/10 月 10 日摘要、17 日
+ 全文，均 AoE 23:59）；2028 届于首尔举办
+URL:https://2028.sigmod.org/calls/sigmod-research/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGMOD-摘要/注册截稿-2027-01-10T11:59:59+00:00@hhxpoint.github.i
+ o
+DTSTAMP:20261224T071831Z
+DTSTART:20270110T115959Z
+DTEND:20270110T122959Z
+SUMMARY:SIGMOD 摘要/注册截稿（CCF-A）
+DESCRIPTION:ACM SIGMOD Conference\nCCF-A（CCF 第七版）· 数据库系
+ 统旗舰\n摘要/注册截稿，原始时区 AoE\n地点：Seoul\, South
+  Korea  会期：June 17-23\, 2028\n官网：https://2028.sigmod.org/call
+ s/sigmod-research/\nRound 1（全年 4 轮：1/4/7/10 月 10 日摘要、
+ 17 日全文，均 AoE 23:59）；2028 届于首尔举办
+URL:https://2028.sigmod.org/calls/sigmod-research/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:FCCM-全文截稿-2027-01-18T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270118T115959Z
+DTEND:20270118T122959Z
+SUMMARY:FCCM 全文截稿（CCF-C）
+DESCRIPTION:IEEE Symposium on Field-Programmable Custom Computing Machines
+ \nCCF-C（CCF 第七版）· 体系结构/系统\n全文截稿，原始
+ 时区 UTC-12\n地点：Provo\, Utah\, USA  会期：May 10-11\, 2027\n
+ 官网：https://www.fccm.org/\n
+URL:https://www.fccm.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:FCCM-摘要/注册截稿-2027-01-11T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270111T115959Z
+DTEND:20270111T122959Z
+SUMMARY:FCCM 摘要/注册截稿（CCF-C）
+DESCRIPTION:IEEE Symposium on Field-Programmable Custom Computing Machines
+ \nCCF-C（CCF 第七版）· 体系结构/系统\n摘要/注册截稿，
+ 原始时区 UTC-12\n地点：Provo\, Utah\, USA  会期：May 10-11\, 20
+ 27\n官网：https://www.fccm.org/\n
+URL:https://www.fccm.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:DIS-全文截稿-2027-01-19T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270119T115959Z
+DTEND:20270119T122959Z
+SUMMARY:DIS 全文截稿（CCF-C）
+DESCRIPTION:ACM SIGCHI Conference on Designing Interactive Systems\nCCF-C
+ （CCF 第七版）· 交互系统设计\n全文截稿，原始时区 AoE
+ \n地点：Stockholm\, Sweden  会期：June 28 - July 2\, 2027\n官网
+ ：https://dis.acm.org/2027/\n
+URL:https://dis.acm.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:DIS-摘要/注册截稿-2027-01-12T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270112T115959Z
+DTEND:20270112T122959Z
+SUMMARY:DIS 摘要/注册截稿（CCF-C）
+DESCRIPTION:ACM SIGCHI Conference on Designing Interactive Systems\nCCF-C
+ （CCF 第七版）· 交互系统设计\n摘要/注册截稿，原始时
+ 区 AoE\n地点：Stockholm\, Sweden  会期：June 28 - July 2\, 2027\n
+ 官网：https://dis.acm.org/2027/\n
+URL:https://dis.acm.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:HPDC-全文截稿-2027-01-19T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270119T115959Z
+DTEND:20270119T122959Z
+SUMMARY:HPDC 全文截稿（CCF-A）
+DESCRIPTION:The International ACM Symposium on High-Performance Parallel a
+ nd Distributed Computing\nCCF-A（CCF 第七版）· 并行与分布式
+ 计算\n全文截稿，原始时区 AoE\n地点：Atlanta\, GA\, USA  会
+ 期：June 7-9\, 2027\n官网：https://hpdc.sci.utah.edu/2027/\n
+URL:https://hpdc.sci.utah.edu/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:HPDC-摘要/注册截稿-2027-01-12T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270112T115959Z
+DTEND:20270112T122959Z
+SUMMARY:HPDC 摘要/注册截稿（CCF-A）
+DESCRIPTION:The International ACM Symposium on High-Performance Parallel a
+ nd Distributed Computing\nCCF-A（CCF 第七版）· 并行与分布式
+ 计算\n摘要/注册截稿，原始时区 AoE\n地点：Atlanta\, GA\, U
+ SA  会期：June 7-9\, 2027\n官网：https://hpdc.sci.utah.edu/2027/\n
+URL:https://hpdc.sci.utah.edu/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ACM SIGOPS ATC-全文截稿-2027-01-20T11:59:59+00:00@hhxpoint.github.
+ io
+DTSTAMP:20261224T071831Z
+DTSTART:20270120T115959Z
+DTEND:20270120T122959Z
+SUMMARY:ACM SIGOPS ATC 全文截稿（CCF-A）
+DESCRIPTION:ACM SIGOPS Annual Technical Conference\nCCF-A（CCF 第七版
+ ）· 体系结构/系统\n全文截稿，原始时区 AoE\n地点：Renn
+ es\, France  会期：June 28-July 1\, 2027\n官网：https://atc.sigops.
+ org/2027/\n
+URL:https://atc.sigops.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CAV-全文截稿-2027-01-21T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270121T115959Z
+DTEND:20270121T122959Z
+SUMMARY:CAV 全文截稿（CCF-A）
+DESCRIPTION:International Conference on Computer Aided Verification\nCCF-A
+ （CCF 第七版）· 逻辑与形式验证\n全文截稿，原始时区 
+ AoE\n地点：KIT\, Amsterdam\, The Netherlands  会期：July 21-23\, 20
+ 27\n官网：https://conferences.i-cav.org/2027/\n
+URL:https://conferences.i-cav.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGIR-全文截稿-2027-01-22T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270122T115959Z
+DTEND:20270122T122959Z
+SUMMARY:SIGIR 全文截稿（CCF-A）
+DESCRIPTION:International ACM SIGIR Conference on Research and Development
+  in Information Retrieval\nCCF-A（CCF 第七版）· 信息检索旗舰\
+ n全文截稿，原始时区 AoE\n地点：San Jose\, California\, USA  
+ 会期：July 20-22\, 2027\n官网：https://sigir2027.org/pages/submit-t
+ racks.html\n
+URL:https://sigir2027.org/pages/submit-tracks.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGIR-摘要/注册截稿-2027-01-15T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270115T115959Z
+DTEND:20270115T122959Z
+SUMMARY:SIGIR 摘要/注册截稿（CCF-A）
+DESCRIPTION:International ACM SIGIR Conference on Research and Development
+  in Information Retrieval\nCCF-A（CCF 第七版）· 信息检索旗舰\
+ n摘要/注册截稿，原始时区 AoE\n地点：San Jose\, California\,
+  USA  会期：July 20-22\, 2027\n官网：https://sigir2027.org/pages/su
+ bmit-tracks.html\n
+URL:https://sigir2027.org/pages/submit-tracks.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ACNS-全文截稿-2027-01-22T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270122T115959Z
+DTEND:20270122T122959Z
+SUMMARY:ACNS 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Applied Cryptography and Network S
+ ecurity\nCCF-C（CCF 第七版）· 密码学\n全文截稿，原始时
+ 区 AoE\n地点：Royal Holloway\, Egham\, UK  会期：June 28 - July 1\
+ , 2027\n官网：https://acns2027.isg.rhul.ac.uk/\n
+URL:https://acns2027.isg.rhul.ac.uk/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:LICS-全文截稿-2027-01-22T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270122T115959Z
+DTEND:20270122T122959Z
+SUMMARY:LICS 全文截稿（CCF-A）
+DESCRIPTION:ACM/IEEE Symposium on Logic in Computer Science\nCCF-A（CCF 
+ 第七版）· 逻辑与形式验证\n全文截稿，原始时区 AoE\n
+ 地点：Montréal\, Canada  会期：June 21-24\, 2027\n官网：https:/
+ /lics.siglog.org/lics27/\n
+URL:https://lics.siglog.org/lics27/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:LICS-摘要/注册截稿-2027-01-15T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270115T115959Z
+DTEND:20270115T122959Z
+SUMMARY:LICS 摘要/注册截稿（CCF-A）
+DESCRIPTION:ACM/IEEE Symposium on Logic in Computer Science\nCCF-A（CCF 
+ 第七版）· 逻辑与形式验证\n摘要/注册截稿，原始时区 
+ AoE\n地点：Montréal\, Canada  会期：June 21-24\, 2027\n官网：ht
+ tps://lics.siglog.org/lics27/\n
+URL:https://lics.siglog.org/lics27/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICML-全文截稿-2027-01-23T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270123T115959Z
+DTEND:20270123T122959Z
+SUMMARY:ICML 全文截稿（CCF-A）
+DESCRIPTION:International Conference on Machine Learning\nCCF-A（CCF 第
+ 七版）· 机器学习旗舰\n全文截稿，原始时区 AoE\n地点
+ ：Riocentro\, Rio de Janeiro\, Brazil  会期：August 2-4\, 2027\n官
+ 网：https://icml.cc/Conferences/2027\n
+URL:https://icml.cc/Conferences/2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICML-摘要/注册截稿-2027-01-15T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270115T115959Z
+DTEND:20270115T122959Z
+SUMMARY:ICML 摘要/注册截稿（CCF-A）
+DESCRIPTION:International Conference on Machine Learning\nCCF-A（CCF 第
+ 七版）· 机器学习旗舰\n摘要/注册截稿，原始时区 AoE\n
+ 地点：Riocentro\, Rio de Janeiro\, Brazil  会期：August 2-4\, 2027\
+ n官网：https://icml.cc/Conferences/2027\n
+URL:https://icml.cc/Conferences/2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:EASE-全文截稿-2027-01-23T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270123T115959Z
+DTEND:20270123T122959Z
+SUMMARY:EASE 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Evaluation and Assessment in Softw
+ are Engineering\nCCF-C（CCF 第七版）· 软件工程\n全文截稿，
+ 原始时区 AoE\n地点：Hanoi\, Vietnam  会期：June 15 - 18\, 2027\
+ n官网：https://conf.researchr.org/home/ease-2027\n
+URL:https://conf.researchr.org/home/ease-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:EASE-摘要/注册截稿-2027-01-16T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270116T115959Z
+DTEND:20270116T122959Z
+SUMMARY:EASE 摘要/注册截稿（CCF-C）
+DESCRIPTION:International Conference on Evaluation and Assessment in Softw
+ are Engineering\nCCF-C（CCF 第七版）· 软件工程\n摘要/注册
+ 截稿，原始时区 AoE\n地点：Hanoi\, Vietnam  会期：June 15 - 1
+ 8\, 2027\n官网：https://conf.researchr.org/home/ease-2027\n
+URL:https://conf.researchr.org/home/ease-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:Networking-全文截稿-2027-01-23T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270123T115959Z
+DTEND:20270123T122959Z
+SUMMARY:Networking 全文截稿（CCF-C）
+DESCRIPTION:IFIP International Conferences on Networking\nCCF-C（CCF 第
+ 七版）· 计算机网络\n全文截稿，原始时区 AoE\n地点：Du
+ blin\, Ireland  会期：June 13-16\, 2027\n官网：https://networking.i
+ fip.org/2027/\n
+URL:https://networking.ifip.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:Networking-摘要/注册截稿-2027-01-16T11:59:59+00:00@hhxpoint.gith
+ ub.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270116T115959Z
+DTEND:20270116T122959Z
+SUMMARY:Networking 摘要/注册截稿（CCF-C）
+DESCRIPTION:IFIP International Conferences on Networking\nCCF-C（CCF 第
+ 七版）· 计算机网络\n摘要/注册截稿，原始时区 AoE\n地
+ 点：Dublin\, Ireland  会期：June 13-16\, 2027\n官网：https://netw
+ orking.ifip.org/2027/\n
+URL:https://networking.ifip.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGKDD-全文截稿-2027-01-26T11:59:00+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270126T115900Z
+DTEND:20270126T122900Z
+SUMMARY:SIGKDD 全文截稿（CCF-A）
+DESCRIPTION:ACM SIGKDD Conference on Knowledge Discovery and Data Mining\n
+ CCF-A（CCF 第七版）· 数据挖掘旗舰（一年两轮）\n全文
+ 截稿，原始时区 AoE\n地点：San Jose\, California\, USA  会期
+ ：August 1-5\, 2027\n官网：https://kdd2027.kdd.org/\n第二 Cycle（R
+ esearch/ADS/D&B/AI4Science 同日期）；Cycle 1 已于 2026-07 截稿
+ 。2027-01-18 摘要 / 2027-01-25 全文（AoE）
+URL:https://kdd2027.kdd.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGKDD-摘要/注册截稿-2027-01-19T11:59:00+00:00@hhxpoint.github.i
+ o
+DTSTAMP:20261224T071831Z
+DTSTART:20270119T115900Z
+DTEND:20270119T122900Z
+SUMMARY:SIGKDD 摘要/注册截稿（CCF-A）
+DESCRIPTION:ACM SIGKDD Conference on Knowledge Discovery and Data Mining\n
+ CCF-A（CCF 第七版）· 数据挖掘旗舰（一年两轮）\n摘要/
+ 注册截稿，原始时区 AoE\n地点：San Jose\, California\, USA  
+ 会期：August 1-5\, 2027\n官网：https://kdd2027.kdd.org/\n第二 Cyc
+ le（Research/ADS/D&B/AI4Science 同日期）；Cycle 1 已于 2026-07 
+ 截稿。2027-01-18 摘要 / 2027-01-25 全文（AoE）
+URL:https://kdd2027.kdd.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:GECCO-全文截稿-2027-01-26T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270126T115959Z
+DTEND:20270126T122959Z
+SUMMARY:GECCO 全文截稿（CCF-C）
+DESCRIPTION:Genetic and Evolutionary Computation Conference\nCCF-C（CCF 
+ 第七版）· 遗传与进化计算\n全文截稿，原始时区 AoE\n
+ 地点：Kraków\, Poland  会期：July 12-16\, 2027\n官网：https://g
+ ecco-2027.sigevo.org/HomePage\n
+URL:https://gecco-2027.sigevo.org/HomePage
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:GECCO-摘要/注册截稿-2027-01-19T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270119T115959Z
+DTEND:20270119T122959Z
+SUMMARY:GECCO 摘要/注册截稿（CCF-C）
+DESCRIPTION:Genetic and Evolutionary Computation Conference\nCCF-C（CCF 
+ 第七版）· 遗传与进化计算\n摘要/注册截稿，原始时区 
+ AoE\n地点：Kraków\, Poland  会期：July 12-16\, 2027\n官网：http
+ s://gecco-2027.sigevo.org/HomePage\n
+URL:https://gecco-2027.sigevo.org/HomePage
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:MDM-全文截稿-2027-01-26T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270126T115959Z
+DTEND:20270126T122959Z
+SUMMARY:MDM 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Mobile Data Management\nCCF-C（CC
+ F 第七版）· 数据管理/挖掘\n全文截稿，原始时区 AoE\n
+ 地点：Hamilton\, New Zealand  会期：June 28 - July 1\, 2027\n官网
+ ：https://mdm2027.github.io/index.html\n
+URL:https://mdm2027.github.io/index.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IDC-全文截稿-2027-01-26T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270126T115959Z
+DTEND:20270126T122959Z
+SUMMARY:IDC 全文截稿（CCF-C）
+DESCRIPTION:ACM Interaction Design and Children\nCCF-C（CCF 第七版）
+ · 儿童交互设计\n全文截稿，原始时区 AoE\n地点：Seattle\
+ , Washington\, USA  会期：June 21-24\, 2027\n官网：https://idc.acm.
+ org/2027/\n
+URL:https://idc.acm.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IDC-摘要/注册截稿-2027-01-19T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270119T115959Z
+DTEND:20270119T122959Z
+SUMMARY:IDC 摘要/注册截稿（CCF-C）
+DESCRIPTION:ACM Interaction Design and Children\nCCF-C（CCF 第七版）
+ · 儿童交互设计\n摘要/注册截稿，原始时区 AoE\n地点：S
+ eattle\, Washington\, USA  会期：June 21-24\, 2027\n官网：https://i
+ dc.acm.org/2027/\n
+URL:https://idc.acm.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CF-全文截稿-2027-01-26T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270126T115959Z
+DTEND:20270126T122959Z
+SUMMARY:CF 全文截稿（CCF-C）
+DESCRIPTION:ACM International Conference on Computing Frontiers\nCCF-C（C
+ CF 第七版）· 体系结构/系统\n全文截稿，原始时区 AoE\n
+ 地点：Trento\, Italy  会期：May 25-27\, 2027\n官网：https://www.
+ computingfrontiers.org/2027/\n
+URL:https://www.computingfrontiers.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CF-摘要/注册截稿-2027-01-19T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270119T115959Z
+DTEND:20270119T122959Z
+SUMMARY:CF 摘要/注册截稿（CCF-C）
+DESCRIPTION:ACM International Conference on Computing Frontiers\nCCF-C（C
+ CF 第七版）· 体系结构/系统\n摘要/注册截稿，原始时区
+  AoE\n地点：Trento\, Italy  会期：May 25-27\, 2027\n官网：https:
+ //www.computingfrontiers.org/2027/\n
+URL:https://www.computingfrontiers.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:USENIX Security-全文截稿-2027-01-27T11:59:59+00:00@hhxpoint.github
+ .io
+DTSTAMP:20261224T071831Z
+DTSTART:20270127T115959Z
+DTEND:20270127T122959Z
+SUMMARY:USENIX Security 全文截稿（CCF-A）
+DESCRIPTION:USENIX Security Symposium\nCCF-A（CCF 第七版）· 信息
+ 安全\n全文截稿，原始时区 UTC-12\n地点：Denver\, CO\, USA  
+ 会期：August 11-13\, 2027\n官网：https://www.usenix.org/conference/
+ usenixsecurity27\n
+URL:https://www.usenix.org/conference/usenixsecurity27
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:USENIX Security-摘要/注册截稿-2027-01-20T11:59:59+00:00@hhxpoint
+ .github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270120T115959Z
+DTEND:20270120T122959Z
+SUMMARY:USENIX Security 摘要/注册截稿（CCF-A）
+DESCRIPTION:USENIX Security Symposium\nCCF-A（CCF 第七版）· 信息
+ 安全\n摘要/注册截稿，原始时区 UTC-12\n地点：Denver\, CO\,
+  USA  会期：August 11-13\, 2027\n官网：https://www.usenix.org/confe
+ rence/usenixsecurity27\n
+URL:https://www.usenix.org/conference/usenixsecurity27
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGGRAPH-全文截稿-2027-01-28T22:00:00+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270128T220000Z
+DTEND:20270128T223000Z
+SUMMARY:SIGGRAPH 全文截稿（CCF-A）
+DESCRIPTION:ACM Special Interest Group on Computer Graphics\nCCF-A（CCF 
+ 第七版）· 计算机图形学第一旗舰\n全文截稿，原始时
+ 区 UTC+0\n地点：Anaheim\, California  会期：August 8 - 12\, 2027\n
+ 官网：https://s2027.siggraph.org/\n
+URL:https://s2027.siggraph.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGGRAPH-摘要/注册截稿-2027-01-21T22:00:00+00:00@hhxpoint.github
+ .io
+DTSTAMP:20261224T071831Z
+DTSTART:20270121T220000Z
+DTEND:20270121T223000Z
+SUMMARY:SIGGRAPH 摘要/注册截稿（CCF-A）
+DESCRIPTION:ACM Special Interest Group on Computer Graphics\nCCF-A（CCF 
+ 第七版）· 计算机图形学第一旗舰\n摘要/注册截稿，原
+ 始时区 UTC+0\n地点：Anaheim\, California  会期：August 8 - 12\, 
+ 2027\n官网：https://s2027.siggraph.org/\n
+URL:https://s2027.siggraph.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CSFW-全文截稿-2027-01-29T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270129T115959Z
+DTEND:20270129T122959Z
+SUMMARY:CSFW 全文截稿（CCF-B）
+DESCRIPTION:IEEE Computer Security Foundations Workshop\nCCF-B（CCF 第
+ 七版）· 信息安全\n全文截稿，原始时区 UTC-12\n地点：To
+ kyo\, Japan  会期：September 13-17\, 2027\n官网：https://www.ieee-s
+ ecurity.org/TC/CSF2027/\n
+URL:https://www.ieee-security.org/TC/CSF2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:COLT-全文截稿-2027-01-30T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270130T115959Z
+DTEND:20270130T122959Z
+SUMMARY:COLT 全文截稿（CCF-B）
+DESCRIPTION:Annual Conference on Computational Learning Theory\nCCF-B（CC
+ F 第七版）· 计算学习理论\n全文截稿，原始时区 AoE\n地
+ 点：Tokyo\, Japan  会期：June 28 - July 2\, 2027\n官网：https://l
+ earningtheory.org/colt2027/\n
+URL:https://learningtheory.org/colt2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SPAA-全文截稿-2027-01-30T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270130T115959Z
+DTEND:20270130T122959Z
+SUMMARY:SPAA 全文截稿（CCF-B）
+DESCRIPTION:ACM Symposium on Parallelism in Algorithms and Architectures\n
+ CCF-B（CCF 第七版）· 计算机体系结构\n全文截稿，原始
+ 时区 AoE\n地点：Atlanta\, GA\, USA  会期：June 5 - June 11\, 2027
+ \n官网：https://spaa.acm.org/\n
+URL:https://spaa.acm.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SPAA-摘要/注册截稿-2027-01-23T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270123T115959Z
+DTEND:20270123T122959Z
+SUMMARY:SPAA 摘要/注册截稿（CCF-B）
+DESCRIPTION:ACM Symposium on Parallelism in Algorithms and Architectures\n
+ CCF-B（CCF 第七版）· 计算机体系结构\n摘要/注册截稿，
+ 原始时区 AoE\n地点：Atlanta\, GA\, USA  会期：June 5 - June 11\
+ , 2027\n官网：https://spaa.acm.org/\n
+URL:https://spaa.acm.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IWQoS-全文截稿-2027-02-01T05:00:00+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270201T050000Z
+DTEND:20270201T053000Z
+SUMMARY:IWQoS 全文截稿（CCF-B）
+DESCRIPTION:IEEE/ACM International Workshop on Quality of Service\nCCF-B
+ （CCF 第七版）· 计算机网络\n全文截稿，原始时区 UTC-5\
+ n地点：Atlanta\, Georgia\, United States  会期：June 7-9\, 2027\n
+ 官网：https://iwqos2027.ieee-iwqos.org/\n
+URL:https://iwqos2027.ieee-iwqos.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IWQoS-摘要/注册截稿-2027-01-25T05:00:00+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270125T050000Z
+DTEND:20270125T053000Z
+SUMMARY:IWQoS 摘要/注册截稿（CCF-B）
+DESCRIPTION:IEEE/ACM International Workshop on Quality of Service\nCCF-B
+ （CCF 第七版）· 计算机网络\n摘要/注册截稿，原始时区
+  UTC-5\n地点：Atlanta\, Georgia\, United States  会期：June 7-9\, 2
+ 027\n官网：https://iwqos2027.ieee-iwqos.org/\n
+URL:https://iwqos2027.ieee-iwqos.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IJCNN-全文截稿-2027-02-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270201T115959Z
+DTEND:20270201T122959Z
+SUMMARY:IJCNN 全文截稿（CCF-C）
+DESCRIPTION:International Joint Conference on Neural Networks\nCCF-C（CCF
+  第七版）· 国际神经网络联合\n全文截稿，原始时区 UTC
+ -12\n地点：Cape Town\, South Africa  会期：June 14 - 18\, 2027\n官
+ 网：https://ijcnn.org/2027\n
+URL:https://ijcnn.org/2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICMR-全文截稿-2027-02-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270201T115959Z
+DTEND:20270201T122959Z
+SUMMARY:ICMR 全文截稿（CCF-B）
+DESCRIPTION:ACM SIGMM International Conference on Multimedia Retrieval\nCC
+ F-B（CCF 第七版）· 多媒体检索\n全文截稿，原始时区 UTC
+ -12\n地点：Singapore  会期：June 7-10\, 2027\n官网：https://www.
+ icmr2027.org/\n
+URL:https://www.icmr2027.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:COMPSAC-全文截稿-2027-02-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270201T115959Z
+DTEND:20270201T122959Z
+SUMMARY:COMPSAC 全文截稿（CCF-C）
+DESCRIPTION:International Computer Software and Applications Conference\nC
+ CF-C（CCF 第七版）· 软件工程\n全文截稿，原始时区 AoE\n
+ 地点：Tokyo\, Japan  会期：July 13-16\, 2027\n官网：https://ieee
+ compsac.computer.org/2027/\n
+URL:https://ieeecompsac.computer.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:BlockSys-全文截稿-2027-02-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270201T115959Z
+DTEND:20270201T122959Z
+SUMMARY:BlockSys 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Blockchain\, Artificial Intelligen
+ ce\, and Trustworthy Systems\nCCF-C（CCF 第七版）· 网络空间安
+ 全\n全文截稿，原始时区 AoE\n地点：Foshan\, China  会期：A
+ pril 9-11\, 2027\n官网：https://blocksys.info/2027/\n
+URL:https://blocksys.info/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:INTERACT-全文截稿-2027-02-02T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270202T115959Z
+DTEND:20270202T122959Z
+SUMMARY:INTERACT 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Human- Computer Interaction of Int
+ ernational Federation for Information Processing\nCCF-C（CCF 第七版
+ ）· IFIP 人机交互\n全文截稿，原始时区 AoE\n地点：Tallin
+ n\, Estonia  会期：August 23-27\, 2027\n官网：https://interact2027.
+ org/\n
+URL:https://interact2027.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:INTERACT-摘要/注册截稿-2027-01-26T11:59:59+00:00@hhxpoint.github
+ .io
+DTSTAMP:20261224T071831Z
+DTSTART:20270126T115959Z
+DTEND:20270126T122959Z
+SUMMARY:INTERACT 摘要/注册截稿（CCF-C）
+DESCRIPTION:International Conference on Human- Computer Interaction of Int
+ ernational Federation for Information Processing\nCCF-C（CCF 第七版
+ ）· IFIP 人机交互\n摘要/注册截稿，原始时区 AoE\n地点
+ ：Tallinn\, Estonia  会期：August 23-27\, 2027\n官网：https://inte
+ ract2027.org/\n
+URL:https://interact2027.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:HotOS-全文截稿-2027-02-02T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270202T115959Z
+DTEND:20270202T122959Z
+SUMMARY:HotOS 全文截稿（CCF-B）
+DESCRIPTION:USENIX Workshop on Hot Topics in Operating Systems\nCCF-B（CC
+ F 第七版）· 软件工程/系统\n全文截稿，原始时区 AoE\n
+ 地点：Burghausen\, Bavaria\, Germany  会期：May 24-26\, 2027\n官
+ 网：https://sigops.org/s/conferences/hotos/2027/\n
+URL:https://sigops.org/s/conferences/hotos/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SecureComm-全文截稿-2027-02-02T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270202T115959Z
+DTEND:20270202T122959Z
+SUMMARY:SecureComm 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Security and Privacy in Communicat
+ ion Networks\nCCF-C（CCF 第七版）· 信息安全\n全文截稿，原
+ 始时区 AoE\n地点：Hefei\, China  会期：October 15-18\, 2027\n官
+ 网：https://securecomm.eai-conferences.org/2027/\n后续轮次：Full P
+ aper Submission deadline (Cycle 2) 全文 4.16（北京）
+URL:https://securecomm.eai-conferences.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SIGCOMM-全文截稿-2027-02-03T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270203T115959Z
+DTEND:20270203T122959Z
+SUMMARY:SIGCOMM 全文截稿（CCF-A）
+DESCRIPTION:ACM International Conference on Applications\, Technologies\, 
+ Architectures\, and Protocols for Computer Communication\nCCF-A（CCF 第
+ 七版）· 计算机体系结构\n全文截稿，原始时区 AoE\n地
+ 点：Bangkok\, Thailand  会期：August 8 - 12\, 2027\n官网：https:/
+ /conferences.sigcomm.org/sigcomm/2027/\n
+URL:https://conferences.sigcomm.org/sigcomm/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CASAXR-全文截稿-2027-02-04T23:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270204T235959Z
+DTEND:20270205T002959Z
+SUMMARY:CASAXR 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Computer Animation\, Social Agents
+ \, and Extended Reality\nCCF-C（CCF 第七版）· 动画与社会智能
+ 体/扩展现实\n全文截稿，原始时区 UTC+0\n地点：Xi'an\, Chi
+ na  会期：June 4-6\, 2027\n官网：https://www.cgs-network.org/casaxr
+ 27/\n
+URL:https://www.cgs-network.org/casaxr27/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:GI-全文截稿-2027-02-06T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270206T115959Z
+DTEND:20270206T122959Z
+SUMMARY:GI 全文截稿（CCF-C）
+DESCRIPTION:Graphics Interface\nCCF-C（CCF 第七版）· 计算机图形
+ 学\n全文截稿，原始时区 AoE\n地点：Winnipeg\, Canada  会期
+ ：June 15-18\, 2027\n官网：https://conferences.graphicsinterface.org/
+ 2027\n
+URL:https://conferences.graphicsinterface.org/2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:WHC-全文截稿-2027-02-06T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270206T115959Z
+DTEND:20270206T122959Z
+SUMMARY:WHC 全文截稿（CCF-C）
+DESCRIPTION:IEEE World Haptics Conference\nCCF-C（CCF 第七版）· 世
+ 界触觉大会\n全文截稿，原始时区 AoE\n地点：Boston\, Massa
+ chusetts\, USA  会期：July 13-16\, 2027\n官网：https://2027.worldha
+ ptics.org/\n
+URL:https://2027.worldhaptics.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:WHC-摘要/注册截稿-2027-01-30T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270130T115959Z
+DTEND:20270130T122959Z
+SUMMARY:WHC 摘要/注册截稿（CCF-C）
+DESCRIPTION:IEEE World Haptics Conference\nCCF-C（CCF 第七版）· 世
+ 界触觉大会\n摘要/注册截稿，原始时区 AoE\n地点：Boston\
+ , Massachusetts\, USA  会期：July 13-16\, 2027\n官网：https://2027.
+ worldhaptics.org/\n
+URL:https://2027.worldhaptics.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CCC-全文截稿-2027-02-06T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270206T115959Z
+DTEND:20270206T122959Z
+SUMMARY:CCC 全文截稿（CCF-B）
+DESCRIPTION:Conference on Computational Complexity\nCCF-B（CCF 第七版
+ ）· 计算机科学理论\n全文截稿，原始时区 AoE\n地点：Se
+ attle\, Washington\, USA  会期：July 19-22\, 2027\n官网：https://co
+ mputationalcomplexity.org/Archive/2027/cfp.html\n
+URL:https://computationalcomplexity.org/Archive/2027/cfp.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SPM-全文截稿-2027-02-08T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270208T115959Z
+DTEND:20270208T122959Z
+SUMMARY:SPM 全文截稿（CCF-B）
+DESCRIPTION:Symposium on Solid and Physical Modeling\nCCF-B（CCF 第七
+ 版）· 形状建模与处理\n全文截稿，原始时区 AoE\n地点
+ ：Singapore  会期：June 21-25\, 2027\n官网：https://spmconf2027.gi
+ thub.io/\n
+URL:https://spmconf2027.github.io/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SPM-摘要/注册截稿-2027-02-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270201T115959Z
+DTEND:20270201T122959Z
+SUMMARY:SPM 摘要/注册截稿（CCF-B）
+DESCRIPTION:Symposium on Solid and Physical Modeling\nCCF-B（CCF 第七
+ 版）· 形状建模与处理\n摘要/注册截稿，原始时区 AoE\n
+ 地点：Singapore  会期：June 21-25\, 2027\n官网：https://spmconf2
+ 027.github.io/\n
+URL:https://spmconf2027.github.io/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:INTERSPEECH-全文截稿-2027-02-10T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270210T115959Z
+DTEND:20270210T122959Z
+SUMMARY:INTERSPEECH 全文截稿（CCF-B）
+DESCRIPTION:Conference of the International Speech Communication Associati
+ on\nCCF-B（CCF 第七版）· 语音与声学\n全文截稿，原始时
+ 区 UTC+0\n地点：São Paulo\, Brazil  会期：August 29 - September 2
+ \, 2027\n官网：https://interspeech2027.org/\n
+URL:https://interspeech2027.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ECOOP-全文截稿-2027-02-12T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270212T115959Z
+DTEND:20270212T122959Z
+SUMMARY:ECOOP 全文截稿（CCF-B）
+DESCRIPTION:European Conference on Object-Oriented Programming\nCCF-B（CC
+ F 第七版）· 软件工程/系统\n全文截稿，原始时区 AoE\n
+ 地点：Turin\, Italy  会期：June 28 - July 2\, 2027\n官网：https:
+ //2027.ecoop.org/\n
+URL:https://2027.ecoop.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SACMAT-全文截稿-2027-02-13T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270213T115959Z
+DTEND:20270213T122959Z
+SUMMARY:SACMAT 全文截稿（CCF-C）
+DESCRIPTION:ACM Symposium on Access Control Models and Technologies\nCCF-C
+ （CCF 第七版）· 网络空间安全\n全文截稿，原始时区 AoE
+ \n地点：Durham\, England\, United Kingdom  会期：July 19-21\, 2027\
+ n官网：https://www.sacmat.org/2027/\n
+URL:https://www.sacmat.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:MobileHCI-全文截稿-2027-02-18T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270218T115959Z
+DTEND:20270218T122959Z
+SUMMARY:MobileHCI 全文截稿（CCF-B）
+DESCRIPTION:ACM International Conference on Mobile Human- Computer Interac
+ tion\nCCF-B（CCF 第七版）· 移动人机交互\n全文截稿，原
+ 始时区 AoE\n地点：Limassol\, Cyprus  会期：September 20-23\, 202
+ 7\n官网：https://mobilehci.acm.org/2027/\n
+URL:https://mobilehci.acm.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:MobileHCI-摘要/注册截稿-2027-02-11T11:59:59+00:00@hhxpoint.githu
+ b.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270211T115959Z
+DTEND:20270211T122959Z
+SUMMARY:MobileHCI 摘要/注册截稿（CCF-B）
+DESCRIPTION:ACM International Conference on Mobile Human- Computer Interac
+ tion\nCCF-B（CCF 第七版）· 移动人机交互\n摘要/注册截稿
+ ，原始时区 AoE\n地点：Limassol\, Cyprus  会期：September 20-23
+ \, 2027\n官网：https://mobilehci.acm.org/2027/\n
+URL:https://mobilehci.acm.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICCCN-全文截稿-2027-02-20T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270220T115959Z
+DTEND:20270220T122959Z
+SUMMARY:ICCCN 全文截稿（CCF-C）
+DESCRIPTION:IEEE International Conference on Computer Communications and N
+ etworks\nCCF-C（CCF 第七版）· 计算机网络\n全文截稿，原
+ 始时区 AoE\n地点：Rome\, Italy  会期：July 12-15\, 2027\n官网
+ ：http://www.icccn.org/ICCCN27/\n
+URL:http://www.icccn.org/ICCCN27/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICCCN-摘要/注册截稿-2027-02-13T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270213T115959Z
+DTEND:20270213T122959Z
+SUMMARY:ICCCN 摘要/注册截稿（CCF-C）
+DESCRIPTION:IEEE International Conference on Computer Communications and N
+ etworks\nCCF-C（CCF 第七版）· 计算机网络\n摘要/注册截稿
+ ，原始时区 AoE\n地点：Rome\, Italy  会期：July 12-15\, 2027\n
+ 官网：http://www.icccn.org/ICCCN27/\n
+URL:http://www.icccn.org/ICCCN27/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CADE-全文截稿-2027-02-23T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270223T115959Z
+DTEND:20270223T122959Z
+SUMMARY:CADE 全文截稿（CCF-B）
+DESCRIPTION:Conference on Automated Deduction\nCCF-B（CCF 第七版）· 
+ 计算机科学理论\n全文截稿，原始时区 AoE\n地点：Nijmegen
+ \, Netherlands  会期：August 22-25\, 2027\n官网：https://fscd-cade.
+ science.ru.nl/\n
+URL:https://fscd-cade.science.ru.nl/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CADE-摘要/注册截稿-2027-02-16T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270216T115959Z
+DTEND:20270216T122959Z
+SUMMARY:CADE 摘要/注册截稿（CCF-B）
+DESCRIPTION:Conference on Automated Deduction\nCCF-B（CCF 第七版）· 
+ 计算机科学理论\n摘要/注册截稿，原始时区 AoE\n地点：N
+ ijmegen\, Netherlands  会期：August 22-25\, 2027\n官网：https://fsc
+ d-cade.science.ru.nl/\n
+URL:https://fscd-cade.science.ru.nl/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SAT-全文截稿-2027-02-23T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270223T115959Z
+DTEND:20270223T122959Z
+SUMMARY:SAT 全文截稿（CCF-B）
+DESCRIPTION:International Conference on Theory and Applications of Satisfi
+ ability Testing\nCCF-B（CCF 第七版）· 算法与计算理论\n全文
+ 截稿，原始时区 AoE\n地点：Barcelona\, Spain  会期：July 5-9\
+ , 2027\n官网：https://satisfiability.org/SAT27/\n
+URL:https://satisfiability.org/SAT27/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SAT-摘要/注册截稿-2027-02-16T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270216T115959Z
+DTEND:20270216T122959Z
+SUMMARY:SAT 摘要/注册截稿（CCF-B）
+DESCRIPTION:International Conference on Theory and Applications of Satisfi
+ ability Testing\nCCF-B（CCF 第七版）· 算法与计算理论\n摘要
+ /注册截稿，原始时区 AoE\n地点：Barcelona\, Spain  会期：Ju
+ ly 5-9\, 2027\n官网：https://satisfiability.org/SAT27/\n
+URL:https://satisfiability.org/SAT27/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:MICCAI-全文截稿-2027-02-26T07:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270226T075959Z
+DTEND:20270226T082959Z
+SUMMARY:MICCAI 全文截稿（CCF-B）
+DESCRIPTION:International Conference on Medical Image Computing and Comput
+ er-Assisted Intervention\nCCF-B（CCF 第七版）· 医学影像计算
+ 旗舰\n全文截稿，原始时区 PT\n地点：Auckland\, New Zealand  
+ 会期：September 28-30\, 2027\n官网：https://conferences.miccai.org/
+ 2027/en/\n
+URL:https://conferences.miccai.org/2027/en/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:MICCAI-摘要/注册截稿-2027-02-12T07:59:59+00:00@hhxpoint.github.i
+ o
+DTSTAMP:20261224T071831Z
+DTSTART:20270212T075959Z
+DTEND:20270212T082959Z
+SUMMARY:MICCAI 摘要/注册截稿（CCF-B）
+DESCRIPTION:International Conference on Medical Image Computing and Comput
+ er-Assisted Intervention\nCCF-B（CCF 第七版）· 医学影像计算
+ 旗舰\n摘要/注册截稿，原始时区 PT\n地点：Auckland\, New Ze
+ aland  会期：September 28-30\, 2027\n官网：https://conferences.micc
+ ai.org/2027/en/\n
+URL:https://conferences.miccai.org/2027/en/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICFP-全文截稿-2027-02-26T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270226T115959Z
+DTEND:20270226T122959Z
+SUMMARY:ICFP 全文截稿（CCF-B）
+DESCRIPTION:ACM SIGPLAN International Conference on Function Programming\n
+ CCF-B（CCF 第七版）· 软件工程/系统\n全文截稿，原始时
+ 区 AoE\n地点：Nijmegen\, Netherlands  会期：September 26 - October
+  1\, 2027\n官网：https://icfp27.sigplan.org/\n
+URL:https://icfp27.sigplan.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SOUPS-全文截稿-2027-02-26T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270226T115959Z
+DTEND:20270226T122959Z
+SUMMARY:SOUPS 全文截稿（CCF-C）
+DESCRIPTION:Symposium On Usable Privacy and Security\nCCF-C（CCF 第七
+ 版）· 信息安全\n全文截稿，原始时区 AoE\n地点：Denver\,
+  Colorado\, USA  会期：August 8-10\, 2027\n官网：https://www.usenix
+ .org/conference/soups2027\n
+URL:https://www.usenix.org/conference/soups2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SOUPS-摘要/注册截稿-2027-02-19T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270219T115959Z
+DTEND:20270219T122959Z
+SUMMARY:SOUPS 摘要/注册截稿（CCF-C）
+DESCRIPTION:Symposium On Usable Privacy and Security\nCCF-C（CCF 第七
+ 版）· 信息安全\n摘要/注册截稿，原始时区 AoE\n地点：D
+ enver\, Colorado\, USA  会期：August 8-10\, 2027\n官网：https://www
+ .usenix.org/conference/soups2027\n
+URL:https://www.usenix.org/conference/soups2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:UAI-全文截稿-2027-02-27T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270227T115959Z
+DTEND:20270227T122959Z
+SUMMARY:UAI 全文截稿（CCF-B）
+DESCRIPTION:Conference on Uncertainty in Artificial Intelligence\nCCF-B（
+ CCF 第七版）· 不确定性人工智能\n全文截稿，原始时区 
+ AoE\n地点：Toronto\, Canada  会期：August 17-19\, 2027\n官网：ht
+ tps://www.auai.org/uai2027/\n
+URL:https://www.auai.org/uai2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICSME-全文截稿-2027-02-27T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270227T115959Z
+DTEND:20270227T122959Z
+SUMMARY:ICSME 全文截稿（CCF-B）
+DESCRIPTION:International Conference on Software Maintenance and Evolution
+ \nCCF-B（CCF 第七版）· 软件工程\n全文截稿，原始时区 Ao
+ E\n地点：Toronto\, Canada  会期：September 7-11\, 2027\n官网：ht
+ tps://conf.researchr.org/home/icsme-2027\n
+URL:https://conf.researchr.org/home/icsme-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICSME-摘要/注册截稿-2027-02-20T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270220T115959Z
+DTEND:20270220T122959Z
+SUMMARY:ICSME 摘要/注册截稿（CCF-B）
+DESCRIPTION:International Conference on Software Maintenance and Evolution
+ \nCCF-B（CCF 第七版）· 软件工程\n摘要/注册截稿，原始
+ 时区 AoE\n地点：Toronto\, Canada  会期：September 7-11\, 2027\n
+ 官网：https://conf.researchr.org/home/icsme-2027\n
+URL:https://conf.researchr.org/home/icsme-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IEEE CEC-全文截稿-2027-03-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270301T115959Z
+DTEND:20270301T122959Z
+SUMMARY:IEEE CEC 全文截稿（CCF-C）
+DESCRIPTION:Congress on Evolutionary Computation\nCCF-C（CCF 第七版）
+ · 进化计算\n全文截稿，原始时区 UTC-12\n地点：Edinburgh\,
+  Scotland\, UK  会期：July 25-28\, 2027\n官网：https://ieeecec.org/
+ 2027\n
+URL:https://ieeecec.org/2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:PETS-全文截稿-2027-03-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270301T115959Z
+DTEND:20270301T122959Z
+SUMMARY:PETS 全文截稿（CCF-C）
+DESCRIPTION:Privacy Enhancing Technologies Symposium\nCCF-C（CCF 第七
+ 版）· 网络空间安全\n全文截稿，原始时区 AoE\n地点：De
+ lft\, The Netherlands  会期：July 19-24\, 2027\n官网：https://petsy
+ mposium.org/cfp27.php\n
+URL:https://petsymposium.org/cfp27.php
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IROS-全文截稿-2027-03-02T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270302T115959Z
+DTEND:20270302T122959Z
+SUMMARY:IROS 全文截稿（CCF-C）
+DESCRIPTION:IEEE\\RSJ International Conference on Intelligent Robots and S
+ ystems\nCCF-C（CCF 第七版）· 智能机器人\n全文截稿，原始
+ 时区 AoE\n地点：Florence\, Italy  会期：September 27 - October 1\
+ , 2027\n官网：https://2027.ieee-iros.org/\n
+URL:https://2027.ieee-iros.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RE-全文截稿-2027-03-02T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270302T115959Z
+DTEND:20270302T122959Z
+SUMMARY:RE 全文截稿（CCF-B）
+DESCRIPTION:IEEE International Requirements Engineering Conference\nCCF-B
+ （CCF 第七版）· 软件工程/系统\n全文截稿，原始时区 Ao
+ E\n地点：Milan\, Italy  会期：August 23-27\, 2027\n官网：https:/
+ /conf.researchr.org/home/RE-2027\n
+URL:https://conf.researchr.org/home/RE-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RE-摘要/注册截稿-2027-02-23T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270223T115959Z
+DTEND:20270223T122959Z
+SUMMARY:RE 摘要/注册截稿（CCF-B）
+DESCRIPTION:IEEE International Requirements Engineering Conference\nCCF-B
+ （CCF 第七版）· 软件工程/系统\n摘要/注册截稿，原始
+ 时区 AoE\n地点：Milan\, Italy  会期：August 23-27\, 2027\n官网
+ ：https://conf.researchr.org/home/RE-2027\n
+URL:https://conf.researchr.org/home/RE-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ACISP-全文截稿-2027-03-02T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270302T115959Z
+DTEND:20270302T122959Z
+SUMMARY:ACISP 全文截稿（CCF-C）
+DESCRIPTION:Australasia Conference on Information Security and Privacy\nCC
+ F-C（CCF 第七版）· 信息安全\n全文截稿，原始时区 AoE\n
+ 地点：Melbourne\, Australia  会期：July 7-10\, 2027\n官网：https
+ ://acisp.org/\n
+URL:https://acisp.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICDAR-全文截稿-2027-03-06T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270306T115959Z
+DTEND:20270306T122959Z
+SUMMARY:ICDAR 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Document Analysis and Recognition\
+ nCCF-C（CCF 第七版）· 文档智能/OCR\n全文截稿，原始时区
+  AoE\n地点：Kuala Lumpur\, Malaysia  会期：August 18 - 22\, 2027\n
+ 官网：https://icdar2027.org/\n
+URL:https://icdar2027.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICDAR-摘要/注册截稿-2027-02-27T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270227T115959Z
+DTEND:20270227T122959Z
+SUMMARY:ICDAR 摘要/注册截稿（CCF-C）
+DESCRIPTION:International Conference on Document Analysis and Recognition\
+ nCCF-C（CCF 第七版）· 文档智能/OCR\n摘要/注册截稿，原
+ 始时区 AoE\n地点：Kuala Lumpur\, Malaysia  会期：August 18 - 22\
+ , 2027\n官网：https://icdar2027.org/\n
+URL:https://icdar2027.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICPR-全文截稿-2027-03-09T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270309T115959Z
+DTEND:20270309T122959Z
+SUMMARY:ICPR 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Pattern Recognition\nCCF-C（CCF 
+ 第七版）· 模式识别\n全文截稿，原始时区 AoE\n地点：On
+ line  会期：October 4-6 and 14-15\, 2027\n官网：https://www.icpr202
+ 7.com/\n
+URL:https://www.icpr2027.com/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICPR-摘要/注册截稿-2027-03-02T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270302T115959Z
+DTEND:20270302T122959Z
+SUMMARY:ICPR 摘要/注册截稿（CCF-C）
+DESCRIPTION:International Conference on Pattern Recognition\nCCF-C（CCF 
+ 第七版）· 模式识别\n摘要/注册截稿，原始时区 AoE\n地
+ 点：Online  会期：October 4-6 and 14-15\, 2027\n官网：https://www
+ .icpr2027.com/\n
+URL:https://www.icpr2027.com/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SMI-全文截稿-2027-03-09T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270309T115959Z
+DTEND:20270309T122959Z
+SUMMARY:SMI 全文截稿（CCF-C）
+DESCRIPTION:Shape Modeling International\nCCF-C（CCF 第七版）· 形
+ 状建模国际\n全文截稿，原始时区 AoE\n地点：Singapore  会
+ 期：June 21-25\, 2027\n官网：https://smiconf.github.io/2027/\n
+URL:https://smiconf.github.io/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SMI-摘要/注册截稿-2027-03-02T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270302T115959Z
+DTEND:20270302T122959Z
+SUMMARY:SMI 摘要/注册截稿（CCF-C）
+DESCRIPTION:Shape Modeling International\nCCF-C（CCF 第七版）· 形
+ 状建模国际\n摘要/注册截稿，原始时区 AoE\n地点：Singapo
+ re  会期：June 21-25\, 2027\n官网：https://smiconf.github.io/2027/\
+ n
+URL:https://smiconf.github.io/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:APWeb-全文截稿-2027-03-10T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270310T115959Z
+DTEND:20270310T122959Z
+SUMMARY:APWeb 全文截稿（CCF-C）
+DESCRIPTION:Asia Pacific Web Conference\nCCF-C（CCF 第七版）· 亚太
+  Web 会议\n全文截稿，原始时区 AoE\n地点：Guiyang\, China / 
+ Online  会期：August 29-31\, 2027\n官网：https://conferences.sigapp
+ fr.org/apweb2027/\n后续轮次：5月15日 全文 5.15（北京）
+URL:https://conferences.sigappfr.org/apweb2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:WAIM-全文截稿-2027-03-10T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270310T115959Z
+DTEND:20270310T122959Z
+SUMMARY:WAIM 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Web Age Information Management\nCC
+ F-C（CCF 第七版）· Web 信息管理\n全文截稿，原始时区 Ao
+ E\n地点：Guiyang\, China / Online  会期：August 29-31\, 2027\n官
+ 网：https://conferences.sigappfr.org/apweb2027/\n后续轮次：5月15
+ 日 全文 5.15（北京）
+URL:https://conferences.sigappfr.org/apweb2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ASE-全文截稿-2027-03-11T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270311T115959Z
+DTEND:20270311T122959Z
+SUMMARY:ASE 全文截稿（CCF-A）
+DESCRIPTION:International Conference on Automated Software Engineering\nCC
+ F-A（CCF 第七版）· 软件工程\n全文截稿，原始时区 AoE\n
+ 地点：El Paso\, Texas\, USA  会期：October 24-28\, 2027\n官网：h
+ ttps://conf.researchr.org/home/ase-2027\n
+URL:https://conf.researchr.org/home/ase-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ASE-摘要/注册截稿-2027-03-05T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270305T115959Z
+DTEND:20270305T122959Z
+SUMMARY:ASE 摘要/注册截稿（CCF-A）
+DESCRIPTION:International Conference on Automated Software Engineering\nCC
+ F-A（CCF 第七版）· 软件工程\n摘要/注册截稿，原始时区
+  AoE\n地点：El Paso\, Texas\, USA  会期：October 24-28\, 2027\n官
+ 网：https://conf.researchr.org/home/ase-2027\n
+URL:https://conf.researchr.org/home/ase-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICCV-全文截稿-2027-03-12T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270312T115959Z
+DTEND:20270312T122959Z
+SUMMARY:ICCV 全文截稿（CCF-A）
+DESCRIPTION:International Conference on Computer Vision\nCCF-A（CCF 第
+ 七版）· 计算机视觉旗舰\n全文截稿，原始时区 AoE\n地
+ 点：Hong Kong\, China  会期：October 5-7\, 2027\n官网：https://ic
+ cv.thecvf.com/Conferences/2027/Dates\n
+URL:https://iccv.thecvf.com/Conferences/2027/Dates
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICCV-摘要/注册截稿-2027-03-05T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270305T115959Z
+DTEND:20270305T122959Z
+SUMMARY:ICCV 摘要/注册截稿（CCF-A）
+DESCRIPTION:International Conference on Computer Vision\nCCF-A（CCF 第
+ 七版）· 计算机视觉旗舰\n摘要/注册截稿，原始时区 AoE
+ \n地点：Hong Kong\, China  会期：October 5-7\, 2027\n官网：https
+ ://iccv.thecvf.com/Conferences/2027/Dates\n
+URL:https://iccv.thecvf.com/Conferences/2027/Dates
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ECML-PKDD-全文截稿-2027-03-13T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270313T115959Z
+DTEND:20270313T122959Z
+SUMMARY:ECML-PKDD 全文截稿（CCF-B）
+DESCRIPTION:European Conference on Machine Learning and Principles and Pra
+ ctice of Knowledge Discovery in Databases\nCCF-B（CCF 第七版）· 机
+ 器学习与知识发现\n全文截稿，原始时区 AoE\n地点：Eindh
+ oven\, The Netherlands  会期：August 30 - September 3\, 2027\n官网
+ ：https://ecmlpkdd.org/2027/\n
+URL:https://ecmlpkdd.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ECML-PKDD-摘要/注册截稿-2027-03-06T11:59:59+00:00@hhxpoint.githu
+ b.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270306T115959Z
+DTEND:20270306T122959Z
+SUMMARY:ECML-PKDD 摘要/注册截稿（CCF-B）
+DESCRIPTION:European Conference on Machine Learning and Principles and Pra
+ ctice of Knowledge Discovery in Databases\nCCF-B（CCF 第七版）· 机
+ 器学习与知识发现\n摘要/注册截稿，原始时区 AoE\n地点
+ ：Eindhoven\, The Netherlands  会期：August 30 - September 3\, 2027\n
+ 官网：https://ecmlpkdd.org/2027/\n
+URL:https://ecmlpkdd.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICIC-全文截稿-2027-03-16T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270316T115959Z
+DTEND:20270316T122959Z
+SUMMARY:ICIC 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Intelligent Computing\nCCF-C（CCF
+  第七版）· 交叉学科\n全文截稿，原始时区 AoE\n地点：J
+ inan\, China  会期：July 22-26\, 2027\n官网：http://ic-icc.cn/2027/
+ index.php\n
+URL:http://ic-icc.cn/2027/index.php
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICANN-全文截稿-2027-03-17T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270317T115959Z
+DTEND:20270317T122959Z
+SUMMARY:ICANN 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Artificial Neural Networks\nCCF-C
+ （CCF 第七版）· 人工神经网络\n全文截稿，原始时区 AoE
+ \n地点：Linköping\, Sweden  会期：August 24-27\, 2027\n官网：ht
+ tps://e-nns.org/icann2027/\n
+URL:https://e-nns.org/icann2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:FAST-全文截稿-2027-03-17T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270317T115959Z
+DTEND:20270317T122959Z
+SUMMARY:FAST 全文截稿（CCF-A）
+DESCRIPTION:USENIX Conference on File and Storage Technologies\nCCF-A（CC
+ F 第七版）· 存储系统\n全文截稿，原始时区 AoE\n地点：
+ Seattle\, WA\, USA  会期：February 28-March 1\, 2028\n官网：https:/
+ /www.usenix.org/conference/fast28\n后续轮次：Fall deadline\; USENIX 
+ preliminary CFP 全文 9.8（北京）
+URL:https://www.usenix.org/conference/fast28
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:MoDELS-全文截稿-2027-03-20T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270320T115959Z
+DTEND:20270320T122959Z
+SUMMARY:MoDELS 全文截稿（CCF-B）
+DESCRIPTION:ACM/IEEE International Conference on Model Driven EngineeringL
+ anguages and Systems\nCCF-B（CCF 第七版）· 软件工程/系统\n全
+ 文截稿，原始时区 AoE\n地点：Budapest\, Hungary  会期：TBD\n
+ 官网：https://conf.researchr.org/home/models-2027\n
+URL:https://conf.researchr.org/home/models-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:MoDELS-摘要/注册截稿-2027-03-13T11:59:59+00:00@hhxpoint.github.i
+ o
+DTSTAMP:20261224T071831Z
+DTSTART:20270313T115959Z
+DTEND:20270313T122959Z
+SUMMARY:MoDELS 摘要/注册截稿（CCF-B）
+DESCRIPTION:ACM/IEEE International Conference on Model Driven EngineeringL
+ anguages and Systems\nCCF-B（CCF 第七版）· 软件工程/系统\n摘
+ 要/注册截稿，原始时区 AoE\n地点：Budapest\, Hungary  会期
+ ：TBD\n官网：https://conf.researchr.org/home/models-2027\n
+URL:https://conf.researchr.org/home/models-2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IEEE VIS-全文截稿-2027-04-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270401T115959Z
+DTEND:20270401T122959Z
+SUMMARY:IEEE VIS 全文截稿（CCF-A）
+DESCRIPTION:IEEE Visualization Conference\nCCF-A（CCF 第七版）· 可
+ 视化旗舰\n全文截稿，原始时区 AoE\n地点：Chicago\, Illinoi
+ s\, USA  会期：November 7-12\, 2027\n官网：https://ieeevis.org/year
+ /2027/welcome/\n
+URL:https://ieeevis.org/year/2027/welcome/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IEEE VIS-摘要/注册截稿-2027-03-22T11:59:59+00:00@hhxpoint.github
+ .io
+DTSTAMP:20261224T071831Z
+DTSTART:20270322T115959Z
+DTEND:20270322T122959Z
+SUMMARY:IEEE VIS 摘要/注册截稿（CCF-A）
+DESCRIPTION:IEEE Visualization Conference\nCCF-A（CCF 第七版）· 可
+ 视化旗舰\n摘要/注册截稿，原始时区 AoE\n地点：Chicago\, 
+ Illinois\, USA  会期：November 7-12\, 2027\n官网：https://ieeevis.o
+ rg/year/2027/welcome/\n
+URL:https://ieeevis.org/year/2027/welcome/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICIP-全文截稿-2027-04-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270401T115959Z
+DTEND:20270401T122959Z
+SUMMARY:ICIP 全文截稿（CCF-C）
+DESCRIPTION:IEEE International Conference on Image Processing\nCCF-C（CCF
+  第七版）· 图像处理（IEEE）\n全文截稿，原始时区 AoE\n
+ 地点：Singapore  会期：November 29-December 3\, 2027\n官网：http
+ s://2027.ieeeicip.org/\n
+URL:https://2027.ieeeicip.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SC-全文截稿-2027-04-02T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270402T115959Z
+DTEND:20270402T122959Z
+SUMMARY:SC 全文截稿（CCF-A）
+DESCRIPTION:International Conference for High Performance Computing\, Netw
+ orking\, Storage\, and Analysis\nCCF-A（CCF 第七版）· 计算机网
+ 络\n全文截稿，原始时区 AoE\n地点：Denver\, Colorado\, USA  
+ 会期：November 14-19\, 2027\n官网：https://sc27.supercomputing.org/
+ \n
+URL:https://sc27.supercomputing.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SC-摘要/注册截稿-2027-03-26T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270326T115959Z
+DTEND:20270326T122959Z
+SUMMARY:SC 摘要/注册截稿（CCF-A）
+DESCRIPTION:International Conference for High Performance Computing\, Netw
+ orking\, Storage\, and Analysis\nCCF-A（CCF 第七版）· 计算机网
+ 络\n摘要/注册截稿，原始时区 AoE\n地点：Denver\, Colorado\,
+  USA  会期：November 14-19\, 2027\n官网：https://sc27.supercomputin
+ g.org/\n
+URL:https://sc27.supercomputing.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:UIST-全文截稿-2027-04-08T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270408T115959Z
+DTEND:20270408T122959Z
+SUMMARY:UIST 全文截稿（CCF-A）
+DESCRIPTION:ACM Symposium on User Interface Software and Technology\nCCF-A
+ （CCF 第七版）· 用户界面软件与技术旗舰\n全文截稿，
+ 原始时区 AoE\n地点：VIECON - Vienna Congress & Convention Center\,
+  Vienna\, Austria  会期：October 27-29\, 2027\n官网：https://uist.a
+ cm.org/2027/\n
+URL:https://uist.acm.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:UIST-摘要/注册截稿-2027-04-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270401T115959Z
+DTEND:20270401T122959Z
+SUMMARY:UIST 摘要/注册截稿（CCF-A）
+DESCRIPTION:ACM Symposium on User Interface Software and Technology\nCCF-A
+ （CCF 第七版）· 用户界面软件与技术旗舰\n摘要/注册截
+ 稿，原始时区 AoE\n地点：VIECON - Vienna Congress & Convention Ce
+ nter\, Vienna\, Austria  会期：October 27-29\, 2027\n官网：https://
+ uist.acm.org/2027/\n
+URL:https://uist.acm.org/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:OOPSLA-全文截稿-2027-04-08T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270408T115959Z
+DTEND:20270408T122959Z
+SUMMARY:OOPSLA 全文截稿（CCF-A）
+DESCRIPTION:Conference on Object-Oriented Programming Systems\, Languages\
+ , and Applications\nCCF-A（CCF 第七版）· 软件工程/系统\n全
+ 文截稿，原始时区 AoE\n地点：Prague\, Czechia  会期：October
+  13-15\, 2027\n官网：https://2027.splashcon.org/track/splashoopsla2027
+ \n
+URL:https://2027.splashcon.org/track/splashoopsla2027
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IMC-全文截稿-2027-04-08T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270408T115959Z
+DTEND:20270408T122959Z
+SUMMARY:IMC 全文截稿（CCF-B）
+DESCRIPTION:ACM Internet Measurement Conference\nCCF-B（CCF 第七版）
+ · 计算机网络\n全文截稿，原始时区 AoE\n地点：Atlanta\, G
+ A\, USA  会期：Oct 25-29\, 2027\n官网：https://conferences.sigcomm.
+ org/imc/2027/\n
+URL:https://conferences.sigcomm.org/imc/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IMC-摘要/注册截稿-2027-04-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270401T115959Z
+DTEND:20270401T122959Z
+SUMMARY:IMC 摘要/注册截稿（CCF-B）
+DESCRIPTION:ACM Internet Measurement Conference\nCCF-B（CCF 第七版）
+ · 计算机网络\n摘要/注册截稿，原始时区 AoE\n地点：Atla
+ nta\, GA\, USA  会期：Oct 25-29\, 2027\n官网：https://conferences.s
+ igcomm.org/imc/2027/\n
+URL:https://conferences.sigcomm.org/imc/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RecSys-全文截稿-2027-04-09T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270409T115959Z
+DTEND:20270409T122959Z
+SUMMARY:RecSys 全文截稿（CCF-B）
+DESCRIPTION:ACM Conference on Recommender Systems\nCCF-B（CCF 第七版
+ ）· 推荐系统旗舰\n全文截稿，原始时区 AoE\n地点：Honol
+ ulu\, O‘ahu\, Hawaii\, USA  会期：August 23-27\, 2027\n官网：http
+ s://recsys.acm.org/recsys27/\n
+URL:https://recsys.acm.org/recsys27/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:RecSys-摘要/注册截稿-2027-04-02T11:59:59+00:00@hhxpoint.github.i
+ o
+DTSTAMP:20261224T071831Z
+DTSTART:20270402T115959Z
+DTEND:20270402T122959Z
+SUMMARY:RecSys 摘要/注册截稿（CCF-B）
+DESCRIPTION:ACM Conference on Recommender Systems\nCCF-B（CCF 第七版
+ ）· 推荐系统旗舰\n摘要/注册截稿，原始时区 AoE\n地点
+ ：Honolulu\, O‘ahu\, Hawaii\, USA  会期：August 23-27\, 2027\n官
+ 网：https://recsys.acm.org/recsys27/\n
+URL:https://recsys.acm.org/recsys27/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:IJCB-全文截稿-2027-04-10T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270410T115959Z
+DTEND:20270410T122959Z
+SUMMARY:IJCB 全文截稿（CCF-C）
+DESCRIPTION:International Joint Conference on Biometrics\nCCF-C（CCF 第
+ 七版）· 生物特征识别联合\n全文截稿，原始时区 AoE\n
+ 地点：Foz do Iguaçu\, Brazil  会期：September 13-17\, 2027\n官网
+ ：https://ijcb2027.ieee-biometrics.org/\n
+URL:https://ijcb2027.ieee-biometrics.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SSTD-全文截稿-2027-04-12T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270412T115959Z
+DTEND:20270412T122959Z
+SUMMARY:SSTD 全文截稿（CCF-C）
+DESCRIPTION:International Symposium on Spatial and Temporal Databases\nCCF
+ -C（CCF 第七版）· 数据库系统\n全文截稿，原始时区 AoE\
+ n地点：Raleigh\, North Carolina\, USA  会期：August 9-11\, 2027\n
+ 官网：https://sstdconf27.github.io/\n
+URL:https://sstdconf27.github.io/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:SSTD-摘要/注册截稿-2027-04-05T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270405T115959Z
+DTEND:20270405T122959Z
+SUMMARY:SSTD 摘要/注册截稿（CCF-C）
+DESCRIPTION:International Symposium on Spatial and Temporal Databases\nCCF
+ -C（CCF 第七版）· 数据库系统\n摘要/注册截稿，原始时
+ 区 AoE\n地点：Raleigh\, North Carolina\, USA  会期：August 9-11\, 
+ 2027\n官网：https://sstdconf27.github.io/\n
+URL:https://sstdconf27.github.io/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CGI-全文截稿-2027-04-21T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270421T115959Z
+DTEND:20270421T122959Z
+SUMMARY:CGI 全文截稿（CCF-C）
+DESCRIPTION:Computer Graphics International\nCCF-C（CCF 第七版）· 
+ 计算机图形学国际\n全文截稿，原始时区 UTC\n地点：Cairn
+ s\, Australia  会期：July 5-9\, 2027\n官网：https://cgs-network.org
+ /cgi27/\n
+URL:https://cgs-network.org/cgi27/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:FSCD-全文截稿-2027-04-27T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270427T115959Z
+DTEND:20270427T122959Z
+SUMMARY:FSCD 全文截稿（CCF-C）
+DESCRIPTION:International Conference on Formal Structures for Computation 
+ and Deduction\nCCF-C（CCF 第七版）· 形式化方法\n全文截稿
+ ，原始时区 AoE\n地点：Nijmegen\, Netherlands  会期：August 23-
+ 26\, 2027\n官网：https://fscd-cade.science.ru.nl/\n
+URL:https://fscd-cade.science.ru.nl/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:FSCD-摘要/注册截稿-2027-04-20T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270420T115959Z
+DTEND:20270420T122959Z
+SUMMARY:FSCD 摘要/注册截稿（CCF-C）
+DESCRIPTION:International Conference on Formal Structures for Computation 
+ and Deduction\nCCF-C（CCF 第七版）· 形式化方法\n摘要/注册
+ 截稿，原始时区 AoE\n地点：Nijmegen\, Netherlands  会期：Augu
+ st 23-26\, 2027\n官网：https://fscd-cade.science.ru.nl/\n
+URL:https://fscd-cade.science.ru.nl/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:KR-全文截稿-2027-04-29T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270429T115959Z
+DTEND:20270429T122959Z
+SUMMARY:KR 全文截稿（CCF-B）
+DESCRIPTION:International Conference on Principles of Knowledge Representa
+ tion and Reasoning\nCCF-B（CCF 第七版）· 知识表示与推理\n全
+ 文截稿，原始时区 AoE\n地点：Buenos Aires\, Argentina  会期
+ ：September 21-24\, 2027\n官网：https://kr.org/KR2027/\n
+URL:https://kr.org/KR2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:KR-摘要/注册截稿-2027-04-24T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270424T115959Z
+DTEND:20270424T122959Z
+SUMMARY:KR 摘要/注册截稿（CCF-B）
+DESCRIPTION:International Conference on Principles of Knowledge Representa
+ tion and Reasoning\nCCF-B（CCF 第七版）· 知识表示与推理\n摘
+ 要/注册截稿，原始时区 AoE\n地点：Buenos Aires\, Argentina  
+ 会期：September 21-24\, 2027\n官网：https://kr.org/KR2027/\n
+URL:https://kr.org/KR2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ECAI-全文截稿-2027-05-01T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270501T115959Z
+DTEND:20270501T122959Z
+SUMMARY:ECAI 全文截稿（CCF-B）
+DESCRIPTION:European Conference on Artificial Intelligence\nCCF-B（CCF 
+ 第七版）· 欧洲综合 AI\n全文截稿，原始时区 AoE\n地点
+ ：Athens\, Greece  会期：October 4-7\, 2027\n官网：https://ecai202
+ 7.org/\n
+URL:https://ecai2027.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ECAI-摘要/注册截稿-2027-04-27T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270427T115959Z
+DTEND:20270427T122959Z
+SUMMARY:ECAI 摘要/注册截稿（CCF-B）
+DESCRIPTION:European Conference on Artificial Intelligence\nCCF-B（CCF 
+ 第七版）· 欧洲综合 AI\n摘要/注册截稿，原始时区 AoE\n
+ 地点：Athens\, Greece  会期：October 4-7\, 2027\n官网：https://e
+ cai2027.org/\n
+URL:https://ecai2027.org/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:PODS-全文截稿-2027-06-03T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270603T115959Z
+DTEND:20270603T122959Z
+SUMMARY:PODS 全文截稿（CCF-B）
+DESCRIPTION:ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of Database Sy
+ stems\nCCF-B（CCF 第七版）· 数据库系统原理\n全文截稿，
+ 原始时区 AoE\n地点：Seoul\, South Korea  会期：June 17-23\, 202
+ 8\n官网：https://2028.sigmod.org/calls/pods-research/\n后续轮次：
+ Second Submission Cycle 全文 12.9（北京）
+URL:https://2028.sigmod.org/calls/pods-research/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:PODS-摘要/注册截稿-2027-05-27T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270527T115959Z
+DTEND:20270527T122959Z
+SUMMARY:PODS 摘要/注册截稿（CCF-B）
+DESCRIPTION:ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of Database Sy
+ stems\nCCF-B（CCF 第七版）· 数据库系统原理\n摘要/注册截
+ 稿，原始时区 AoE\n地点：Seoul\, South Korea  会期：June 17-23
+ \, 2028\n官网：https://2028.sigmod.org/calls/pods-research/\n后续轮
+ 次：Second Submission Cycle 全文 12.9（北京）
+URL:https://2028.sigmod.org/calls/pods-research/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:Middleware-全文截稿-2027-06-05T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270605T115959Z
+DTEND:20270605T122959Z
+SUMMARY:Middleware 全文截稿（CCF-B）
+DESCRIPTION:International Middleware Conference\nCCF-B（CCF 第七版）
+ · 软件工程/系统\n全文截稿，原始时区 AoE\n地点：Kyoto\,
+  Japan  会期：December 13-17\, 2027\n官网：https://middleware-conf.
+ github.io/2027/\n
+URL:https://middleware-conf.github.io/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:Middleware-摘要/注册截稿-2027-05-29T11:59:59+00:00@hhxpoint.gith
+ ub.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270529T115959Z
+DTEND:20270529T122959Z
+SUMMARY:Middleware 摘要/注册截稿（CCF-B）
+DESCRIPTION:International Middleware Conference\nCCF-B（CCF 第七版）
+ · 软件工程/系统\n摘要/注册截稿，原始时区 AoE\n地点：
+ Kyoto\, Japan  会期：December 13-17\, 2027\n官网：https://middlewar
+ e-conf.github.io/2027/\n
+URL:https://middleware-conf.github.io/2027/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CoNEXT-全文截稿-2027-06-05T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270605T115959Z
+DTEND:20270605T122959Z
+SUMMARY:CoNEXT 全文截稿（CCF-B）
+DESCRIPTION:ACM International Conference on Emerging Networking Experiment
+ s and Technologies\nCCF-B（CCF 第七版）· 计算机网络\n全文截
+ 稿，原始时区 AoE\n地点：Rio de Janeiro\, Brazil  会期：Decemb
+ er 6-9\, 2027 (To be confirmed)\n官网：https://conferences.sigcomm.org
+ /co-next/2027/#!/home\n
+URL:https://conferences.sigcomm.org/co-next/2027/#!/home
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:CoNEXT-摘要/注册截稿-2027-05-29T11:59:59+00:00@hhxpoint.github.i
+ o
+DTSTAMP:20261224T071831Z
+DTSTART:20270529T115959Z
+DTEND:20270529T122959Z
+SUMMARY:CoNEXT 摘要/注册截稿（CCF-B）
+DESCRIPTION:ACM International Conference on Emerging Networking Experiment
+ s and Technologies\nCCF-B（CCF 第七版）· 计算机网络\n摘要/
+ 注册截稿，原始时区 AoE\n地点：Rio de Janeiro\, Brazil  会期
+ ：December 6-9\, 2027 (To be confirmed)\n官网：https://conferences.si
+ gcomm.org/co-next/2027/#!/home\n
+URL:https://conferences.sigcomm.org/co-next/2027/#!/home
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ICDM-全文截稿-2027-06-07T11:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270607T115959Z
+DTEND:20270607T122959Z
+SUMMARY:ICDM 全文截稿（CCF-B）
+DESCRIPTION:IEEE International Conference on Data Mining\nCCF-B（CCF 第
+ 七版）· 数据挖掘（IEEE）\n全文截稿，原始时区 AoE\n地
+ 点：Brisbane\, Australia  会期：November 15-18\, 2027\n官网：http
+ s://icdm2027-website.onrender.com/\n
+URL:https://icdm2027-website.onrender.com/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:PRCV-全文截稿-2027-06-10T15:59:59+00:00@hhxpoint.github.io
+DTSTAMP:20261224T071831Z
+DTSTART:20270610T155959Z
+DTEND:20270610T162959Z
+SUMMARY:PRCV 全文截稿（CCF-C）
+DESCRIPTION:Chinese Conference on Pattern Recognition and Computer Vision\
+ nCCF-C（CCF 第七版）· 中国模式识别与计算机视觉\n全文
+ 截稿，原始时区 UTC+8\n地点：Dunhuang\, China  会期：October 
+ 15-17\, 2027\n官网：https://www.prcv.cn/\n
+URL:https://www.prcv.cn/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 7 天提醒
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:截稿前 1 天提醒
+END:VALARM
+END:VEVENT
+END:VCALENDAR

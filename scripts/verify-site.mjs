@@ -36,7 +36,9 @@ const required = [
   'competitions/rss.xml',
   'competitions/index.json',
   'og/competitions.png',
-  'papers/index.html'
+  'papers/index.html',
+  'papers/deadlines.ics',
+  'papers/fonts/fonts.css'
 ]
 
 const errors = []
