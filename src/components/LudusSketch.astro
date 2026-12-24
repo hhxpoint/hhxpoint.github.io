@@ -1,0 +1,402 @@
+---
+import { rng, sline, hatch, stipplePath, scircle, gearD } from '../lib/sketch'
+
+interface Props {
+  uid?: string
+}
+const { uid = 'ludus' } = Astro.props
+
+const INK = '#2a241b'
+const INK_SOFT = '#5a4f40'
+const SEPIA = '#6e6250'
+const PAPER = '#f5efe1'
+const HI = '#fbf7ee'
+const RED = '#b73519'
+
+const f1 = (n: number) => Number(n.toFixed(2))
+const LA = "'Instrument Serif', Georgia, serif"
+const CN = "'Noto Serif SC', 'Source Han Serif SC', serif"
+const MONO = "'JetBrains Mono Variable', 'JetBrains Mono', monospace"
+const BRUSH = "'Ma Shan Zheng', 'Noto Serif SC', serif"
+
+// ── Fig. 1 Praxinoscope geometry (cx=246) ─────────────────────────────
+const cx = 246
+const topCy = 140
+const botCy = 332
+const rx = 170
+const ry = 40
+
+// inner strip ellipse arc on far wall (angles PI..2PI: sin negative = up-page)
+function wallPoint(a: number, r: number, baseY: number, ryK = 1) {
+  return [cx + r * Math.cos(a), baseY + ry * ryK * Math.sin(a)] as const
+}
+function arcPath(r: number, baseY: number, a0: number, a1: number, ryK = 1, steps = 36) {
+  const pts: string[] = []
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + ((a1 - a0) * i) / steps
+    const [x, y] = wallPoint(a, r, baseY, ryK)
+    pts.push(`${i === 0 ? 'M' : 'L'}${f1(x)} ${f1(y)}`)
+  }
+  return pts.join('')
+}
+
+// Outer body silhouette
+const drumOuterD = `M${cx - rx} ${topCy}A${rx} ${ry} 0 0 1 ${cx + rx} ${topCy}L${cx + rx} ${botCy}A${rx} ${ry} 0 0 1 ${cx - rx} ${botCy}Z`
+// Collar band (upper slits section): between top ellipse and +26px shifted ellipse
+const collarFrontD = `M${cx - rx} ${topCy}A${rx} ${ry} 0 0 0 ${cx + rx} ${topCy}L${cx + rx} ${topCy + 22}A${rx} ${ry} 0 0 1 ${cx - rx} ${topCy + 22}Z`
+
+// Skirt band at bottom of drum
+const skirtTopY = 286
+const skirtFrontD = `M${cx - rx} ${skirtTopY}A${rx} ${ry} 0 0 0 ${cx + rx} ${skirtTopY}L${cx + rx} ${botCy}A${rx} ${ry} 0 0 1 ${cx - rx} ${botCy}Z`
+
+// Cutaway window bounds (back inner wall visible between collar bottom and skirt top)
+const innerR = 155
+const stripTopBase = 230
+const stripBotBase = 274
+
+const leftShadow = hatch(70, 130, 46, 215, 82, 4.2, 301, 0.6, 0.55)
+const skirtHatch = hatch(76, 276, 340, 86, 90, 5.5, 303, 0.45, 0.4)
+
+// Slits on front half of collar (angle 0.04..PI-0.04)
+const frontSlits: { x: number; y: number; w: number; h: number }[] = []
+for (let i = 0; i < 21; i++) {
+  const a = 0.06 + ((Math.PI - 0.12) * i) / 20
+  const x = cx + (rx - 1.5) * Math.cos(a)
+  const yTop = topCy + ry * Math.sin(a) + 2
+  const depth = Math.sin(a)
+  frontSlits.push({ x, y: yTop, w: 1.5 + 1.7 * depth, h: 15 + 7 * depth })
+}
+// Slits on back rim (visible inner edge)
+const backSlits: { x: number; y: number }[] = []
+for (let i = 0; i < 17; i++) {
+  const a = Math.PI + 0.1 + ((Math.PI - 0.2) * i) / 16
+  backSlits.push({ x: cx + (rx - 5) * Math.cos(a), y: topCy + (ry - 1) * Math.sin(a) + 2 })
+}
+
+// 9 sequential motion frames on inner strip (a from 1.12*PI to 1.88*PI)
+const stripFrames: { x: number; y: number; wing: number; scale: number; phase: number }[] = []
+for (let i = 0; i < 9; i++) {
+  const a = Math.PI * (1.13 + (0.74 * i) / 8)
+  const x = cx + innerR * Math.cos(a)
+  const yMid = (stripTopBase + stripBotBase) / 2 + ry * 0.72 * Math.sin(a)
+  const persp = 0.78 + 0.22 * Math.sin((i / 8) * Math.PI)
+  stripFrames.push({ x, y: yMid, wing: Math.sin((i / 8) * Math.PI * 2.6), scale: persp, phase: i })
+}
+
+// Central mirror prism facets
+const prismR = 40
+const prismTopY = 168
+const prismBotY = 286
+const prismFacets: { d: string; bright: boolean }[] = []
+for (let i = 0; i < 6; i++) {
+  const a0 = Math.PI - (Math.PI * i) / 6
+  const a1 = Math.PI - (Math.PI * (i + 1)) / 6
+  const x0 = cx + prismR * Math.cos(a0)
+  const y0 = prismTopY - 10 * Math.sin(a0)
+  const x1 = cx + prismR * Math.cos(a1)
+  const y1 = prismTopY - 10 * Math.sin(a1)
+  const xb0 = cx + prismR * Math.cos(a0)
+  const xb1 = cx + prismR * Math.cos(a1)
+  prismFacets.push({
+    d: `M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}L${f1(xb1)} ${f1(prismBotY + (y1 - prismTopY) * 0.65)}L${f1(xb0)} ${f1(prismBotY + (y0 - prismTopY) * 0.65)}Z`,
+    bright: i % 2 === 0
+  })
+}
+
+// Pedestal gear & crank
+const gearHatch = hatch(172, 396, 150, 34, 20, 4, 311, 0.5, 0.45)
+
+// ── Fig. 2 Three-lane perspective study ───────────────────────────────
+const vx = 622
+const vy = 98
+const laneBottomY = 256
+const laneX0 = [524, 588, 656, 720]
+function laneX(xBottom: number, y: number) {
+  const t = (y - vy) / (laneBottomY - vy)
+  return vx + (xBottom - vx) * t
+}
+const sleepers: string[] = []
+for (let i = 1; i <= 12; i++) {
+  const t = i / 13
+  const y = vy + (laneBottomY - vy) * Math.pow(t, 1.45)
+  sleepers.push(`M${f1(laneX(520, y))} ${f1(y)}L${f1(laneX(724, y))} ${f1(y)}`)
+}
+
+// ── Fig. 3 Little planet study ────────────────────────────────────────
+const pcx = 622
+const pcy = 428
+const pr = 55
+const planetContHatch = hatch(pcx - pr, pcy - pr, pr * 2, pr * 2, 118, 4.2, 321, 0.45, 0.42)
+const orbitStars = [0.2, 1.55, 3.1, 4.7].map((a) => {
+  const x = Math.cos(a) * 102
+  const y = Math.sin(a) * 34
+  const rad = (-16 * Math.PI) / 180
+  return { x: pcx + x * Math.cos(rad) - y * Math.sin(rad), y: pcy + x * Math.sin(rad) + y * Math.cos(rad) }
+})
+const foxSpecks = Array.from({ length: 18 }, (_, i) => {
+  const r = rng(700 + i)
+  return { x: 24 + r() * 732, y: 52 + r() * 530, rad: 0.4 + r() * 0.7 }
+})
+---
+<svg
+  class="ludus-sketch"
+  viewBox="0 0 780 620"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-labelledby={`${uid}-title`}
+>
+  <title id={`${uid}-title`}>TABULA LUDORUM — 普拉辛斯科回转镜、三车道抛物线与小行星轨道的钢笔机械素描图版</title>
+  <defs>
+    <radialGradient id={`${uid}-vig`} cx="50%" cy="48%" r="70%">
+      <stop offset="72%" stop-color="#c8b48a" stop-opacity="0" />
+      <stop offset="100%" stop-color="#b89d68" stop-opacity="0.15" />
+    </radialGradient>
+    <filter id={`${uid}-paper`} x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.84" numOctaves="3" seed="23" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.37  0 0 0 0 0.24  0 0 0 0.05 0" />
+    </filter>
+    <clipPath id={`${uid}-drum`}><path d={drumOuterD} /></clipPath>
+    <clipPath id={`${uid}-skirt`}><path d={skirtFrontD} /></clipPath>
+    <clipPath id={`${uid}-planet`}><circle cx={pcx} cy={pcy} r={pr} /></clipPath>
+  </defs>
+
+  <!-- Sheet -->
+  <rect x="0" y="0" width="780" height="620" fill={PAPER} />
+  <rect x="0" y="0" width="780" height="620" fill={`url(#${uid}-vig)`} />
+  <rect x="0" y="0" width="780" height="620" filter={`url(#${uid}-paper)`} />
+  {foxSpecks.map((s) => <circle cx={f1(s.x)} cy={f1(s.y)} r={s.rad} fill="#9c7d49" opacity="0.18" />)}
+
+  <!-- Double hairline frame -->
+  <path d={sline(10, 10, 770, 10, 1, 0.6, 10) + sline(770, 10, 770, 610, 2, 0.6, 10) + sline(770, 610, 10, 610, 3, 0.6, 10) + sline(10, 610, 10, 10, 4, 0.6, 10)} fill="none" stroke={INK} stroke-width="1.15" />
+  <path d={sline(15, 15, 765, 15, 5, 0.45, 10) + sline(765, 15, 765, 605, 6, 0.45, 10) + sline(765, 605, 15, 605, 7, 0.45, 10) + sline(15, 605, 15, 15, 8, 0.45, 10)} fill="none" stroke={INK} stroke-width="0.45" opacity="0.75" />
+  <path d="M4 5h8M8 1v8M768 5h8M772 1v8M4 615h8M8 611v8M768 615h8M772 611v8" stroke={INK_SOFT} stroke-width="0.6" opacity="0.7" />
+
+  <!-- Header -->
+  <text x="38" y="35" font-family={MONO} font-size="10" letter-spacing="2" fill={RED}>TABULA LUDORUM</text>
+  <text x="162" y="36" font-family={LA} font-style="italic" font-size="15" fill={INK_SOFT}>Instrumenta lusoria, ex codice animata</text>
+  <text x="500" y="35" font-family={CN} font-size="11.5" fill={INK_SOFT}>游艺图版 · 五件交互小品</text>
+  <text x="742" y="35" text-anchor="end" font-family={LA} font-style="italic" font-size="13.5" fill={SEPIA}>fol. I.</text>
+  <path d={sline(38, 44, 742, 44, 11, 0.35, 8)} stroke={INK} stroke-width="0.85" fill="none" />
+  <path d={sline(38, 47, 742, 47, 12, 0.3, 8)} stroke={INK} stroke-width="0.35" fill="none" opacity="0.65" />
+
+  <!-- Subtle pencil construction circle behind drum -->
+  <path d={scircle(cx, 246, 206, 206, 21)} fill="none" stroke={SEPIA} stroke-width="0.5" stroke-dasharray="3 4" opacity="0.22" />
+  <path d={sline(cx, 56, cx, 486, 22, 0.25, 8)} stroke={SEPIA} stroke-width="0.45" opacity="0.22" fill="none" />
+
+  <!-- ══════ FIG. 1 · PRAXINOSCOPE ══════ -->
+  <!-- Top spindle finial behind collar -->
+  <path d="M241.8 126L243 102L249 102L250.2 126Z" fill="#e9dec4" stroke={INK} stroke-width="0.85" />
+  <circle cx="246" cy="97" r="5.4" fill="#e2d2ad" stroke={INK} stroke-width="0.95" />
+  <circle cx="244.4" cy="95.4" r="1.4" fill={HI} />
+
+  <!-- Back rim inner ellipse & inner wall backdrop -->
+  <ellipse cx={cx} cy={topCy} rx={rx - 7} ry={ry - 5} fill={HI} stroke={INK} stroke-width="0.9" />
+  <!-- interior far wall surface -->
+  <path d={`M${cx - innerR} ${topCy + 10}A${innerR} 35 0 0 1 ${cx + innerR} ${topCy + 10}L${cx + innerR} ${skirtTopY + 6}A${innerR} 34 0 0 0 ${cx - innerR} ${skirtTopY + 6}Z`} fill="#efe6d3" stroke={INK_SOFT} stroke-width="0.6" />
+  <path d={arcPath(innerR, topCy + 14, Math.PI, 2 * Math.PI, 0.88)} fill="none" stroke={SEPIA} stroke-width="0.5" opacity="0.6" />
+
+  <!-- Picture strip on inner back wall -->
+  <path d={`${arcPath(innerR - 1, stripTopBase, Math.PI * 1.05, Math.PI * 1.95, 0.86)}L${wallPoint(Math.PI * 1.95, innerR - 1, stripBotBase, 0.72)[0]} ${wallPoint(Math.PI * 1.95, innerR - 1, stripBotBase, 0.72)[1]}${arcPath(innerR - 1, stripBotBase, Math.PI * 1.95, Math.PI * 1.05, 0.86).replace(/^M/, 'L')}Z`} fill={HI} stroke={INK} stroke-width="0.8" />
+  <!-- frame dividers + sequential bird figures -->
+  {Array.from({ length: 10 }, (_, i) => {
+    const a = Math.PI * (1.05 + (0.9 * i) / 9)
+    const [x0, y0] = wallPoint(a, innerR - 1, stripTopBase, 0.72)
+    const [x1, y1] = wallPoint(a, innerR - 1, stripBotBase, 0.72)
+    return <path d={`M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}`} stroke={INK_SOFT} stroke-width="0.45" opacity="0.55" />
+  })}
+  {stripFrames.map((f) => {
+    const wingY = -12 * f.wing - 4
+    return (
+      <g transform={`translate(${f1(f.x)} ${f1(f.y)}) scale(${f1(f.scale * 0.82)})`}>
+        <path d={`M-2 0Q-12 ${f1(wingY - 4)} -17 ${f1(wingY)}Q-10 ${f1(wingY + 5)} -2 3Z`} fill="#e8dcc0" stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+        <ellipse cx="0" cy="3" rx="9.5" ry="5.2" fill={HI} stroke={INK} stroke-width="1.05" />
+        <circle cx="8.5" cy="0" r="4.1" fill={HI} stroke={INK} stroke-width="1" />
+        <path d="M12 0l4.5 1.2-4.5 1.4Z" fill={INK} />
+        <path d="M-9 3l-8 -2M-9 4.5l-7.5 3" stroke={INK} stroke-width="1.05" stroke-linecap="round" />
+        <path d={`M0 4Q${f1(8)} ${f1(wingY + 6)} ${f1(14)} ${f1(wingY + 2)}Q6 ${f1(wingY + 11)} 0 8Z`} fill={f.phase === 4 ? '#efd7c9' : '#e2d4b2'} stroke={f.phase === 4 ? RED : INK} stroke-width={f.phase === 4 ? '1.25' : '1'} stroke-linejoin="round" />
+        <path d="M-2 8l-1.5 5M3 8l1 5" stroke={INK} stroke-width="0.85" stroke-linecap="round" />
+      </g>
+    )
+  })}
+
+  <!-- Central 12-facet mirror prism (6 front facets visible) -->
+  <g>
+    {prismFacets.map((fc) => <path d={fc.d} fill={fc.bright ? HI : '#e8dcc2'} stroke={INK} stroke-width="0.75" />)}
+    <path d={`M${cx - prismR + 4} ${prismBotY - 6}L${cx + prismR - 4} ${prismBotY - 6}L${cx + prismR - 2} ${prismBotY + 2}Q${cx} ${prismBotY + 13} ${cx - prismR + 2} ${prismBotY + 2}Z`} fill="#d7c294" stroke={INK} stroke-width="0.9" />
+    <ellipse cx={cx} cy={prismTopY - 8} rx={prismR} ry="10.5" fill="#e6d5ab" stroke={INK} stroke-width="0.95" />
+    <ellipse cx={cx} cy={prismTopY - 8} rx={prismR - 5} ry="7.6" fill="none" stroke={INK_SOFT} stroke-width="0.5" opacity="0.6" />
+    <circle cx={cx} cy={prismTopY - 9} r="3.4" fill="#c6ad78" stroke={INK} stroke-width="0.8" />
+  </g>
+
+  <!-- Outer drum collar (slit band) and skirt -->
+  <path d={collarFrontD} fill="#efe5cd" stroke={INK} stroke-width="1.05" />
+  <path d={skirtFrontD} fill="#efe5cd" stroke={INK} stroke-width="1.05" />
+  <g clip-path={`url(#${uid}-skirt)`}>
+    {skirtHatch.map((g) => <path d={g.d} stroke={INK} stroke-width={g.w} opacity={g.o} fill="none" />)}
+    <path d={leftShadow.map((g) => g.d).join('')} stroke={INK} stroke-width="0.5" opacity="0.4" fill="none" />
+  </g>
+  <!-- section cut marks on cut edges -->
+  {Array.from({ length: 13 }, (_, i) => {
+    const yy = topCy + 34 + i * 17.5
+    return <path d={`M${cx - rx - 1} ${f1(yy + 5)}l7 -7M${cx + rx - 6} ${f1(yy + 5)}l7 -7`} stroke={INK} stroke-width="0.55" opacity="0.7" />
+  })}
+
+  <!-- Front slits -->
+  {frontSlits.map((s) => (
+    <rect x={f1(s.x - s.w / 2)} y={f1(s.y)} width={f1(s.w)} height={f1(s.h)} rx="0.6" fill={INK} opacity="0.86" />
+  ))}
+  {backSlits.map((s) => (
+    <path d={`M${f1(s.x)} ${f1(s.y)}v11`} stroke={INK_SOFT} stroke-width="1.1" opacity="0.7" />
+  ))}
+  <!-- Collar molding hairlines -->
+  <path d={arcPath(rx, topCy + 3, 0, Math.PI, 1)} fill="none" stroke={INK_SOFT} stroke-width="0.5" opacity="0.65" />
+  <path d={arcPath(rx, topCy + 20, 0, Math.PI, 1)} fill="none" stroke={INK} stroke-width="0.65" />
+  <path d={arcPath(rx, skirtTopY + 4, 0, Math.PI, 1)} fill="none" stroke={INK_SOFT} stroke-width="0.5" opacity="0.65" />
+  <path d={arcPath(rx - 12, skirtTopY + 34, 0.12, Math.PI - 0.12, 1.08)} fill="none" stroke={INK_SOFT} stroke-width="0.55" opacity="0.6" />
+
+  <!-- Pedestal base, spindle foot & bevel gear -->
+  <g>
+    <path d="M166 360L326 360L344 398L148 398Z" fill="#efe5ce" stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+    <path d={gearHatch.map((g) => g.d).join('')} stroke={INK} stroke-width="0.5" opacity="0.35" fill="none" />
+    <ellipse cx="246" cy="398" rx="98" ry="21" fill="#e3d3ad" stroke={INK} stroke-width="1.05" />
+    <g transform="translate(246 388) scale(1 0.36)">
+      <path d={gearD(0, 0, 62, 54, 24, 0.12)} fill="#eadbb9" stroke={INK} stroke-width="2.4" stroke-linejoin="round" />
+      <circle cx="0" cy="0" r="42" fill="none" stroke={INK} stroke-width="1.6" />
+    </g>
+    <path d="M152 400L340 400L354 420L138 420Z" fill="#eadfc6" stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+    <ellipse cx="246" cy="420" rx="108" ry="20" fill="#e5d6b4" stroke={INK} stroke-width="1.05" />
+    <path d="M138 420A108 20 0 0 0 354 420L344 439A98 17 0 0 1 148 439Z" fill="#e2d2ad" stroke={INK} stroke-width="1.05" />
+    <path d="M152 435Q246 458 340 435" fill="none" stroke={INK_SOFT} stroke-width="0.5" opacity="0.55" />
+  </g>
+
+  <!-- Hand crank on right -->
+  <g>
+    <path d="M408 298L448 318L456 346" fill="none" stroke={INK} stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M408 297L447 317" fill="none" stroke={HI} stroke-width="0.9" stroke-linecap="round" />
+    <rect x="450" y="334" width="14" height="44" rx="6" transform="rotate(-10 457 356)" fill="#e3d2ac" stroke={INK} stroke-width="1.05" />
+    <path d="M455 338l-3 34" stroke={HI} stroke-width="1.1" opacity="0.85" stroke-linecap="round" />
+    <path d="M448 272C474 286 488 316 482 344" fill="none" stroke={INK_SOFT} stroke-width="0.7" stroke-dasharray="2.5 2.5" />
+    <path d="M479 340l3 5 3.4 -4.8" fill="none" stroke={INK_SOFT} stroke-width="0.7" />
+  </g>
+
+  <!-- Callout labels Fig 1 -->
+  <path d={sline(340, 158, 448, 108, 401, 0.3, 3)} stroke={INK_SOFT} stroke-width="0.55" stroke-dasharray="2 2" fill="none" opacity="0.8" />
+  <text x="452" y="106" font-family={LA} font-style="italic" font-size="13" fill={INK}>a.</text>
+  <text x="468" y="106" font-family={CN} font-size="11" fill={INK_SOFT}>狭缝上缘</text>
+
+  <path d={sline(285, 232, 434, 218, 402, 0.3, 3)} stroke={INK_SOFT} stroke-width="0.55" fill="none" opacity="0.8" />
+  <circle cx="285" cy="232" r="1.7" fill={INK} />
+  <text x="438" y="222" font-family={LA} font-style="italic" font-size="13" fill={INK}>b.</text>
+  <text x="454" y="222" font-family={CN} font-size="11" fill={INK_SOFT}>十二棱镜柱</text>
+
+  <path d={sline(394, 236, 434, 262, 403, 0.3, 3)} stroke={INK_SOFT} stroke-width="0.55" stroke-dasharray="2 2" fill="none" opacity="0.8" />
+  <text x="438" y="266" font-family={LA} font-style="italic" font-size="13" fill={INK}>c.</text>
+  <text x="454" y="266" font-family={CN} font-size="11" fill={INK_SOFT}>连续动作画带</text>
+
+  <text x="64" y="482" font-family={LA} font-style="italic" font-size="14.5" fill={RED}>Fig. 1.</text>
+  <text x="102" y="480" font-family={MONO} font-size="8.6" letter-spacing="1.2" fill={INK}>PRAXINOSCOPE</text>
+  <text x="208" y="480" font-family={LA} font-style="italic" font-size="13.5" fill={SEPIA}>de motu in serie</text>
+
+  <!-- Vermilion rubric on drum -->
+  <text x="58" y="112" font-family={BRUSH} font-size="19" fill={RED} transform="rotate(-4 58 112)">帧帧出自代码</text>
+  <path d="M146 118C178 150 192 182 196 206M196 206l-4.2 -5M196 206l4.8 -3.8" fill="none" stroke={RED} stroke-width="0.85" opacity="0.85" stroke-linecap="round" />
+
+  <!-- ══════ RIGHT TOP · FIG. 2 Three-lane perspective ══════ -->
+  <path d={sline(504, 64, 504, 522, 501, 0.4, 8)} stroke={INK} stroke-width="0.45" opacity="0.38" fill="none" />
+  <text x="522" y="78" font-family={LA} font-style="italic" font-size="14.5" fill={RED}>Fig. 2.</text>
+  <text x="560" y="77" font-family={MONO} font-size="8.6" letter-spacing="1.2" fill={INK}>TRIA ITINERA</text>
+  <text x="742" y="77" text-anchor="end" font-family={CN} font-size="11" fill={INK_SOFT}>三车道透视</text>
+  <path d={sline(522, 85, 742, 85, 502, 0.3, 6)} stroke={INK} stroke-width="0.5" fill="none" opacity="0.7" />
+
+  <!-- horizon & construction rays -->
+  <path d={sline(524, vy, 720, vy, 503, 0.3, 8)} stroke={SEPIA} stroke-width="0.5" stroke-dasharray="3 3" fill="none" opacity="0.55" />
+  <circle cx={vx} cy={vy} r="2.2" fill={INK} />
+  <path d={`M${vx - 6} ${vy}h12M${vx} ${vy - 6}v12`} stroke={INK_SOFT} stroke-width="0.5" />
+  {laneX0.map((x0, i) => (
+    <path d={sline(x0, laneBottomY, vx + (x0 - vx) * 0.03, vy + 2, 510 + i, 0.4, 8)} stroke={INK} stroke-width={i === 0 || i === 3 ? '0.95' : '0.65'} fill="none" />
+  ))}
+  <path d={sleepers.join('')} stroke={INK_SOFT} stroke-width="0.55" opacity="0.7" fill="none" />
+
+  <!-- stone lamps along left lane edge -->
+  {[0.22, 0.52, 0.88].map((t, i) => {
+    const y = laneBottomY - (laneBottomY - vy - 6) * t
+    const x = laneX(524, y)
+    const s = 1 - t * 0.72
+    return (
+      <g transform={`translate(${f1(x)} ${f1(y)}) scale(${f1(s)})`}>
+        <path d="M-2 0v-18h4v18M-6 -18h12l-3 -5h-6Z" fill={HI} stroke={INK} stroke-width="0.9" />
+        <circle cx="0" cy="-15.5" r="2" fill={i === 1 ? RED : '#d8c291'} />
+      </g>
+    )
+  })}
+
+  <!-- jump parabola -->
+  <path d="M566 228C584 172 618 162 644 206" fill="none" stroke={INK} stroke-width="0.95" stroke-dasharray="4 3" />
+  <path d="M641 202l4 5 1.2 -6" fill="none" stroke={INK} stroke-width="0.85" />
+  <rect x="574" y="136" width="80" height="18" fill={PAPER} opacity="0.95" />
+  <text x="578" y="150" font-family={LA} font-style="italic" font-size="12.5" fill={INK}>s.</text>
+  <text x="592" y="150" font-family={CN} font-size="11" fill={INK}>抛物跃起</text>
+  <text x="522" y="276" font-family={CN} font-size="10.5" fill={INK_SOFT}>换道、跳跃与石灯时刻的三车道投影</text>
+
+  <!-- ══════ RIGHT BOTTOM · FIG. 3 Little planet ══════ -->
+  <path d={sline(522, 296, 742, 296, 504, 0.3, 6)} stroke={INK} stroke-width="0.5" fill="none" opacity="0.7" />
+  <text x="522" y="321" font-family={LA} font-style="italic" font-size="14.5" fill={RED}>Fig. 3.</text>
+  <text x="560" y="320" font-family={MONO} font-size="8.6" letter-spacing="1.2" fill={INK}>ORBITA ASTRORUM</text>
+  <text x="742" y="320" text-anchor="end" font-family={CN} font-size="11" fill={INK_SOFT}>小行星与星图</text>
+  <path d={sline(522, 328, 742, 328, 505, 0.3, 6)} stroke={INK} stroke-width="0.5" fill="none" opacity="0.7" />
+
+  <!-- orbit ellipse behind/in front -->
+  <g transform={`rotate(-16 ${pcx} ${pcy})`}>
+    <ellipse cx={pcx} cy={pcy} rx="102" ry="34" fill="none" stroke={SEPIA} stroke-width="0.6" stroke-dasharray="3 2.6" opacity="0.75" />
+    <ellipse cx={pcx} cy={pcy} rx="120" ry="44" fill="none" stroke={SEPIA} stroke-width="0.4" opacity="0.35" />
+  </g>
+  {orbitStars.map((s) => (
+    <path d={`M${f1(s.x)} ${f1(s.y - 5)}l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4Z`} fill={HI} stroke={INK} stroke-width="0.8" />
+  ))}
+
+  <!-- planet sphere -->
+  <circle cx={pcx} cy={pcy} r={pr} fill={HI} stroke={INK} stroke-width="1.1" />
+  <g clip-path={`url(#${uid}-planet)`}>
+    {planetContHatch.map((g) => <path d={g.d} stroke={INK} stroke-width={g.w} opacity={0.42} fill="none" />)}
+    <circle cx={pcx - 14} cy={pcy - 16} r={pr} fill={HI} />
+  </g>
+  <!-- crescent terminator re-drawn with hatch on lower right -->
+  <path d={`M${pcx - 18} ${pcy - pr}A${pr} ${pr} 0 0 0 ${pcx + 38} ${pcy + 40}A${pr * 0.78} ${pr * 0.98} 0 0 1 ${pcx - 18} ${pcy - pr}Z`} fill="#e8dcc2" opacity="0.65" />
+  <path d={`M${pcx - 18} ${pcy - pr}A${pr} ${pr} 0 0 0 ${pcx + 38} ${pcy + 40}`} fill="none" stroke={INK_SOFT} stroke-width="0.55" />
+  <path d={stipplePath(pcx + 24, pcy + 26, 34, 55, 331, 0.3, 0.6)} fill={INK_SOFT} opacity="0.42" />
+
+  <!-- volcano, rose stem, trees on planet surface -->
+  <g stroke={INK} stroke-width="0.85" stroke-linejoin="round">
+    <path d={`M${pcx - 26} ${pcy - 49}l7 -11 7 11`} fill={HI} />
+    <path d={`M${pcx - 19} ${pcy - 60}c-2 -5 3 -7 1 -12`} fill="none" stroke-width="0.6" />
+    <path d={`M${pcx + 12} ${pcy - 53}v-9`} fill="none" />
+    <circle cx={pcx + 12} cy={pcy - 64} r="3.2" fill="#f1d6c9" stroke={RED} />
+    <path d={`M${pcx - 44} ${pcy + 33}v-9M${pcx - 44} ${pcy - 26}l-5 9h10Z`} fill={HI} />
+    <path d={`M${pcx - 48} ${pcy - 12}l4 7h-8Z`} fill={HI} />
+  </g>
+  <!-- inward gravity vectors (physical truth: gravity points to sphere center) -->
+  {[0.4, 1.75, 3.5, 5.2].map((a) => {
+    const sx = pcx + Math.cos(a) * (pr + 18)
+    const sy = pcy + Math.sin(a) * (pr + 18)
+    const ex = pcx + Math.cos(a) * (pr + 5)
+    const ey = pcy + Math.sin(a) * (pr + 5)
+    return (
+      <path d={`M${f1(sx)} ${f1(sy)}L${f1(ex)} ${f1(ey)}M${f1(ex - 3 * Math.cos(a - 0.5))} ${f1(ey - 3 * Math.sin(a - 0.5))}L${f1(ex)} ${f1(ey)}L${f1(ex - 3 * Math.cos(a + 0.5))} ${f1(ey - 3 * Math.sin(a + 0.5))}`} fill="none" stroke={INK_SOFT} stroke-width="0.6" />
+    )
+  })}
+
+  <text x="522" y="520" font-family={CN} font-size="10.5" fill={INK_SOFT}>引力指向球心，沿着地表走会回到起点</text>
+  <text x="690" y="508" font-family={BRUSH} font-size="17" fill={RED} transform="rotate(-3 690 508)">一路向晚</text>
+
+  <!-- Footer colophon -->
+  <path d={sline(38, 550, 742, 550, 601, 0.35, 10)} stroke={INK} stroke-width="0.65" fill="none" opacity="0.8" />
+  <text x="38" y="570" font-family={LA} font-style="italic" font-size="14" fill={INK}>del. H. H. Xuan ad nat.</text>
+  <text x="38" y="586" font-family={MONO} font-size="8" letter-spacing="1.2" fill={SEPIA}>MMXXVI · FIVE PLAYABLE PLATES</text>
+  <text x="392" y="572" text-anchor="middle" font-family={LA} font-style="italic" font-size="15" fill={INK_SOFT}>ex ipsa re, non ex imagine <tspan font-family={CN} font-style="normal" font-size="10.5">— 玩的是原作，不是截图</tspan></text>
+  <g transform="translate(694 560)">
+    <rect x="0" y="0" width="26" height="26" fill="none" stroke={RED} stroke-width="1.2" />
+    <rect x="2.5" y="2.5" width="21" height="21" fill="none" stroke={RED} stroke-width="0.45" opacity="0.7" />
+    <text x="13" y="19" text-anchor="middle" font-family={BRUSH} font-size="16" fill={RED}>游</text>
+  </g>
+  <text x="680" y="574" text-anchor="end" font-family={MONO} font-size="8" letter-spacing="1" fill={INK_SOFT}>fig. 1–3</text>
+</svg>

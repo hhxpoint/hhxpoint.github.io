@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>鹈鹕再上路 · 乘风海岸 3D</title>
+<meta name="theme-color" content="#0f3547">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231595ad'/%3E%3Cellipse cx='30' cy='30' rx='15' ry='13' fill='%23fff7e6'/%3E%3Cpath d='M30 28 L56 32 L32 37 Z' fill='%23ff9f2e'/%3E%3Ccircle cx='35' cy='24' r='3' fill='%23172830'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --navy: #10384a; --navy-2: #1b4d61; --cream: #fff8e8; --paper: #f7eedb;
+    --coral: #ff5636; --coral-d: #d63b1f; --gold: #ffca3a; --sea: #1ca6b8;
+    --serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+    --sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #128aa8; font-family: var(--sans); color: var(--cream); user-select: none; -webkit-user-select: none; touch-action: none; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .layer { position: fixed; inset: 0; pointer-events: none; }
+  .hidden { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+
+  /* 通用深海蓝招牌牌面（实色 + 奶油描边 + 硬投影，无玻璃模糊） */
+  .plate {
+    background: var(--navy); color: var(--cream);
+    border: 2px solid rgba(255, 248, 232, .92);
+    box-shadow: 0 5px 0 rgba(7, 33, 46, .34);
+    border-radius: 18px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--navy); color: var(--cream);
+    border: 1.5px solid rgba(255, 248, 232, .85);
+    border-radius: 999px; padding: 6px 13px;
+    font-size: 12.5px; font-weight: 600; letter-spacing: .04em;
+  }
+  .btn {
+    pointer-events: auto; cursor: pointer; border: none; font-family: var(--sans);
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  }
+  .btn:active { transform: translateY(3px) scale(.98); }
+
+  /* ---------------- 标题页 ---------------- */
+  #title { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(18px, 3.4vh, 40px) clamp(20px, 3.6vw, 56px); }
+  .t-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .t-ribbon { background: var(--navy); color: var(--cream); border-color: rgba(255,248,232,.95); }
+  .t-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); display: inline-block; }
+  .t-body { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: auto 0; }
+  .t-left { max-width: 600px; }
+  .t-kicker {
+    display: inline-block; font-family: Georgia, 'Times New Roman', serif; font-style: italic;
+    font-size: clamp(15px, 1.5vw, 21px); color: var(--cream); background: var(--navy);
+    padding: 4px 16px; border-radius: 999px 999px 4px 4px; border: 1.5px solid rgba(255,248,232,.85);
+    margin-bottom: -4px; letter-spacing: .03em;
+  }
+  h1.t-main {
+    font-family: var(--serif); font-weight: 700; font-size: clamp(50px, 7.2vw, 100px);
+    line-height: 1.12; letter-spacing: .03em; color: var(--cream);
+    -webkit-text-stroke: 2px var(--navy);
+    paint-order: stroke fill;
+    text-shadow: 0 5px 0 var(--navy), 0 10px 0 rgba(214, 59, 31, .88), 0 16px 28px rgba(8, 40, 56, .32);
+  }
+  .t-tag {
+    margin-top: 14px; font-size: clamp(13px, 1.2vw, 16px); line-height: 1.68; color: var(--cream);
+    background: rgba(16,56,74,.9); border-left: 5px solid var(--gold); border-radius: 8px 14px 14px 8px;
+    padding: 10px 15px; max-width: 500px; font-weight: 600;
+  }
+  .zone-row { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 22px; pointer-events: auto; }
+  .z-btn {
+    cursor: pointer; background: rgba(16,56,74,.92); color: var(--cream);
+    border: 2px solid rgba(255,248,232,.7); border-radius: 14px; padding: 9px 14px;
+    font-family: var(--sans); text-align: left; transition: all .15s ease;
+    box-shadow: 0 3px 0 rgba(7,33,46,.3);
+  }
+  .z-btn .z-roman { display: block; font-family: Georgia, serif; font-style: italic; font-size: 12px; color: var(--gold); letter-spacing: .08em; }
+  .z-btn .z-name { display: block; font-size: 14px; font-weight: 700; margin-top: 1px; }
+  .z-btn:hover { transform: translateY(-2px); }
+  .z-btn.active { background: var(--coral); border-color: var(--cream); box-shadow: 0 4px 0 var(--coral-d); transform: translateY(-2px); }
+  .z-btn.active .z-roman { color: #fff3c4; }
+
+  .t-cta-row { display: flex; align-items: center; gap: 16px; margin-top: 22px; flex-wrap: wrap; }
+  .cta-main {
+    font-family: var(--serif); font-weight: 700; font-size: clamp(24px, 2.3vw, 32px);
+    padding: 14px 44px 16px; border-radius: 22px; color: #fffaf0; background: var(--coral);
+    border: 3px solid var(--cream); box-shadow: 0 7px 0 var(--coral-d), 0 12px 22px rgba(16,40,52,.28);
+    letter-spacing: .12em;
+  }
+  .cta-main:hover { transform: translateY(-2px); box-shadow: 0 9px 0 var(--coral-d), 0 14px 26px rgba(16,40,52,.32); }
+  .cta-main:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--coral-d); }
+  .cta-sub {
+    background: var(--navy); color: var(--cream); border: 2px solid rgba(255,248,232,.88);
+    border-radius: 18px; padding: 12px 20px; font-size: 15px; font-weight: 700; box-shadow: 0 5px 0 rgba(7,33,46,.4);
+  }
+  .cta-sub.on { background: #166678; border-color: var(--gold); color: #ffe58a; }
+  .link-classic {
+    pointer-events: auto; color: var(--cream); text-decoration: none; font-size: 14px; font-weight: 700;
+    padding: 11px 16px; border-radius: 14px; background: rgba(16,56,74,.82); border: 1.5px solid rgba(255,248,232,.6);
+  }
+  .link-classic:hover { background: var(--navy); }
+
+  .t-card { width: 316px; padding: 18px 20px; flex-shrink: 0; margin-right: 1vw; }
+  .t-card h3 { font-family: var(--serif); font-size: 18px; color: var(--gold); margin-bottom: 11px; letter-spacing: .08em; display: flex; justify-content: space-between; align-items: center; }
+  .t-card h3 span { font-family: Georgia, serif; font-style: italic; font-size: 12px; color: #bfe9ee; letter-spacing: .04em; }
+  .feat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .feat-item { background: rgba(255,248,232,.08); border-radius: 10px; padding: 9px 10px; }
+  .feat-item b { display: block; font-size: 13.5px; color: #fff5dc; }
+  .feat-item small { display: block; font-size: 11.5px; color: #bfe4e8; margin-top: 3px; line-height: 1.4; }
+  .keys-box { margin-top: 13px; border-top: 1px solid rgba(255,248,232,.2); padding-top: 11px; font-size: 12px; color: #d6f0f2; line-height: 1.85; }
+  kbd { display: inline-block; background: #fff5df; color: var(--navy); font-family: inherit; font-weight: 700; font-size: 11px; padding: 1px 6px; border-radius: 5px; margin-right: 3px; box-shadow: 0 2px 0 #9db8bf; }
+
+  .t-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--cream); gap: 12px; flex-wrap: wrap; }
+  .t-foot span { background: rgba(16,56,74,.88); padding: 6px 14px; border-radius: 999px; font-weight: 600; }
+  .best-pill { background: var(--navy); border-radius: 999px; padding: 7px 14px; font-weight: 700; color: var(--gold); text-shadow: none; }
+
+  /* ---------------- 游戏 HUD ---------------- */
+  #hud .hud-tl { position: absolute; top: 18px; left: 20px; padding: 12px 17px 12px; min-width: 206px; }
+  .hud-score-label { font-size: 11px; letter-spacing: .16em; color: #a9e6ec; font-weight: 700; }
+  .hud-score { font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: .02em; }
+  .hud-subrow { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 13px; color: #d5f3f5; font-weight: 700; }
+  .hearts { display: flex; gap: 4px; margin-top: 9px; align-items: center; }
+  .heart { width: 24px; height: 24px; transition: transform .2s ease; }
+  .heart svg { width: 100%; height: 100%; display: block; }
+  .shield-tag { margin-left: 6px; font-size: 11px; background: #1ca6b8; color: #fff; border-radius: 6px; padding: 2px 7px; font-weight: 700; }
+
+  .hud-topcenter { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .glyph-bar { display: flex; align-items: center; gap: 8px; background: var(--navy); padding: 8px 14px; border-radius: 999px; border: 2px solid rgba(255,248,232,.9); box-shadow: 0 4px 0 rgba(7,33,46,.32); }
+  .g-slot {
+    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-weight: 700; font-size: 21px; color: rgba(255,248,232,.38);
+    background: #0b2836; border: 2px solid rgba(255,248,232,.28); transition: all .2s ease;
+  }
+  .g-slot.lit { background: linear-gradient(160deg, #ffe680, #ffae22); color: #a82812; border-color: #fff6d6; transform: scale(1.1) rotate(-5deg); box-shadow: 0 0 16px rgba(255,196,50,.85); }
+  .g-sep { color: rgba(255,248,232,.35); font-size: 13px; }
+  .fever-txt { font-size: 14px; font-weight: 800; color: var(--gold); letter-spacing: .08em; margin: 0 4px; }
+  .zone-track { width: 250px; height: 7px; border-radius: 999px; background: rgba(16,56,74,.8); overflow: hidden; border: 1px solid rgba(255,248,232,.55); }
+  .zone-fill { height: 100%; background: linear-gradient(90deg, #5fe6dc, #ffca3a); width: 0%; border-radius: 999px; }
+  .zone-name-mini { font-size: 12px; font-weight: 800; color: var(--cream); text-shadow: 0 1px 4px rgba(8,36,48,.85); letter-spacing: .08em; }
+
+  .hud-tr { position: absolute; top: 18px; right: 20px; display: flex; align-items: flex-start; gap: 12px; }
+  .combo-plate { position: relative; width: 86px; height: 86px; display: flex; align-items: center; justify-content: center; }
+  .combo-plate svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .combo-val { position: relative; font-size: 27px; font-weight: 900; color: var(--gold); text-shadow: 0 2px 0 rgba(0,0,0,.2); line-height: 1; }
+  .combo-lab { position: absolute; bottom: 14px; font-size: 10px; color: #c7eef0; font-weight: 700; }
+  .icon-btns { display: flex; flex-direction: column; gap: 9px; pointer-events: auto; }
+  .ib { width: 42px; height: 42px; border-radius: 12px; background: var(--navy); color: var(--cream); border: 2px solid rgba(255,248,232,.9); font-size: 17px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 rgba(7,33,46,.35); cursor: pointer; font-weight: 800; }
+
+  #banner { position: absolute; top: 21%; left: 50%; transform: translate(-50%, 0) scale(.8); opacity: 0; text-align: center; transition: opacity .22s ease, transform .28s cubic-bezier(.2,1.5,.4,1); width: 90%; pointer-events: none; }
+  #banner.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  #banner .b-title {
+    font-family: var(--serif); font-weight: 700; font-size: clamp(32px, 4.6vw, 62px); color: var(--gold);
+    -webkit-text-stroke: 1.5px var(--navy); paint-order: stroke fill;
+    text-shadow: 0 4px 0 var(--navy), 0 8px 22px rgba(8,32,44,.4); letter-spacing: .1em;
+  }
+  #banner.coral .b-title { color: #ff7b52; }
+  #banner.sea .b-title { color: #8ff4ef; }
+  #banner .b-sub { display: inline-block; margin-top: 8px; background: var(--navy); color: var(--cream); font-size: 14px; font-weight: 700; padding: 5px 16px; border-radius: 999px; letter-spacing: .06em; }
+
+  #popups { position: absolute; inset: 0; overflow: hidden; }
+  .pop { position: absolute; font-weight: 900; font-size: 19px; color: #fff7d6; text-shadow: 0 2px 0 #10384a, 0 0 8px rgba(16,56,74,.5); transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap; }
+  .pop.big { font-size: 28px; color: var(--gold); }
+
+  .ctrl-hint { position: absolute; bottom: 18px; left: 20px; display: flex; gap: 8px; flex-wrap: wrap; transition: opacity .8s ease; }
+  .ctrl-hint .pill { background: rgba(16,56,74,.86); font-size: 11.5px; padding: 5px 10px; font-weight: 600; }
+
+  /* ---------------- 结算 / 暂停卡 ---------------- */
+  .modal-wrap { display: flex; align-items: center; justify-content: center; background: rgba(8, 34, 46, .34); }
+  .modal { width: min(440px, 92vw); padding: 28px 30px 26px; text-align: center; pointer-events: auto; }
+  .modal .m-kicker { font-family: Georgia, serif; font-style: italic; color: #9fe7ec; font-size: 16px; letter-spacing: .06em; }
+  .modal h2 { font-family: var(--serif); font-size: 38px; color: var(--cream); margin-top: 2px; letter-spacing: .08em; }
+  .modal .m-score { font-size: 56px; font-weight: 900; color: var(--gold); line-height: 1.15; margin-top: 8px; }
+  .new-best { display: inline-block; background: var(--coral); color: #fff; font-weight: 800; font-size: 12px; padding: 3px 10px; border-radius: 999px; margin-top: 4px; }
+  .m-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 22px; }
+  .m-cell { background: rgba(255,248,232,.09); border-radius: 12px; padding: 10px 6px; }
+  .m-cell b { display: block; font-size: 22px; color: var(--cream); }
+  .m-cell span { font-size: 11.5px; color: #b9e6eb; }
+  .m-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  @media screen and (max-width: 980px) {
+    .t-card { display: none; }
+    .t-left { max-width: 540px; }
+  }
+  @media screen and (max-width: 600px) {
+    #title { padding: 16px 16px 18px; }
+    h1.t-main { font-size: 52px; }
+    .t-tag { font-size: 13.5px; max-width: 92%; }
+    .z-btn { padding: 7px 10px; border-radius: 11px; }
+    .z-btn .z-name { font-size: 12.5px; }
+    .cta-main { padding: 12px 32px 14px; font-size: 25px; }
+    .link-classic { padding: 10px 12px; font-size: 12.5px; }
+    #hud .hud-tl { top: 10px; left: 10px; min-width: 0; padding: 8px 12px; border-radius: 14px; }
+    .hud-score { font-size: 23px; }
+    .hud-subrow { font-size: 11px; }
+    .heart { width: 18px; height: 18px; }
+    .hearts { margin-top: 5px; }
+    .hud-topcenter { top: 10px; }
+    .glyph-bar { padding: 5px 8px; gap: 5px; }
+    .g-slot { width: 28px; height: 28px; font-size: 15px; }
+    .g-sep, .fever-txt { display: none; }
+    .zone-track { width: 130px; }
+    .hud-tr { top: 10px; right: 10px; gap: 6px; }
+    .combo-plate { width: 58px; height: 58px; }
+    .combo-val { font-size: 20px; }
+    .combo-lab { display: none; }
+    .ib { width: 34px; height: 34px; font-size: 14px; border-radius: 10px; }
+    .ctrl-hint { display: none; }
+    .t-foot { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- 标题页 -->
+<div id="title" class="layer">
+  <div class="t-top">
+    <span class="pill t-ribbon"><i class="t-dot"></i>THREE.JS 乘风海岸 3D</span>
+    <span class="pill" style="background:rgba(16,56,74,.86)">四海区循环 · 15 秒一次狂潮</span>
+    <span class="best-pill num" id="titleBest">最佳 0</span>
+  </div>
+  <div class="t-body">
+    <div class="t-left">
+      <div class="t-kicker">The Pelican — Back on the Road</div>
+      <h1 class="t-main">鹈鹕再上路</h1>
+      <p class="t-tag">骑上红色单车，从晴空海岸一路追进蓝调渔火。吃鱼群攒连击，集齐「乘 · 风 · 逐 · 浪」掀起金色狂潮，在冲浪跳台上一飞冲天！</p>
+      <div class="zone-row" id="zoneRow">
+        <button class="z-btn active" data-zone="0"><span class="z-roman">CHAPTER I</span><span class="z-name">晴空海岸</span></button>
+        <button class="z-btn" data-zone="1"><span class="z-roman">CHAPTER II</span><span class="z-name">午后白帆</span></button>
+        <button class="z-btn" data-zone="2"><span class="z-roman">CHAPTER III</span><span class="z-name">橘子晚霞</span></button>
+        <button class="z-btn" data-zone="3"><span class="z-roman">CHAPTER IV</span><span class="z-name">蓝调渔火</span></button>
+      </div>
+      <div class="t-cta-row">
+        <button class="btn cta-main" id="btnStart">开骑 →</button>
+        <button class="btn cta-sub" id="btnAuto">自动驾驶：关</button>
+        <a class="link-classic" href="./classic/">经典手绘 2D 版 →</a>
+      </div>
+    </div>
+    <aside class="plate t-card">
+      <h3>海风骑行指南 <span>Tabula Ludi</span></h3>
+      <div class="feat">
+        <div class="feat-item"><b>🐟 鱼群连击</b><small>连吃升倍率 ×1–×8，断连吃会清零</small></div>
+        <div class="feat-item"><b>🏅 乘风逐浪</b><small>集四字开 7.4 秒无敌金色狂潮</small></div>
+        <div class="feat-item"><b>🌊 冲浪跳台</b><small>冲浪板坡道弹射，展翼滑翔吃鱼弧</small></div>
+        <div class="feat-item"><b>🦀 踩蟹弹跳</b><small>空中落到大螯蟹背上能弹更高</small></div>
+        <div class="feat-item"><b>🫧 泡泡护盾</b><small>抵挡一次撞击；三颗心走完一程</small></div>
+        <div class="feat-item"><b>🌪️ 风暴巨浪</b><small>快跑甩开巨浪，失误减速会被追上</small></div>
+      </div>
+      <div class="keys-box">
+        <kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> 换道　<kbd>S</kbd> / <kbd>↓</kbd> 低伏滑行<br>
+        <kbd>空格</kbd>/<kbd>W</kbd> 跳跃 · 空中再按振翅 · 按住展翼滑翔<br>
+        触屏：左右滑换道、上滑跳、下滑滑/俯冲、点按二段振翅
+      </div>
+    </aside>
+  </div>
+  <div class="t-foot">
+    <span>键盘 Enter 开骑 · P 暂停 · M 静音</span>
+    <span>另有原手绘 2D 版完整保留在 classic 路径，双向可切</span>
+  </div>
+</div>
+
+<!-- 游戏 HUD -->
+<div id="hud" class="layer hidden">
+  <div class="plate hud-tl">
+    <div class="hud-score-label">SCORE · 得分</div>
+    <div class="hud-score num" id="hScore">0</div>
+    <div class="hud-subrow"><span class="num" id="hDist">0 m</span><span class="num" id="hFish">🐟 0</span></div>
+    <div class="hearts" id="hHearts">
+      <span class="heart"></span><span class="heart"></span><span class="heart"></span>
+      <span class="shield-tag hidden" id="hShield">护盾</span>
+    </div>
+  </div>
+
+  <div class="hud-topcenter">
+    <div class="glyph-bar" id="glyphBar">
+      <span class="g-slot" data-g="0">乘</span><span class="g-sep">·</span>
+      <span class="g-slot" data-g="1">风</span><span class="g-sep">·</span>
+      <span class="g-slot" data-g="2">逐</span><span class="g-sep">·</span>
+      <span class="g-slot" data-g="3">浪</span>
+      <span class="fever-txt hidden num" id="feverTxt"></span>
+    </div>
+    <div class="zone-track"><div class="zone-fill" id="zoneFill"></div></div>
+    <div class="zone-name-mini" id="hZoneName">I · 晴空海岸</div>
+  </div>
+
+  <div class="hud-tr">
+    <div class="plate combo-plate">
+      <svg class="ring" viewBox="0 0 86 86">
+        <circle cx="43" cy="43" r="38" fill="none" stroke="rgba(255,248,232,.16)" stroke-width="5"/>
+        <circle id="comboRing" cx="43" cy="43" r="38" fill="none" stroke="#ffca3a" stroke-width="5" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8"/>
+      </svg>
+      <div class="combo-val num" id="hMult">×1</div>
+      <div class="combo-lab num" id="hCombo">连击 0</div>
+    </div>
+    <div class="icon-btns">
+      <button class="ib btn" id="btnPause" title="暂停 (P)">Ⅱ</button>
+      <button class="ib btn" id="btnMute" title="静音 (M)">♪</button>
+    </div>
+  </div>
+
+  <div id="banner"><div class="b-title" id="bTitle">乘风逐浪</div><br><span class="b-sub" id="bSub"></span></div>
+  <div id="popups"></div>
+  <div class="ctrl-hint" id="ctrlHint">
+    <span class="pill">A/D 换道</span><span class="pill">空格 跳/振翅/按住滑翔</span><span class="pill">S 滑行/俯冲</span><span class="pill">集「乘风逐浪」开狂潮</span>
+  </div>
+</div>
+
+<!-- 暂停 -->
+<div id="pauseLayer" class="layer modal-wrap hidden">
+  <div class="plate modal">
+    <div class="m-kicker">A short breather</div>
+    <h2>歇一口气</h2>
+    <div class="m-grid">
+      <div class="m-cell"><b class="num" id="pScore">0</b><span>当前得分</span></div>
+      <div class="m-cell"><b class="num" id="pDist">0 m</b><span>已骑里程</span></div>
+      <div class="m-cell"><b class="num" id="pFish">0</b><span>吃到小鱼</span></div>
+    </div>
+    <div class="m-row">
+      <button class="btn cta-main" id="btnResume" style="font-size:22px;padding:11px 32px 13px">继续骑</button>
+      <button class="btn cta-sub" id="btnRestartP">重新开始</button>
+      <button class="btn cta-sub" id="btnTitleP">回标题</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结算 -->
+<div id="overLayer" class="layer modal-wrap hidden">
+  <div class="plate modal">
+    <div class="m-kicker" id="oReason">Run complete</div>
+    <h2 id="oTitle">骑行结束</h2>
+    <div class="m-score num" id="oScore">0</div>
+    <div><span class="new-best hidden" id="oNewBest">★ 新纪录！</span></div>
+    <div class="m-grid">
+      <div class="m-cell"><b class="num" id="oDist">0 m</b><span>骑行里程</span></div>
+      <div class="m-cell"><b class="num" id="oFish">0</b><span>吃到小鱼</span></div>
+      <div class="m-cell"><b class="num" id="oMult">×1</b><span>最高倍率</span></div>
+      <div class="m-cell"><b class="num" id="oFever">0</b><span>狂潮次数</span></div>
+      <div class="m-cell"><b class="num" id="oSmash">0</b><span>撞碎障碍</span></div>
+      <div class="m-cell"><b class="num" id="oBest">0</b><span>历史最佳</span></div>
+    </div>
+    <div class="m-row">
+      <button class="btn cta-main" id="btnRetry" style="font-size:23px;padding:11px 30px 13px">再来一程</button>
+      <button class="btn cta-sub" id="btnTitleO">回标题</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 注销根路径旧 2D 版遗留的根作用域 Service Worker 与缓存，避免劫持新 3D 首页
+  (() => {
+    try {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(rs => {
+          for (const r of rs) {
+            const scope = r.scope || '';
+            if (!scope.endsWith('/classic/')) r.unregister();
+          }
+        }).catch(() => {});
+      }
+      if (window.caches) caches.keys().then(ks => ks.forEach(k => { if (k.indexOf('pelican-road-v') === 0) caches.delete(k); })).catch(() => {});
+    } catch (_) {}
+  })();
+</script>
+<script src="./vendor/three.min.js"></script>
+<script src="./js/config.js"></script>
+<script src="./js/paint.js"></script>
+<script src="./js/build.js"></script>
+<script src="./js/post.js"></script>
+<script src="./js/run.js"></script>
+<script src="./js/bot.js"></script>
+<script src="./js/hero.js"></script>
+<script src="./js/models.js"></script>
+<script src="./js/world.js"></script>
+<script src="./js/audio.js"></script>
+<script src="./js/main.js"></script>
+</body>
+</html>

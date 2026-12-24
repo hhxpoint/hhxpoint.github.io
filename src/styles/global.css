@@ -1123,6 +1123,7 @@ ol {
   .site-header,
   .site-footer,
   .menu-toggle,
+  .skip-link,
   .page-cover + * .btn-row,
   .print-hide {
     display: none !important;

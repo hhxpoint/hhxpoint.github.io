@@ -1,0 +1,368 @@
+import type { ImageMetadata } from 'astro'
+import birdTitle from '../assets/games/bird-cicada-title.webp'
+import birdChase from '../assets/games/bird-cicada-chase.webp'
+import birdDuel from '../assets/games/bird-cicada-duel.webp'
+import birdAc from '../assets/games/bird-cicada-ac.webp'
+import birdKo from '../assets/games/bird-cicada-ko.webp'
+import birdFirefly from '../assets/games/bird-cicada-firefly.webp'
+import dusk1 from '../assets/games/toward-dusk-1.webp'
+import dusk2 from '../assets/games/toward-dusk-2.webp'
+import duskAfternoon from '../assets/games/toward-dusk-afternoon.webp'
+import pelican1 from '../assets/games/pelican-1.webp'
+import pelican2 from '../assets/games/pelican-2.webp'
+import pelicanSurge from '../assets/games/pelican-surge.webp'
+import pelicanHarbor from '../assets/games/pelican-harbor.webp'
+import prince1 from '../assets/games/prince-1.webp'
+import prince2 from '../assets/games/prince-2.webp'
+import princeTitle from '../assets/games/prince-title.webp'
+import princeLamp from '../assets/games/prince-lamp.webp'
+import tanghulu1 from '../assets/games/tanghulu-1.webp'
+import tanghulu2 from '../assets/games/tanghulu-2.webp'
+import tanghuluTitle from '../assets/games/tanghulu-title.webp'
+
+export interface GameControl {
+  keys: string
+  action: string
+}
+
+export interface GameHighlight {
+  title: string
+  body: string
+}
+
+export interface GameGalleryItem {
+  src: ImageMetadata
+  label: string
+  note: string
+}
+
+export interface GameEntry {
+  slug: string
+  order: string
+  roman: string
+  scheda: string
+  name: string
+  enName: string
+  latinGloss: string
+  genre: string
+  tech: string
+  tagline: string
+  description: string
+  facts: { value: string; label: string }[]
+  tags: string[]
+  playUrl: string
+  detailUrl: string
+  repoUrl: string | null
+  repoNote: string
+  platformNote: string
+  originNote: string
+  image: ImageMetadata
+  portraitImage?: boolean
+  imageAlt: string
+  caption: string
+  gallery: GameGalleryItem[]
+  video?: {
+    src: string
+    poster: string
+    durationLabel: string
+    caption: string
+  }
+  quickModes?: { label: string; note: string; href: string }[]
+  highlights: GameHighlight[]
+  controls: GameControl[]
+}
+
+export const games: GameEntry[] = [
+  {
+    slug: 'bird-cicada',
+    order: '01',
+    roman: 'I',
+    scheda: 'LUDUS I',
+    name: '飞鸟和蝉 · 算法破阵录',
+    enName: 'Bird & Cicada',
+    latinGloss: 'Avis et cicada — 算法与羽翼的五重境',
+    genre: '国风 3D 跑酷 × Python 判题',
+    tech: 'Three.js · Web Worker · Pyodide WebAssembly',
+    tagline: '青羽负小满，飞度五重境；半程逢考官，落笔破 Python 之阵。',
+    description:
+      '这是一款把跑酷和算法考试焊在一起的游戏：操纵飞鸟「青羽」护着「小满」穿过青竹林、荷塘月色、稻田风车、萤火谷与瀑布天阶。跑过半程会遇到 15 位考官车轮挑战，跑道尽头就是真刀真枪的 Python 题面——代码在浏览器本地的 Pyodide（WebAssembly 版 CPython）里逐道断言运行，不靠任何远端判题服务器。',
+    facts: [
+      { value: '5 重境', label: '青竹林至瀑布天阶' },
+      { value: '15 位考官', label: '车轮战与专属题面' },
+      { value: '20 道题', label: '本地 Python 真跑判题' }
+    ],
+    tags: ['Python 判题', 'WebAssembly', '离线可判', '章节闯关', '无尽模式'],
+    playUrl: '/play/bird-cicada/',
+    detailUrl: '/games/bird-cicada/',
+    repoUrl: null,
+    repoNote: '私有源码仓 · 游戏完整本体已挂载本站',
+    platformNote: '桌面 Chrome / Edge / Safari 体验最佳；支持键盘操作，手机横屏亦可游玩。首次判题前需预热约 9.7 MB 本地 Python 内核（文件随页面同站加载，预热完成后断网也能判题）。',
+    originNote: '判题不是「对答案字符串」，而是 Web Worker 中真实的 CPython 解释器执行你的代码并逐道跑测试用例。答错不会扣血扣命，可以用锦囊查看提示，或使用「T」键让 AI 托管演示跑酷路线。',
+    image: birdChase,
+    imageAlt: '飞鸟和蝉实机画面：青羽在青竹林赛道上追逐护盾前进，右侧为角色与飞鸟特写',
+    caption: '实机画面 · 青竹林追逐战与护盾护行',
+    video: {
+      src: '/media/games/bird-cicada-promo.mp4',
+      poster: '/media/games/bird-cicada-poster.jpg',
+      durationLabel: '00:15',
+      caption: '15 秒实机宣传片 · 追逐、振翅与 Python 破阵实录（带配乐）'
+    },
+    quickModes: [
+      { label: '直入第一章开跑', note: '青竹林 · 跳过封面', href: '/play/bird-cicada/?chapter=0' },
+      { label: '无尽飞歌模式', note: '五境轮换 · 15 Boss 车轮', href: '/play/bird-cicada/?mode=endless' },
+      { label: 'AI 托管自动演示', note: '看它自己跑与破阵', href: '/play/bird-cicada/?auto=1' }
+    ],
+    gallery: [
+      { src: birdTitle, label: 'Tab. A · 启程卷首', note: '五境选章与四种玩法入口' },
+      { src: birdDuel, label: 'Tab. B · 考官对决', note: '五道朱印封印与题面台' },
+      { src: birdAc, label: 'Tab. C · 全绿 AC', note: '五枚测试印全过的瞬间' },
+      { src: birdKo, label: 'Tab. D · 蝉鸣镇魂', note: '破印后的破阵终结演出' },
+      { src: birdFirefly, label: 'Tab. E · 萤火谷', note: '第四重境夜景跑酷' }
+    ],
+    highlights: [
+      { title: '真解释器，不是正则比对', body: '判题跑在独立 Web Worker 里的 Pyodide 中，支持标准库常用能力。代码超时或写死循环不会卡死跑酷主线程。' },
+      { title: '破印要有仪式感', body: '五道封印逐一验证，全过触发「五印全金」与「蝉鸣镇魂」KO 演出；未通过时给出具体测试用例反馈与锦囊提示。' },
+      { title: '跑酷本身也够扎实', body: '三车道换道、跳跃、二段振翅、长按滑翔、下潜翻滚俱全；支持「无尽飞歌」无限轮换五境，以及「题库修炼」只刷题不赶路。' },
+      { title: '离线友好的工程细节', body: 'Pyodide 与题目数据全部随游戏本体托管在同一站点下，不依赖第三方 CDN；首次预热后，网络断开依然能继续闯关。' }
+    ],
+    controls: [
+      { keys: 'A / D 或 ← / →', action: '左右换道' },
+      { keys: 'Space / W / ↑', action: '跳跃 · 空中再按二段振翅 · 按住滑翔' },
+      { keys: 'S / ↓', action: '翻滚闪避 / 空中快速俯冲' },
+      { keys: 'Ctrl + Enter', action: '在对决题面中提交代码（吟诵破印）' },
+      { keys: 'T', action: '切换 AI 托管演示跑酷' },
+      { keys: 'P / Esc', action: '暂停游戏 / 收起或展开题面' },
+      { keys: 'M', action: '静音开关' }
+    ]
+  },
+  {
+    slug: 'toward-dusk',
+    order: '02',
+    roman: 'II',
+    scheda: 'LUDUS II',
+    name: '一路向晚',
+    enName: 'Toward Dusk',
+    latinGloss: 'Ad vesperum — 把天色跑向黄昏',
+    genre: '3D 手绘吉卜力风无尽跑酷',
+    tech: 'Three.js r162 · 手写 GLSL 笔触与天色 · 程序化世界流式生成',
+    tagline: '拾光点亮沿途的灯，一盏灯把暮色往前推一刻，把草甸跑进晚霞里。',
+    description:
+      '一片没有一张外部贴图、没有一个模型文件的草甸山谷：风把草尖压低，远处风车慢慢转，从午后 15:00 起跑，沿着鸟居灯串与彩旗一路跑进金色时刻和蓝调灯海。手里攒够 5 点光经过石灯就会点亮它，每点亮一盏灯，时刻往前推进约 0.86 小时。第一次绊倒时草帽会被风吹走，约 8 秒后燕子会把草帽送回来；路口还能在岔路左右转弯。',
+    facts: [
+      { value: '0 张', label: '外部贴图与模型文件' },
+      { value: '+0.86 h', label: '每点亮一盏灯推进时刻' },
+      { value: '46–72 m', label: '石灯串沿路间隔' }
+    ],
+    tags: ['Three.js', 'GLSL 着色器', '纯代码世界', '昼暮流转', '触屏与手柄'],
+    playUrl: '/play/toward-dusk/',
+    detailUrl: '/games/toward-dusk/',
+    repoUrl: 'https://github.com/hhxpoint/toward-dusk',
+    repoNote: '公开源码 · MIT 许可（本站挂载精修灯串暮色的 3D 升级版）',
+    platformNote: '桌面键盘体验最佳；支持触屏滑动与游戏手柄（十字键/左摇杆换道转弯、A 跳、Start 暂停）。建议开启声音，风声与环境声同样由代码实时合成。',
+    originNote: '人物、草甸、风车、鸟居灯串与天空全部由 Three.js 几何与手写 GLSL 实时生成；点击开始后浏览器才允许播放程序化环境音。存档只写入本机 localStorage。',
+    image: dusk1,
+    imageAlt: '一路向晚实机画面：戴草帽的女孩提着灯跑向挂满灯笼的朱色拱门，黄昏暖光铺满草甸',
+    caption: '实机画面 · 18:10 金色时刻的灯串拱门',
+    video: {
+      src: '/media/games/toward-dusk-promo.mp4',
+      poster: '/media/games/toward-dusk-poster.jpg',
+      durationLabel: '00:15',
+      caption: '15 秒实机宣传片 · 午后 15:00 起跑，掠过低栏滑翔，一路跑进蓝调灯海'
+    },
+    quickModes: [
+      { label: '从午后 15:00 起跑', note: '完整昼夜推进 · AI 不介入', href: '/play/toward-dusk/' },
+      { label: '自动演示一路向晚', note: '内置 Bot 托管跑酷', href: '/play/toward-dusk/?autoplay=1' },
+      { label: '直接看 18:15 晚霞', note: '固定金晚霞时刻开跑', href: '/play/toward-dusk/?autoplay=1&hour=18.25' }
+    ],
+    gallery: [
+      { src: dusk1, label: 'Tab. A · 金色灯拱', note: '18:10 金色时刻穿过挂满灯笼的朱色灯拱' },
+      { src: dusk2, label: 'Tab. B · 蓝调灯海', note: '19:30 蓝调时分，头顶成排暖灯亮起' },
+      { src: duskAfternoon, label: 'Tab. C · 午后起跑', note: '午后时分的彩旗朱拱长道、路边花带与提灯背影' }
+    ],
+    highlights: [
+      { title: '光就是时钟', body: '拾取沿途漂浮的光点攒进提灯（最多携带 40 点），身上够 5 点光经过石灯便自动点亮；每盏灯把目标时刻推后 0.86 小时，天空色温、云影与长影按真实插值连续过渡。' },
+      { title: '灯串、墨线与笔触天光', body: '精修版加入朱色鸟居灯拱、成排暖灯笼与彩旗，配合手绘感顶点摆动草海与多段天色预设，从青绿午后一路烧到金橘晚霞再沉入蓝调。' },
+      { title: '道具与摔倒的余温', body: '路上有滑翔（6 秒）、磁力吸光（10 秒）、护盾（30 秒）与顺风加速（5 秒）四种力量；首次碰撞不立刻终结，草帽飞走后约 8 秒由燕子衔回。' },
+      { title: '三岔路口与全端操控', body: '除三车道换道、跳跃、滑铲外，跑道会在岔路口分叉，提前左右输入即可拐进新路段；键盘、触屏滑动与手柄全部可用。' }
+    ],
+    controls: [
+      { keys: '← / → 或 A / D', action: '左右换道 · 岔路口左右转弯' },
+      { keys: '↑ / W / Space', action: '跳跃（可取消滑铲）' },
+      { keys: '↓ / S / Shift', action: '低身滑行穿过低障碍' },
+      { keys: 'P / Esc', action: '暂停或继续旅程' },
+      { keys: 'Enter', action: '确认开始 / 再跑一次' },
+      { keys: 'M', action: '静音开关' },
+      { keys: '触屏四向滑动', action: '对应跳跃、下滑、换道与转弯' }
+    ]
+  },
+  {
+    slug: 'pelican-back-on-the-road',
+    order: '03',
+    roman: 'III',
+    scheda: 'LUDUS III',
+    name: '鹈鹕再上路',
+    enName: 'The Pelican — Back on the Road',
+    latinGloss: 'In via maritima — 海岸公路上的顺风骑行',
+    genre: 'Three.js 3D 海岸街机跑酷',
+    tech: 'Three.js · 手写 GLSL 海水与巨浪 · 程序化几何与 Canvas 贴图 · Web Audio',
+    tagline: '骑上红色单车，从晴空海岸一路追进蓝调渔火。',
+    description:
+      '戴飞行镜的鹈鹕蹬上红色单车，沿着铺满青海波圆章的海岸大道穿过「乘風逐浪」金字拱门、灯串彩旗与条纹小推车。吃鱼群把连击推到 ×8，集齐「乘·风·逐·浪」四字掀起 7.4 秒金色狂潮；踩冲浪跳台腾空展翼滑翔，甩开身后环抱赛道的竖丝巨浪水墙，穿过晴空海岸、午后白帆、橘子晚霞与蓝调渔火四片海域。原手绘 2D 版完整保留在 classic 路径下，两边双向一键切换。',
+    facts: [
+      { value: '4 海域', label: '每 560 米循环换景' },
+      { value: '7.4 秒', label: '四字狂潮 · 1.28 倍速无敌' },
+      { value: '3 心之羽', label: '三颗心抵挡失误' }
+    ],
+    tags: ['Three.js 3D', '手写 GLSL', '四字狂潮', '巨浪走廊', '3D / 2D 双版'],
+    playUrl: '/play/pelican-back-on-the-road/',
+    detailUrl: '/games/pelican-back-on-the-road/',
+    repoUrl: 'https://github.com/hhxpoint/pelican-back-on-the-road',
+    repoNote: '公开源码仓为原手绘 2D 版 · 本站同时挂载 3D 升级版与经典 2D 双本体',
+    platformNote: '按横向街机视野设计：手机竖屏会提示横屏（ROTATE TO RIDE），转横屏或桌面浏览器游玩视野最佳。支持封面选海域、内置自动驾驶演示与键盘随时接管。',
+    originNote: '3D 版路面青海波圆章、四字招牌、灯笼推车与竖丝海浪全部由代码程序化生成，无外部图片与模型文件。原版手绘 2D 完整保留在 /play/pelican-back-on-the-road/classic/，其 Service Worker 作用域严格限定在 classic/ 内，不影响新版与其他页面。',
+    image: pelican1,
+    imageAlt: '鹈鹕再上路 3D 实机画面：鹈鹕骑红色单车行驶在铺满青海波圆章的海岸大道上，两侧是碧海、棕榈与灯串拱门',
+    caption: '3D 实机画面 · 晴空海岸的青海波圆章大道与灯笼拱门',
+    video: {
+      src: '/media/games/pelican-promo.mp4',
+      poster: '/media/games/pelican-poster.jpg',
+      durationLabel: '00:15',
+      caption: '15 秒实机宣传片 · 四海域轮转、四字金色狂潮、展翼滑翔与巨浪走廊追击'
+    },
+    quickModes: [
+      { label: '自动演示开骑', note: 'AI 骑行路线 · 按键即接管', href: '/play/pelican-back-on-the-road/?auto=1' },
+      { label: '蓝调渔火直达', note: '第 IV 海域 · 灯塔光束与渔火', href: '/play/pelican-back-on-the-road/?zone=3&auto=1' },
+      { label: '经典手绘 2D 版', note: '原水粉海岸 · 支持返回 3D', href: '/play/pelican-back-on-the-road/classic/' }
+    ],
+    gallery: [
+      { src: pelican1, label: 'Tab. A · 晴空海岸大道', note: '正圆青海波扇纹地章、奶油点链车道与灯串拱门' },
+      { src: pelican2, label: 'Tab. B · 四字狂潮', note: '集齐「乘·风·逐·浪」，7.4 秒金色狂潮提速撞碎障碍' },
+      { src: pelicanSurge, label: 'Tab. C · 巨浪走廊', note: '风暴巨浪从两侧环抱赛道，绿松石竖丝水墙与白沫推进' },
+      { src: pelicanHarbor, label: 'Tab. D · 蓝调渔火', note: '第 IV 海域蓝调：暖黄灯笼与彩旗亮起，海面白帆化作剪影' }
+    ],
+    highlights: [
+      { title: '借殼级的水道式巨浪', body: '巨浪不是身后一块看不见的背景板，而是横向包夹赛道的绿松石水墙：竖向奔涌水丝、底部白沫水雾与窄厚白色浪唇口都在追焦镜头两侧，只有跑得快、不断线才不会被潮水吞掉。' },
+      { title: '四字「乘風逐浪」狂潮', body: '沿路每隔 62 米出现字牌，集齐四字开启 7.4 秒金色狂潮（速度 ×1.28、撞碎障碍得分）；吃鱼与连收维持 3.4 秒连击窗口，倍率最高叠到 ×8。' },
+      { title: '会飞的单车与冲浪跳台', body: '起跳后二段振翅补升力，按住跳跃展翼滑翔（低重力缓降），踩冲浪板坡道弹上高空进入保底 1.25 秒翱翔；还有泡泡护盾与大闸蟹弹跳等街机机关。' },
+      { title: '3D 与手绘 2D 双本体', body: '想看水粉 gouache 色块与 3/4 拍代码华尔兹，点封面「经典手绘 2D 版」即可进入原版；2D 页左上角也有回跳 3D 的固定入口。' }
+    ],
+    controls: [
+      { keys: 'A / D 或 ← / →', action: '左右换道（三车道）' },
+      { keys: 'Space / W / ↑', action: '跳跃 · 空中再按二段振翅 · 按住展翼滑翔（松开收翼）' },
+      { keys: 'S / ↓', action: '地面低伏滑行 0.64 秒 · 空中快速俯冲落地' },
+      { keys: 'Enter', action: '封面开骑 / 结算后重开 / 暂停恢复' },
+      { keys: 'P / Esc', action: '暂停或继续骑行' },
+      { keys: 'M', action: '音乐与音效静音开关' },
+      { keys: '触屏横滑 / 上滑 / 下滑 / 轻点', action: '换道 / 跳跃 / 滑行或俯冲 / 跳跃二段' }
+    ]
+  },
+  {
+    slug: 'petit-prince-starlight',
+    order: '04',
+    roman: 'IV',
+    scheda: 'LUDUS IV',
+    name: '小王子 · 星旅',
+    enName: 'Le Petit Prince — Starlight',
+    latinGloss: 'Puer et astrum — 在小小星球上慢慢走',
+    genre: '3D 手绘电影感星球漫游（无失败）',
+    tech: 'Three.js r170 + TypeScript · 自定义 GLSL 材质注入 · HalfFloat HDR 泛光 · Web Audio',
+    tagline: '没有血条，没有倒计时；浇花、拔苗、点灯，顺路收集星忆。',
+    description:
+      '一颗重力指向球心的小行星 B-612：风压着八千多簇弧形草叶摇晃，五瓣小花与蝴蝶散落在玫瑰园四周，入夜后玻璃罩上的暖灯串、萤火虫与星座一起亮起来。给玫瑰浇三次水、拔掉猴面包树幼苗、清理火山，集齐四束星光后打开星图，去拜访点灯人、商人与国王的小星球，最后带着星光回到玫瑰身边。狐狸会一路跟着你，随时可按 P 把眼前的风景存成明信片。',
+    facts: [
+      { value: '0 失败', label: '无血条无倒计时' },
+      { value: '4 颗星球', label: 'B-612 与三颗访客星球' },
+      { value: '6 分钟', label: 'B-612 昼夜自转一周' }
+    ],
+    tags: ['开放小星球', '球形重力', 'HDR 泛光与晚霞', '故事收集', '本地存档'],
+    playUrl: '/play/petit-prince-starlight/',
+    detailUrl: '/games/petit-prince-starlight/',
+    repoUrl: 'https://github.com/hhxpoint/petit-prince-starlight',
+    repoNote: '公开源码 · 可直接查看与二次创作（本站挂载精修 3D 渲染升级版）',
+    platformNote: '漫游与镜头转动用鼠标键盘最顺手（支持 Shift 奔跑、滚轮拉近拉远）；触屏设备提供虚拟摇杆与跳跃/互动按钮。点击「开始旅程」后配乐才会响起；公开链接不会清空已有存档。',
+    originNote: '精修版加入实例化弧形草叶与花簇、蝴蝶群、GLSL 风摆与暖色轮廓光、HDR 泛光与速度径向模糊，并合并静态网格把绘制调用控制在约 130–206 次。技术栈升级为 TypeScript + Vite 构建，存档仍在浏览器本地。',
+    image: prince1,
+    imageAlt: '小王子星旅 3D 实机画面：小王子站在开满鲜花与暖灯的 B-612 小星球上，远处是红火山与奶油色积云',
+    caption: '实机画面 · 黄昏时分的 B-612 玫瑰园与玻璃灯罩',
+    video: {
+      src: '/media/games/petit-prince-promo.mp4',
+      poster: '/media/games/petit-prince-poster.jpg',
+      durationLabel: '00:15',
+      caption: '15 秒实机宣传片 · 卷首星球、B-612 黄昏花田、星夜萤火与点灯人星球'
+    },
+    quickModes: [
+      { label: '直达游玩不经过封面', note: '从 B-612 当前进度醒来', href: '/play/petit-prince-starlight/?play=1' },
+      { label: '点灯人星球探访', note: 'B-329 · 听一分钟一次日出的规矩', href: '/play/petit-prince-starlight/?planet=lamplighter&play=1' }
+    ],
+    gallery: [
+      { src: princeTitle, label: 'Tab. A · 卷首地平线', note: '卷首封面：小王子站在星球地平线顶端，奶油色积云与草坡环绕' },
+      { src: prince1, label: 'Tab. B · 黄昏花田', note: '17:15 的玫瑰园，暖灯串、五瓣花与微风草浪' },
+      { src: prince2, label: 'Tab. C · 星夜萤火', note: '21:17 的玫瑰园亮起灯串、萤火虫与线连星座' },
+      { src: princeLamp, label: 'Tab. D · 点灯人的星球', note: 'B-329 入夜：长柄路灯亮起暖光，灯杆沿小径排开' }
+    ],
+    highlights: [
+      { title: '真正的球形星球漫步', body: '不是平地上摆一个圆球模型，而是重力指向球心的环形地表——一直朝前走，会从另一边走回玫瑰园；镜头带临界阻尼弹簧与落地回弹。' },
+      { title: '像绘本活起来的光影', body: '天空用蓝到杏子的渐变穹顶、多瓣手绘感积云与夜间专属星座；入夜后玫瑰罩挂起暖灯串、萤火光点浮起，HDR 泛光让灯光柔和散开而不糊成一片。' },
+      { title: '四段星忆回玫瑰身边', body: '点灯人（B-329）、商人（B-328）、国王（B-325）各有自己的小星球与剧场；星光集齐后开启终章，狐狸与星忆进度全程保留。' },
+      { title: '随身带一台小相机', body: '按 P 进入拍照模式把当前画面存成明信片；配乐用 Web Audio 实时弹奏和弦，随场景与星忆切换。' }
+    ],
+    controls: [
+      { keys: 'W A S D / 方向键', action: '沿星球表面行走' },
+      { keys: 'Shift', action: '按住奔跑' },
+      { keys: '鼠标拖动 / 滚轮', action: '环顾视角 / 拉近拉远' },
+      { keys: 'Space', action: '轻轻跳一下' },
+      { keys: 'E / F', action: '浇水、点灯或与角色互动' },
+      { keys: 'M / J', action: '星图（拜访星球）/ 旅途手账' },
+      { keys: 'P', action: '拍照明信片模式' },
+      { keys: 'Esc', action: '帮助说明 / 暂停' }
+    ]
+  },
+  {
+    slug: 'tanghulu-adventure',
+    order: '05',
+    roman: 'V',
+    scheda: 'LUDUS V',
+    name: '糖葫芦历险记',
+    enName: 'Tanghulu Adventure',
+    latinGloss: 'Crataegus dulcis — 晨雾里慢慢跑',
+    genre: '治愈系三车道竖屏跑酷',
+    tech: 'Canvas 2D · 同源小游戏代码 + 浏览器兼容壳',
+    tagline: '一串小糖葫芦，在晨雾暖阳里一颗一颗接住糖球。',
+    description:
+      '晨雾还没散，远山罩着一层淡淡的青灰色，一串戴围巾的小糖葫芦在三条路上往前跑。糖球每凑够五颗，串身就长出一颗（从 4 颗长到最多 8 颗）；连击越稳分越高，每跑满五十米还有里程碑入账。糖衣护盾最多叠三层，摔倒也有软软的缓冲。',
+    facts: [
+      { value: '4 → 8 颗', label: '糖球攒五颗串长 +1' },
+      { value: '3 层护盾', label: '糖衣护体更从容' },
+      { value: '60 Hz', label: '固定步长物理推进' }
+    ],
+    tags: ['竖屏跑酷', '微信小游戏同源', 'Canvas 2D', '键鼠触屏皆可', '本地纪录'],
+    playUrl: '/play/tanghulu-adventure/',
+    detailUrl: '/games/tanghulu-adventure/',
+    repoUrl: 'https://github.com/hhxpoint/tanghulu-adventure',
+    repoNote: '公开源码 · v0.3.0 · MIT 许可',
+    platformNote: '竖屏比例设计，在电脑上以居中画框运行，在手机上自动撑满竖屏。鼠标拖拽、手指滑动或直接按方向键都能操控。',
+    originNote: '本项目原本是微信小游戏。站内试玩页不重新实现玩法，而是直接加载原仓库的 game.js 与 js/ 模块，外加一层浏览器 wx 兼容层（原生 requestAnimationFrame 实时时钟、localStorage 纪录存档、鼠标与 Pointer 转触摸事件），所以跑起来就是原作本身。',
+    image: tanghulu1,
+    imageAlt: '糖葫芦历险记实机画面：小糖葫芦在晨雾三车道右侧奔跑，前方有糖球与障碍物',
+    caption: '站内实机运行画面 · 原生 Canvas 2D 同源代码试玩壳',
+    portraitImage: true,
+    gallery: [
+      { src: tanghuluTitle, label: 'Tab. A · 卷首启程', note: '轻触任意处或按空格开始旅程' },
+      { src: tanghulu2, label: 'Tab. B · 雾中连跳', note: '跳跃越过竹桩并拾取糖球' }
+    ],
+    highlights: [
+      { title: '跑的是原作代码', body: '场景、小人、糖球、判定与结算全部来自仓库里的同一套 ES Module 源码，没有用动画假装在玩。' },
+      { title: '越吃越长的一串', body: '每收集五颗糖球糖葫芦就增加一颗山楂（最多八颗），结算页把八槽串身一颗颗画出来。' },
+      { title: '安静的手感细节', body: '含新手首次操作提示、三层糖衣护盾、连击倍率、50 米里程碑奖励，以及切到别的标签页自动暂停。' }
+    ],
+    controls: [
+      { keys: '← / →', action: '左右换道（或在画面上左右滑动）' },
+      { keys: '↑ / Space', action: '跳跃（或向上滑动）' },
+      { keys: '↓', action: '下滑铲过障碍（或向下滑动）' },
+      { keys: '鼠标点按 / 拖拽', action: '开始游戏、点按换道或拖拽滑动' },
+      { keys: 'Esc', action: '暂停本局' }
+    ]
+  }
+]
+
+export const gamesCount = games.length

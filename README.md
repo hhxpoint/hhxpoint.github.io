@@ -49,9 +49,13 @@
 | --- | --- |
 | [![Pixelsound 官网](docs/screenshots/pixelsound.png)](https://hhxpoint.github.io/work/pixelsound/) | [![TokenPanel 官网](docs/screenshots/tokenpanel.png)](https://hhxpoint.github.io/work/tokenpanel/) |
 
-| 简历工坊 `/resume/` |
-| --- |
-| [![简历工坊](docs/screenshots/resume.png)](https://hhxpoint.github.io/resume/) |
+| 简历工坊 `/resume/` | 游戏图录 `TABULA LUDORUM` |
+| --- | --- |
+| [![简历工坊](docs/screenshots/resume.png)](https://hhxpoint.github.io/resume/) | [![游戏图录](docs/screenshots/games.png)](https://hhxpoint.github.io/games/) |
+
+| 论文截止雷达 `/papers/` | |
+| --- | --- |
+| [![论文截止雷达](docs/screenshots/papers.png)](https://hhxpoint.github.io/papers/) | |
 
 <details>
 <summary>手机端首页（390 × 844 视口截图，点开查看）</summary>
@@ -68,6 +72,8 @@
 - **AI 赛事雷达 `/competitions/`** — 内置 9 个赛事来源适配器：天池、ModelScope 魔搭、Heywhale 和鲸、DataFountain、ML Contests 全球聚合索引、DrivenData、AIcrowd、Grand Challenge，外加可选的 Kaggle 官方 API（配置 `KAGGLE_USERNAME` / `KAGGLE_KEY` 才启用；未配置时状态记为 `skipped`，Kaggle 赛事已由 ML Contests 聚合收录，所以页头显示 `8+ SOURCES`、底部显示 `8 个数据源正常`）。支持搜索与多维筛选、收藏、单赛事 `.ics`、全量 `calendar.ics`、RSS、`index.json` 订阅；CI 每 12 小时同步一次。
 - **关于 `SCHEDA AUCTORIS`** — 棱镜分光图版（`PrismStudy`）与档案卡、个人经历时间线、生命之树（`ArborTree`）。
 - **在线工具与下载中心 `TABULA TRADITIONIS`** — 简历工坊（`/resume/`）：结构化编辑、拖拽排序、实时纸张预览与矢量 PDF 导出，数据只存本机；下载中心（`/downloads/`）以交付四步图版 `TraditioPlate`（封装 `Capsa lignea` / 称重 `Ponderatio in MiB` / 字盘指纹 `Typi et digestum` / 验讫 `Probatium et signaculum`）开篇，四件作品各自立档为 `SCHEDA I–IV` 分册（侧栏档案 + 平台筛选 + 64 位 SHA-256 折叠账本与一键复制 `<sha256>  <文件名>` + SmartScreen 诚实说明），附校验命令复制卡、栖页「无官方桌面安装包」防骗提示与实验室附录；A4 打印自动展开哈希、打印全量并在打印后恢复用户筛选，整册分页不切断卡片。
+- **游戏图录 `/games/` 与站内游戏本体 `/play/`** — 五款游戏分三层固定 URL：总览 `/games/`（博物图录式展览 + 纯代码机括图版 `LudusSketch`）、展签详情 `/games/<slug>/`（15 秒实机宣传片、实机图版、键位表与来源边界说明）、游戏本体 `/play/<slug>/`（同站点直接运行，不跳外链）。其中《飞鸟和蝉》（国风 3D 跑酷 + 本地 Pyodide WASM 判题）、《一路向晚》（手绘 GLSL 灯串暮色）、《鹈鹕再上路》（青海波大道与巨浪走廊，保留经典手绘 2D 在 `/classic/` 双版互跳）、《小王子 · 星旅》（球形重力与 HDR 泛光渲染）四款为灵动 3D 并各配 15 秒实机 mp4 与海报；《糖葫芦历险记》如实标注为微信小游戏同源 Canvas 2D + 轻量 wx 浏览器兼容壳。私有仓《飞鸟和蝉》如实标 `repoUrl: null` 不放外链，公开仓与升级本体挂载关系逐款写明。
+- **论文截止雷达 `/papers/`** — 静态独立页（`public/papers/index.html` + 本地 JSON 与 ICS），去掉两侧竖排水印后头部按赛事页尺度做大气排版，桌面/窄屏与打印样式协调。
 - **没有追踪器** — 纯静态输出，字体自托管，不加载第三方统计或运行时后端。
 
 ## 视觉：达·芬奇手账的方法论
@@ -146,14 +152,14 @@ npm run capture          # 先要求 dist/ 已构建；本地静态服务于 127
 
 | 命令 | 作用 |
 | --- | --- |
-| `npm run dev` / `npm run start` | 启动 Astro 开发服务器（默认 `4321`）；内置 `resume-dev-directory-index` 插件直接伺服 `public/resume/index.html`（`/resume` 301 到 `/resume/`），前提是先跑过 `npm run build:resume` |
+| `npm run dev` / `npm run start` | 启动 Astro 开发服务器（默认 `4321`）；内置 `public-dev-directory-index` 插件直接伺服 `public/{resume,papers,play/<slug>}/index.html`（无尾斜杠 301 到带尾斜杠），前提是先跑过 `npm run build:resume` |
 | `npm run build` | `node scripts/make-redirects.mjs`（11 个旧站 URL 写入 `public/`）→ `npm run build:resume` → `astro build`（`dist/`） |
 | `npm run build:resume` | `npm --prefix resume ci && npm --prefix resume run build`（先 `tsc --noEmit` 再 `vite build`） |
 | `npm run preview` | 预览 `dist/` |
 | `npm run check` | `astro check` + `npm run check:resume`（`resume/` 下 `tsc --noEmit --pretty false`） |
-| `npm run verify` | `scripts/verify-site.mjs`：必需产物（含 `/resume/`、赛事订阅、OG 图）+ 遍历 `dist/` 所有 HTML 的本地 `href`/`src` + 重定向页存在性 |
+| `npm run verify` | `scripts/verify-site.mjs`：必需产物（含 `/resume/`、`/games/`、五款 `/play/` 本体、mp4 宣传片、赛事订阅、OG 图）+ 遍历 `dist/` 所有 HTML 的本地 `href`/`src` + 重定向页存在性 |
 | `npm run redirects` | 单独重新生成旧链接重定向 HTML |
-| `npm run brand` | 生成 favicon、站点默认 OG、四张产品纸墨朱砂 OG（`og/{qiye,gather,pixelsound,tokenpanel}.png`）与下载中心专属 OG（`og/downloads.png`） |
+| `npm run brand` | 生成 favicon、站点默认 OG、四张产品 OG、下载中心 OG（`og/downloads.png`）与游戏总览/五款详情 OG（`og/games*.png`） |
 | `npm run og` | 为每篇文章生成专属 OG 分享图 |
 | `npm run og:competitions` | 生成赛事页 OG 分享图 `public/og/competitions.png` |
 | `npm run capture` | 用本机 Chrome/Edge（或 `CHROME_PATH`）对 `dist/` 拍 `1440×1050` 桌面图与 `390×844` 手机图，输出到 `docs/screenshots/` |
@@ -180,12 +186,13 @@ src/
     competitions/                赛事雷达 index、[slug] 详情、[slug].ics、calendar.ics、rss.xml、index.json
     about.astro                  关于页（SCHEDA AUCTORIS）
     downloads.astro              下载中心（TABULA TRADITIONIS）
+    games/                       游戏图录 index 与 [slug] 展签详情
     rss.xml.ts                   写作 RSS
     404.astro                    404
   components/                    手稿图版、封面、卡片、导航、页脚、SEO 等 Astro 组件
   content/writing/               Markdown 文章
   content.config.ts              writing 集合 Zod schema
-  data/                          projects.ts（产品与下载/校验值）、site.ts（资料与原则）、competitions.json、competitions.curated.json
+  data/                          projects.ts（产品与下载/校验值）、games.ts（五款游戏真实参数/键位/视频）、site.ts、competitions.json 等
   lib/                           sketch / cover / collage / race-art / competitions / ics / calendar-view / gantt-view / utils 等
   styles/                        global.css 与各页面样式（home.css、work.css、about.css、downloads.css、product.css、download-block.css 等）
   assets/projects/               四个产品的真实软件界面截图
@@ -202,7 +209,7 @@ docs/
   readme/                        仓库头图（codex-hero.svg）与历史素材
   screenshots/                   README 界面截图
 assets/                          project-composition.svg 等仓库图表资源
-public/                          favicon、OG 图、robots、manifest、重定向页、resume/ 构建产物
+public/                          favicon、OG 图、robots、manifest、重定向页、resume/ 构建产物、play/<slug>/ 游戏本体（图录源码在 src/pages/games/）、media/games/ 15s 宣传片与海报、papers/ 论文截止雷达静态页
 .qoder/skills/ink-editorial-design/  可复用的纸墨手稿与活字编辑设计 Skill
 .github/workflows/               deploy.yml、competitions.yml、chart.yml
 ```

@@ -226,4 +226,141 @@ const downloadsOg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height
 </svg>`
 await sharp(Buffer.from(downloadsOg)).png().toFile(path.join(ogDir, 'downloads.png'))
 
+
+const escXml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const wrapCn = (text, maxChars = 26) => {
+  const chars = [...text]
+  const lines = []
+  for (let i = 0; i < chars.length && lines.length < 2; i += maxChars) {
+    let chunk = chars.slice(i, i + maxChars).join('')
+    if (i + maxChars < chars.length && lines.length === 1) chunk = chunk.slice(0, -1) + '…'
+    lines.push(chunk)
+  }
+  return lines
+}
+
+const gameOgList = [
+  {
+    slug: 'bird-cicada',
+    roman: 'I',
+    name: '飞鸟和蝉 · 算法破阵录',
+    en: 'Bird & Cicada',
+    tagline: '国风 3D 跑酷 × 本地 Python 判题，五重境与 15 位考官。',
+    meta: 'THREE.JS · PYODIDE WASM · 15 秒实机宣传片',
+    image: 'src/assets/games/bird-cicada-chase.webp',
+    portrait: false,
+    caption: '青竹林实机 · 全程浏览器本地判题'
+  },
+  {
+    slug: 'toward-dusk',
+    roman: 'II',
+    name: '一路向晚',
+    en: 'Toward Dusk',
+    tagline: '拾光点亮沿途的灯，从午后 15:00 跑进蓝调灯海。',
+    meta: 'THREE.JS · 手写 GLSL · 15 秒实机宣传片',
+    image: 'src/assets/games/toward-dusk-1.webp',
+    portrait: false,
+    caption: '金色时刻 18:10 · 鸟居灯串拱门实机'
+  },
+  {
+    slug: 'pelican-back-on-the-road',
+    roman: 'III',
+    name: '鹈鹕再上路',
+    en: 'The Pelican — Back on the Road',
+    tagline: '骑上红色单车，从晴空海岸追进蓝调渔火。',
+    meta: 'THREE.JS 3D · 手写 GLSL · 3D / 2D 双版可切',
+    image: 'src/assets/games/pelican-1.webp',
+    portrait: false,
+    caption: '3D 晴空海岸 · 青海波圆章大道实机'
+  },
+  {
+    slug: 'petit-prince-starlight',
+    roman: 'IV',
+    name: '小王子 · 星旅',
+    en: 'Le Petit Prince — Starlight',
+    tagline: '在重力指向球心的小行星上浇花、点灯、收集星忆。',
+    meta: 'THREE.JS R170 · GLSL 注入 · HDR 泛光',
+    image: 'src/assets/games/prince-1.webp',
+    portrait: false,
+    caption: 'B-612 黄昏玫瑰园 · 3D 实机'
+  },
+  {
+    slug: 'tanghulu-adventure',
+    roman: 'V',
+    name: '糖葫芦历险记',
+    en: 'Tanghulu Adventure',
+    tagline: '一串小糖葫芦，在晨雾暖阳里接住糖球。',
+    meta: 'CANVAS 2D · 同源微信小游戏代码 · 竖屏',
+    image: 'src/assets/games/tanghulu-1.webp',
+    portrait: true,
+    caption: '竖屏实机 · 同源代码浏览器实时运行'
+  }
+]
+
+const ogShellStart = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#2a241b" stroke-opacity="0.035"/></pattern></defs>
+  <rect width="1200" height="630" fill="#f5efe1"/>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <rect x="22" y="22" width="1156" height="586" fill="none" stroke="#2a241b" stroke-opacity="0.36"/>
+  <rect x="27" y="27" width="1146" height="576" fill="none" stroke="#2a241b" stroke-opacity="0.12"/>
+  <rect x="72" y="62" width="36" height="36" fill="#b73519"/>
+  <text x="90" y="88" text-anchor="middle" font-family="${laSerif}" font-style="italic" font-size="25" fill="#fbf7ee">H</text>`
+
+const gamesOverviewOg = `${ogShellStart}
+  <text x="122" y="80" font-family="${cnSerif}" font-weight="600" font-size="15" fill="#2a241b">黄瀚轩 · 游艺图录</text>
+  <text x="122" y="99" font-family="${mono}" font-size="10" letter-spacing="1.6" fill="#6e6250">TABULA LUDORUM · MMXXVI</text>
+  <text x="1128" y="88" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="20" fill="#6e6250">05 playable worlds · In browser</text>
+  <line x1="72" y1="120" x2="1128" y2="120" stroke="#2a241b" stroke-opacity="0.28"/>
+  <text x="72" y="226" font-family="${cnSerif}" font-weight="600" font-size="76" fill="#2a241b">把游戏，</text>
+  <text x="72" y="318" font-family="${cnSerif}" font-weight="600" font-size="76" fill="#2a241b">挂进<tspan fill="#b73519">纸页</tspan>里。</text>
+  <text x="74" y="368" font-family="${laSerif}" font-style="italic" font-size="25" fill="#5a4f40">Ludus in pagina, motus ex codice.</text>
+  <text x="74" y="418" font-family="${cnSerif}" font-size="18" fill="#2a241b">五款游戏本体全部挂载本站 /play/ 路径，点开即玩，无需下载安装</text>
+  ${gameOgList.map((g, i) => {
+    const x = 72 + i * 212
+    const short = g.name.split(' · ')[0]
+    return `<rect x="${x}" y="458" width="196" height="82" fill="#fbf7ee" stroke="#2a241b" stroke-opacity="0.28"/>
+    <text x="${x + 13}" y="482" font-family="${mono}" font-size="9.5" letter-spacing="1.3" fill="#b73519">LUDUS ${g.roman}</text>
+    <text x="${x + 13}" y="512" font-family="${cnSerif}" font-weight="600" font-size="${[...short].length > 6 ? 17 : 20}" fill="#2a241b">${short}</text>
+    <text x="${x + 13}" y="532" font-family="${mono}" font-size="9" fill="#6e6250">IN BROWSER ↗</text>`
+  }).join('\n  ')}
+  <rect x="800" y="148" width="368" height="276" fill="#fbf7ee" stroke="#2a241b" stroke-opacity="0.42"/>
+  <rect x="807" y="155" width="354" height="262" fill="none" stroke="#2a241b" stroke-opacity="0.14"/>
+  <text x="800" y="446" font-family="${cnSerif}" font-size="12" fill="#6e6250"><tspan font-family="${laSerif}" font-style="italic" font-size="16" fill="#b73519">Fig. 1</tspan><tspan dx="8">飞鸟和蝉 · 青竹林实机画面</tspan></text>
+  <text x="72" y="582" font-family="${mono}" font-size="10" letter-spacing="1.4" fill="#6e6250">HHXPOINT.GITHUB.IO / GAMES</text>
+  <text x="1128" y="584" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="21" fill="#b73519">Tabula ludorum</text>
+</svg>`
+await sharp(Buffer.from(gamesOverviewOg))
+  .composite([{ input: await sharp(path.join(root, 'src/assets/games/bird-cicada-chase.webp')).resize(344, 250, { fit: 'cover', position: 'center' }).png().toBuffer(), left: 812, top: 161 }])
+  .png()
+  .toFile(path.join(ogDir, 'games.png'))
+
+for (const g of gameOgList) {
+  const titleSize = [...g.name].length > 10 ? 42 : [...g.name].length > 7 ? 50 : 62
+  const tagLines = wrapCn(g.tagline, 26)
+  const bgSvg = `${ogShellStart}
+  <text x="122" y="80" font-family="${cnSerif}" font-weight="600" font-size="15" fill="#2a241b">黄瀚轩 · 游戏展签</text>
+  <text x="122" y="99" font-family="${mono}" font-size="10" letter-spacing="1.6" fill="#6e6250">SCHEDA LUDI · LUDUS ${g.roman} · IN BROWSER</text>
+  <text x="1128" y="88" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="20" fill="#6e6250">${escXml(g.en)}</text>
+  <line x1="72" y1="120" x2="1128" y2="120" stroke="#2a241b" stroke-opacity="0.28"/>
+  <text x="72" y="162" font-family="${mono}" font-size="11" letter-spacing="1.7" fill="#b73519">LUDUS ${g.roman} · 站内可直接游玩</text>
+  <text x="68" y="${titleSize > 50 ? 258 : 250}" font-family="${cnSerif}" font-weight="600" font-size="${titleSize}" letter-spacing="1" fill="#2a241b">${escXml(g.name)}</text>
+  <text x="72" y="310" font-family="${laSerif}" font-style="italic" font-size="26" fill="#5a4f40">${escXml(g.en)}</text>
+  ${tagLines.map((line, i) => `<text x="72" y="${368 + i * 34}" font-family="${cnSerif}" font-weight="600" font-size="23" fill="#2a241b">${escXml(line)}</text>`).join('\n  ')}
+  <text x="72" y="452" font-family="${mono}" font-size="10.5" letter-spacing="1" fill="#6e6250">${escXml(g.meta)}</text>
+  <text x="72" y="498" font-family="${laSerif}" font-style="italic" font-size="19" fill="#5a4f40">Playable HTML5 · Hosted on this site · No install.</text>
+  <rect x="700" y="148" width="468" height="340" fill="#fbf7ee" stroke="#2a241b" stroke-opacity="0.42"/>
+  <text x="700" y="516" font-family="${cnSerif}" font-size="12.5" fill="#6e6250"><tspan font-family="${laSerif}" font-style="italic" font-size="16" fill="#b73519">Tab. A</tspan><tspan dx="8">${escXml(g.caption)}</tspan></text>
+  <text x="72" y="582" font-family="${mono}" font-size="10" letter-spacing="1.4" fill="#6e6250">HHXPOINT.GITHUB.IO / GAMES / ${g.slug.toUpperCase()}</text>
+  <text x="1128" y="584" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="21" fill="#b73519">Ludus ${g.roman}</text>
+</svg>`
+  const shot = g.portrait
+    ? await sharp(path.join(root, g.image)).resize(448, 316, { fit: 'contain', background: '#fbf7ee' }).png().toBuffer()
+    : await sharp(path.join(root, g.image)).resize(444, 314, { fit: 'cover', position: 'center' }).png().toBuffer()
+  await sharp(Buffer.from(bgSvg))
+    .composite([{ input: shot, left: g.portrait ? 710 : 712, top: 160 }])
+    .png()
+    .toFile(path.join(ogDir, `games-${g.slug}.png`))
+}
+
 console.log('brand and OG assets generated')

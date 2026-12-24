@@ -35,7 +35,11 @@ const mime = {
   '.webmanifest': 'application/manifest+json',
   '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
+  '.wasm': 'application/wasm',
+  '.woff': 'font/woff'
 }
 const server = http.createServer((request, response) => {
   let pathname = decodeURIComponent((request.url ?? '/').split('?')[0])
@@ -68,7 +72,9 @@ const desktop = [
   ['competitions', '/competitions/'],
   ['about', '/about/'],
   ['downloads', '/downloads/'],
-  ['resume', '/resume/']
+  ['resume', '/resume/'],
+  ['games', '/games/'],
+  ['papers', '/papers/']
 ]
 
 for (const [name, url] of desktop) {

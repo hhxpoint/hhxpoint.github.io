@@ -38,7 +38,25 @@ const required = [
   'og/competitions.png',
   'papers/index.html',
   'papers/deadlines.ics',
-  'papers/fonts/fonts.css'
+  'papers/fonts/fonts.css',
+  'games/index.html',
+  'og/games.png',
+  'media/games/bird-cicada-promo.mp4',
+  'media/games/toward-dusk-promo.mp4',
+  'media/games/pelican-promo.mp4',
+  'media/games/petit-prince-promo.mp4',
+  'media/games/bird-cicada-poster.jpg',
+  'media/games/toward-dusk-poster.jpg',
+  'media/games/pelican-poster.jpg',
+  'media/games/petit-prince-poster.jpg',
+  'play/pelican-back-on-the-road/classic/index.html',
+  ...[
+    'bird-cicada',
+    'toward-dusk',
+    'pelican-back-on-the-road',
+    'petit-prince-starlight',
+    'tanghulu-adventure'
+  ].flatMap((slug) => [`games/${slug}/index.html`, `og/games-${slug}.png`, `play/${slug}/index.html`])
 ]
 
 const errors = []

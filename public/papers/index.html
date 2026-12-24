@@ -140,14 +140,7 @@ svg { display: block; }
 }
 @media (max-width: 640px) { .header-actions .btn { display: none; } .brand-en { display: none; } }
 
-/* ---------- 书页边栏镜像批注（宽屏专属装饰） ---------- */
-.folio-margin {
-  position: fixed; top: 50%; font-family: var(--mono); font-size: 10px; letter-spacing: .32em;
-  color: var(--ink-3); opacity: .55; pointer-events: none; z-index: 1; text-transform: uppercase;
-}
-.folio-margin.left { left: 12px; transform: translateY(-50%) rotate(-90deg); }
-.folio-margin.right { right: 12px; transform: translateY(-50%) rotate(90deg); }
-@media (max-width: 1520px) { .folio-margin { display: none; } }
+
 
 /* ---------- HERO：手抄本第一对开页 ---------- */
 .hero { position: relative; padding: clamp(24px, 3.2vw, 40px) 0 clamp(32px, 4vw, 48px); overflow: hidden; }
@@ -648,73 +641,73 @@ table.dir-table { width: 100%; border-collapse: collapse; min-width: 760px; font
 }
 
 /* =====================================================================
-   DENSITAS · 紧凑密度层（手稿本就是高密度批注体——压缩留白，不减基因）
-   只覆盖尺寸与间距；圆章、裁切线、抖动滤镜、镜像批注全部保留。
+   ORNATURA · 卷首舒展层 + DENSITAS 正文密度层
+   卷首对齐 AI 赛事雷达的大字与星盘图版尺度；正文保留高信息密度账簿与标本卡。
    ===================================================================== */
-:root { --header-h: 58px; }
+:root { --header-h: 76px; }
 
-/* —— 页头：74 → 58 —— */
-.seal { width: 28px; height: 28px; font-size: 19px; }
-.brand-name { font-size: 13.5px; }
-.header-link { font-size: 12.5px; padding: 6px 0; }
-.header-nav { gap: 20px; }
-.btn { min-height: 36px; padding: 0 16px; font-size: 12.5px; }
+/* —— 页头：与主站 78px 顶栏同尺度 —— */
+.seal { width: 34px; height: 34px; font-size: 23px; }
+.brand-name { font-size: 14.5px; }
+.header-link { font-size: 13px; padding: 8px 0; white-space: nowrap; font-weight: 550; }
+.header-link.on { font-weight: 600; }
+.header-nav { gap: 22px; }
+.btn { min-height: 40px; padding: 0 18px; font-size: 12.5px; }
 
-/* —— HERO：890 → ≈440（首屏即见急报带与图谱标题） —— */
-.hero { padding: 14px 0 18px; }
-.folio-bar { padding-bottom: 6px; margin-bottom: 14px; font-size: 9.5px; }
-.hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(380px, .85fr); gap: clamp(20px, 2.6vw, 40px); align-items: stretch; }
-.kicker { margin: 0 0 8px; font-size: 10px; }
-.hero-title { font-size: clamp(32px, 3vw, 42px); line-height: 1.06; }
-.hero-title br { display: none; }
-.hero-epigraph { margin: 6px 0 6px; font-size: 15px; }
-.hero-epigraph .cn { font-size: 12.5px; }
-.hero-lede { font-size: 12.5px; line-height: 1.68; max-width: 72ch; }
-.hero-lede .long { display: none; }
-.hero-stats { margin: 12px 0 10px; padding-top: 8px; gap: 12px; max-width: none; }
-.hstat { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; align-items: baseline; }
-.hstat b { font-size: 27px; line-height: 1; grid-row: 1 / 3; }
-.hstat .cn { margin-top: 0; font-size: 11.5px; }
-.hstat .en { margin-top: 0; font-size: 8.5px; }
-.next-ticker { margin: 0 0 10px; padding: 6px 11px; max-width: none; gap: 9px; flex-wrap: nowrap; }
-.next-ticker .nt-label { font-size: 10px; }
-.next-ticker .nt-main { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.next-ticker .nt-clock { font-size: 11.5px; padding: 1px 6px; }
-.hero-cta { gap: 8px; }
-.hero-cta .btn { min-height: 32px; font-size: 11.5px; padding: 0 13px; }
-.hero-sub-links { margin-top: 8px; gap: 12px; font-size: 11px; }
-.plate { padding: 10px 12px 10px; min-width: 0; }
-.plate-head { padding-bottom: 6px; }
+/* —— HERO：对开卷首大图版 —— */
+.hero { padding: clamp(32px, 4.2vw, 56px) 0 clamp(40px, 4.6vw, 64px); }
+.folio-bar { padding-bottom: 12px; margin-bottom: clamp(28px, 3.2vw, 42px); font-size: 10.5px; }
+.hero-grid { grid-template-columns: minmax(0, 1.02fr) minmax(500px, .98fr); gap: clamp(34px, 4vw, 64px); align-items: center; }
+.kicker { margin: 0 0 18px; font-size: 11.5px; }
+.hero-title { font-size: clamp(50px, 5.2vw, 76px); line-height: 1.12; }
+.hero-title br { display: block; }
+.hero-epigraph { margin: 20px 0 14px; font-size: clamp(20px, 1.85vw, 25px); }
+.hero-epigraph .cn { font-size: 14.5px; }
+.hero-lede { font-size: 14.5px; line-height: 1.86; max-width: 62ch; }
+.hero-lede .long { display: inline; }
+.hero-stats { margin: 26px 0 20px; padding-top: 18px; gap: 18px; max-width: 640px; border-top: 1.5px solid var(--ink); }
+.hstat { display: block; }
+.hstat b { font-size: clamp(36px, 3.5vw, 50px); line-height: 1; }
+.hstat .cn { margin-top: 9px; font-size: 13px; }
+.hstat .en { margin-top: 2px; font-size: 9px; }
+.next-ticker { margin: 0 0 22px; padding: 11px 15px; max-width: 680px; gap: 11px; flex-wrap: wrap; }
+.next-ticker .nt-label { font-size: 11px; }
+.next-ticker .nt-main { font-size: 13.5px; }
+.next-ticker .nt-clock { font-size: 12.5px; padding: 2px 8px; }
+.hero-cta { gap: 12px; }
+.hero-cta .btn { min-height: 44px; font-size: 13px; padding: 0 20px; }
+.hero-sub-links { margin-top: 16px; gap: 18px; font-size: 12.5px; }
+.plate { padding: 14px 18px 14px; min-width: 0; }
+.plate-head { padding-bottom: 8px; font-size: 9.5px; }
 .plate > * { min-width: 0; }
-/* 星盘：圆盘本体限制为 272px 宽，右侧图例随之加宽，整版高度压到 ≈400 */
-.plate-body { grid-template-columns: minmax(0, 272px) minmax(0, 1fr); gap: 14px; }
-.astrolabe-wrap { max-width: 272px; margin: 0 auto; }
-.plate-legend h5 { font-size: 12.5px; margin-bottom: 4px; }
-.leg-row { font-size: 10px; margin-bottom: 3px; }
-.leg-row.hint { font-size: 9.5px !important; line-height: 1.35; margin-top: 4px !important; }
-.legend-note { font-size: 18px; margin-top: 6px; }
-.legend-note small { margin-top: 3px; }
-.astro-readout { padding: 4px 4px 2px; font-size: 9.5px; min-height: 20px; }
-.plate-foot { margin-top: 3px; padding-top: 5px; gap: 10px; }
-.pf-cell .pf-no { font-size: 8px; }
-.pf-cell .pf-body { margin-top: 2px; }
-.mirror-strip { font-size: 11.5px; margin-top: 3px; }
-.mirror-strip .flip { font-size: 12px; }
-.pf-cell:nth-child(3) svg { max-height: 34px; }
+.plate-body { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: center; }
+.astrolabe-wrap { max-width: 300px; margin: 0 auto; width: 100%; }
+.plate-legend h5 { font-size: 14px; margin-bottom: 8px; }
+.leg-row { font-size: 11px; margin-bottom: 7px; }
+.leg-row.hint { font-size: 10.5px !important; line-height: 1.5; margin-top: 6px !important; }
+.legend-note { font-size: 24px; margin-top: 10px; }
+.legend-note small { margin-top: 5px; }
+.astro-readout { padding: 7px 4px 5px; font-size: 10px; min-height: 26px; }
+.plate-foot { margin-top: 8px; padding-top: 10px; gap: 12px; }
+.pf-cell .pf-no { font-size: 9px; }
+.pf-cell .pf-body { margin-top: 4px; }
+.mirror-strip { font-size: 13.5px; margin-top: 5px; }
+.mirror-strip .flip { font-size: 14px; }
+.pf-cell:nth-child(3) svg { max-height: 44px; }
 
-/* —— 急报带：95 → ≈74 —— */
-.urgent-label { padding: 10px 16px; }
-.urgent-label b { font-size: 13px; }
-.ug-item { padding: 9px 14px 8px; }
-.ug-item .ug-name { font-size: 18px; }
+/* —— 急报带：账簿分格 —— */
+.urgent-label { padding: 12px 18px; }
+.urgent-label b { font-size: 14px; }
+.ug-item { padding: 10px 15px 9px; }
+.ug-item .ug-name { font-size: 19px; }
 
-/* —— 分区：头 132 → ≈84，内边距 88 → 44 —— */
-.section { padding: 44px 0 10px; }
-.sec-head { padding-bottom: 10px; margin-bottom: 14px; gap: 16px; }
-.sec-no { font-size: 10px; }
-.sec-title-wrap h2 { font-size: clamp(22px, 2.4vw, 28px); }
-.sec-latin { font-size: 13.5px; }
-.sec-side { font-size: 10.5px; }
+/* —— 分区：舒展章头 + 高密度正文 —— */
+.section { padding: 60px 0 18px; }
+.sec-head { padding-bottom: 16px; margin-bottom: 20px; gap: 18px; }
+.sec-no { font-size: 10.5px; }
+.sec-title-wrap h2 { font-size: clamp(26px, 2.6vw, 34px); }
+.sec-latin { font-size: 15px; }
+.sec-side { font-size: 11px; }
 
 /* —— 工具栏：88+21 → ≈70 —— */
 .chip { padding: 5px 10px; font-size: 11.5px; gap: 5px; }
@@ -860,15 +853,34 @@ table.dir-table { font-size: 12px; }
 .foot-qed { font-size: 14px; }
 .foot-colophon { margin-top: 16px; padding-top: 10px; }
 
-@media (max-width: 1120px) {
+@media screen and (max-width: 1220px) {
+  .header-nav { gap: 15px; }
+  .header-link { font-size: 12px; }
+  .header-actions { margin-left: 14px; }
+}
+@media screen and (max-width: 1120px) {
+  .header-nav { display: none; }
+  .menu-toggle { display: inline-flex; }
+  .header-actions { margin-left: auto; }
+}
+@media screen and (max-width: 1180px) {
   .hero-grid { grid-template-columns: 1fr; }
-  .plate { max-width: 620px; }
+  .plate { max-width: 780px; width: 100%; }
+  .plate-body { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .cards { grid-template-columns: minmax(0, 1fr); }
-  .hero-title { font-size: 32px; }
-  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
-  .hstat b { font-size: 26px; }
+  .hero { padding: 24px 0 36px; }
+  .kicker { flex-wrap: wrap; row-gap: 6px; font-size: 10.5px; letter-spacing: .12em; }
+  .kicker em { display: none; }
+  .hero-title { font-size: clamp(38px, 10.5vw, 46px); line-height: 1.14; }
+  .hero-epigraph { margin: 14px 0 12px; font-size: 19px; }
+  .hero-lede { font-size: 13.5px; line-height: 1.8; }
+  .next-ticker .nt-clock { margin-left: 0; }
+  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 20px 0 16px; }
+  .hstat b { font-size: 34px; }
+  .section { padding: 42px 0 12px; }
+  .sec-title-wrap h2 { font-size: 24px; }
   .plate-body { grid-template-columns: minmax(0, 1fr); }
   .astrolabe-wrap { max-width: 300px; }
   .plate-legend { border-left: 0 !important; border-top: 1px solid var(--line-soft); padding-left: 0 !important; padding-top: 8px !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
@@ -892,6 +904,70 @@ table.dir-table { font-size: 12px; }
   .next-ticker { flex-wrap: wrap; }
   .next-ticker .nt-main { white-space: normal; }
   .hall-intro { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 12mm 13mm; }
+  html, body { background: #fff !important; min-height: 0 !important; }
+  body::before, body::after { display: none !important; }
+  .skip-link, .site-header, .site-foot, .menu-toggle, .mobile-nav-panel, .header-actions,
+  .hero-cta, .hero-sub-links, .toolbar, .toolbar-sub, .hall-controls, .ics-btn, .card-links,
+  .nt-clock, .hall-fold { display: none !important; }
+  .hero { padding: 0 0 10px !important; overflow: visible !important; }
+  .hero::before { display: none !important; }
+  .folio-bar { padding-bottom: 8px !important; margin-bottom: 14px !important; font-size: 9px !important; }
+  .kicker { font-size: 9.5px !important; margin-bottom: 8px !important; }
+  .hero-grid { grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr) !important; gap: 20px !important; }
+  .hero-title { font-size: 38px !important; line-height: 1.12 !important; }
+  .hero-epigraph { margin: 10px 0 8px !important; font-size: 16px !important; }
+  .hero-epigraph .cn { font-size: 12px !important; }
+  .hero-lede { font-size: 11px !important; line-height: 1.65 !important; }
+  .hero-stats { margin: 10px 0 8px !important; padding-top: 8px !important; gap: 8px !important; }
+  .hstat b { font-size: 27px !important; }
+  .hstat .cn { font-size: 10.5px !important; margin-top: 4px; }
+  .hstat .en { display: none !important; }
+  .next-ticker { margin: 0 !important; padding: 6px 10px !important; background: transparent !important; }
+  .next-ticker .nt-main { font-size: 11.5px !important; }
+  .next-ticker .nt-clock { margin-left: auto; }
+  .plate { box-shadow: none !important; padding: 8px 10px !important; break-inside: avoid; }
+  .plate-body { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important; gap: 8px !important; }
+  .plate-foot { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important; }
+  .plate-foot .pf-cell:nth-child(2) { display: block !important; }
+  .urgent-band { margin: 6px 0 4px !important; background: transparent !important; break-inside: avoid; }
+  .urgent-inner { grid-template-columns: 1fr !important; }
+  .urgent-label { flex-direction: row !important; align-items: baseline !important; gap: 10px !important; background: transparent !important; color: var(--ink) !important; padding: 6px 10px !important; border-right: 0 !important; border-bottom: 1px solid var(--line) !important; }
+  .urgent-label b { font-size: 12px !important; }
+  .urgent-label span { color: var(--ink-3) !important; }
+  .urgent-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .ug-item { padding: 6px 8px !important; }
+  .ug-item .ug-name { font-size: 15px !important; }
+  .ug-item .ug-date { font-size: 9px !important; }
+  .section { padding: 16px 0 4px !important; }
+  .sec-head { margin-bottom: 10px !important; padding-bottom: 8px !important; break-after: avoid !important; break-inside: avoid; }
+  .sec-title-wrap h2 { font-size: 22px !important; }
+  .sec-latin { font-size: 13px !important; }
+  .month-block { margin-bottom: 14px !important; break-inside: auto !important; }
+  .month-head { margin-bottom: 8px !important; padding-bottom: 5px !important; break-after: avoid !important; break-inside: avoid; }
+  .month-head::after { filter: none !important; }
+  .month-roman { font-size: 26px !important; min-width: 50px !important; }
+  .month-title { font-size: 16px !important; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px !important; }
+  .card { padding: 9px 11px 8px !important; break-inside: avoid !important; box-shadow: none !important; background: #fff !important; transform: none !important; }
+  .card-top { margin-bottom: 3px !important; }
+  .card-note { font-size: 10px !important; padding: 4px 6px !important; margin-top: 5px !important; }
+  .card-note .note-sub { display: none !important; }
+  .card-foot { font-size: 10px !important; padding-top: 5px !important; }
+  .hall { break-inside: avoid !important; margin-bottom: 10px !important; box-shadow: none !important; }
+  .hall-head { grid-template-columns: 38px 26px minmax(0, 1fr) auto !important; padding: 8px 10px !important; gap: 8px !important; break-after: avoid; }
+  .hall-emblem { width: 34px !important; height: 34px !important; }
+  .hall-emblem svg { width: 28px !important; height: 28px !important; }
+  .hall-title h3 { font-size: 15px !important; }
+  .hall-body { display: none !important; }
+  .hall-intro { padding: 6px 8px !important; margin-bottom: 8px !important; }
+  .regulae { break-inside: avoid; margin-top: 12px !important; padding: 10px 12px !important; gap: 12px !important; }
+  .regulae p { font-size: 10.5px !important; line-height: 1.6 !important; }
+  svg, svg *, .month-head::after { filter: none !important; }
+  svg rect[filter] { display: none !important; }
 }
 </style>
 </head>
@@ -1013,7 +1089,7 @@ table.dir-table { font-size: 12px; }
 
 <header class="site-header">
   <div class="shell header-inner">
-    <a class="brand" href="https://hhxpoint.github.io/">
+    <a class="brand" href="/">
       <span class="seal" aria-hidden="true">H</span>
       <span class="brand-copy">
         <span class="brand-name">黄瀚轩</span>
@@ -1021,12 +1097,13 @@ table.dir-table { font-size: 12px; }
       </span>
     </a>
     <nav class="header-nav" aria-label="主导航">
-      <a class="header-link" href="https://hhxpoint.github.io/work/">作品<span>01</span></a>
-      <a class="header-link" href="https://hhxpoint.github.io/resume/">简历<span>02</span></a>
-      <a class="header-link" href="https://hhxpoint.github.io/writing/">写作<span>03</span></a>
-      <a class="header-link" href="https://hhxpoint.github.io/competitions/">赛事<span>04</span></a>
-      <a class="header-link on" href="https://hhxpoint.github.io/papers/" aria-current="page">论文历<span>05</span></a>
-      <a class="header-link" href="https://hhxpoint.github.io/about/">关于<span>06</span></a>
+      <a class="header-link" href="/work/">作品<span>01</span></a>
+      <a class="header-link" href="/games/">游戏<span>02</span></a>
+      <a class="header-link" href="/resume/">简历<span>03</span></a>
+      <a class="header-link" href="/writing/">写作<span>04</span></a>
+      <a class="header-link" href="/competitions/">赛事<span>05</span></a>
+      <a class="header-link on" href="/papers/" aria-current="page">论文历<span>06</span></a>
+      <a class="header-link" href="/about/">关于<span>07</span></a>
     </nav>
     <div class="header-actions">
       <a class="btn btn--solid btn--small" href="./deadlines.ics" download>订阅日历 .ics</a>
@@ -1035,18 +1112,16 @@ table.dir-table { font-size: 12px; }
   </div>
 </header>
 <div class="mobile-nav-panel" id="mobile-nav">
-  <a href="https://hhxpoint.github.io/work/">作品 <em>01 / Work</em></a>
-  <a href="https://hhxpoint.github.io/resume/">简历 <em>02 / Resume</em></a>
-  <a href="https://hhxpoint.github.io/writing/">写作 <em>03 / Writing</em></a>
-  <a href="https://hhxpoint.github.io/competitions/">赛事雷达 <em>04 / Radar</em></a>
-  <a href="https://hhxpoint.github.io/papers/">论文历 <em>05 / Codex</em></a>
-  <a href="https://hhxpoint.github.io/about/">关于 <em>06 / About</em></a>
+  <a href="/work/">作品 <em>01 / Work</em></a>
+  <a href="/games/">游戏图录 <em>02 / Ludus</em></a>
+  <a href="/resume/">简历 <em>03 / Resume</em></a>
+  <a href="/writing/">写作 <em>04 / Writing</em></a>
+  <a href="/competitions/">赛事雷达 <em>05 / Radar</em></a>
+  <a href="/papers/">论文历 <em>06 / Codex</em></a>
+  <a href="/about/">关于 <em>07 / About</em></a>
   <a href="#ddl">跳到截稿图谱 <em>卷 I</em></a>
   <a href="./deadlines.ics" download>下载日历订阅文件 <em>.ics</em></a>
 </div>
-
-<div class="folio-margin left">CODEX BIBLIOTHECA · FOLIUM I RECTO · MMXXVI</div>
-<div class="folio-margin right">KALENDARIA TEMPORUM · STRICTE SECUNDUM ORDINEM CCF</div>
 
 <main>
   <!-- ================= HERO ================= -->
@@ -1343,8 +1418,9 @@ table.dir-table { font-size: 12px; }
         <a href="https://www.ccf.org.cn/Academic_Evaluation/By_category/" target="_blank" rel="noopener">定级：CCF 第七版官方目录</a>
         <a href="https://ccfddl.github.io/" target="_blank" rel="noopener">骨架：ccf-deadlines（MIT 开源社区）</a>
         <a href="https://aclrollingreview.org/dates" target="_blank" rel="noopener">ARR 官方日程表</a>
-        <a href="https://hhxpoint.github.io/">← 返回主站作坊</a>
-        <a href="https://hhxpoint.github.io/competitions/">AI 赛事雷达</a>
+        <a href="/">← 返回主站作坊</a>
+        <a href="/competitions/">AI 赛事雷达</a>
+        <a href="/games/">游戏图录</a>
         <a href="https://github.com/hhxpoint" target="_blank" rel="noopener">GitHub @hhxpoint ↗</a>
       </div>
     </div>

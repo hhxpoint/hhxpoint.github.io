@@ -1,6 +1,6 @@
 # 2026-12-24 下载中心与四册作品分册改版记录
 
-> 状态说明：本文记录的所有仓库改动**尚未 commit、未 push、未部署**，线上 `main` 仍停在 `7c8587a`（首页 `CODEX DE OFFICINA` 与新版 README）。所有验收均在本地 dev（`http://127.0.0.1:4321`）与本地 `dist/` 构建产物上完成。线上规范域名唯一为 `https://hhxpoint.github.io`，全站没有 `.io` 短域名；`hhxpoint/resume` 同名仓库 Pages 保持关闭，未做任何改动。
+> 状态说明：本文记录的下载中心与四册作品分册改版已提交为本地 commit `02e680f`，并与合并 `origin/main` 论文修订的 `5b017e7` 一起，随 2026-12-25 游戏图录与 3D 游戏批次一并推送到 `main` 部署上线。所有验收均在本地 dev（`http://127.0.0.1:4321`）与本地 `dist/` 构建产物上完成。线上规范域名唯一为 `https://hhxpoint.github.io`，全站没有 `.io` 短域名；`hhxpoint/resume` 同名仓库 Pages 保持关闭，未做任何改动。
 
 ## 1. 目标与范围
 

@@ -1,0 +1,1013 @@
+/* ==========================================================================
+   Games index & detail — 游艺图录 TABULA LUDORUM
+   复用 work.css 的标题、图版装裱框与链接语汇；本文件负责游戏专属模块。
+   ========================================================================== */
+
+.games-index .ludus-sketch,
+.game-detail .ludus-sketch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mono-inline {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  color: var(--ink-2);
+}
+
+.gloss-cn {
+  margin-left: 10px;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.game-media-block {
+  cursor: default;
+}
+
+.game-video-box {
+  padding: 8px;
+}
+
+.game-portrait-stage__note .work-entry__latin {
+  display: block;
+  margin-top: 0;
+  font-size: 16px;
+}
+
+.game-gallery--portrait .game-gallery__item {
+  display: flex;
+  flex-direction: column;
+}
+
+.game-gallery__item figcaption {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------- 总览 · 五格索引签 ---------------- */
+
+.games-index-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: clamp(8px, 2vw, 24px);
+  margin-bottom: clamp(36px, 4vw, 56px);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  background: rgba(250, 247, 240, 0.48);
+}
+
+.games-index-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px 16px 16px;
+  border-left: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--ink);
+  transition: background-color 0.25s var(--ease);
+}
+
+.games-index-cell:first-child {
+  border-left: 0;
+}
+
+.games-index-cell:hover {
+  background: var(--paper-hi);
+}
+
+.games-index-cell__no {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--red-deep);
+}
+
+.games-index-cell__name {
+  margin-top: 10px;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.games-index-cell__latin {
+  margin-top: 3px;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-3);
+  line-height: 1.3;
+}
+
+.games-index-cell__foot {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--ink-2);
+}
+
+.games-index-cell__foot em {
+  font-style: normal;
+  color: var(--red-deep);
+}
+
+/* ---------------- 总览 · 媒体侧扩展 ---------------- */
+
+.game-plate-frame {
+  position: relative;
+  display: block;
+  padding: 13px 14px 11px;
+  background: var(--paper-hi);
+  border: 1px solid rgba(21, 21, 18, 0.22);
+  box-shadow: 0 0 0 5px var(--paper), 0 0 0 6px var(--line-soft);
+}
+
+.game-plate-frame video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #1d1914;
+  border: 1px solid rgba(21, 21, 18, 0.18);
+}
+
+.game-plate-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+.game-plate-caption a {
+  color: var(--red-deep);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(183, 53, 25, 0.35);
+  padding-bottom: 1px;
+}
+
+.game-plate-caption a:hover {
+  border-bottom-color: var(--red-deep);
+}
+
+.game-portrait-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 22px;
+  border: 1px solid rgba(21, 21, 18, 0.14);
+  background:
+    radial-gradient(circle at 78% 50%, rgba(183, 53, 25, 0.04), transparent 58%),
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(21, 21, 18, 0.035) 27px 28px),
+    var(--paper);
+}
+
+.game-portrait-stage__note h3 {
+  margin: 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.game-portrait-stage__note p {
+  margin: 10px 0 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+.game-portrait-stage__note .latin {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-3);
+}
+
+.game-portrait-stage img {
+  display: block;
+  width: auto;
+  height: 360px;
+  border: 1px solid rgba(21, 21, 18, 0.2);
+  box-shadow: 0 12px 24px -20px rgba(30, 25, 15, 0.4);
+}
+
+.game-origin-line {
+  margin: 18px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid rgba(183, 53, 25, 0.45);
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+.game-origin-line strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.games-appendix {
+  margin-top: clamp(24px, 4vw, 48px);
+  padding-top: 24px;
+  border-top: 2px solid var(--ink);
+}
+
+.games-appendix__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.games-appendix__item {
+  padding: 16px 16px 14px;
+  background: var(--paper-hi);
+  border: 1px solid var(--line);
+}
+
+.games-appendix__item .no {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--red-deep);
+}
+
+.games-appendix__item h3 {
+  margin: 8px 0 8px;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.games-appendix__item p {
+  margin: 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-size: 12px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+/* ---------------- 展签详情页 ---------------- */
+
+.game-detail {
+  padding-bottom: clamp(56px, 7vw, 96px);
+}
+
+.game-detail-shell {
+  width: min(100%, 1240px);
+  margin-inline: auto;
+}
+
+.game-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 26px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.game-crumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.game-crumb a:hover {
+  color: var(--red-deep);
+}
+
+.game-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(34px, 4.6vw, 68px);
+  align-items: center;
+  margin-top: 24px;
+  padding: clamp(32px, 4vw, 52px) 0 clamp(36px, 4.4vw, 58px);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.game-detail-hero__eyebrow {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: var(--red-deep);
+  text-transform: uppercase;
+}
+
+.game-detail-hero h1 {
+  margin: 16px 0 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 600;
+  font-size: clamp(31px, 3.05vw, 43px);
+  line-height: 1.24;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.game-detail-hero__en {
+  margin: 8px 0 0;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 23px;
+  color: var(--ink-3);
+}
+
+.game-detail-hero__tagline {
+  margin: 20px 0 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 600;
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.game-detail-hero__desc {
+  margin: 10px 0 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-size: 13.5px;
+  line-height: 1.95;
+  color: var(--ink-2);
+}
+
+.game-detail-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 26px;
+}
+
+.game-detail-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.repo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-2);
+  text-decoration: none;
+  background: rgba(250, 247, 240, 0.7);
+}
+
+.repo-pill:hover {
+  border-color: var(--red-deep);
+  color: var(--red-deep);
+}
+
+.game-quick-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.game-quick-mode {
+  display: flex;
+  flex-direction: column;
+  padding: 11px 12px 10px;
+  background: var(--paper-hi);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.game-quick-mode:hover {
+  border-color: rgba(183, 53, 25, 0.55);
+  transform: translateY(-2px);
+}
+
+.game-quick-mode strong {
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.game-quick-mode span {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+
+.game-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-top: 22px;
+  margin-top: clamp(40px, 5vw, 64px);
+  margin-bottom: 24px;
+  border-top: 2px solid var(--ink);
+}
+
+.game-section-head h2 {
+  margin: 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 600;
+  font-size: clamp(22px, 2.3vw, 28px);
+  line-height: 1.4;
+}
+
+.game-section-head h2 em {
+  margin-left: 10px;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: 19px;
+  color: var(--ink-3);
+}
+
+.game-section-head span {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+}
+
+.game-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 30px;
+}
+
+.game-gallery--portrait {
+  grid-template-columns: repeat(3, minmax(0, 320px));
+  justify-content: center;
+}
+
+.game-gallery__item {
+  margin: 0;
+}
+
+.game-gallery__frame {
+  display: block;
+  padding: 11px 12px 10px;
+  background: var(--paper-hi);
+  border: 1px solid rgba(21, 21, 18, 0.22);
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--line-soft);
+}
+
+.game-gallery__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(21, 21, 18, 0.14);
+}
+
+.game-gallery--portrait .game-gallery__frame img {
+  max-height: 520px;
+  width: auto;
+  margin-inline: auto;
+}
+
+.game-gallery__label {
+  margin-top: 11px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-2);
+}
+
+.game-gallery__label em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 15px;
+  color: var(--red-deep);
+}
+
+.game-gallery__note {
+  margin: 5px 0 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-size: 12px;
+  color: var(--ink-3);
+  line-height: 1.7;
+}
+
+.game-folio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(30px, 4.4vw, 64px);
+  align-items: start;
+}
+
+.game-highlights {
+  display: grid;
+  gap: 18px;
+}
+
+.game-highlight {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.game-highlight__letter {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 25px;
+  line-height: 1.1;
+  color: var(--red-deep);
+}
+
+.game-highlight h3 {
+  margin: 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.game-highlight p {
+  margin: 6px 0 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+
+.game-notes-card {
+  margin-top: 24px;
+  padding: 18px 20px 16px;
+  background: var(--paper-hi);
+  border: 1px solid rgba(21, 21, 18, 0.24);
+  box-shadow: inset 0 0 0 4px var(--paper-hi), inset 0 0 0 5px var(--line-soft);
+}
+
+.game-notes-card h4 {
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--red-deep);
+}
+
+.game-notes-card p {
+  margin: 8px 0 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-size: 12.5px;
+  line-height: 1.88;
+  color: var(--ink-2);
+}
+
+.game-controls-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(250, 247, 240, 0.5);
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.game-controls-table th {
+  padding: 9px 12px;
+  text-align: left;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.game-controls-table td {
+  padding: 10px 12px;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-size: 12.5px;
+  line-height: 1.55;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+}
+
+.game-controls-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.game-controls-table kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper-hi);
+  border: 1px solid rgba(21, 21, 18, 0.24);
+  border-bottom-width: 2px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.game-tech-dl {
+  margin: 20px 0 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 18px;
+  font-size: 12px;
+}
+
+.game-tech-dl dt {
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  color: var(--ink-3);
+}
+
+.game-tech-dl dd {
+  margin: 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.game-launch-band {
+  margin-top: clamp(44px, 5vw, 64px);
+  padding: clamp(24px, 3vw, 36px) clamp(24px, 3.4vw, 44px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  background: var(--paper-hi);
+  border: 1.5px solid var(--ink);
+  box-shadow: 8px 8px 0 -1px var(--paper-deep), 9px 9px 0 0 rgba(21, 21, 18, 0.5);
+}
+
+.game-launch-band h2 {
+  margin: 0;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 600;
+  font-size: clamp(21px, 2.2vw, 28px);
+  line-height: 1.45;
+}
+
+.game-launch-band p {
+  margin: 6px 0 0;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink-3);
+}
+
+.game-prev-next {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.game-prev-next a {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.game-prev-next a + a {
+  border-left: 1px solid var(--line);
+  text-align: right;
+}
+
+.game-prev-next small {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+}
+
+.game-prev-next strong {
+  margin-top: 6px;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.game-prev-next a:hover strong {
+  color: var(--red-deep);
+}
+
+/* ---------------- 响应式（仅屏幕，不渗入 A4 打印） ---------------- */
+
+@media screen and (max-width: 1120px) {
+  .games-index-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .games-index-cell:nth-child(4) {
+    border-left: 0;
+  }
+  .games-index-cell:nth-child(n + 4) {
+    border-top: 1px solid var(--line);
+  }
+  .games-appendix__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 1080px) {
+  .game-detail-hero {
+    grid-template-columns: 1fr;
+  }
+  .game-folio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 860px) {
+  .game-portrait-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .game-portrait-stage__note {
+    text-align: left;
+    width: 100%;
+  }
+  .game-gallery {
+    grid-template-columns: 1fr;
+  }
+  .game-gallery--portrait {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .game-quick-modes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .games-index-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .games-index-cell:nth-child(3) {
+    border-left: 0;
+  }
+  .games-index-cell:nth-child(4) {
+    border-left: 1px solid var(--line);
+  }
+  .games-index-cell:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .games-index-cell:nth-child(5) {
+    grid-column: 1 / 3;
+    border-left: 0;
+  }
+  .games-appendix__grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .game-gallery--portrait {
+    grid-template-columns: 1fr;
+  }
+  .game-portrait-stage {
+    padding: 14px;
+    gap: 14px;
+  }
+  .game-portrait-stage img {
+    height: 300px;
+  }
+  .game-prev-next {
+    grid-template-columns: 1fr;
+  }
+  .game-prev-next a + a {
+    border-left: 0;
+    border-top: 1px solid var(--line-soft);
+    text-align: left;
+  }
+  .game-controls-table kbd {
+    white-space: normal;
+  }
+}
+
+/* ---------------- 打印：展开网格、避免卡片切片、隐藏交互按钮 ---------------- */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 12mm 13mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    min-height: 0 !important;
+  }
+  body::before,
+  body::after {
+    display: none !important;
+  }
+  .games-index-cell__foot {
+    flex-wrap: wrap !important;
+  }
+  .games-index-cell__foot > * {
+    white-space: nowrap !important;
+  }
+  .skip-link,
+  .site-header,
+  .site-footer,
+  .game-launch-band,
+  .work-entry__actions,
+  .work-cta,
+  .game-prev-next,
+  .game-detail-hero__actions,
+  .game-quick-modes,
+  .game-crumb {
+    display: none !important;
+  }
+  .work-hero {
+    padding-block: 0 8px !important;
+  }
+  .work-hero__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+    gap: 22px !important;
+  }
+  .work-hero h1 {
+    font-size: 38px !important;
+  }
+  .work-hero__desc {
+    font-size: 12px !important;
+    line-height: 1.65 !important;
+  }
+  .work-hero__meta {
+    margin-top: 10px !important;
+  }
+  .games-index-strip {
+    break-inside: avoid !important;
+    margin-bottom: 8px !important;
+  }
+  .games-index-cell {
+    break-inside: avoid !important;
+    padding: 9px 10px !important;
+  }
+  .games-index-cell__name {
+    font-size: 17px !important;
+  }
+  .games-index-cell__latin {
+    font-size: 12px !important;
+  }
+  .work-entry,
+  .work-entry--reverse {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 20px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    break-inside: avoid !important;
+    padding-block: 14px !important;
+  }
+  .work-entry--reverse .work-entry__media {
+    order: initial !important;
+  }
+  .work-entry__title {
+    font-size: 26px !important;
+    margin-block: 4px !important;
+  }
+  .work-entry__tagline {
+    font-size: 13px !important;
+    margin-bottom: 6px !important;
+  }
+  .work-entry__desc {
+    font-size: 11.5px !important;
+    line-height: 1.65 !important;
+  }
+  .work-entry__facts {
+    margin-block: 10px !important;
+  }
+  .work-entry__fact strong {
+    font-size: 18px !important;
+  }
+  .work-entry__fact span {
+    font-size: 10px !important;
+  }
+  .work-entry__meta {
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+  }
+  .work-entry__note {
+    font-size: 10.5px !important;
+    margin-top: 8px !important;
+  }
+  .game-video-box video {
+    width: 100% !important;
+    max-height: 210px !important;
+    object-fit: cover !important;
+  }
+  .work-status {
+    margin-left: auto !important;
+    width: auto !important;
+  }
+  .game-portrait-stage {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+    padding: 10px !important;
+  }
+  .game-portrait-stage__note p,
+  .game-portrait-stage__note .work-entry__latin,
+  .game-portrait-stage__note .latin {
+    display: none !important;
+  }
+  .game-portrait-stage__note h3 {
+    font-size: 14px !important;
+    text-align: center;
+  }
+  .game-portrait-stage img {
+    height: 280px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 2px auto 0 !important;
+  }
+  .game-detail-hero {
+    break-inside: avoid;
+    padding-block: 10px !important;
+  }
+  .game-section-head {
+    break-after: avoid !important;
+    break-inside: avoid !important;
+  }
+  .game-highlight,
+  .game-notes-card {
+    break-inside: avoid !important;
+  }
+  .game-controls-table {
+    font-size: 11px !important;
+  }
+  .game-controls-table tr {
+    break-inside: avoid !important;
+  }
+  .game-controls-table td,
+  .game-controls-table th {
+    padding: 5px 6px !important;
+  }
+  .game-controls-table td:first-child {
+    width: 40% !important;
+  }
+  .game-controls-table kbd {
+    white-space: nowrap !important;
+  }
+  .games-appendix .work-hero__eyebrow {
+    break-after: avoid !important;
+  }
+  .games-appendix__item {
+    break-inside: avoid !important;
+  }
+  .games-appendix__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .game-gallery {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .game-gallery__item {
+    break-inside: avoid !important;
+  }
+  .game-plate-frame,
+  .work-entry__media,
+  .game-gallery__item {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+  svg,
+  svg * {
+    filter: none !important;
+  }
+  svg rect[filter] {
+    display: none !important;
+  }
+}

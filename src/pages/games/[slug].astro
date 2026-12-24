@@ -1,0 +1,292 @@
+---
+import { Image } from 'astro:assets'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Icon from '../../components/Icon.astro'
+import { games } from '../../data/games'
+import type { GameEntry } from '../../data/games'
+import '../../styles/work.css'
+import '../../styles/games.css'
+
+export function getStaticPaths() {
+  return games.map((game, index) => ({
+    params: { slug: game.slug },
+    props: {
+      game,
+      prevGame: index > 0 ? games[index - 1] : games[games.length - 1],
+      nextGame: index < games.length - 1 ? games[index + 1] : games[0]
+    }
+  }))
+}
+
+interface Props {
+  game: GameEntry
+  prevGame: GameEntry
+  nextGame: GameEntry
+}
+
+const { game, prevGame, nextGame } = Astro.props
+const letters = ['a.', 'b.', 'c.', 'd.', 'e.', 'f.']
+
+const galleryItems = game.video
+  ? game.gallery
+  : [{ src: game.image, label: `${game.name} · 主画面`, note: game.caption }, ...game.gallery]
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: game.name,
+  alternateName: game.enName,
+  description: game.description,
+  url: `https://hhxpoint.github.io${game.detailUrl}`,
+  image: `https://hhxpoint.github.io/og/games-${game.slug}.png`,
+  gamePlatform: 'Web Browser (HTML5)',
+  applicationCategory: 'Game',
+  isAccessibleForFree: true,
+  inLanguage: 'zh-CN'
+}
+---
+
+<BaseLayout
+  title={`${game.name} — 游戏展签 / Games — 黄瀚轩`}
+  description={game.tagline + ' ' + game.description.slice(0, 90)}
+  image={`/og/games-${game.slug}.png`}
+  jsonLd={jsonLd}
+>
+  <div class="game-detail">
+    <div class="shell game-detail-shell">
+      <nav class="game-crumb" aria-label="面包屑导航">
+        <a href="/games/">
+          <Icon name="arrow-right" size={11} class="flip-x" />
+          返回游戏图录 · TABULA LUDORUM
+        </a>
+        <span>{game.scheda} · SCHEDA {game.order}</span>
+      </nav>
+
+      <section class="game-detail-hero">
+        <div class="game-detail-hero__copy">
+          <div class="game-detail-hero__eyebrow">{game.scheda} · {game.genre}</div>
+          {game.name.includes(' · ') ? (<h1>{game.name.split(' · ')[0]} · <span style="white-space: nowrap">{game.name.split(' · ')[1]}</span></h1>) : (<h1>{game.name}</h1>)}
+          <p class="game-detail-hero__en">{game.enName} — {game.tech.split('·')[0].trim()}</p>
+          <p class="game-detail-hero__tagline">{game.tagline}</p>
+          <p class="game-detail-hero__desc">{game.description}</p>
+
+          <div class="game-detail-hero__actions">
+            <a class="btn btn--solid" href={game.playUrl}>
+              立即进入游戏
+              <Icon name="arrow-right" size={14} />
+            </a>
+            <a class="work-link" href={game.playUrl} target="_blank" rel="noopener noreferrer">
+              新窗口打开
+              <Icon name="arrow-up-right" size={12} />
+            </a>
+            {game.repoUrl && (
+              <a class="work-link" href={game.repoUrl} target="_blank" rel="noopener noreferrer">
+                GitHub 源码
+                <Icon name="github" size={12} />
+              </a>
+            )}
+          </div>
+
+          <div class="game-detail-hero__meta">
+            {game.tags.map((tag) => <span class="tag">{tag}</span>)}
+            {!game.repoUrl && (
+              <span class="repo-pill">
+                <Icon name="lock" size={11} />
+                私有源码仓 · 本体已挂载本站
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div class="game-detail-hero__stage">
+          {game.video ? (
+            <div>
+              <div class="game-plate-frame game-video-box">
+                <video
+                  src={game.video.src}
+                  poster={game.video.poster}
+                  controls
+                  playsinline
+                  preload="metadata"
+                  aria-label={`${game.name} 15 秒实机宣传片`}
+                ></video>
+                <div class="game-plate-caption">
+                  <span>{game.video.caption} · {game.video.durationLabel}</span>
+                  <a href={game.playUrl}>跳过视频直接玩 ↗</a>
+                </div>
+              </div>
+              {game.quickModes && (
+                <div class="game-quick-modes" aria-label="快捷模式直达">
+                  {game.quickModes.map((mode) => (
+                    <a class="game-quick-mode" href={mode.href}>
+                      <strong>{mode.label} →</strong>
+                      <span>{mode.note}</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <a class="game-plate-frame" href={game.playUrl} aria-label={`点击画面直接开玩 ${game.name}`}>
+              <Image
+                src={game.image}
+                alt={game.imageAlt}
+                widths={[700, 1000, 1400]}
+                sizes="(max-width: 1080px) 92vw, 640px"
+                loading="eager"
+              />
+              <div class="game-plate-caption">
+                <span>{game.caption}</span>
+                <span style="color: var(--red-deep)">点击画面直接开玩 ↗</span>
+              </div>
+            </a>
+          )}
+        </div>
+      </section>
+
+      <section aria-label="实机图版">
+        <div class="game-section-head">
+          <h2>实机图版<em>Tabulae ex ludo</em></h2>
+          <span>{galleryItems.length} PLATES · 真实浏览器截取，无后期重绘</span>
+        </div>
+
+        <div class:list={['game-gallery', game.portraitImage && 'game-gallery--portrait']}>
+          {galleryItems.map((item, idx) => (
+            <figure class="game-gallery__item">
+              <div class="game-gallery__frame">
+                <Image
+                  src={item.src}
+                  alt={`${game.name} 实机截图：${item.label}`}
+                  widths={game.portraitImage ? [420, 640] : [600, 900, 1280]}
+                  sizes={game.portraitImage ? '(max-width: 640px) 90vw, 320px' : '(max-width: 860px) 92vw, 560px'}
+                  loading={idx < 2 ? 'eager' : 'lazy'}
+                />
+              </div>
+              <figcaption>
+                <div class="game-gallery__label">
+                  <span>TAB. {String(idx + 1).padStart(2, '0')} · {item.label.replace(/^Tab\.\s*[A-Z]\s*·\s*/, '')}</span>
+                  <em>Fig. {idx + 1}</em>
+                </div>
+                <p class="game-gallery__note">{item.note}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label="玩法与操作">
+        <div class="game-section-head">
+          <h2>玩法与键位<em>Lex ludendi</em></h2>
+          <span>PLAY GUIDE · 源码核对</span>
+        </div>
+
+        <div class="game-folio-grid">
+          <div>
+            <div class="game-highlights">
+              {game.highlights.map((hl, idx) => (
+                <div class="game-highlight">
+                  <span class="game-highlight__letter">{letters[idx] ?? `${idx + 1}.`}</span>
+                  <div>
+                    <h3>{hl.title}</h3>
+                    <p>{hl.body}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div class="game-notes-card">
+              <h4>OBSERVATIO · 来源与边界说明</h4>
+              <p>{game.originNote}</p>
+              <p>{game.platformNote}</p>
+              <p>{game.repoNote}</p>
+            </div>
+          </div>
+
+          <div>
+            <table class="game-controls-table">
+              <thead>
+                <tr>
+                  <th style="width: 38%">按键 / 操作</th>
+                  <th>作用</th>
+                </tr>
+              </thead>
+              <tbody>
+                {game.controls.map((ctrl) => (
+                  <tr>
+                    <td>
+                      {ctrl.keys.split(' / ').map((k, i) => (
+                        <>
+                          {i > 0 && <span style="margin: 0 4px; color: var(--ink-3)">/</span>}
+                          <kbd>{k}</kbd>
+                        </>
+                      ))}
+                    </td>
+                    <td>{ctrl.action}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <dl class="game-tech-dl">
+              <dt>技术栈</dt>
+              <dd>{game.tech}</dd>
+              <dt>运行地址</dt>
+              <dd><span class="mono-inline">{game.playUrl}</span></dd>
+              <dt>运行环境</dt>
+              <dd>现代桌面 / 手机浏览器，无需下载安装</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <div class="game-launch-band">
+        <div>
+          <h2>纸上看够了，进 {game.name.split(' · ')[0]} 里跑一趟。</h2>
+          <p>Ludus inchoatur in uno clic — 本体就在本站，点开即玩。</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center">
+          <a class="btn btn--red" href={game.playUrl}>
+            立即开玩
+            <Icon name="arrow-right" size={14} />
+          </a>
+          <a class="work-link" href="/games/">
+            回游戏图录
+            <Icon name="arrow-up-right" size={12} />
+          </a>
+        </div>
+      </div>
+
+      <nav class="game-prev-next" aria-label="上一款 / 下一款游戏">
+        <a href={prevGame.detailUrl}>
+          <small>← 上一款 · LUDUS {prevGame.roman}</small>
+          <strong>{prevGame.name}</strong>
+        </a>
+        <a href={nextGame.detailUrl}>
+          <small>下一款 · LUDUS {nextGame.roman} →</small>
+          <strong>{nextGame.name}</strong>
+        </a>
+      </nav>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .flip-x {
+    transform: rotate(180deg);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    let hadControls = [];
+    window.addEventListener('beforeprint', () => {
+      const vids = Array.from(document.querySelectorAll('video[controls]'));
+      hadControls = vids;
+      vids.forEach((v) => v.removeAttribute('controls'));
+    });
+    window.addEventListener('afterprint', () => {
+      hadControls.forEach((v) => v.setAttribute('controls', ''));
+      hadControls = [];
+    });
+  })();
+</script>

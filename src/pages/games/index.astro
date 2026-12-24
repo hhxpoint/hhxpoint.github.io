@@ -1,0 +1,280 @@
+---
+import { Image } from 'astro:assets'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Icon from '../../components/Icon.astro'
+import LudusSketch from '../../components/LudusSketch.astro'
+import { games, gamesCount } from '../../data/games'
+import '../../styles/work.css'
+import '../../styles/games.css'
+
+const splitGloss = (gloss: string) => {
+  const idx = gloss.indexOf('—')
+  if (idx === -1) return { la: gloss, cn: '' }
+  return { la: gloss.slice(0, idx).trim(), cn: gloss.slice(idx + 1).trim() }
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '黄瀚轩的游戏作品图录',
+  itemListElement: games.map((game, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: game.name,
+    url: `https://hhxpoint.github.io${game.detailUrl}`
+  }))
+}
+
+const pageTitle = '游戏 / Games — 黄瀚轩'
+const description =
+  '游艺图录 TABULA LUDORUM：飞鸟和蝉、一路向晚、鹈鹕再上路、小王子星旅与糖葫芦历险记。五款游戏本体直接挂载在站内 /play/ 点开即玩，四款 3D 作品附 15 秒实机宣传片与玩法展签。'
+---
+
+<BaseLayout title={pageTitle} description={description} image="/og/games.png" jsonLd={jsonLd}>
+  <div class="work-index games-index">
+    <section class="work-hero">
+      <div class="shell work-shell">
+        <div class="work-hero__eyebrow">
+          <span class="work-hero__eyebrow-left">LUDUS · TABULA LUDORUM</span>
+          <span class="work-hero__eyebrow-right">05 PLAYABLE WORLDS · IN BROWSER</span>
+        </div>
+
+        <div class="work-hero__grid">
+          <div class="work-hero__copy">
+            <h1>把游戏，<br />挂进<span class="work-accent">纸页</span>里。</h1>
+            <p class="work-hero__latin">Ludus in pagina, motus ex codice.</p>
+            <p class="work-hero__desc">
+              五款亲手写出来的游戏，可运行的 HTML 本体全部直接挂在本站 <span class="mono-inline">/play/</span> 之下。点一下图版或「直接开玩」就能跳进游戏，不跳外链、不装模拟器；跑酷、破阵、海岸骑行与星球漫步，每一帧都出自代码。
+            </p>
+            <div class="work-hero__meta">
+              <span><i></i>{gamesCount} 款点开即玩</span>
+              <span><i></i>HTML 原生运行</span>
+              <span><i></i>附实机演示</span>
+              <a class="work-link" href="#ludus-list">
+                翻阅图录
+                <Icon name="arrow-down" size={12} />
+              </a>
+            </div>
+          </div>
+
+          <div class="work-hero__plate">
+            <LudusSketch uid="ludus-hero" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="shell work-shell">
+      <nav class="games-index-strip" aria-label="游戏图录快速索引">
+        {games.map((game) => (
+          <a class="games-index-cell" href={game.detailUrl}>
+            <span class="games-index-cell__no">{game.scheda} · {game.order}</span>
+            <span class="games-index-cell__name">{game.name.split(' · ')[0]}</span>
+            <span class="games-index-cell__latin">{game.enName}</span>
+            <span class="games-index-cell__foot">
+              <span>{game.tech.split('·')[0].trim()}</span>
+              <em>展签 ↗</em>
+            </span>
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <section class="shell work-shell work-list" id="ludus-list" aria-label="游戏作品展览">
+      {games.map((game, index) => {
+        const gloss = splitGloss(game.latinGloss)
+        return (
+          <article
+            id={`game-${game.slug}`}
+            class:list={['work-entry', `game-entry--${game.slug}`, index % 2 === 1 && 'work-entry--reverse']}
+          >
+            <div class="work-entry__copy">
+              <div class="work-entry__topline">
+                <span class="work-entry__index">NO. {game.order}</span>
+                <span class="work-entry__type">{game.genre}</span>
+                <span class="work-entry__version">LUDUS {game.roman}</span>
+                <span class="work-status work-status--release"><i></i>站内可玩</span>
+              </div>
+
+              <h2 class="work-entry__title">{game.name}</h2>
+              <p class="work-entry__latin">
+                {gloss.la}{gloss.cn && <span class="gloss-cn">{gloss.cn}</span>}
+              </p>
+              <p class="work-entry__tagline">{game.tagline}</p>
+              <p class="work-entry__desc">{game.description}</p>
+
+              <div class="work-entry__facts">
+                {game.facts.slice(0, 3).map((fact) => (
+                  <div class="work-entry__fact">
+                    <strong>{fact.value}</strong>
+                    <span>{fact.label}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div class="work-entry__meta">
+                {game.tags.slice(0, 4).map((tag) => <span class="tag">{tag}</span>)}
+              </div>
+
+              <div class="work-entry__actions">
+                <a class="btn btn--solid btn--small" href={game.playUrl}>
+                  直接开玩
+                  <Icon name="arrow-right" size={13} />
+                </a>
+                <a class="work-link" href={game.detailUrl}>
+                  展签与键位
+                  <Icon name="arrow-up-right" size={12} />
+                </a>
+                {game.repoUrl ? (
+                  <a class="work-link" href={game.repoUrl} target="_blank" rel="noopener noreferrer">
+                    源码仓
+                    <Icon name="github" size={12} />
+                  </a>
+                ) : null}
+              </div>
+
+              <p class="game-origin-line">
+                <strong>{game.repoUrl ? '源码与运行' : '源码说明'}</strong> · {game.repoNote}
+              </p>
+            </div>
+
+            {game.video ? (
+              <div class="work-entry__media game-media-block">
+                <div class="work-entry__plate-bar">
+                  <span class="work-entry__plate-no">DEMO {game.order}</span>
+                  <span class="work-entry__plate-rule"></span>
+                  <span class="work-entry__plate-name">PROMO REEL · {game.video.durationLabel}</span>
+                </div>
+                <div class="game-plate-frame game-video-box">
+                  <video
+                    src={game.video.src}
+                    poster={game.video.poster}
+                    controls
+                    playsinline
+                    preload="metadata"
+                    aria-label={`${game.name} 15 秒实机宣传片`}
+                  ></video>
+                </div>
+                <div class="work-entry__caption game-plate-caption">
+                  <span>15 秒实机宣传片 · 点击播放键观看</span>
+                  <a href={game.playUrl}>跳过演示，直接进游戏 ↗</a>
+                </div>
+              </div>
+            ) : game.portraitImage ? (
+              <div class="work-entry__media game-media-block">
+                <div class="work-entry__plate-bar">
+                  <span class="work-entry__plate-no">PLATE {game.order}</span>
+                  <span class="work-entry__plate-rule"></span>
+                  <span class="work-entry__plate-name">VERTICAL STAGE · 375 × 667</span>
+                </div>
+                <div class="game-portrait-stage">
+                  <div class="game-portrait-stage__note">
+                    <span class="work-entry__latin">Versio mobilis, nunc in navigatro.</span>
+                    <h3>竖屏原生比例，<br />鼠标键盘也能跑。</h3>
+                    <p>左侧点「开始旅程」，键盘方向键或空格换道跳跃；触屏则直接点按屏幕。同源 Canvas 2D 代码实时运行，分数与最高纪录留在本地浏览器。</p>
+                    <p style="margin-top: 14px">
+                      <a class="work-link" href={game.playUrl}>
+                        进入竖屏舞台开玩
+                        <Icon name="arrow-right" size={12} />
+                      </a>
+                    </p>
+                  </div>
+                  <a href={game.playUrl} aria-label={`直接开玩 ${game.name}`}>
+                    <Image
+                      src={game.image}
+                      alt={game.imageAlt}
+                      widths={[420, 640]}
+                      sizes="240px"
+                      loading={index < 2 ? 'eager' : 'lazy'}
+                    />
+                  </a>
+                </div>
+                <div class="work-entry__caption game-plate-caption">
+                  <span>{game.caption}</span>
+                  <a href={game.playUrl}>点击画面直接开玩 ↗</a>
+                </div>
+              </div>
+            ) : (
+              <a class="work-entry__media" href={game.playUrl} aria-label={`点击直接开玩 ${game.name}`}>
+                <div class="work-entry__plate-bar">
+                  <span class="work-entry__plate-no">PLATE {game.order}</span>
+                  <span class="work-entry__plate-rule"></span>
+                  <span class="work-entry__plate-name">{game.enName.toUpperCase()} · LIVE</span>
+                </div>
+                <Image
+                  src={game.image}
+                  alt={game.imageAlt}
+                  widths={[600, 900, 1400]}
+                  sizes="(max-width: 1000px) 90vw, 700px"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                />
+                <div class="work-entry__caption">
+                  <span>{game.caption}</span>
+                  <span>点击图版直接开玩 ↗</span>
+                </div>
+              </a>
+            )}
+          </article>
+        )
+      })}
+    </section>
+
+    <section class="shell work-shell games-appendix" aria-label="游玩说明">
+      <div class="work-hero__eyebrow" style="padding-top: 0; border-top: 0">
+        <span class="work-hero__eyebrow-left">NOTAE HONESTAE · 游玩手记</span>
+        <span class="work-hero__eyebrow-right">04 NOTES ON RUNNING</span>
+      </div>
+      <div class="games-appendix__grid">
+        <div class="games-appendix__item">
+          <span class="no">NOTA I</span>
+          <h3>全部跑在本站路径下</h3>
+          <p>五款游戏本体都在 <span class="mono-inline">/play/&lt;slug&gt;/</span> 同源目录，从图录点「直接开玩」本页跳转，玩完用浏览器「后退」即可回到这一页，也可以从展签页「新窗口打开」双开对照。</p>
+        </div>
+        <div class="games-appendix__item">
+          <span class="no">NOTA II</span>
+          <h3>鸟蝉的本地 Python</h3>
+          <p>《飞鸟和蝉》进页面约 1 秒后会自动预热本地 Pyodide（约 9.7MB 的 WebAssembly CPython，从本站加载）。首次跑判题前稍候片刻即可，之后全部离线判题，不上传代码。</p>
+        </div>
+        <div class="games-appendix__item">
+          <span class="no">NOTA III</span>
+          <h3>3D 作品与鹈鹕双版本</h3>
+          <p>四款 3D 作品首次进入会在本地编译着色器；公开链接不会清空已有存档。《鹈鹕》手机端建议横屏，并可在封面或展签一键切回完整保留的经典手绘 2D 版。</p>
+        </div>
+        <div class="games-appendix__item">
+          <span class="no">NOTA IV</span>
+          <h3>私有仓与同源代码</h3>
+          <p>《飞鸟和蝉》GitHub 仓库目前为私有仓，因此不挂失效外链，但完整可玩本体与判题运行时已全部公开挂载在本站。《糖葫芦》则是微信小游戏同源代码配轻量 wx 兼容壳实时运行。</p>
+        </div>
+      </div>
+
+      <div class="work-cta" style="margin-top: clamp(36px, 4vw, 56px)">
+        <div class="work-cta__text">
+          <span class="work-cta__seal" aria-hidden="true">游</span>
+          <div>
+            <strong>想再看看工具与产品？</strong>
+            <p>桌面软件、AI 工具与实验项目的图录在作品总览里。</p>
+          </div>
+        </div>
+        <a class="work-cta__btn" href="/work/">
+          回到作品图录
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    let hadControls = [];
+    window.addEventListener('beforeprint', () => {
+      const vids = Array.from(document.querySelectorAll('video[controls]'));
+      hadControls = vids;
+      vids.forEach((v) => v.removeAttribute('controls'));
+    });
+    window.addEventListener('afterprint', () => {
+      hadControls.forEach((v) => v.setAttribute('controls', ''));
+      hadControls = [];
+    });
+  })();
+</script>

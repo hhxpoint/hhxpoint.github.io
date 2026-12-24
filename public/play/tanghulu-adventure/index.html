@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>糖葫芦历险记 · 浏览器实时试玩 — 黄瀚轩</title>
+  <meta name="description" content="糖葫芦历险记浏览器实时试玩壳：同源 Canvas 2D 游戏代码直接在本页运行。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f5efe1'/%3E%3Ccircle cx='16' cy='9' r='6' fill='%23b73519'/%3E%3Ccircle cx='16' cy='19' r='6' fill='%23b73519'/%3E%3Cpath d='M16 24v7' stroke='%236e4b2a' stroke-width='2'/%3E%3C/svg%3E" />
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #f5efe1; color: #2a241b; font-family: "Songti SC", "Noto Serif SC", SimSun, serif; }
+    .topbar {
+      max-width: 1080px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 13px;
+    }
+    .topbar a { color: #2a241b; text-decoration: none; border-bottom: 1px solid rgba(42,36,27,.32); padding-bottom: 2px; }
+    .topbar a:hover { color: #b73519; border-bottom-color: #b73519; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: .06em; }
+    .brand-mark { width: 10px; height: 10px; background: #b73519; display: inline-block; }
+    .live-tag {
+      font-family: Consolas, "JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: .12em;
+      color: #5a4f40; border: 1px solid rgba(42,36,27,.24); padding: 3px 8px; background: #fbf7ee;
+    }
+    .shell { display: flex; flex-direction: column; align-items: center; padding: 0 12px 14px; }
+    .frame {
+      padding: 5px; border: 1px solid rgba(42,36,27,.48); background: #fbf7ee;
+      box-shadow: 0 2px 0 rgba(42,36,27,.12); line-height: 0;
+    }
+    #stage {
+      position: relative; width: 375px; height: 667px; overflow: hidden; background: #f7ead0;
+      outline: 1px solid rgba(42,36,27,.14); outline-offset: -1px;
+    }
+    #game-canvas { display: block; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+    .hint {
+      margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px;
+      font-size: 12px; color: #5a4f40; text-align: center; max-width: 520px;
+    }
+    .hint kbd {
+      font-family: Consolas, "JetBrains Mono", monospace; font-size: 11px; padding: 1px 6px;
+      border: 1px solid rgba(42,36,27,.26); background: #fbf7ee; color: #2a241b; border-radius: 2px;
+    }
+    @media (max-width: 520px) {
+      .topbar { padding: 10px 12px; font-size: 12px; }
+      .live-tag { font-size: 9.5px; padding: 2px 6px; }
+      .hint { font-size: 11px; gap: 4px 10px; margin-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>糖葫芦历险记</span></div>
+    <span class="live-tag">CANVAS 2D · LIVE RUN</span>
+    <a href="/games/tanghulu-adventure/">← 返回展签</a>
+  </header>
+  <main class="shell">
+    <div class="frame">
+      <div id="stage">
+        <canvas id="game-canvas" width="375" height="667" aria-label="糖葫芦历险记游戏画布"></canvas>
+      </div>
+    </div>
+    <p class="hint">
+      <span><kbd>←</kbd> <kbd>→</kbd> 换道</span>
+      <span><kbd>↑</kbd> / <kbd>Space</kbd> 跳跃</span>
+      <span><kbd>↓</kbd> 下滑</span>
+      <span><kbd>Esc</kbd> 暂停</span>
+      <span>鼠标或手指点按、上下左右滑动同样有效</span>
+    </p>
+  </main>
+  <script src="./web-wx.js"></script>
+  <script>
+    window.__bindTanghuluPointerBridge();
+  </script>
+  <script type="module">
+    import './game.js';
+  </script>
+</body>
+</html>
