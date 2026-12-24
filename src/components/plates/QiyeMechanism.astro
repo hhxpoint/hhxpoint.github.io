@@ -1,0 +1,139 @@
+---
+import { sline, hatch, handRow } from '../../lib/sketch'
+import { INK, SOFT, SEPIA, MUTED, RED, HI, DEEP, CHAMBER, CN, LA, MONO, RUBRIC, arrowHead, crossMark } from '../../lib/plateInk'
+
+interface Props {
+  uid: string
+}
+const { uid } = Astro.props
+
+const wallHatch = hatch(124, 86, 652, 6, 62, 3.2, 5201, 0.4, 0.45)
+const cloudHatch = hatch(354, 72, 96, 12, 32, 2.6, 5202, 0.4, 0.3)
+const srcRows = [78, 74, 80, 62, 76, 70, 56].map((w, i) => ({ d: handRow(170, 152 + i * 12, w, 5210 + i, 1.05), w }))
+const dstRows = [86, 80, 88, 72, 84, 66].map((w, i) => ({ d: handRow(548, 148 + i * 13, w, 5230 + i, 1.05), w }))
+const railTicks = Array.from({ length: 22 }, (_, i) => `M${340 + i * 8} 230V233`).join('')
+const cloudD = 'M366 82 C356 82 355 70 366 69 C368 60 382 57 389 63 C395 54 415 54 421 63 C430 58 442 63 439 71 C450 71 451 82 441 82 Z'
+---
+
+<g>
+  <defs>
+    <clipPath id={`${uid}-cloud`}><path d={cloudD} /></clipPath>
+  </defs>
+
+  <rect x="124" y="86" width="652" height="232" fill={CHAMBER} />
+  {wallHatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+  <rect x="124" y="86" width="652" height="232" fill="none" stroke={INK} stroke-width="1.2" />
+  <rect x="130" y="92" width="640" height="220" fill="none" stroke={INK} stroke-width="0.45" opacity="0.7" />
+
+  <rect x="136" y="80" width="178" height="13" fill="#f5efe1" stroke={INK} stroke-width="0.6" />
+  <text x="225" y="89.5" text-anchor="middle">
+    <tspan font-family={MONO} font-size="7.5" fill={INK} letter-spacing="0.6">CAMERA LOCALIS</tspan>
+    <tspan font-family={CN} font-size="9" fill={SOFT} dx="6">本机边界</tspan>
+  </text>
+
+  <g>
+    <rect x="415" y="81" width="10" height="52" fill={HI} stroke={INK} stroke-width="1" />
+    <path d={cloudD} fill={HI} stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+    <g clip-path={`url(#${uid}-cloud)`}>
+      {cloudHatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <rect x="408" y="83" width="24" height="6" fill={DEEP} stroke={INK} stroke-width="0.85" />
+    <path d="M415 127L420 135L425 127" fill="none" stroke={INK} stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="462" y="70" font-family={CN} font-size="10" font-weight="600" fill={INK}>公开模型权重</text>
+    <text x="462" y="82" font-family={MONO} font-size="8.5" fill={MUTED}>hf-mirror.com</text>
+  </g>
+
+  <g>
+    <path d="M158 184H133" stroke={SEPIA} stroke-width="1" stroke-dasharray="3 3" />
+    <path d={crossMark(127, 184, 7)} stroke={RED} stroke-width="2.1" stroke-linecap="round" />
+    <text x="28" y="154" transform="rotate(-4 28 154)" font-family={RUBRIC} font-size="15" fill={RED}>正文不出机</text>
+    <text x="74" y="208" text-anchor="middle" font-family={MONO} font-size="8.5" fill={MUTED}>0 upload</text>
+    <text x="74" y="224" text-anchor="middle" font-family={LA} font-style="italic" font-size="12" fill={SEPIA}>sine nube</text>
+  </g>
+
+  <g>
+    <path d="M160 122H248L264 138V248H160Z" fill={HI} stroke={INK} stroke-width="1.1" stroke-linejoin="round" />
+    <path d="M248 122V138H264Z" fill={DEEP} stroke={INK} stroke-width="0.8" />
+    <text x="170" y="136" font-family={MONO} font-size="8" fill={INK} letter-spacing="0.8">PDF</text>
+    {srcRows.map((r) => <path d={r.d} stroke={INK} stroke-width="0.65" opacity="0.72" fill="none" />)}
+    <rect x="166" y="169" width="88" height="12" fill="none" stroke={INK} stroke-width="0.65" stroke-dasharray="2.5 2" />
+    <text x="170" y="242" font-family={MONO} font-size="7.5" fill={MUTED}>p.14</text>
+    <text x="212" y="112" text-anchor="middle">
+      <tspan font-family={CN} font-weight="600" font-size="11" fill={INK}>原文 PDF</tspan>
+      <tspan font-family={LA} font-style="italic" font-size="11.5" fill={SEPIA} dx="6">textus</tspan>
+    </text>
+  </g>
+
+  <g>
+    {[156, 174, 192].map((y) => (
+      <g>
+        <path d={`M268 ${y}H375`} stroke={INK} stroke-width="0.65" />
+        <path d={arrowHead(370, y, 380, y, 5)} stroke={INK} stroke-width="0.85" fill="none" />
+        <path d={`M462 ${y}H518`} stroke={INK} stroke-width="0.65" />
+        <path d={arrowHead(513, y, 524, y, 5)} stroke={INK} stroke-width="0.85" fill="none" />
+      </g>
+    ))}
+  </g>
+
+  <g>
+    <rect x="416" y="205" width="8" height="26" fill={DEEP} stroke={INK} stroke-width="0.9" />
+    <rect x="336" y="230" width="172" height="7" fill={DEEP} stroke={INK} stroke-width="1" />
+    <path d={railTicks} stroke={INK} stroke-width="0.5" opacity="0.7" />
+    <path d="M348 237H364L367 246H345Z" fill={DEEP} stroke={INK} stroke-width="0.9" />
+    <path d="M484 237H500L503 246H481Z" fill={DEEP} stroke={INK} stroke-width="0.9" />
+    <circle cx="420" cy="174" r="35" fill={DEEP} stroke={INK} stroke-width="1.25" />
+    <circle cx="420" cy="174" r="29" fill={HI} stroke={INK} stroke-width="0.95" />
+    <path d="M403 156Q395 174 403 192M409 154Q400 174 409 194" fill="none" stroke={INK} stroke-width="0.55" opacity="0.7" />
+    <path d="M420 139V143M420 205V209M385 174H389M451 174H455" stroke={INK} stroke-width="0.8" />
+    <text x="423" y="177" text-anchor="middle" font-family={MONO} font-size="8.5" fill={INK}>ONNX</text>
+    <text x="420" y="264" text-anchor="middle" font-family={CN} font-size="11" font-weight="600" fill={INK}>本地 ONNX 翻译</text>
+    <text x="420" y="277" text-anchor="middle" font-family={MONO} font-size="8.5" fill={MUTED}>OPUS-MT · Worker</text>
+  </g>
+
+  <g>
+    <rect x="542" y="118" width="110" height="128" fill={DEEP} stroke={INK} stroke-width="0.8" />
+    <rect x="534" y="124" width="112" height="124" fill={HI} stroke={INK} stroke-width="1.1" />
+    {dstRows.map((r) => <path d={r.d} stroke={INK} stroke-width="0.65" opacity="0.75" fill="none" />)}
+    {[148, 174, 200].map((y) => <rect x="539" y={y - 7} width="2.2" height="9" fill={RED} />)}
+    <text x="548" y="241" font-family={MONO} font-size="7.5" fill={MUTED}>p.14 / 3</text>
+    <text x="590" y="112" text-anchor="middle" font-family={CN} font-size="11" font-weight="600" fill={INK}>译文与笔记</text>
+  </g>
+
+  <g>
+    <rect x="682" y="132" width="74" height="104" fill={HI} stroke={INK} stroke-width="1" />
+    {[140, 170, 200].map((y) => (
+      <g>
+        <rect x="688" y={y} width="62" height="26" fill={DEEP} stroke={INK} stroke-width="0.85" />
+        <rect x="708" y={y + 4} width="22" height="8" fill={HI} stroke={INK} stroke-width="0.7" />
+        <path d={`M712 ${y + 18}Q719 ${y + 22} 726 ${y + 18}`} fill="none" stroke={INK} stroke-width="1.05" />
+      </g>
+    ))}
+    <path d="M650 184H675" stroke={INK} stroke-width="0.7" stroke-dasharray="2.5 2" />
+    <path d={arrowHead(671, 184, 679, 184, 4.5)} stroke={INK} stroke-width="0.8" fill="none" />
+    <text x="719" y="120" text-anchor="middle" font-family={CN} font-size="10.5" font-weight="600" fill={INK}>本地文献库</text>
+    <text x="719" y="248" text-anchor="middle" font-family={MONO} font-size="8" fill={MUTED}>IndexedDB</text>
+    <rect x="675" y="264" width="26" height="16" fill={DEEP} stroke={INK} stroke-width="0.8" />
+    <rect x="706" y="264" width="30" height="16" fill={DEEP} stroke={INK} stroke-width="0.8" />
+    <rect x="741" y="264" width="22" height="16" fill={DEEP} stroke={INK} stroke-width="0.8" />
+    <text x="688" y="275" text-anchor="middle" font-family={MONO} font-size="7.5" fill={INK}>PDF</text>
+    <text x="721" y="275" text-anchor="middle" font-family={MONO} font-size="7" fill={INK}>DOCX</text>
+    <text x="752" y="275" text-anchor="middle" font-family={MONO} font-size="7.5" fill={INK}>MD</text>
+  </g>
+
+  <g>
+    <path d="M580 252C580 308 212 308 212 256" fill="none" stroke={RED} stroke-width="1.2" />
+    <path d={arrowHead(212, 262, 212, 251, 6.5)} stroke={RED} stroke-width="1.3" fill="none" stroke-linecap="round" />
+    <text
+      x="298"
+      y="290"
+      text-anchor="middle"
+      font-family={CN}
+      font-size="10"
+      fill={RED}
+      stroke={CHAMBER}
+      stroke-width="5"
+      stroke-linejoin="round"
+      paint-order="stroke"
+    >回查原文出处</text>
+  </g>
+</g>

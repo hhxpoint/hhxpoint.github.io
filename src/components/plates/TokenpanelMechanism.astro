@@ -1,0 +1,223 @@
+---
+import { sline, hatch } from '../../lib/sketch'
+import { INK, SEPIA, MUTED, RED, HI, DEEP, CN, LA, MONO, RUBRIC, arrowHead, crossMark } from '../../lib/plateInk'
+
+interface Props {
+  uid: string
+}
+const { uid } = Astro.props
+
+const clients = [
+  { name: 'Claude Code', y: 86 },
+  { name: 'Codex', y: 122 },
+  { name: 'OpenCode', y: 158 },
+  { name: 'dsh', y: 194 },
+  { name: 'Qoder', y: 230 },
+  { name: 'WorkBuddy', y: 266 }
+]
+
+const halfW = (y: number) => 14 + ((250 - y) / (250 - 104)) * 8
+const leftX = (y: number) => 420 - halfW(y)
+const rightX = (y: number) => 420 + halfW(y)
+
+const liquidPoly = `${leftX(186).toFixed(2)},186 ${leftX(250).toFixed(2)},250 ${rightX(250).toFixed(2)},250 ${rightX(186).toFixed(2)},186`
+const liquidLines = Array.from({ length: 9 }, (_, k) => {
+  const y = 192 + k * 6
+  return `M${(leftX(y) + 1).toFixed(2)} ${y}H${(rightX(y) - 1).toFixed(2)}`
+}).join('')
+
+const highlightD = [112, 136, 160, 188, 216, 244]
+  .map((y, i) => `${i === 0 ? 'M' : 'L'}${(leftX(y) + 3).toFixed(2)} ${y}`)
+  .join('')
+
+const bars = [
+  { y: 138, w: 98, ch: 'a.' },
+  { y: 158, w: 74, ch: 'b.' },
+  { y: 178, w: 88, ch: 'c.' },
+  { y: 198, w: 46, ch: 'd.' }
+].map((b) => {
+  const parts: string[] = []
+  for (let hx = 551; hx < 548 + b.w - 4; hx += 5) {
+    parts.push(`M${hx} ${b.y + 1}L${hx + 4} ${b.y - 6}`)
+  }
+  return { ...b, hatchD: parts.join('') }
+})
+
+const scaleTicks = Array.from({ length: 11 }, (_, i) => ({
+  y: 126 + i * 11,
+  major: i % 2 === 0,
+  label: i % 2 === 0 ? String(50 - i * 5) : ''
+}))
+
+const cloudD = 'M778 102 C766 102 764 88 776 86 C778 74 794 70 802 78 C810 66 832 66 840 78 C852 72 866 80 862 90 C876 90 878 102 866 102 Z'
+const cloudHatch = hatch(768, 93, 108, 11, 28, 2.6, 5441, 0.4, 0.28)
+---
+
+<g>
+  <defs>
+    <clipPath id={`${uid}-tcloud`}><path d={cloudD} /></clipPath>
+  </defs>
+
+  <line x1="694" y1="56" x2="694" y2="328" stroke={SEPIA} stroke-width="0.6" stroke-dasharray="3 5" opacity="0.3" />
+
+  <g>
+    {clients.map((c, i) => (
+      <g>
+        <rect x="96" y={c.y - 7} width="160" height="14" fill={HI} />
+        <path d={sline(96, c.y - 7, 256, c.y - 7, 5450 + i * 3, 0.25, 4)} stroke={INK} stroke-width="1.05" fill="none" />
+        <path d={sline(96, c.y + 7, 256, c.y + 7, 5451 + i * 3, 0.25, 4)} stroke={INK} stroke-width="1.05" fill="none" />
+        <line x1="98" y1={c.y + 3.5} x2="236" y2={c.y + 3.5} stroke={SEPIA} stroke-width="0.55" opacity="0.5" />
+        <rect x="238" y={c.y - 9} width="12" height="18" fill={DEEP} stroke={INK} stroke-width="0.85" />
+        <rect x="28" y={c.y - 11} width="68" height="22" fill={HI} stroke={INK} stroke-width="0.85" />
+        <text x="62" y={c.y + 2.8} text-anchor="middle" font-family={MONO} font-size="7.8" fill={INK}>{c.name}</text>
+      </g>
+    ))}
+    {[0, 3].map((idx) => {
+      const y = clients[idx].y
+      return (
+        <g>
+          <line x1="146" y1={y - 7} x2="146" y2={y - 16} stroke={INK} stroke-width="1" />
+          <ellipse cx="146" cy={y - 18} rx="9" ry="3" fill={HI} stroke={INK} stroke-width="1" />
+          <line x1="137" y1={y - 18} x2="155" y2={y - 18} stroke={INK} stroke-width="0.7" />
+        </g>
+      )
+    })}
+
+    <rect x="272" y="259" width="124" height="14" fill={HI} />
+    <path d={sline(272, 259, 396, 259, 5481, 0.25, 4)} stroke={INK} stroke-width="1.05" fill="none" />
+    <path d={sline(272, 273, 396, 273, 5482, 0.25, 4)} stroke={INK} stroke-width="1.05" fill="none" />
+    <rect x="332" y="256" width="8" height="20" fill={DEEP} stroke={INK} stroke-width="0.85" />
+    <path d="M304 266H319" stroke={INK} stroke-width="0.85" />
+    <path d={arrowHead(315, 266, 324, 266, 5)} stroke={INK} stroke-width="0.9" fill="none" />
+
+    <rect x="252" y="72" width="20" height="210" fill={DEEP} stroke={INK} stroke-width="1.2" />
+    <path d="M265 74V280M268 74V280M270 74V280" stroke={INK} stroke-width="0.35" opacity="0.5" />
+    <rect x="248" y="70" width="28" height="6" fill={HI} stroke={INK} stroke-width="1" />
+    <rect x="248" y="278" width="28" height="6" fill={HI} stroke={INK} stroke-width="1" />
+    <text x="140" y="298" text-anchor="middle" font-family={CN} font-size="9.5" font-weight="600" fill={INK}>自动发现 11 类客户端</text>
+  </g>
+
+  <g>
+    <rect x="416" y="70" width="178" height="8" fill={HI} />
+    <path d="M416 94V70H594V92H586V78H424V94Z" fill={HI} stroke={INK} stroke-width="1.1" stroke-linejoin="round" />
+    <rect x="413" y="86" width="14" height="4" fill={DEEP} stroke={INK} stroke-width="0.85" />
+    <path d="M500 72.3L504.5 74L500 75.7" fill="none" stroke={INK} stroke-width="0.95" />
+
+    <line x1="420" y1="110" x2="420" y2="248" stroke={INK} stroke-width="0.5" opacity="0.65" />
+    <polygon points={liquidPoly} fill="#ead9b8" opacity="0.55" />
+    <path d={liquidLines} stroke={INK} stroke-width="0.45" opacity="0.5" />
+
+    <rect x="405" y="174" width="30" height="6" fill={DEEP} stroke={INK} stroke-width="1" />
+    <polygon points="406,180 434,180 431,193 409,193" fill={HI} stroke={INK} stroke-width="1" stroke-linejoin="round" />
+    <path d="M413 181L414 192M420 181V192M427 181L426 192" stroke={INK} stroke-width="0.5" />
+
+    <path d={`M${leftX(186).toFixed(2)} 186H407.4M432.6 186H${rightX(186).toFixed(2)}`} stroke={INK} stroke-width="0.8" />
+    <path d={highlightD} fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.85" />
+
+    <path d="M406 250L398 104M434 250L442 104" stroke={INK} stroke-width="1.3" />
+    <path d="M407.6 250L399.6 104M432.4 250L440.4 104" stroke={INK} stroke-width="0.4" opacity="0.5" />
+
+    <rect x="396" y="254" width="48" height="26" fill={DEEP} stroke={INK} stroke-width="1" />
+    <rect x="392" y="250" width="56" height="5" fill={HI} stroke={INK} stroke-width="0.95" />
+    <circle cx="400" cy="267" r="1.4" fill={INK} />
+    <circle cx="440" cy="267" r="1.4" fill={INK} />
+    <rect x="402" y="280" width="36" height="5" fill={DEEP} stroke={INK} stroke-width="0.9" />
+    <rect x="374" y="283" width="92" height="4" fill={HI} stroke={INK} stroke-width="0.85" />
+    <polygon points="368,287 472,287 480,298 360,298" fill={DEEP} stroke={INK} stroke-width="1" stroke-linejoin="round" />
+    <path d="M374 291Q400 294 426 291M382 295Q420 297 462 294" fill="none" stroke={INK} stroke-width="0.45" opacity="0.6" />
+    <path d={sline(352, 299, 486, 299, 5491, 0.3, 4)} stroke={INK} stroke-width="0.85" fill="none" />
+
+    <rect x="392" y="102" width="56" height="6" fill={HI} stroke={INK} stroke-width="1" />
+    <rect x="398" y="94" width="44" height="8" fill={DEEP} stroke={INK} stroke-width="0.95" />
+
+    <line x1="446" y1="122" x2="446" y2="240" stroke={INK} stroke-width="0.5" opacity="0.5" />
+    {scaleTicks.map((t) => (
+      <g>
+        <line x1="446" y1={t.y} x2={t.major ? 458 : 453} y2={t.y} stroke={INK} stroke-width={t.major ? 0.85 : 0.6} />
+        {t.label && <text x="462" y={t.y + 2.5} font-family={MONO} font-size="7.5" fill={MUTED}>{t.label}</text>}
+      </g>
+    ))}
+    <text x="450" y="116">
+      <tspan font-family={CN} font-size="9" fill={INK}>万</tspan>
+      <tspan font-family={MONO} font-size="7.5" fill={MUTED} dx="3">tok</tspan>
+    </text>
+    <path d="M435 177H452" stroke={RED} stroke-width="0.95" />
+    <circle cx="453" cy="177" r="1.8" fill={RED} />
+  </g>
+
+  <g>
+    <rect x="526" y="98" width="150" height="178" fill={DEEP} stroke={INK} stroke-width="0.8" />
+    <rect x="520" y="92" width="150" height="178" fill={HI} stroke={INK} stroke-width="1.1" />
+    <path d="M654 92V108H670Z" fill={DEEP} stroke={INK} stroke-width="0.7" />
+    <path d="M654 92L670 108" stroke={INK} stroke-width="0.9" />
+    <text x="532" y="113" font-family={CN} font-size="10.5" font-weight="600" fill={INK}>按客户端与模型</text>
+    <path d={sline(532, 120, 658, 120, 5501, 0.2, 3)} stroke={INK} stroke-width="0.5" fill="none" />
+
+    {bars.map((b) => (
+      <g>
+        <text x="532" y={b.y + 2} font-family={LA} font-style="italic" font-size="11" fill={RED}>{b.ch}</text>
+        <rect x="548" y={b.y - 7} width={b.w} height="9" fill={DEEP} stroke={INK} stroke-width="0.8" />
+        <path d={b.hatchD} stroke={INK} stroke-width="0.45" opacity="0.5" />
+      </g>
+    ))}
+    <path d="M548 210V214M548 212H650M650 210V214" stroke={INK} stroke-width="0.6" />
+
+    <text x="530" y="227">
+      <tspan font-family={MONO} font-size="8" fill={MUTED}>10k .. 100M</tspan>
+      <tspan font-family={CN} font-size="9.5" fill={INK} dx="7">「万/亿」计数</tspan>
+    </text>
+    <text x="530" y="245" font-family={CN} font-size="9.5" fill={MUTED}>价格标明核实状态与来源</text>
+    <text x="530" y="261" font-family={CN} font-size="9.5" fill={MUTED}>按模型与项目归类</text>
+
+    <path d="M595 270V284" stroke={INK} stroke-width="0.8" />
+    <path d={arrowHead(595, 280, 595, 287, 5)} stroke={INK} stroke-width="0.85" fill="none" />
+    <rect x="528" y="290" width="134" height="26" fill={DEEP} stroke={INK} stroke-width="1" />
+    <circle cx="538" cy="303" r="2.5" fill={HI} stroke={INK} stroke-width="0.7" />
+    <text x="604" y="306.5" text-anchor="middle" font-family={MONO} font-size="8.5" fill={INK}>CSV · UTF-8 BOM</text>
+  </g>
+
+  <g>
+    <path d="M726 182V156M726 136V122" stroke={SEPIA} stroke-width="1" stroke-dasharray="4 3" />
+    <path d={arrowHead(726, 125, 726, 118, 6)} stroke={SEPIA} stroke-width="1.1" fill="none" />
+    <path d={crossMark(726, 146, 7)} stroke={RED} stroke-width="2.1" stroke-linecap="round" />
+    <text x="726" y="104" text-anchor="middle" font-family={CN} font-size="10.5" font-weight="600" fill={INK}>不上传</text>
+    <text x="726" y="198" text-anchor="middle" font-family={MONO} font-size="8" fill={MUTED}>0 upload</text>
+
+    <path d="M815 102H827V228H815Z" fill={HI} stroke={INK} stroke-width="1.1" />
+    <line x1="819" y1="104" x2="819" y2="226" stroke={SEPIA} stroke-width="0.5" opacity="0.5" />
+
+    <path d={cloudD} fill={HI} stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+    <g clip-path={`url(#${uid}-tcloud)`}>
+      {cloudHatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <path d={cloudD} fill="none" stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+    <text x="821" y="88" text-anchor="middle" font-family={CN} font-size="9.5" font-weight="600" fill={INK}>云端源</text>
+
+    <path d="M807 149L835 149L821 160Z" fill={HI} stroke={INK} stroke-width="1.1" stroke-linejoin="round" />
+    <path d="M807 171L835 171L821 160Z" fill={HI} stroke={INK} stroke-width="1.1" stroke-linejoin="round" />
+    <rect x="830" y="157" width="12" height="6" fill={DEEP} stroke={INK} stroke-width="0.8" />
+    <circle cx="851" cy="160" r="10" fill={HI} stroke={INK} stroke-width="1.1" />
+    <circle cx="851" cy="160" r="6.5" fill="none" stroke={INK} stroke-width="0.5" />
+    <path d="M841 160H861M851 150V170" stroke={INK} stroke-width="0.6" />
+    <path d="M846 154L856 166" stroke={RED} stroke-width="1.8" stroke-linecap="round" />
+
+    <path d="M834 171C846 180 855 196 860 216" fill="none" stroke={INK} stroke-width="0.65" />
+    <path d="M852 200L886 200L896 216L886 232L852 232Z" fill={HI} stroke={INK} stroke-width="1" stroke-linejoin="round" />
+    <line x1="852" y1="216" x2="858" y2="216" stroke={INK} stroke-width="0.6" />
+    <circle cx="860" cy="216" r="2.3" fill="#f5efe1" stroke={INK} stroke-width="0.8" />
+    <text x="877" y="221" text-anchor="middle" font-family={CN} font-size="13" font-weight="600" fill={INK}>留白</text>
+
+    <rect x="801" y="226" width="40" height="5" fill={DEEP} stroke={INK} stroke-width="1" />
+    <rect x="803" y="234" width="36" height="4" fill={DEEP} stroke={INK} stroke-width="0.9" />
+    <line x1="804" y1="232.5" x2="838" y2="232.5" stroke={INK} stroke-width="1.3" />
+    <circle cx="812" cy="228.5" r="1.1" fill={INK} />
+    <circle cx="830" cy="228.5" r="1.1" fill={INK} />
+
+    <text x="794" y="234" text-anchor="end" font-family={CN} font-size="9.5" fill={MUTED}>无本地记录</text>
+    <text x="821" y="256" text-anchor="middle" font-family={CN} font-size="10.5" font-weight="600" fill={INK}>不估算</text>
+
+    <text x="744" y="310" transform="rotate(-3 744 310)" font-family={RUBRIC} font-size="14.5" fill={RED}>测不到，就留白</text>
+    <path d="M842 307C886 302 906 272 886 238" fill="none" stroke={RED} stroke-width="1.2" />
+    <path d={arrowHead(893, 246, 886, 236, 6)} stroke={RED} stroke-width="1.3" fill="none" stroke-linecap="round" />
+  </g>
+</g>

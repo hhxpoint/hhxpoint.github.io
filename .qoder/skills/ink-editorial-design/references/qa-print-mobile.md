@@ -30,7 +30,8 @@ node scripts/shot.mjs --url http://127.0.0.1:4321/about/ --out D:/tmp/p --pdf D:
 - **`await page.evaluate(() => document.fonts.ready)` + 短 `waitForTimeout`**：中文衬线/毛笔体未加载完时截图，行宽和断行全假。
 - **`screenshot({ animations: 'disabled' })`**：冻结入场 CSS 动画在终态，避免拍到半透明半成品。
 - **本地 `.svg` 文件直接 `goto` 会超时**：Chrome 对顶层 `.svg` 文档的 `load` 处理特殊；脚本已自动读文件内联进 HTML `<body>` 再 `setContent`，顺便让 `--selector` 能选中 SVG 内部节点。
-- **PDF 纸型坑**：`@page` 只写 `margin: 13mm` 没写 `size` 时，`preferCSSPageSize: true` 会让纸型回退到 Letter（短 17.6mm），同一份 CSS 从 3 页变 4 页。所以脚本默认 `format: 'A4', preferCSSPageSize: false`，并在 `pdf()` 前重新 `emulateMedia({ media: 'print' })` + 等 250ms。
+- **PDF 纸型坑**：`@page` 只写 `margin: 13mm` 没写 `size` 时，`preferCSSPageSize: true` 会让纸型回退到 Letter（短 17.6mm），同一份 CSS 从 3 页变 4 页。所以脚本默认 `format: 'A4', preferCSSPageSize: false`。
+- **PDF 导出绝不在 `pdf()` 前调 `emulateMedia({ media: 'print' })`**：原生 `page.pdf()` 自己会切到 print 媒体并触发 `beforeprint`/`afterprint`；一旦先调 `emulateMedia('print')`（即使之后再调回 `'screen'`），该页面之后的 `page.pdf()` 会被 Chromium 整页光栅化成每页重复的 `846×1241` RGB+SMask 位图（一份 5 页 PDF 从 0.6 MB 膨胀到 35–50 MB）。因此 `shot.mjs` 在 `--pdf` 时另开一个从未调用过 `emulateMedia` 的干净页面（同时兼容同命令里的 `--measure-print`/`--print-media`），预载懒图与字体后再 `page.pdf()`。
 - **执行顺序隔离**：先完成所有 Edit/Write 工具调用，在**下一个独立 Bash 调用**里跑截图/PDF 脚本。绝不把「改 CSS 的 Edit」和「生成 PDF 的 Bash」放在同一个并行工具批次里——Bash 可能先执行，拍到旧代码。
 - 截图/测试产物放系统临时目录（如 `D:\TEMP\...`），**不要**留在仓库工作区里被误提交。
 
@@ -86,6 +87,28 @@ node scripts/shot.mjs --url http://127.0.0.1:4321/about/ --out D:/tmp/p --pdf D:
 6. **验收闭环**：
    - 导出后用二进制正则读真实页数：`buf.toString('latin1').match(/\/Type\s*\/Pages[\s\S]{0,200}?\/Count\s+(\d+)/)`（`shot.mjs` 已自动打印 `pages`）。
    - 用 Read 工具直接读 PDF（指定 `pages: "1-3"`）**逐页目检**：白底、无灰块、无跨页断字、印章在同一行、Colophon 收在最后一页内。不要用超范围页码去读，会报 `Invalid PDF page range`。
+
+### 打印五条铁律（2026-12-24 下载中心与四册作品分册 A4 实战根因）
+
+这五条全部经过 A/B 对照实验定位，DOM 数值检查曾经全部通过但 PDF 页面是坏的——**最后一步必须 Read PDF 页面用眼睛看**：
+
+1. **`emulateMedia('print')` 毒化 `page.pdf()`**：只要某页调用过 `emulateMedia({ media: 'print' })`（哪怕随后恢复 `'screen'`），之后该页的 `page.pdf()` 会被整页光栅化：每页重复嵌入同一张 `846×1241` RGB + SMask 位图（单份 ~2.28 MB），7 页 PDF 膨胀到 35–50 MB。不预调 `emulateMedia` 的干净页直接 `page.pdf()` 走原生矢量打印管线，同内容只有 **0.54–0.86 MB**，与用户按 Ctrl+P 完全一致。做法：PDF 导出页只做纯 JS 准备（`img.loading='eager'`、分段滚动触发懒加载/IntersectionObserver、`await img.decode()`），高度测量放到另一个独立一次性 `browser.newPage()`（794×1123 视口 + `emulateMedia('print')`）里测完即 `context.close()`。
+2. **真实 A4 `page.pdf()` 的媒体查询宽度是纸框宽 `793.7px`，不是内容宽 `695.43px`**：`@page { margin: 13mm 13mm 14mm }` 下纸框 `210mm = 793.7px`、内容区 `184mm = 695.43px`、可打印高 `270mm = 1020.47px`。因此窄屏断点 `@media (max-width: 820px)`、`860px`、`1080px` **会在打印中命中**，把移动端侧栏 `display: grid` / 图例两列布局泄进纸面，造成侧栏名称越界压正文、`QIYE` 竖排单字、`已发布` 碎行。修法：**所有窄屏断点统一写 `@media screen and (max-width: ...)`**，让打印完全由基础样式 + `@media print` 决定（屏幕上语义完全等价，零回归）。测高度时用 `794px` 视口（不触发 `< 760px` 断点）+ 给内容容器临时注入 `width: 695.4px; max-width: 695.4px; padding-inline: 0` 模拟真实内容宽。
+3. **打印 `svg * { filter: none !important }` 会把纸纹层变成黑块**：手绘图版纸纹层常写 `<rect width="100%" height="100%" filter="url(#uid-grain)" opacity="0.9" />`——它**没有 `fill`（SVG 默认黑色）**，屏幕上靠 `feTurbulence` 滤镜输出纸纹。一旦打印去掉滤镜，这个 `rect` 就画成 90% 不透明的纯黑矩形盖住整张图版（当时 PDF 第 1 页图版整版变黑）。正确写法是保留矢量锐利化（去 `feTurbulence`/`feDisplacementMap` 滤镜）并同时隐藏滤镜矩形：
+   ```css
+   .page svg, .page svg * { filter: none !important; }
+   .page svg rect[filter] { display: none !important; } /* 只藏纸纹/阴影滤镜 rect，不动 fill */
+   ```
+   屏幕端完全不写这条 `rect[filter]` 规则，屏幕纸纹不受影响。
+4. **`emulateMedia` 不触发 `beforeprint`/`afterprint`，且 `beforeprint` 回调里 `innerWidth` 仍是屏幕宽**：真实 `page.pdf()` 才派发这两个事件（实测 `beforeprint` → `afterprint` 间隔约 1.1s）。需要在打印时展开闭合 `<details>`、把平台筛选复位为「全部」、把懒图改 `loading='eager'` 的逻辑：
+   - 挂在 `window` 的 `beforeprint` / `afterprint` 上（不要用 `dataset.bound` 占用站点通用脚本给 `[data-copy]` 的绑定标记——自定义脚本用独立标记如 `dataset.dlbPrintBound`）；
+   - `beforeprint` 里保存用户当前筛选值与原本就闭合的 `<details>` 列表，再切到全量并展开；`afterprint` 里点击原筛选按钮恢复用户选择、把原本闭合的 `<details>` 重新 `open = false`（恢复 DOM 时按钮/筛选状态要一致，天然兼容 ClientRouter DOM 替换）。实测探针：`beforeprint:pressed=all` → `afterprint:pressed=linux`，打印后页面仍停留在用户选的 `linux`。
+   - 同时写**纯 CSS 无 JS 兜底**：`.row[hidden] { display: grid !important }`、`.group[hidden] { display: block !important }`、闭合 `<details>` 的内容容器在打印 `display: block !important`、`.reveal.reveal-pending { opacity: 1 !important; transform: none !important }`。这样在禁用 JS 或未触发事件的环境也绝不漏印。
+   - 隐藏复制按钮（`.dlb-copy`）、打印主 CTA（下载按钮链接在纸上点不了，保留文字与文件名/大小/哈希即可），哈希 `code` 用 `white-space: nowrap; font-size: 9.5px`（在 `110px minmax(0,1fr)` 列里 64 位 mono 约 370px，远小于内容列宽，单行不折行不裁切）。
+5. **网格卡片跨页切片与孤儿标题**：只给部分卡片类写 `break-inside: avoid` 会漏网——实战漏了 `.pf-access-card`，结果第 4 页底部留下三张卡的上半截空卡框（连 2px 边框一起切断），第 5 页才出现文字。做法：
+   - 所有卡片类（`.pf-feature, .pf-step, .pf-access-card, .pf-boundary, .pf-split, .dlb-row, .dlb-hash-row, .dlb-nb` 等）统一 `break-inside: avoid !important`；
+   - 高度 ≤ 300px 的短多列网格容器本身（如三列入口卡 `.pf-access-grid`、`.pf-steps`）也加 `break-inside: avoid !important`——整行一起移到下一页，比同一行三张卡分别断页干净得多；
+   - `.dlb-group__label, .dlb-hashes summary, .chapter-head { break-after: avoid }` 防孤儿标签/章头；长下载区（> 950px）允许外层跨页（`break-inside: auto`），让断点落在行与行之间，侧边框延续反而像连续账页。
 
 ## 3. 移动端（360 / 390px）检查清单
 

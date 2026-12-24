@@ -37,7 +37,7 @@
 | --- | --- |
 | [![AI 赛事雷达](docs/screenshots/competitions.png)](https://hhxpoint.github.io/competitions/) | [![关于页](docs/screenshots/about.png)](https://hhxpoint.github.io/about/) |
 
-| 写作索引 | 下载中心 |
+| 写作索引 | 下载中心 `TABULA TRADITIONIS` |
 | --- | --- |
 | [![写作索引](docs/screenshots/writing.png)](https://hhxpoint.github.io/writing/) | [![下载中心](docs/screenshots/downloads.png)](https://hhxpoint.github.io/downloads/) |
 
@@ -63,11 +63,11 @@
 ## 这里有什么
 
 - **首页 `CODEX DE OFFICINA`** — 按达·芬奇作坊手账的方式编排：左侧题名、账本式数据、可展开正读对照的镜像批注卡；右侧纯代码机械研究图版（啮合齿轮组、绞盘与配重、灯笼小齿轮细部、螺杆纵剖、赵爽勾股弦图）。往下是四台在转的机器（2×2 产品卡，各配一张微图版）、六格工坊小件账页、三条匠人手则（木匣钥匙 / 天平铅垂 / 圆规刻度尺）与 `Codex Forster II.2` 边注、四段时间线、最近写作与赛事雷达双栏、工具谱落款。
-- **作品 `TABULA I` 与四个产品官网** — 能力、真实产品截图、平台限制、下载与 SHA-256 校验值写在一处；每个产品有独立微缩图版（`ProductGlyph`）。
+- **作品 `TABULA I` 与四个产品分册 `SCHEDA I–IV`** — 四个产品官网按统一分册蓝图重排：非吸顶分册页眉（`ProductHeader`）、双线框真实构建截图、专属机理图版（`MechanismPlate`：栖页局部闭环放大镜/边界盒、Gather 四道落盘闸门与棘轮止退、Pixelsound 暗房放大机光锥不交叉与卡尺裁剪、TokenPanel 浮子流量计计量与云端管路封死留白）配毛笔朱批，下接特性登记、真实截图、`边界` 与完整交付账本（`DownloadBlock`），能力与限制不混写。
 - **写作** — 工程判断、产品边界、学习笔记。按分类生成纯代码手绘封面（学习笔记=植物枝叶、构建=等轴测方块、产品=星图浑天仪、站点=浏览器窗口、算法笔记=生命之树，其他分类回退到贝壳母题），支持标签/分类归档、站内搜索（`/writing/search-index.json`）、上一篇/下一篇、目录高亮与 KaTeX 公式；同步转载文章标明作者与原文出处。
 - **AI 赛事雷达 `/competitions/`** — 内置 9 个赛事来源适配器：天池、ModelScope 魔搭、Heywhale 和鲸、DataFountain、ML Contests 全球聚合索引、DrivenData、AIcrowd、Grand Challenge，外加可选的 Kaggle 官方 API（配置 `KAGGLE_USERNAME` / `KAGGLE_KEY` 才启用；未配置时状态记为 `skipped`，Kaggle 赛事已由 ML Contests 聚合收录，所以页头显示 `8+ SOURCES`、底部显示 `8 个数据源正常`）。支持搜索与多维筛选、收藏、单赛事 `.ics`、全量 `calendar.ics`、RSS、`index.json` 订阅；CI 每 12 小时同步一次。
 - **关于 `SCHEDA AUCTORIS`** — 棱镜分光图版（`PrismStudy`）与档案卡、个人经历时间线、生命之树（`ArborTree`）。
-- **在线工具与下载** — 简历工坊（`/resume/`）：结构化编辑、拖拽排序、实时纸张预览与矢量 PDF 导出，数据只存本机；下载中心汇总安装包、便携包与校验值。
+- **在线工具与下载中心 `TABULA TRADITIONIS`** — 简历工坊（`/resume/`）：结构化编辑、拖拽排序、实时纸张预览与矢量 PDF 导出，数据只存本机；下载中心（`/downloads/`）以交付四步图版 `TraditioPlate`（封装 `Capsa lignea` / 称重 `Ponderatio in MiB` / 字盘指纹 `Typi et digestum` / 验讫 `Probatium et signaculum`）开篇，四件作品各自立档为 `SCHEDA I–IV` 分册（侧栏档案 + 平台筛选 + 64 位 SHA-256 折叠账本与一键复制 `<sha256>  <文件名>` + SmartScreen 诚实说明），附校验命令复制卡、栖页「无官方桌面安装包」防骗提示与实验室附录；A4 打印自动展开哈希、打印全量并在打印后恢复用户筛选，整册分页不切断卡片。
 - **没有追踪器** — 纯静态输出，字体自托管，不加载第三方统计或运行时后端。
 
 ## 视觉：达·芬奇手账的方法论
@@ -109,12 +109,16 @@
 | `src/components/CraftDiagram.astro` | 三条手则器物图：燕尾榫木匣与钥匙、天平与铅垂线（diff vs 模型方块）、圆规与刻度尺 |
 | `src/components/TabulaSketch.astro` | 作品页 `TABULA I` 四仪器手稿图版 |
 | `src/components/PrismStudy.astro` / `ArborTree.astro` | 关于页棱镜分光研究图 / 生命之树 |
+| `src/components/TraditioPlate.astro` | 下载中心 `TraditioPlate`：封装木箱、托盘天平称重、活字字盘与放大镜指纹、验讫证书与印章四步图版 |
+| `src/components/MechanismPlate.astro` + `src/components/plates/*.astro` | 四产品机理图版骨架与四套子图（局部闭环、四闸原子落盘、暗房放大光锥、浮子流量计），共享 `src/lib/plateInk.ts` 笔触工具 |
+| `src/components/DownloadMark.astro` | 下载行纯代码器物小图标（安装箱、便携包、磁盘映像、Debian 纸包、清单/校验脚本、网页、源码压缩包） |
 | `src/components/CoverArt.astro` / `RaceArt.astro` / `CollageBackdrop.astro` | 文章封面、赛事卡片图、页脚拼贴底图 |
 
 设计系统与复用方法已沉淀为 Skill [`ink-editorial-design`](.qoder/skills/ink-editorial-design/)（同步安装于用户级 `~/.qoder-cn/skills/ink-editorial-design/`）。设计考据、公式推导、踩坑与三轮截图自比记录见：
 
 - [2026-12-23 首页达芬奇手账与仓库主页改版记录](docs/development/2026-12-23-leonardo-codex-home-and-readme.md)
 - [2026-12-23 博物学手稿改版与上线记录](docs/development/2026-12-23-editorial-redesign-and-launch.md)
+- [2026-12-24 下载中心与四册作品分册改版记录](docs/development/2026-12-24-downloads-and-product-folios.md)
 
 ## 技术栈
 
@@ -149,7 +153,7 @@ npm run capture          # 先要求 dist/ 已构建；本地静态服务于 127
 | `npm run check` | `astro check` + `npm run check:resume`（`resume/` 下 `tsc --noEmit --pretty false`） |
 | `npm run verify` | `scripts/verify-site.mjs`：必需产物（含 `/resume/`、赛事订阅、OG 图）+ 遍历 `dist/` 所有 HTML 的本地 `href`/`src` + 重定向页存在性 |
 | `npm run redirects` | 单独重新生成旧链接重定向 HTML |
-| `npm run brand` | 生成 favicon 与站点/产品默认 OG 图 |
+| `npm run brand` | 生成 favicon、站点默认 OG、四张产品纸墨朱砂 OG（`og/{qiye,gather,pixelsound,tokenpanel}.png`）与下载中心专属 OG（`og/downloads.png`） |
 | `npm run og` | 为每篇文章生成专属 OG 分享图 |
 | `npm run og:competitions` | 生成赛事页 OG 分享图 `public/og/competitions.png` |
 | `npm run capture` | 用本机 Chrome/Edge（或 `CHROME_PATH`）对 `dist/` 拍 `1440×1050` 桌面图与 `390×844` 手机图，输出到 `docs/screenshots/` |
@@ -175,7 +179,7 @@ src/
     writing/                     写作索引、[slug] 文章、tag/category 归档、search-index.json、rss
     competitions/                赛事雷达 index、[slug] 详情、[slug].ics、calendar.ics、rss.xml、index.json
     about.astro                  关于页（SCHEDA AUCTORIS）
-    downloads.astro              下载中心
+    downloads.astro              下载中心（TABULA TRADITIONIS）
     rss.xml.ts                   写作 RSS
     404.astro                    404
   components/                    手稿图版、封面、卡片、导航、页脚、SEO 等 Astro 组件
@@ -183,7 +187,7 @@ src/
   content.config.ts              writing 集合 Zod schema
   data/                          projects.ts（产品与下载/校验值）、site.ts（资料与原则）、competitions.json、competitions.curated.json
   lib/                           sketch / cover / collage / race-art / competitions / ics / calendar-view / gantt-view / utils 等
-  styles/                        global.css 与各页面样式（home.css、work.css、about.css 等）
+  styles/                        global.css 与各页面样式（home.css、work.css、about.css、downloads.css、product.css、download-block.css 等）
   assets/projects/               四个产品的真实软件界面截图
 resume/                          独立 Vite + React 简历工坊子项目（输出到 public/resume）
 scripts/
@@ -243,7 +247,7 @@ draft: false
 ### 品牌、头图与截图刷新
 
 ```bash
-npm run brand          # favicon + 默认 OG
+npm run brand          # favicon + 默认 OG + 四产品 OG + 下载中心 OG
 npm run og             # 每篇文章 OG
 npm run og:competitions
 npm run readme:codex   # docs/readme/codex-hero.svg（纯代码、确定性输出）

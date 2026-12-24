@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets'
 import ProductLayout from '../../layouts/ProductLayout.astro'
-import Icon from '../../components/Icon.astro'
+import MechanismPlate from '../../components/MechanismPlate.astro'
 import DownloadBlock from '../../components/DownloadBlock.astro'
 import { getProduct } from '../../data/projects'
 import tokenpanelRadar from '../../assets/projects/tokenpanel-radar.webp'
@@ -66,97 +66,156 @@ const boundaries = [
   }
 ]
 
+const letters = ['a', 'b', 'c', 'd', 'e', 'f']
+
 const pageTitle = 'TokenPanel — 本地 token 用量面板 · 黄瀚轩'
 const description =
   'TokenPanel 自动检索本机 AI 客户端，把 Claude Code、Codex、OpenCode、dsh 等散落的 token 用量与成本汇总成一张可读的本地面板。'
 ---
 
-<ProductLayout product={product} pageTitle={pageTitle} description={description} image="/og/tokenpanel.png" themeColor="#f2f4f7">
-  <article class="product">
-    <section class="product-hero" id="product">
-      <div class="shell product-hero__grid">
-        <div class="product-hero__copy">
-          <div class="product-kicker">
-            <span class="eyebrow">Local usage panel · no upload</span>
-            <span class="product-kicker__version">Windows x64 · v0.4.0</span>
-          </div>
-          <h1 class="product-title">
-            TokenPanel
-            <span class="latin">EVERY TOKEN, ON YOUR OWN MACHINE</span>
-          </h1>
-          <p class="product-latin">这个月，你到底烧了多少 token？</p>
-          <p class="product-lede">
-            同时用 Claude Code、Codex、OpenCode、dsh、Qoder、WorkBuddy，每家的用量都躺在自己的目录里。TokenPanel 在本机完成发现、解析、去重与计价，给你一张真实的账单视图。
-          </p>
-          <div class="product-actions">
-            <a class="btn btn--accent" href="#download">
-              下载 TokenPanel
-              <Icon name="download" size={15} />
-            </a>
-            <a class="btn" href={product.productSite} target="_blank" rel="noopener noreferrer">
-              完整产品站
-              <Icon name="arrow-up-right" size={14} />
-            </a>
-          </div>
-          <div class="product-points">
-            <span>11 类客户端</span>
-            <span>零上报</span>
-            <span>75 项自检</span>
-            <span>CSV 导出</span>
-          </div>
+<ProductLayout product={product} pageTitle={pageTitle} description={description} image="/og/tokenpanel.png">
+  <article class="pf-page">
+    <section class="pf-hero" id="product">
+      <div class="pf-wrap">
+        <div class="pf-eyebrow-bar">
+          <span class="pf-eyebrow-bar__mono">SCHEDA IV · TOKENPANEL</span>
+          <span class="pf-eyebrow-bar__la">scheda operis · mensura localis</span>
+          <span class="pf-eyebrow-bar__right">FOLIO {product.order} / IV · v{product.version}</span>
         </div>
 
-        <figure class="product-hero__media">
-          <div class="product-stamp">No cloud<br />No estimate</div>
-          <div class="product-screen product-screen--crop">
-            <Image
-              src={product.image}
-              alt={product.imageAlt}
-              widths={[680, 1000, 1440]}
-              sizes="(max-width: 900px) 90vw, 660px"
-              loading="eager"
-              fetchpriority="high"
-            />
-            <figcaption>
-              <span>用量总览 / 趋势、缓存与成本</span>
-              <span>REAL DATA · SCREENSHOT</span>
-            </figcaption>
+        <div class="pf-hero__grid">
+          <div class="pf-hero__copy">
+            <div class="pf-hero__kicker">
+              <span class="pf-hero__kicker-eyebrow">
+                <span class={`pf-dot tone-${product.statusTone}`} aria-hidden="true"></span>
+                <span>Local usage panel · no upload</span>
+              </span>
+              <span class="pf-hero__kicker-ver">Windows x64 · v0.4.0</span>
+            </div>
+            <h1 class="pf-hero__title">TokenPanel</h1>
+            <p class="pf-hero__sub-la">EVERY TOKEN, ON YOUR OWN MACHINE</p>
+            <p class="pf-hero__tagline">这个月，你到底烧了多少 token？</p>
+            <p class="pf-lede">
+              同时用 Claude Code、Codex、OpenCode、dsh、Qoder、WorkBuddy，每家的用量都躺在自己的目录里。TokenPanel 在本机完成发现、解析、去重与计价，给你一张真实的账单视图。
+            </p>
+            <div class="pf-hero__actions">
+              <a class="btn btn--solid pf-btn pf-btn-solid" href="#download">下载 TokenPanel ↓</a>
+              <a class="btn pf-btn pf-btn-plain" href={product.productSite} target="_blank" rel="noopener noreferrer">
+                完整产品站 ↗
+              </a>
+            </div>
+            <div class="pf-hero__links">
+              <a href={product.repo} target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+              {product.releaseUrl && <a href={product.releaseUrl} target="_blank" rel="noopener noreferrer">Release 说明 ↗</a>}
+            </div>
+            <ul class="pf-points" aria-label="TokenPanel 要点">
+              <li>11 类客户端</li>
+              <li>零上报</li>
+              <li>75 项自检</li>
+              <li>CSV 导出</li>
+            </ul>
           </div>
-        </figure>
+
+          <figure class="pf-hero__plate">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar">
+                <span class="pf-fig-no">FIG. 1 · REAL DATA</span>
+                <span class="pf-fig-la">ad naturam</span>
+                <span>No cloud · No estimate</span>
+              </div>
+              <div class="pf-plate-img">
+                <Image
+                  src={product.image}
+                  alt={product.imageAlt}
+                  widths={[680, 1000, 1440]}
+                  sizes="(max-width: 1080px) 92vw, 620px"
+                  loading="eager"
+                  fetchpriority="high"
+                />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap">
+              <span><span class="fig-tag">Tab. B.</span>用量总览 / 趋势、缓存与成本</span>
+              <span class="mono">REAL DATA · SCREENSHOT</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="pf-fact-register" aria-label="TokenPanel 关键事实">
+          {product.facts.map((fact) => (
+            <div class="pf-fact">
+              <strong>{fact.value}</strong>
+              <span>{fact.label}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
 
-    <div class="fact-strip">
-      <div class="shell fact-strip__inner">
-        {product.facts.map((fact) => (
-          <div class="product-fact">
-            <strong>{fact.value}</strong>
-            <span>{fact.label}</span>
+    <section class="pf-section pf-section--band" id="mechanism">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>01</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Mechanismus · 作用机理</span>
           </div>
-        ))}
-      </div>
-    </div>
-
-    <section class="product-section" id="features">
-      <div class="shell">
-        <div class="product-section__head">
-          <div><div class="eyebrow">01 / Measure honestly</div></div>
-          <div>
-            <h2>
-              数字要么真实，<br /><em>要么留白。</em>
-            </h2>
-            <p>
-              用量面板最容易犯的错误，是为了好看而估算。TokenPanel 只统计能从本地记录确认的调用、缓存、推理和成本；拿不到的地方明确标注“不做”。
-            </p>
-          </div>
+          <h2>进机有度，出门无路。</h2>
+          <p class="pf-chapter-la"><span class="la">Mensura sincera</span> — 本地计量，测不到就留白</p>
         </div>
 
-        <div class="feature-grid">
-          {features.map((feature) => (
-            <article class="feature-card">
-              <div class="feature-card__top">
-                <span class="feature-card__index">{feature.index}</span>
-                <span class="feature-card__tag">{feature.tag}</span>
+        <div class="pf-mech-frame">
+          <MechanismPlate kind={product.slug} uid={`mech-${product.slug}`} />
+        </div>
+
+        <div class="pf-plate-key">
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">a.</span>
+            <div>
+              <h3>多路细管入总管</h3>
+              <p>自动发现 11 类客户端的本地记录，细管汇入标有 11 类的黄铜总管。</p>
+            </div>
+          </div>
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">b.</span>
+            <div>
+              <h3>浮子只按实读数</h3>
+              <p>下进上出的玻璃转子流量计按实际流量托起浮子，账页只画能确认的柱子。</p>
+            </div>
+          </div>
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">c.</span>
+            <div>
+              <h3>出门管路封死</h3>
+              <p>上报箭头被红叉阻断，云端管路装常闭闸阀并用盲板封死；无记录处挂「留白」牌。</p>
+            </div>
+          </div>
+        </div>
+        <div class="pf-rubric-note"><span class="pf-rubric">测不到就留白</span></div>
+      </div>
+    </section>
+
+    <section class="pf-section" id="features">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>02</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Measure honestly · 诚实计量</span>
+          </div>
+          <h2>数字要么真实，<span class="pf-hl">要么留白。</span></h2>
+          <p class="pf-chapter-lede">
+            用量面板最容易犯的错误，是为了好看而估算。TokenPanel 只统计能从本地记录确认的调用、缓存、推理和成本；拿不到的地方明确标注“不做”。
+          </p>
+        </div>
+
+        <div class="pf-feature-register">
+          {features.map((feature, i) => (
+            <article class="pf-feature">
+              <div class="pf-feature__top">
+                <span class="pf-feature__letter">{letters[i]}.</span>
+                <span class="pf-feature__idx">{feature.index}</span>
+                <span class="pf-feature__tag">{feature.tag}</span>
               </div>
               <h3>{feature.title}</h3>
               <p>{feature.body}</p>
@@ -164,28 +223,34 @@ const description =
           ))}
         </div>
 
-        <div class="split-story">
-          <figure class="product-screen">
-            <Image
-              src={tokenpanelRadar}
-              alt="TokenPanel 技术动态页面截图"
-              widths={[680, 1000, 1600]}
-              sizes="(max-width: 900px) 90vw, 680px"
-              loading="lazy"
-            />
-            <figcaption>
-              <span>技术动态 / 官方源与论文</span>
-              <span>REAL BUILD SCREENSHOT</span>
+        <div class="pf-split">
+          <figure class="pf-split__media">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar">
+                <span class="pf-fig-no">FIG. 3</span>
+                <span class="pf-fig-la">de contextu</span>
+              </div>
+              <div class="pf-plate-img">
+                <Image
+                  src={tokenpanelRadar}
+                  alt="TokenPanel 技术动态页面截图"
+                  widths={[680, 1000, 1600]}
+                  sizes="(max-width: 1080px) 92vw, 620px"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap">
+              <span><span class="fig-tag">Tab. C.</span>技术动态 / 官方源与论文</span>
+              <span class="mono">REAL BUILD SCREENSHOT</span>
             </figcaption>
           </figure>
-          <div class="split-story__copy">
-            <h3>
-              不止总量，<br /><em>还有上下文。</em>
-            </h3>
+          <div class="pf-split__copy">
+            <h3>不止总量，<span class="pf-hl">还有上下文。</span></h3>
             <p>
               面板里能看到按天、按客户端、按项目和按模型的分布，也可以把官方博客与 arXiv 的技术动态放在同一个阅读入口。所有数据都从本机与公开源读取。
             </p>
-            <div class="split-story__list">
+            <div class="pf-split__list">
               <div><strong>TREND</strong><span>按日期回看每日用量与活动热力。</span></div>
               <div><strong>DEPTH</strong><span>缓存读写、推理 token、逐次调用与成本。</span></div>
               <div><strong>EXIT</strong><span>CSV 导出，关窗即退出，数据仍在你的目录。</span></div>
@@ -195,12 +260,13 @@ const description =
       </div>
     </section>
 
-    <section class="product-section product-section--tight">
-      <div class="shell">
-        <blockquote class="product-quote">
-          估算出来的假数字，<em>比没有数字更糟。</em>
+    <section class="pf-section pf-section--compact pf-section--band">
+      <div class="pf-wrap">
+        <blockquote class="pf-quote">
+          <p>估算出来的假数字，<span class="pf-hl">比没有数字更糟。</span></p>
+          <span class="pf-quote__la">falsa mensura peior est silentio</span>
         </blockquote>
-        <div class="product-section__copy">
+        <div class="pf-section__copy">
           <p>
             这是 TokenPanel 的计量原则，也是我对“可验证完成度”的理解。做一个好看的 dashboard 不难，难的是解释每个数字从哪里来，以及在拿不到数据时，愿不愿意承认。
           </p>
@@ -208,19 +274,21 @@ const description =
       </div>
     </section>
 
-    <section class="product-section" id="limits">
-      <div class="shell">
-        <div class="product-section__head">
-          <div><div class="eyebrow">02 / Boundaries</div></div>
-          <div>
-            <h2>先知道<br /><em>它不测什么。</em></h2>
-            <p>TokenPanel 是本地工具，不是账单系统；它的准确性建立在能看到的数据上。</p>
+    <section class="pf-section" id="limits">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>03</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Boundaries · 边界</span>
           </div>
+          <h2>先知道<span class="pf-hl">它不测什么。</span></h2>
+          <p class="pf-chapter-lede">TokenPanel 是本地工具，不是账单系统；它的准确性建立在能看到的数据上。</p>
         </div>
-        <div class="boundary-list">
+        <div class="pf-boundary-list">
           {boundaries.map((item, index) => (
-            <div class="boundary-item">
-              <span class="boundary-item__index">{String(index + 1).padStart(2, '0')}</span>
+            <div class="pf-boundary">
+              <span class="pf-boundary__index">{String(index + 1).padStart(2, '0')}</span>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
             </div>
@@ -229,8 +297,19 @@ const description =
       </div>
     </section>
 
-    <section class="product-download" id="download">
-      <div class="shell">
+    <section class="pf-section pf-section--band pf-download" id="download">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>04</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Traditio · 交付与校验</span>
+          </div>
+          <h2>单文件落盘即用，<span class="pf-hl">先核对再双击。</span></h2>
+          <p class="pf-chapter-lede">
+            TokenPanel.exe 单文件免安装，同表附上 verify.bat 同目录双击校验脚本与 SHA256SUMS.txt 清单。
+          </p>
+        </div>
         <DownloadBlock product={product} />
       </div>
     </section>

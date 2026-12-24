@@ -1,60 +1,34 @@
 ---
-import type { Product } from '../data/projects'
-import Icon from './Icon.astro'
-import ProjectMark from './ProjectMark.astro'
+import { products, type Product } from '../data/projects'
 
 interface Props {
   product: Product
 }
 
 const { product } = Astro.props
-const ctaHref = product.liveSite ?? '#download'
-const ctaLabel = product.liveSite ? '在线使用' : '下载'
-const isExternal = Boolean(product.liveSite)
-const featureHref = product.slug === 'qiye' ? '#use' : '#download'
+const index = products.findIndex((item) => item.slug === product.slug)
+const roman = ['I', 'II', 'III', 'IV'][index] ?? 'I'
 ---
 
-<header class="product-header">
-  <div class="shell product-header__inner">
-    <a class="product-back" href="/">
-      <span aria-hidden="true">←</span>
-      hhxpoint
-    </a>
+<div class="pf-rh">
+  <div class="pf-wrap pf-rh__inner">
+    <div class="pf-rh__left">
+      <a class="pf-rh__back" href="/work/">← 作品总图版</a>
+      <span class="pf-rh__slash" aria-hidden="true">/</span>
+      <span class="pf-rh__scheda">SCHEDA {roman} · {product.latin}</span>
+    </div>
 
-    <a class="product-id" href={`/work/${product.slug}/`} aria-label={`${product.name} 首页`}>
-      <ProjectMark product={product} size="sm" />
-      <span class="product-id__text">
-        <strong>{product.name}</strong>
-        <small>{product.latin} / v{product.version}</small>
-      </span>
-    </a>
-
-    <nav class="product-nav" aria-label={`${product.name} 页面导航`}>
+    <nav class="pf-rh__nav" aria-label={`${product.name} 分册内导航`}>
       <a href="#product">概览</a>
+      <a href="#mechanism">机理</a>
       <a href="#features">能力</a>
       <a href="#limits">边界</a>
-      <a href={featureHref}>{product.liveSite ? '使用' : '下载'}</a>
+      <a href="#download">{product.slug === 'qiye' ? '使用' : '下载'}</a>
     </nav>
 
-    <div class="product-header__actions">
-      <a
-        class="product-github"
-        href={product.repo}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${product.name} GitHub`}
-      >
-        <Icon name="github" size={15} />
-      </a>
-      <a
-        class="product-header__cta"
-        href={ctaHref}
-        target={isExternal ? '_blank' : undefined}
-        rel={isExternal ? 'noopener noreferrer' : undefined}
-      >
-        {ctaLabel}
-        <Icon name={product.liveSite ? 'arrow-up-right' : 'download'} size={13} />
-      </a>
+    <div class="pf-rh__right">
+      <span class="pf-rh__ver">v{product.version}</span>
+      <a class="pf-rh__gh" href={product.repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
   </div>
-</header>
+</div>

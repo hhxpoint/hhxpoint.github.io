@@ -1,0 +1,207 @@
+---
+import { sline, hatch } from '../../lib/sketch'
+import { INK, SEPIA, MUTED, RED, HI, DEEP, CN, LA, MONO, RUBRIC, arrowHead, ticksV } from '../../lib/plateInk'
+
+interface Props {
+  uid: string
+}
+const { uid } = Astro.props
+
+const irisCx = 110
+const irisCy = 96
+const polar = (r: number, deg: number) => {
+  const a = (deg * Math.PI) / 180
+  return [irisCx + r * Math.cos(a), irisCy + r * Math.sin(a)]
+}
+const bladePaths: string[] = []
+const innerPts: string[] = []
+for (let i = 0; i < 6; i++) {
+  const a = i * 60
+  const [ox, oy] = polar(36, a)
+  const [cx, cy] = polar(30, a + 10)
+  const [ix, iy] = polar(14, a + 36)
+  bladePaths.push(`M${ox.toFixed(1)} ${oy.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ix.toFixed(1)} ${iy.toFixed(1)}`)
+  innerPts.push(`${ix.toFixed(1)},${iy.toFixed(1)}`)
+}
+const pinPts = Array.from({ length: 6 }, (_, i) => polar(31.5, i * 60))
+
+const mountPoly = 'M68 266 L92 228 L112 246 L132 214 L152 240 L168 226 L168 266 Z'
+const mountHatch = hatch(68, 212, 102, 56, 58, 3.2, 5401, 0.45, 0.38)
+const rackTicks = Array.from({ length: 31 }, (_, i) => `M228 ${76 + i * 6}H232`).join('')
+const knurlTicks = Array.from({ length: 13 }, (_, i) => `M${288 + i * 4} 176V180`).join('')
+const finLines = Array.from({ length: 9 }, (_, i) => `M${270 + i * 10} 80V104`).join('')
+
+const bellowsD = 'M270 110 L281 122 L270 134 L281 146 L272 158 L352 158 L343 146 L354 134 L343 122 L354 110 Z'
+const bellowsHatch = hatch(270, 110, 84, 48, -38, 3, 5410, 0.4, 0.26)
+
+const cy0 = 204
+const ampAt = (x: number) => {
+  const u = (x - 478) / 438
+  const env = 0.5 + 0.5 * Math.abs(Math.sin(u * 7.2 + 0.5))
+  const carrier = 0.62 * Math.abs(Math.sin(x * 0.37)) + 0.38 * Math.abs(Math.sin(x * 0.91 + 1.2))
+  return 33 * env * carrier
+}
+const waveSeg = (x0: number, x1: number, n: number) => {
+  const top: string[] = []
+  const bot: string[] = []
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + ((x1 - x0) * i) / n
+    const a = ampAt(x)
+    top.push(`${x.toFixed(1)} ${(cy0 - a).toFixed(1)}`)
+    bot.unshift(`${x.toFixed(1)} ${(cy0 + a).toFixed(1)}`)
+  }
+  return `M${top.join('L')}L${bot.join('L')}Z`
+}
+const waveL = waveSeg(478, 597, 40)
+const waveM = waveSeg(597, 832, 80)
+const waveR = waveSeg(832, 916, 28)
+const ruleTicks = ticksV(478, 51, 8.76, 264, 4, 8, 5)
+const beamTicks = ticksV(564, 36, 8, 108, 3, 5, 5)
+---
+
+<g>
+  <defs>
+    <clipPath id={`${uid}-mount`}><path d={mountPoly} /></clipPath>
+    <clipPath id={`${uid}-bellows`}><path d={bellowsD} /></clipPath>
+  </defs>
+
+  <line x1="452" y1="56" x2="452" y2="328" stroke={SEPIA} stroke-width="0.6" stroke-dasharray="3 5" opacity="0.3" />
+
+  <g>
+    <circle cx={irisCx} cy={irisCy} r="38" fill={DEEP} stroke={INK} stroke-width="1.1" />
+    <circle cx={irisCx} cy={irisCy} r="36" fill={HI} stroke={INK} stroke-width="0.7" />
+    {bladePaths.map((d) => <path d={d} fill="none" stroke={INK} stroke-width="0.95" />)}
+    <polygon points={innerPts.join(' ')} fill={HI} stroke={INK} stroke-width="0.95" />
+    {pinPts.map(([px, py]) => <circle cx={px.toFixed(1)} cy={py.toFixed(1)} r="1.4" fill={HI} stroke={INK} stroke-width="0.7" />)}
+    <text x="63" y="100" text-anchor="middle" font-family={LA} font-style="italic" font-size="13" fill={RED}>a.</text>
+    <text x="110" y="143" text-anchor="middle" font-family={CN} font-size="8.5" fill={MUTED}>光圈叶片</text>
+    <path d="M148 102L280 170" stroke={SEPIA} stroke-width="0.5" stroke-dasharray="3 3" opacity="0.65" />
+  </g>
+
+  <g>
+    <rect x="56" y="178" width="124" height="100" fill={DEEP} stroke={INK} stroke-width="1.1" />
+    <rect x="68" y="190" width="100" height="76" fill={HI} stroke={INK} stroke-width="0.8" />
+    <circle cx="146" cy="206" r="7" fill={HI} stroke={INK} stroke-width="0.8" />
+    <path d={mountPoly} fill={HI} stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+    <g clip-path={`url(#${uid}-mount)`}>
+      {mountHatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <path d={mountPoly} fill="none" stroke={INK} stroke-width="0.85" stroke-linejoin="round" />
+    <rect x="113" y="186" width="10" height="8" fill={HI} stroke={INK} stroke-width="0.8" />
+    <path d="M109 167V160A9 9 0 0 1 127 160V167" fill="none" stroke={INK} stroke-width="2" />
+    <rect x="105" y="166" width="26" height="24" rx="1" fill={DEEP} stroke={INK} stroke-width="1.1" />
+    <circle cx="118" cy="176" r="2.2" fill={INK} />
+    <rect x="117" y="177" width="2" height="6" fill={INK} />
+    <text x="118" y="296" text-anchor="middle" font-family={CN} font-size="11" font-weight="600" fill={INK}>原文件 · 只读</text>
+    <text x="118" y="310" text-anchor="middle" font-family={MONO} font-size="8" fill={MUTED}>READ ONLY</text>
+  </g>
+
+  <g>
+    <rect x="232" y="72" width="8" height="200" fill={DEEP} stroke={INK} stroke-width="1" />
+    <path d={rackTicks} stroke={INK} stroke-width="0.6" />
+    <rect x="229" y="68" width="14" height="5" fill={HI} stroke={INK} stroke-width="0.9" />
+    <rect x="214" y="266" width="44" height="7" fill={DEEP} stroke={INK} stroke-width="0.9" />
+    <rect x="224" y="91" width="10" height="4" fill={DEEP} stroke={INK} stroke-width="0.8" />
+    <circle cx="226" cy="93" r="6.5" fill={HI} stroke={INK} stroke-width="1" />
+    <path d="M226 88.5V97.5M221.5 93H230.5" stroke={INK} stroke-width="0.6" />
+    <rect x="240" y="88" width="24" height="11" fill={DEEP} stroke={INK} stroke-width="0.95" />
+  </g>
+
+  <g>
+    <polygon points="292,180 332,180 366,254 228,254" fill="#e9d7ab" opacity="0.22" />
+    <path d="M292 180L228 254M332 180L366 254" stroke={INK} stroke-width="0.65" opacity="0.6" />
+    <path d="M302 180L258 254M322 180L336 254" stroke={INK} stroke-width="0.4" stroke-dasharray="3 3" opacity="0.4" />
+  </g>
+
+  <g>
+    <rect x="262" y="74" width="100" height="36" fill={HI} stroke={INK} stroke-width="1.2" />
+    <path d={finLines} stroke={INK} stroke-width="0.45" opacity="0.55" />
+    <rect x="293" y="85" width="38" height="15" fill={HI} stroke={INK} stroke-width="0.8" />
+    <text x="312" y="96.5" text-anchor="middle" font-family={LA} font-style="italic" font-size="11" fill={INK}>f/8</text>
+
+    <path d={bellowsD} fill="#efe6d2" />
+    <g clip-path={`url(#${uid}-bellows)`}>
+      {bellowsHatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    </g>
+    <path d={bellowsD} fill="none" stroke={INK} stroke-width="1.1" stroke-linejoin="round" />
+    <path d="M281 122H343M270 134H354M281 146H343" stroke={INK} stroke-width="0.65" />
+    <rect x="272" y="158" width="80" height="6" fill={DEEP} stroke={INK} stroke-width="0.95" />
+    <rect x="286" y="164" width="52" height="16" fill={HI} stroke={INK} stroke-width="1" />
+    <line x1="286" y1="170" x2="338" y2="170" stroke={INK} stroke-width="0.6" />
+    <path d={knurlTicks} stroke={INK} stroke-width="0.5" />
+  </g>
+
+  <g>
+    <polygon points="186,282 426,282 418,272 194,272" fill={HI} stroke={INK} stroke-width="0.9" />
+    <polygon points="238,254 366,254 380,272 222,272" fill={HI} stroke={INK} stroke-width="0.95" />
+    <polygon points="246,257 358,257 368,269 234,269" fill="#f3efe7" stroke={INK} stroke-width="0.45" />
+    <path d="M240 268L258 261L272 265L290 259L310 264L330 260L362 268" fill="none" stroke={INK} stroke-width="0.65" />
+    <rect x="186" y="282" width="240" height="12" fill={DEEP} stroke={INK} stroke-width="1" />
+
+    <g transform="rotate(4 401 241)">
+      <rect x="374" y="210" width="54" height="62" fill="#f7f2e7" stroke={INK} stroke-width="0.95" />
+      <text x="381" y="222" font-family={CN} font-size="8" fill={INK}>配方卡</text>
+      <line x1="380" y1="227" x2="422" y2="227" stroke={INK} stroke-width="0.5" />
+      <text x="381" y="239" font-family={MONO} font-size="6.5" fill={INK}>4:3 crop</text>
+      <text x="381" y="250" font-family={MONO} font-size="6.5" fill={INK}>tone</text>
+      <text x="381" y="261" font-family={MONO} font-size="6.5" fill={INK}>no EXIF</text>
+      <rect x="393" y="203" width="16" height="10" fill={DEEP} stroke={INK} stroke-width="0.95" />
+      <circle cx="401" cy="208" r="1.3" fill={INK} />
+    </g>
+    <text x="306" y="314" text-anchor="middle" font-family={CN} font-size="10.5" fill={INK}>导出副本 · 从原图重算</text>
+
+    <text x="158" y="62" transform="rotate(-3 158 62)" font-family={RUBRIC} font-size="14" fill={RED}>原图不覆盖</text>
+    <path d="M184 66C206 96 204 134 178 167" fill="none" stroke={RED} stroke-width="1.2" />
+    <path d={arrowHead(182, 161, 177, 174, 6)} stroke={RED} stroke-width="1.3" fill="none" stroke-linecap="round" />
+  </g>
+
+  <g>
+    <text x="474" y="84" font-family={CN} font-size="11" font-weight="600" fill={INK}>无损修剪区间</text>
+    <text x="474" y="100" font-family={LA} font-style="italic" font-size="11" fill={SEPIA}>sectio non destruens</text>
+
+    <rect x="560" y="108" width="296" height="8" fill={DEEP} stroke={INK} stroke-width="0.95" />
+    <path d={beamTicks} stroke={INK} stroke-width="0.5" />
+    <path d="M862 111H886" stroke={INK} stroke-width="1.2" />
+    <circle cx="888" cy="111" r="3" fill={HI} stroke={INK} stroke-width="0.9" />
+
+    <rect x="592" y="104" width="10" height="58" fill={HI} stroke={INK} stroke-width="1" />
+    <polygon points="592,162 602,162 597,169" fill={HI} stroke={INK} stroke-width="1" />
+
+    <rect x="820" y="100" width="28" height="24" fill={HI} stroke={INK} stroke-width="1" />
+    <rect x="827" y="106" width="14" height="9" fill={DEEP} stroke={INK} stroke-width="0.6" />
+    <rect x="827" y="124" width="10" height="38" fill={HI} stroke={INK} stroke-width="1" />
+    <polygon points="827,162 837,162 832,169" fill={HI} stroke={INK} stroke-width="1" />
+    <circle cx="856" cy="111" r="6.5" fill={DEEP} stroke={INK} stroke-width="0.9" />
+    <path d="M856 106V116M851 111H861" stroke={INK} stroke-width="0.6" />
+
+    <text x="597" y="92" text-anchor="middle" font-family={MONO} font-size="10" fill={INK}>t0</text>
+    <text x="832" y="92" text-anchor="middle" font-family={MONO} font-size="10" fill={INK}>t1</text>
+
+    <path d={waveL} fill="#f5efe1" stroke={SEPIA} stroke-width="0.6" opacity="0.38" />
+    <path d={waveR} fill="#f5efe1" stroke={SEPIA} stroke-width="0.6" opacity="0.38" />
+    <path d={waveM} fill={DEEP} stroke={INK} stroke-width="0.85" />
+    <path d={sline(478, 204, 916, 204, 5421, 0.15, 8)} stroke={INK} stroke-width="0.45" opacity="0.35" fill="none" />
+
+    <path d="M597 170V264M832 170V264" stroke={INK} stroke-width="0.85" stroke-dasharray="3 3" opacity="0.85" />
+
+    <rect x="478" y="264" width="438" height="16" fill={DEEP} stroke={INK} stroke-width="0.95" />
+    <path d={ruleTicks} stroke={INK} stroke-width="0.65" />
+    {[0, 2, 4, 6, 8, 10].map((v, k) => (
+      <text
+        x={478 + k * 87.6}
+        y="293"
+        text-anchor={k === 0 ? 'start' : k === 5 ? 'end' : 'middle'}
+        font-family={LA}
+        font-style="italic"
+        font-size="10.5"
+        fill={MUTED}
+      >{v}</text>
+    ))}
+    <text x="922" y="293" font-family={MONO} font-size="7.5" fill={MUTED}>sec</text>
+    <text x="714" y="311" text-anchor="middle" font-family={CN} font-size="9.5" font-weight="600" fill={INK}>保留区间</text>
+
+    <text x="888" y="70" text-anchor="middle" font-family={CN} font-size="9" font-weight="600" fill={SEPIA}>Opus 固定采样率</text>
+    <rect x="852" y="78" width="72" height="20" fill={HI} stroke={RED} stroke-width="0.75" />
+    <text x="888" y="92" text-anchor="middle" font-family={MONO} font-size="10" fill={RED}>48 kHz</text>
+  </g>
+</g>

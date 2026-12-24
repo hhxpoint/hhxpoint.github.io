@@ -189,15 +189,32 @@ const main = async () => {
         await loc.screenshot({ path: `${prefix}-sel${i + 1}.png`, animations: 'disabled' })
       }
       if (args.pdf) {
-        await page.emulateMedia({ media: 'print' })
-        await page.waitForTimeout(250)
-        await page.pdf({
+        // Never call page.emulateMedia({ media: 'print' }) on the PDF page: Chromium then rasterizes
+        // every page into repeated bitmaps (35-50 MB). Native page.pdf() applies print media and
+        // fires beforeprint/afterprint on its own; use a fresh unpoisoned page (also isolates --print-media).
+        const pdfPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
+        await pdfPage.goto(args.url, { waitUntil: 'load', timeout: 45000 })
+        await pdfPage.addStyleTag({ content: 'astro-dev-toolbar{display:none!important} html{scroll-behavior:auto!important}' })
+        await pdfPage.evaluate(async () => {
+          for (const img of document.querySelectorAll('img')) img.loading = 'eager'
+          const h = document.documentElement.scrollHeight
+          for (let y = 0; y < h; y += 600) {
+            window.scrollTo(0, y)
+            await new Promise((r) => setTimeout(r, 30))
+          }
+          window.scrollTo(0, 0)
+          await document.fonts.ready
+          await Promise.all(Array.from(document.querySelectorAll('img')).map((img) => (img.complete ? img.decode().catch(() => {}) : new Promise((r) => { img.onload = r; img.onerror = r }))))
+        })
+        await pdfPage.waitForTimeout(args.wait)
+        await pdfPage.pdf({
           path: args.pdf,
           format: args.paper || 'A4',
           printBackground: true,
           preferCSSPageSize: !!args.preferCssPageSize,
         })
         console.log('pdf:', JSON.stringify({ path: args.pdf, pages: pdfPageCount(args.pdf), bytes: fs.statSync(args.pdf).size }))
+        await pdfPage.close()
       }
     }
 

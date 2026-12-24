@@ -10,10 +10,10 @@ interface Props {
   pageTitle: string
   description: string
   image: string
-  themeColor: string
+  themeColor?: string
 }
 
-const { product, pageTitle, description, image, themeColor } = Astro.props
+const { product, pageTitle, description, image, themeColor = '#f3efe7' } = Astro.props
 
 const applicationCategory =
   product.slug === 'qiye' || product.slug === 'gather'
@@ -58,13 +58,11 @@ const jsonLd = {
   type="website"
   themeColor={themeColor}
   jsonLd={jsonLd}
-  bodyClass={`theme-product theme-${product.slug}`}
-  bare
+  bodyClass={`product-folio-page product-folio-${product.slug}`}
 >
-  <a class="skip-link" href="#main">跳到正文</a>
   <ProductHeader product={product} />
-  <main id="main">
+  <div class="product-folio">
     <slot />
-  </main>
+  </div>
   <ProductFooter product={product} />
 </BaseLayout>

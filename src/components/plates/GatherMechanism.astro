@@ -1,0 +1,152 @@
+---
+import { sline, hatch, handRow, gearD } from '../../lib/sketch'
+import { INK, SEPIA, MUTED, RED, HI, DEEP, CN, LA, MONO, RUBRIC, arrowHead, crossMark } from '../../lib/plateInk'
+
+interface Props {
+  uid: string
+}
+const { uid } = Astro.props
+
+const gates = [
+  { gx: 224, roman: 'I', cn: '指纹核对', la: 'digestum', tag: 'sha', tw: 22 },
+  { gx: 344, roman: 'II', cn: '临时文件', la: 'temporarium', tag: '.tmp', tw: 24 },
+  { gx: 464, roman: 'III', cn: 'fsync 落盘', la: 'persistere', tag: 'fsync', tw: 30 },
+  { gx: 584, roman: 'IV', cn: '原子替换', la: 'mutatio', tag: 'rename', tw: 36 }
+]
+
+const webTicks = Array.from({ length: 102 }, (_, i) => `M${56 + i * 6} 224V234`).join('')
+const groundHatch = hatch(56, 284, 610, 7, 52, 3, 5301, 0.4, 0.26)
+const docLines = [36, 33, 36, 28, 30].map((w, i) => handRow(86, 156 + i * 8, w, 5310 + i, 0.85))
+const wheelTeeth = gearD(792, 156, 34, 27.5, 16, 0.08)
+const spokes = [45, 135, 225, 315]
+  .map((deg) => {
+    const a = (deg * Math.PI) / 180
+    return `M${(792 + 7 * Math.cos(a)).toFixed(1)} ${(156 + 7 * Math.sin(a)).toFixed(1)}L${(792 + 20 * Math.cos(a)).toFixed(1)} ${(156 + 20 * Math.sin(a)).toFixed(1)}`
+  })
+  .join('')
+---
+
+<g>
+  <line x1="694" y1="56" x2="694" y2="328" stroke={SEPIA} stroke-width="0.6" stroke-dasharray="3 5" opacity="0.3" />
+
+  <g>
+    {groundHatch.map((h) => <path d={h.d} stroke={INK} stroke-width={h.w} opacity={h.o} fill="none" />)}
+    <path d={sline(38, 283, 682, 283, 5302, 0.3, 8)} stroke={INK} stroke-width="0.85" fill="none" />
+    {[92, 356, 620].map((x) => (
+      <g>
+        <rect x={x - 6} y="239" width="12" height="39" fill={DEEP} stroke={INK} stroke-width="0.9" />
+        <rect x={x - 13} y="278" width="26" height="4" fill={HI} stroke={INK} stroke-width="0.8" />
+      </g>
+    ))}
+    <rect x="48" y="218" width="624" height="6" fill={HI} stroke={INK} stroke-width="1" />
+    <rect x="52" y="224" width="616" height="10" fill={DEEP} stroke={INK} stroke-width="0.8" />
+    <path d={webTicks} stroke={INK} stroke-width="0.35" opacity="0.4" />
+    <rect x="48" y="234" width="624" height="5" fill={HI} stroke={INK} stroke-width="0.9" />
+
+    <rect x="124" y="247" width="200" height="29" fill={HI} stroke={INK} stroke-width="0.85" />
+    <line x1="124" y1="257" x2="324" y2="257" stroke={INK} stroke-width="0.5" />
+    <circle cx="131" cy="252" r="1.1" fill={SEPIA} />
+    <circle cx="136" cy="252" r="1.1" fill={SEPIA} />
+    <circle cx="141" cy="252" r="1.1" fill={SEPIA} />
+    <text x="224" y="270" text-anchor="middle" font-family={MONO} font-size="8.5" fill={INK}>gather doctor / new / export</text>
+  </g>
+
+  <g>
+    <circle cx="88" cy="213" r="5" fill={HI} stroke={INK} stroke-width="1" />
+    <circle cx="132" cy="213" r="5" fill={HI} stroke={INK} stroke-width="1" />
+    <circle cx="88" cy="213" r="1.3" fill={INK} />
+    <circle cx="132" cy="213" r="1.3" fill={INK} />
+    <path d="M88 206V213M132 206V213" stroke={INK} stroke-width="0.8" />
+    <polygon points="82,140 130,144 128,200 80,196" fill={DEEP} stroke={INK} stroke-width="0.85" />
+    <rect x="80" y="145" width="50" height="55" fill={HI} stroke={INK} stroke-width="1" />
+    {docLines.map((d) => <path d={d} stroke={INK} stroke-width="0.6" opacity="0.72" fill="none" />)}
+    <text x="112" y="196" font-family={MONO} font-size="8" fill={INK}>v2</text>
+    <rect x="72" y="200" width="76" height="6" fill={DEEP} stroke={INK} stroke-width="1" />
+  </g>
+
+  <g>
+    <path d="M150 172H196" stroke={INK} stroke-width="0.75" />
+    <path d={arrowHead(191, 172, 201, 172, 5.5)} stroke={INK} stroke-width="0.9" fill="none" />
+    {[224, 344].map((gx) => (
+      <g>
+        <path d={`M${gx + 28} 172H${gx + 92}`} stroke={INK} stroke-width="0.75" />
+        <path d={arrowHead(gx + 87, 172, gx + 99, 172, 5.5)} stroke={INK} stroke-width="0.9" fill="none" />
+      </g>
+    ))}
+    <path d="M607 172H625" stroke={INK} stroke-width="0.75" />
+    <path d={arrowHead(621, 172, 632, 172, 5)} stroke={INK} stroke-width="0.9" fill="none" />
+  </g>
+
+  {gates.map((g, i) => (
+    <g>
+      <line x1={g.gx} y1="131" x2={g.gx} y2="154" stroke={SEPIA} stroke-width="0.5" stroke-dasharray="2 2.5" />
+      <rect x={g.gx - 17} y="122" width="6" height="96" fill={DEEP} stroke={INK} stroke-width="0.95" />
+      <rect x={g.gx + 11} y="122" width="6" height="96" fill={DEEP} stroke={INK} stroke-width="0.95" />
+      <rect x={g.gx - 10} y="124" width="20" height="7" fill={DEEP} stroke={INK} stroke-width="0.8" />
+      <rect x={g.gx - 22} y="112" width="44" height="12" fill={HI} stroke={INK} stroke-width="1" />
+      <circle cx={g.gx - 15} cy="118" r="1" fill={INK} />
+      <circle cx={g.gx + 15} cy="118" r="1" fill={INK} />
+      <line x1={g.gx} y1="105" x2={g.gx} y2="112" stroke={INK} stroke-width="0.85" />
+      <circle cx={g.gx} cy="92" r="13" fill={HI} stroke={INK} stroke-width="1.1" />
+      <text x={g.gx} y="96.5" text-anchor="middle" font-family={LA} font-style="italic" font-size="13" fill={INK}>{g.roman}</text>
+      <line x1={g.gx + 17} y1="140" x2={g.gx + 20} y2="143" stroke={INK} stroke-width="0.6" />
+      <rect x={g.gx + 18} y="136" width={g.tw} height="14" fill={HI} stroke={INK} stroke-width="0.75" />
+      <text x={g.gx + 18 + g.tw / 2} y="145.8" text-anchor="middle" font-family={MONO} font-size="7" fill={INK}>{g.tag}</text>
+      <text x={g.gx} y="300" text-anchor="middle" font-family={CN} font-size="11" font-weight="600" fill={INK}>{g.cn}</text>
+      <text x={g.gx} y="315" text-anchor="middle" font-family={LA} font-style="italic" font-size="11" fill={SEPIA}>{g.la}</text>
+    </g>
+  ))}
+
+  <g>
+    <path d="M636 158H658L664 164V218H636Z" fill={HI} stroke={INK} stroke-width="1" stroke-linejoin="round" />
+    <path d="M658 158V164H664Z" fill={DEEP} stroke={INK} stroke-width="0.7" />
+    <path d="M644 192L649.5 198L659 187" fill="none" stroke={INK} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="643" y="213" font-family={MONO} font-size="7.5" fill={INK}>v2</text>
+  </g>
+
+  <g>
+    <path d={sline(714, 281, 934, 281, 5340, 0.3, 5)} stroke={INK} stroke-width="0.85" fill="none" />
+
+    <rect x="832" y="60" width="56" height="5" fill={HI} stroke={INK} stroke-width="0.9" />
+    <rect x="845" y="65" width="6" height="47" fill={DEEP} stroke={INK} stroke-width="0.85" />
+
+    <polygon points="784,162 796,168 754,279 742,274" fill={DEEP} stroke={INK} stroke-width="0.9" />
+    <rect x="728" y="276" width="38" height="5" fill={HI} stroke={INK} stroke-width="0.85" />
+
+    <path d={wheelTeeth} fill={HI} stroke={INK} stroke-width="1.2" stroke-linejoin="round" />
+    <circle cx="792" cy="156" r="20" fill={DEEP} stroke={INK} stroke-width="0.85" />
+    <path d={spokes} stroke={INK} stroke-width="1.4" />
+    <circle cx="792" cy="156" r="7" fill={HI} stroke={INK} stroke-width="1" />
+    <circle cx="792" cy="156" r="1.8" fill={INK} />
+
+    <polygon points="814,137 821,144 855,116 844,105" fill={DEEP} stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+    <path d="M856 103Q862 110 856 117" fill="none" stroke={INK} stroke-width="0.7" />
+    <circle cx="848" cy="112" r="4.5" fill={HI} stroke={INK} stroke-width="1.1" />
+    <circle cx="848" cy="112" r="1.5" fill={INK} />
+
+    <path d="M922 92H858" stroke={SEPIA} stroke-width="1" stroke-dasharray="4 3" />
+    <path d={crossMark(847, 92, 6.8)} stroke={RED} stroke-width="2" stroke-linecap="round" />
+    <text x="892" y="80" text-anchor="middle" font-family={CN} font-size="9.5" fill={INK}>外部写入</text>
+
+    <rect x="704" y="186" width="34" height="34" fill={HI} stroke={INK} stroke-width="0.95" />
+    <path d="M709 195H732M709 202H732M709 209H728" stroke={INK} stroke-width="0.55" opacity="0.7" />
+    <text x="721" y="233" text-anchor="middle" font-family={CN} font-size="9.5" fill={INK}>原稿</text>
+
+    <rect x="826" y="208" width="22" height="15" fill={HI} stroke={INK} stroke-width="0.8" />
+    <rect x="856" y="205" width="26" height="18" fill={HI} stroke={INK} stroke-width="0.8" />
+    <rect x="888" y="210" width="20" height="13" fill={HI} stroke={INK} stroke-width="0.8" />
+    <polygon points="812,229 922,229 930,221 820,221" fill={HI} stroke={INK} stroke-width="0.9" stroke-linejoin="round" />
+    <polygon points="922,229 930,221 930,273 922,281" fill="#e7decb" stroke={INK} stroke-width="0.9" stroke-linejoin="round" />
+    <rect x="812" y="229" width="110" height="52" fill={DEEP} stroke={INK} stroke-width="1" />
+    <rect x="832" y="241" width="70" height="20" fill={HI} stroke={INK} stroke-width="0.8" />
+    <text x="867" y="255" text-anchor="middle" font-family={CN} font-size="10.5" font-weight="600" fill={INK}>恢复快照</text>
+    <path d="M856 269Q867 274 878 269" fill="none" stroke={INK} stroke-width="1.2" />
+
+    <text x="748" y="301" text-anchor="middle" font-family={CN} font-size="10.5" fill={INK}>棘爪止退</text>
+    <text x="867" y="300" text-anchor="middle" font-family={MONO} font-size="8" fill={MUTED}>CRASH RECOVERY</text>
+
+    <text x="712" y="68" transform="rotate(-3 712 68)" font-family={RUBRIC} font-size="14.5" fill={RED}>外部改动不覆盖</text>
+    <path d="M768 77C786 86 792 98 792 109" fill="none" stroke={RED} stroke-width="1.2" />
+    <path d={arrowHead(792, 104, 792, 117, 6)} stroke={RED} stroke-width="1.3" fill="none" stroke-linecap="round" />
+  </g>
+</g>

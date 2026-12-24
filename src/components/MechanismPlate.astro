@@ -1,0 +1,102 @@
+---
+import { sline, scircle } from '../lib/sketch'
+import { INK, SOFT, SEPIA, MUTED, RED, PAPER, CN, LA, MONO } from '../lib/plateInk'
+import QiyeMechanism from './plates/QiyeMechanism.astro'
+import GatherMechanism from './plates/GatherMechanism.astro'
+import PixelsoundMechanism from './plates/PixelsoundMechanism.astro'
+import TokenpanelMechanism from './plates/TokenpanelMechanism.astro'
+
+interface Props {
+  kind: 'qiye' | 'gather' | 'pixelsound' | 'tokenpanel'
+  uid?: string
+}
+
+const { kind, uid = `mp-${kind}` } = Astro.props
+
+const meta = {
+  qiye: {
+    roman: 'I',
+    fig: '1',
+    la: 'de lectione locali',
+    series: 'CAMERA LOCALIS',
+    caption: '本地解析与翻译，逐段回查原文；唯一进机的是公开模型权重。',
+    rightNote: 'PDF / DOCX / MD',
+    aria: '栖页机理图版：浏览器本机边界内，PDF 原文经透镜组由本地 ONNX OPUS-MT 模型翻译，朱砂虚线回查原文出处，成果写入 IndexedDB 本地文献库并导出 PDF、DOCX、MD；文献正文被朱砂叉号挡在边界内不上传，仅公开模型权重经 hf-mirror.com 进入本机。'
+  },
+  gather: {
+    roman: 'II',
+    fig: '2',
+    la: 'de cautela scripturae',
+    series: 'VIA ATOMICA',
+    caption: '保存前比对指纹，临时文件、fsync 与原子替换落盘；外部修改不覆盖。',
+    rightNote: 'fsync(2) / rename(2)',
+    aria: 'Gather 机理图版：载有文稿的小车沿工字钢轨依次穿过指纹核对、临时文件、fsync 落盘、原子替换四道闸门；右侧棘轮与棘爪挡住外部写入的灰色虚线箭头防止误覆盖，下方木盒存放崩溃恢复快照。'
+  },
+  pixelsound: {
+    roman: 'III',
+    fig: '3',
+    la: 'de origine inviolato',
+    series: 'ORIGO INVIOLATA',
+    caption: '预览用代理，导出回原图全分辨率重算；音频本地完成 7 种格式转换。',
+    rightNote: 'Opus 48 kHz / -16 LUFS',
+    aria: 'Pixelsound 机理图版：左侧加锁的原图底板旁是暗房放大机（带 f/8 标牌、皮腔与光圈叶片剖视），光锥不交叉地投在导出相纸上，配方卡记录裁切与去 EXIF；右侧黄铜卡尺以 t0 与 t1 游标卡出保留波形区间，旁标 Opus 固定 48 kHz 采样率。'
+  },
+  tokenpanel: {
+    roman: 'IV',
+    fig: '4',
+    la: 'de mensura sincera',
+    series: 'MENSURA SINCERA',
+    caption: '本地发现、去重与计价，零上报；没有本地记录的用量，留白不估算。',
+    rightNote: '11 sources / 0 upload',
+    aria: 'TokenPanel 机理图版：Claude Code、Codex、OpenCode、dsh、Qoder、WorkBuddy 等标签管路汇入标有 11 类客户端的黄铜总管，经下进上出的玻璃浮子流量计计量后送往按客户端与模型绘制的条形账页，底部导出 CSV UTF-8 BOM；右侧上行上报箭头被红叉阻断，云端管路装着常闭闸阀并以盲板封死，悬挂写有留白二字的瓷牌。'
+  }
+}[kind]
+---
+
+<svg class="mech-plate-svg" viewBox="0 0 960 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={meta.aria}>
+  <defs>
+    <filter id={`${uid}-grain`} x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="17" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.16 0 0 0 0 0.13 0 0 0 0 0.09 0 0 0 0.045 0" />
+    </filter>
+    <radialGradient id={`${uid}-vignette`} cx="50%" cy="46%" r="72%">
+      <stop offset="70%" stop-color="#b89d68" stop-opacity="0" />
+      <stop offset="100%" stop-color="#b89d68" stop-opacity="0.13" />
+    </radialGradient>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="380" fill={PAPER} />
+  <rect x="0" y="0" width="960" height="380" fill={`url(#${uid}-vignette)`} />
+
+  <g stroke={SEPIA} fill="none" stroke-width="0.4" opacity="0.16">
+    <path d={sline(480, 52, 480, 330, 5101, 0.4, 6)} stroke-dasharray="4 6" />
+    <path d={scircle(480, 192, 180, 128, 5102)} />
+  </g>
+
+  <text x="30" y="35" font-family={MONO} font-size="9" letter-spacing="1.8" fill={RED}>MECHANISMUS {meta.roman}</text>
+  <text x="184" y="36" font-family={LA} font-style="italic" font-size="13.5" fill={SOFT}>{meta.la}</text>
+  <text x="844" y="35" text-anchor="end" font-family={LA} font-style="italic" font-size="12.5" fill={SOFT}>ad naturam del.</text>
+  <text x="930" y="35" text-anchor="end" font-family={MONO} font-size="8.5" letter-spacing="1.2" fill={MUTED}>FIG. {meta.fig}</text>
+  <path d={sline(28, 46, 932, 46, 5103, 0.25, 8)} stroke={INK} stroke-width="0.5" opacity="0.5" fill="none" />
+
+  {kind === 'qiye' && <QiyeMechanism uid={uid} />}
+  {kind === 'gather' && <GatherMechanism uid={uid} />}
+  {kind === 'pixelsound' && <PixelsoundMechanism uid={uid} />}
+  {kind === 'tokenpanel' && <TokenpanelMechanism uid={uid} />}
+
+  <path d={sline(28, 334, 932, 334, 5104, 0.2, 8)} stroke={INK} stroke-width="0.45" opacity="0.4" fill="none" />
+  <text x="30" y="355">
+    <tspan font-family={LA} font-style="italic" font-size="13" fill={RED}>Fig. {meta.fig}.</tspan>
+    <tspan font-family={MONO} font-size="8.5" letter-spacing="1" fill={INK} dx="8">{meta.series}</tspan>
+    <tspan font-family={CN} font-size="11" fill="#4b4338" dx="12">{meta.caption}</tspan>
+  </text>
+  <text x="930" y="354" text-anchor="end" font-family={MONO} font-size="8.5" fill={MUTED}>{meta.rightNote}</text>
+
+  <rect x="10" y="10" width="940" height="360" fill="none" stroke={INK} stroke-width="0.9" opacity="0.68" />
+  <rect x="14" y="14" width="932" height="352" fill="none" stroke={INK} stroke-width="0.4" opacity="0.45" />
+  <g stroke={INK} stroke-width="0.55" opacity="0.5">
+    <path d="M18 22H26M22 18V26M934 22H942M938 18V26M18 358H26M22 354V362M934 358H942M938 354V362" />
+  </g>
+
+  <rect x="0" y="0" width="960" height="380" filter={`url(#${uid}-grain)`} opacity="0.9" pointer-events="none" />
+</svg>

@@ -77,89 +77,153 @@ const defaultOg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="
 </svg>`
 await sharp(Buffer.from(defaultOg)).png().toFile(path.join(ogDir, 'default.png'))
 
+const cnSerif = "'Noto Serif SC', 'Songti SC', SimSun, serif"
+const laSerif = "Georgia, 'Times New Roman', serif"
+const mono = "'JetBrains Mono', Consolas, monospace"
+
 const themes = {
   qiye: {
-    overlay: '#F3F0E7',
-    ink: '#354233',
-    soft: '#657061',
-    accent: '#506D51',
+    scheda: 'SCHEDA I',
+    gloss: 'de lectione locali',
+    folio: 'FOLIO 01 / IV',
     label: 'QIYE / BROWSER LIBRARY',
     name: '栖页',
+    latin: 'Qiye · A quieter place to read.',
     tagline: '把文献阅读，留在自己的设备里。',
-    meta: 'ONLINE PREVIEW · MIT · LOCAL INFERENCE',
+    meta: 'ONLINE PREVIEW · LOCAL INFERENCE · MIT',
+    caption: '阅读工作台 · 原文与译文同屏',
+    form: 'Browser app',
+    check: '在线预览 · 源码 ZIP',
     image: 'src/assets/projects/qiye-reader.webp'
   },
   gather: {
-    overlay: '#0D1C15',
-    ink: '#F1EADB',
-    soft: '#B4B7A6',
-    accent: '#D7B87D',
+    scheda: 'SCHEDA II',
+    gloss: 'de scriptura locali',
+    folio: 'FOLIO 02 / IV',
     label: 'GATHER / WRITING WORKSPACE',
     name: 'Gather',
+    latin: 'Local-first writing workspace.',
     tagline: '把散落的想法，收拢成一篇。',
     meta: 'WINDOWS / LINUX / CLI · AGPL-3.0',
+    caption: '编辑工作台 · Markdown 原稿',
+    form: 'Desktop + CLI',
+    check: '4 个构建附 SHA-256',
     image: 'src/assets/projects/gather-editor.webp'
   },
   pixelsound: {
-    overlay: '#08090D',
-    ink: '#F2F0F7',
-    soft: '#A7A2B3',
-    accent: '#8577FF',
+    scheda: 'SCHEDA III',
+    gloss: 'de origine inviolata',
+    folio: 'FOLIO 03 / IV',
     label: 'PIXELSOUND / MEDIA STUDIO',
     name: 'Pixelsound',
+    latin: 'Craft pixels. Shape sound.',
     tagline: '像素与声，一处精修。',
     meta: 'WINDOWS X64 · V0.1.0 · MIT',
+    caption: '图像工作室 · 画布与调色',
+    form: 'Windows x64',
+    check: '2 个构建附 SHA-256',
     image: 'src/assets/projects/pixelsound-studio.webp'
   },
   tokenpanel: {
-    overlay: '#F2F4F7',
-    ink: '#1B1F26',
-    soft: '#646D7A',
-    accent: '#EE5A2F',
+    scheda: 'SCHEDA IV',
+    gloss: 'de mensura sincera',
+    folio: 'FOLIO 04 / IV',
     label: 'TOKENPANEL / LOCAL USAGE',
     name: 'TokenPanel',
+    latin: 'Every token, on your own machine.',
     tagline: '这个月，你到底烧了多少 token？',
     meta: 'WINDOWS X64 · V0.4.0 · NO CLOUD',
+    caption: '用量总览 · 趋势与成本',
+    form: 'Windows x64',
+    check: 'SHA-256 + verify.bat',
     image: 'src/assets/projects/tokenpanel-dashboard.webp'
   }
 }
 
 for (const [slug, theme] of Object.entries(themes)) {
-  const base = await sharp(path.join(root, theme.image))
-    .resize(1200, 630, { fit: 'cover', position: 'top' })
+  const isCjk = /[一-鿿]/.test(theme.name)
+  const nameSize = isCjk ? 104 : theme.name.length > 8 ? 76 : 90
+  const bgSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <defs>
+      <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#2a241b" stroke-opacity="0.035"/></pattern>
+    </defs>
+    <rect width="1200" height="630" fill="#f5efe1"/>
+    <rect width="1200" height="630" fill="url(#g)"/>
+    <rect x="22" y="22" width="1156" height="586" fill="none" stroke="#2a241b" stroke-opacity="0.36"/>
+    <rect x="27" y="27" width="1146" height="576" fill="none" stroke="#2a241b" stroke-opacity="0.12"/>
+    <rect x="72" y="62" width="36" height="36" fill="#b73519"/>
+    <text x="90" y="88" text-anchor="middle" font-family="${laSerif}" font-style="italic" font-size="25" fill="#fbf7ee">H</text>
+    <text x="122" y="80" font-family="${cnSerif}" font-weight="600" font-size="15" fill="#2a241b">黄瀚轩 · 作品分册</text>
+    <text x="122" y="99" font-family="${mono}" font-size="10" letter-spacing="1.6" fill="#6e6250">${theme.scheda} · ${theme.folio}</text>
+    <text x="712" y="80" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="20" fill="#6e6250">${theme.gloss}</text>
+    <line x1="72" y1="120" x2="712" y2="120" stroke="#2a241b" stroke-opacity="0.26"/>
+    <text x="72" y="162" font-family="${mono}" font-size="11" letter-spacing="1.7" fill="#b73519">${theme.label}</text>
+    <text x="68" y="292" font-family="${cnSerif}" font-weight="600" font-size="${nameSize}" letter-spacing="${isCjk ? 2 : -1}" fill="#2a241b">${theme.name}</text>
+    <text x="72" y="340" font-family="${laSerif}" font-style="italic" font-size="25" fill="#5a4f40">${theme.latin}</text>
+    <text x="72" y="392" font-family="${cnSerif}" font-weight="600" font-size="26" fill="#2a241b">${theme.tagline}</text>
+    <text x="72" y="428" font-family="${mono}" font-size="11" letter-spacing="1.2" fill="#6e6250">${theme.meta}</text>
+    <text x="72" y="496" font-family="${laSerif}" font-style="italic" font-size="19" fill="#5a4f40">Local-first · Verifiable · Built with care.</text>
+    <text x="736" y="98" font-family="${mono}" font-size="10" letter-spacing="1.5" fill="#6e6250">FIG. 1 · REAL BUILD</text>
+    <rect x="736" y="110" width="432" height="298" fill="#fbf7ee" stroke="#2a241b" stroke-opacity="0.45"/>
+    <text x="736" y="442" font-family="${cnSerif}" font-size="15" fill="#2a241b"><tspan font-family="${laSerif}" font-style="italic" font-size="19" fill="#b73519">Tab. B</tspan><tspan dx="10">${theme.caption}</tspan></text>
+    <line x1="736" y1="462" x2="1168" y2="462" stroke="#2a241b" stroke-opacity="0.22"/>
+    <text x="736" y="488" font-family="${cnSerif}" font-size="13" fill="#6e6250">形态</text>
+    <text x="1168" y="488" text-anchor="end" font-family="${mono}" font-size="13" fill="#2a241b">${theme.form}</text>
+    <line x1="736" y1="500" x2="1168" y2="500" stroke="#2a241b" stroke-opacity="0.1"/>
+    <text x="736" y="526" font-family="${cnSerif}" font-size="13" fill="#6e6250">校验</text>
+    <text x="1168" y="526" text-anchor="end" font-family="${cnSerif}" font-size="13" fill="#2a241b">${theme.check}</text>
+    <line x1="72" y1="556" x2="1128" y2="556" stroke="#2a241b" stroke-opacity="0.24"/>
+    <text x="72" y="582" font-family="${mono}" font-size="10" letter-spacing="1.4" fill="#6e6250">HHXPOINT.GITHUB.IO / WORK / ${slug.toUpperCase()}</text>
+    <text x="1128" y="584" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="21" fill="#b73519">${theme.scheda}</text>
+  </svg>`
+  const plateImg = await sharp(path.join(root, theme.image))
+    .resize(408, 254, { fit: 'cover', position: 'top' })
     .png()
     .toBuffer()
-  const nameSize = theme.name.length > 8 ? 80 : theme.name.length > 6 ? 92 : 128
-  const yName = theme.name.length > 8 ? 290 : 310
-  const yTagline = theme.name.length > 8 ? 355 : 375
-  const yMeta = theme.name.length > 8 ? 398 : 420
-  const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-    <defs>
-      <linearGradient id="f" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="${theme.overlay}" stop-opacity="0.98"/>
-        <stop offset="0.55" stop-color="${theme.overlay}" stop-opacity="0.9"/>
-        <stop offset="0.82" stop-color="${theme.overlay}" stop-opacity="0.36"/>
-        <stop offset="1" stop-color="${theme.overlay}" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    <rect width="1200" height="630" fill="url(#f)"/>
-    <rect x="58" y="56" width="38" height="38" rx="2" fill="#DF4726"/>
-    <text x="77" y="84" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="27" fill="#F3EFE7">H</text>
-    <text x="110" y="80" font-family="Consolas, monospace" font-size="10" letter-spacing="1.6" fill="${theme.soft}">黄瀚轩 / HHXPOINT</text>
-    <text x="110" y="97" font-family="Consolas, monospace" font-size="9" letter-spacing="1.4" fill="${theme.soft}" opacity="0.7">WORKS · 2026</text>
-    <line x1="58" y1="132" x2="700" y2="132" stroke="${theme.ink}" stroke-opacity="0.2"/>
-    <text x="58" y="188" font-family="Consolas, monospace" font-size="11" letter-spacing="1.7" fill="${theme.accent}">${theme.label}</text>
-    <text x="56" y="${yName}" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="${nameSize}" font-weight="700" letter-spacing="-4" fill="${theme.ink}">${theme.name}</text>
-    <text x="60" y="${yTagline}" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="26" fill="${theme.ink}" opacity="0.86">${theme.tagline}</text>
-    <text x="60" y="${yMeta}" font-family="Consolas, monospace" font-size="10" letter-spacing="1.2" fill="${theme.soft}">${theme.meta}</text>
-    <line x1="58" y1="556" x2="700" y2="556" stroke="${theme.ink}" stroke-opacity="0.2"/>
-    <text x="58" y="582" font-family="Consolas, monospace" font-size="10" letter-spacing="1.4" fill="${theme.soft}">HHXPOINT.GITHUB.IO / WORK / ${slug.toUpperCase()}</text>
-    <text x="700" y="582" font-family="Georgia, serif" font-style="italic" font-size="25" fill="${theme.accent}">${theme.name}</text>
+  const innerFrame = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <rect x="743" y="117" width="418" height="284" fill="none" stroke="#2a241b" stroke-opacity="0.16"/>
   </svg>`
-  await sharp(base)
-    .composite([{ input: Buffer.from(overlay) }])
+  await sharp(Buffer.from(bgSvg))
+    .composite([
+      { input: plateImg, left: 748, top: 122 },
+      { input: Buffer.from(innerFrame) }
+    ])
     .png()
     .toFile(path.join(ogDir, `${slug}.png`))
 }
+
+const folioCards = [
+  { scheda: 'SCHEDA I', name: '栖页', ver: 'v0.1.0', tag: '在线预览' },
+  { scheda: 'SCHEDA II', name: 'Gather', ver: 'v0.1.0', tag: '4 × SHA-256' },
+  { scheda: 'SCHEDA III', name: 'Pixelsound', ver: 'v0.1.0', tag: '2 × SHA-256' },
+  { scheda: 'SCHEDA IV', name: 'TokenPanel', ver: 'v0.4.0', tag: '1 × SHA-256' }
+]
+const downloadsOg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f5efe1"/>
+  <rect x="22" y="22" width="1156" height="586" fill="none" stroke="#2a241b" stroke-opacity="0.36"/>
+  <rect x="27" y="27" width="1146" height="576" fill="none" stroke="#2a241b" stroke-opacity="0.12"/>
+  <rect x="72" y="62" width="36" height="36" fill="#b73519"/>
+  <text x="90" y="88" text-anchor="middle" font-family="${laSerif}" font-style="italic" font-size="25" fill="#fbf7ee">H</text>
+  <text x="122" y="80" font-family="${cnSerif}" font-weight="600" font-size="15" fill="#2a241b">黄瀚轩 · 交付总目</text>
+  <text x="122" y="99" font-family="${mono}" font-size="10" letter-spacing="1.6" fill="#6e6250">TABULA TRADITIONIS · INDEX RECEPTIONUM · MMXXVI</text>
+  <text x="1128" y="88" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="20" fill="#6e6250">NO. 01—04 · Official sources</text>
+  <line x1="72" y1="120" x2="1128" y2="120" stroke="#2a241b" stroke-opacity="0.28"/>
+  <text x="72" y="232" font-family="${cnSerif}" font-weight="600" font-size="76" fill="#2a241b">交到你手里，</text>
+  <text x="72" y="326" font-family="${cnSerif}" font-weight="600" font-size="76" fill="#b73519">先校验，再运行。</text>
+  <text x="74" y="376" font-family="${laSerif}" font-style="italic" font-size="26" fill="#5a4f40">Traditio cum probatione — every binary, accounted for.</text>
+  <text x="74" y="424" font-family="${cnSerif}" font-size="18" fill="#2a241b">7 个官方桌面构建 · 7 份完整 64 位 SHA-256 · 栖页仅浏览器在线使用与源码</text>
+  ${folioCards
+    .map((c, i) => {
+      const x = 72 + i * 268
+      return `<rect x="${x}" y="462" width="250" height="82" fill="#fbf7ee" stroke="#2a241b" stroke-opacity="0.28"/>
+    <text x="${x + 14}" y="486" font-family="${mono}" font-size="9.5" letter-spacing="1.4" fill="#b73519">${c.scheda}</text>
+    <text x="${x + 14}" y="516" font-family="${cnSerif}" font-weight="600" font-size="21" fill="#2a241b">${c.name}</text>
+    <text x="${x + 14}" y="536" font-family="${mono}" font-size="10" fill="#6e6250">${c.ver} · ${c.tag}</text>`
+    })
+    .join('\n  ')}
+  <text x="72" y="582" font-family="${mono}" font-size="10" letter-spacing="1.4" fill="#6e6250">HHXPOINT.GITHUB.IO / DOWNLOADS</text>
+  <text x="1128" y="584" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="21" fill="#b73519">Index receptionum</text>
+</svg>`
+await sharp(Buffer.from(downloadsOg)).png().toFile(path.join(ogDir, 'downloads.png'))
 
 console.log('brand and OG assets generated')

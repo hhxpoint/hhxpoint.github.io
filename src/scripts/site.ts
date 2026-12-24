@@ -1,5 +1,19 @@
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+const eagerLoadPrintImages = (): void => {
+  document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
+    img.loading = 'eager'
+  })
+}
+
+if (document.documentElement.dataset.printImgBound !== 'true') {
+  document.documentElement.dataset.printImgBound = 'true'
+  window.addEventListener('beforeprint', eagerLoadPrintImages)
+  window.matchMedia('print').addEventListener('change', (event) => {
+    if (event.matches) eagerLoadPrintImages()
+  })
+}
+
 let revealObserver: IntersectionObserver | null = null
 let readingController: AbortController | null = null
 

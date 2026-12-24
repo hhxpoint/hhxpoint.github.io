@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets'
 import ProductLayout from '../../layouts/ProductLayout.astro'
-import Icon from '../../components/Icon.astro'
+import MechanismPlate from '../../components/MechanismPlate.astro'
 import DownloadBlock from '../../components/DownloadBlock.astro'
 import { getProduct } from '../../data/projects'
 import pixelsoundAudio from '../../assets/projects/pixelsound-audio.webp'
@@ -67,97 +67,156 @@ const boundaries = [
   }
 ]
 
+const letters = ['a', 'b', 'c', 'd', 'e', 'f']
+
 const pageTitle = 'Pixelsound — 本地图像精修与音频转换 · 黄瀚轩'
 const description =
   'Pixelsound 是一款本地优先的 Windows 桌面工作室：非破坏式图像精修、批量转换、7 种音频格式、波形修剪与并发队列。MIT 开源。'
 ---
 
-<ProductLayout product={product} pageTitle={pageTitle} description={description} image="/og/pixelsound.png" themeColor="#08090d">
-  <article class="product">
-    <section class="product-hero" id="product">
-      <div class="shell product-hero__grid">
-        <div class="product-hero__copy">
-          <div class="product-kicker">
-            <span class="eyebrow">Image retouch · audio conversion</span>
-            <span class="product-kicker__version">Windows x64 · v0.1.0</span>
-          </div>
-          <h1 class="product-title">
-            Pixelsound
-            <span class="latin">CRAFT PIXELS · SHAPE SOUND</span>
-          </h1>
-          <p class="product-latin">像素与声，一处精修。</p>
-          <p class="product-lede">
-            一座安静的 Windows 桌面工作室：精修图像，转换音频。预览是代理，导出回到原文件；任务进入本地队列，失败不会留下半成品。
-          </p>
-          <div class="product-actions">
-            <a class="btn btn--accent" href="#download">
-              下载 Pixelsound
-              <Icon name="download" size={15} />
-            </a>
-            <a class="btn" href={product.repo} target="_blank" rel="noopener noreferrer">
-              GitHub 仓库
-              <Icon name="github" size={14} />
-            </a>
-          </div>
-          <div class="product-points">
-            <span>非破坏式</span>
-            <span>5 图像输出</span>
-            <span>7 音频输出</span>
-            <span>MIT</span>
-          </div>
+<ProductLayout product={product} pageTitle={pageTitle} description={description} image="/og/pixelsound.png">
+  <article class="pf-page">
+    <section class="pf-hero" id="product">
+      <div class="pf-wrap">
+        <div class="pf-eyebrow-bar">
+          <span class="pf-eyebrow-bar__mono">SCHEDA III · PIXELSOUND</span>
+          <span class="pf-eyebrow-bar__la">scheda operis · officina media</span>
+          <span class="pf-eyebrow-bar__right">FOLIO {product.order} / IV · v{product.version}</span>
         </div>
 
-        <figure class="product-hero__media">
-          <div class="product-stamp">MIT<br />Local engine</div>
-          <div class="product-screen">
-            <Image
-              src={product.image}
-              alt={product.imageAlt}
-              widths={[680, 1000, 1400]}
-              sizes="(max-width: 900px) 90vw, 660px"
-              loading="eager"
-              fetchpriority="high"
-            />
-            <figcaption>
-              <span>图像工作室 / 画布、调色与水印</span>
-              <span>REAL BUILD · WINDOWS</span>
-            </figcaption>
+        <div class="pf-hero__grid">
+          <div class="pf-hero__copy">
+            <div class="pf-hero__kicker">
+              <span class="pf-hero__kicker-eyebrow">
+                <span class={`pf-dot tone-${product.statusTone}`} aria-hidden="true"></span>
+                <span>Image retouch · audio conversion</span>
+              </span>
+              <span class="pf-hero__kicker-ver">Windows x64 · v0.1.0</span>
+            </div>
+            <h1 class="pf-hero__title">Pixelsound</h1>
+            <p class="pf-hero__sub-la">CRAFT PIXELS · SHAPE SOUND</p>
+            <p class="pf-hero__tagline">像素与声，一处精修。</p>
+            <p class="pf-lede">
+              一座安静的 Windows 桌面工作室：精修图像，转换音频。预览是代理，导出回到原文件；任务进入本地队列，失败不会留下半成品。
+            </p>
+            <div class="pf-hero__actions">
+              <a class="btn btn--solid pf-btn pf-btn-solid" href="#download">下载 Pixelsound ↓</a>
+              <a class="btn pf-btn pf-btn-plain" href={product.repo} target="_blank" rel="noopener noreferrer">
+                GitHub 仓库 ↗
+              </a>
+            </div>
+            <div class="pf-hero__links">
+              {product.releaseUrl && <a href={product.releaseUrl} target="_blank" rel="noopener noreferrer">Release 说明 ↗</a>}
+              <a href="/downloads/">SHA-256 批量核对方法 →</a>
+            </div>
+            <ul class="pf-points" aria-label="Pixelsound 要点">
+              <li>非破坏式</li>
+              <li>5 图像输出</li>
+              <li>7 音频输出</li>
+              <li>MIT</li>
+            </ul>
           </div>
-        </figure>
+
+          <figure class="pf-hero__plate">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar">
+                <span class="pf-fig-no">FIG. 1 · REAL BUILD</span>
+                <span class="pf-fig-la">ad naturam</span>
+                <span>MIT · Local engine</span>
+              </div>
+              <div class="pf-plate-img">
+                <Image
+                  src={product.image}
+                  alt={product.imageAlt}
+                  widths={[680, 1000, 1400]}
+                  sizes="(max-width: 1080px) 92vw, 620px"
+                  loading="eager"
+                  fetchpriority="high"
+                />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap">
+              <span><span class="fig-tag">Tab. B.</span>图像工作室 / 画布、调色与水印</span>
+              <span class="mono">REAL BUILD · WINDOWS</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="pf-fact-register" aria-label="Pixelsound 关键事实">
+          {product.facts.map((fact) => (
+            <div class="pf-fact">
+              <strong>{fact.value}</strong>
+              <span>{fact.label}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
 
-    <div class="fact-strip">
-      <div class="shell fact-strip__inner">
-        {product.facts.map((fact) => (
-          <div class="product-fact">
-            <strong>{fact.value}</strong>
-            <span>{fact.label}</span>
+    <section class="pf-section pf-section--band" id="mechanism">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>01</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Mechanismus · 作用机理</span>
           </div>
-        ))}
-      </div>
-    </div>
-
-    <section class="product-section" id="features">
-      <div class="shell">
-        <div class="product-section__head">
-          <div><div class="eyebrow">01 / The quiet studio</div></div>
-          <div>
-            <h2>
-              不覆盖原文件，<br /><em>也能把活干完。</em>
-            </h2>
-            <p>
-              Pixelsound 把编辑和导出分开：界面里的预览是快速的，最终文件是原分辨率的。所有媒体操作在本机完成，原文件、音频和输出目录都由你控制。
-            </p>
-          </div>
+          <h2>原图只读，重算在导出。</h2>
+          <p class="pf-chapter-la"><span class="la">Origo inviolata</span> — 光锥不交叉，修剪不动原声</p>
         </div>
 
-        <div class="feature-grid">
-          {features.map((feature) => (
-            <article class="feature-card">
-              <div class="feature-card__top">
-                <span class="feature-card__index">{feature.index}</span>
-                <span class="feature-card__tag">{feature.tag}</span>
+        <div class="pf-mech-frame">
+          <MechanismPlate kind={product.slug} uid={`mech-${product.slug}`} />
+        </div>
+
+        <div class="pf-plate-key">
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">a.</span>
+            <div>
+              <h3>原文件上锁只读</h3>
+              <p>裁剪、调色与水印只记成配方卡上的参数；原图挂锁只读，预览用代理图渲染。</p>
+            </div>
+          </div>
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">b.</span>
+            <div>
+              <h3>光锥不交叉</h3>
+              <p>暗房放大机从原图重算全分辨率副本投在相纸上，导出清 EXIF、不覆盖原件。</p>
+            </div>
+          </div>
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">c.</span>
+            <div>
+              <h3>卡尺量出区间</h3>
+              <p>t0–t1 游标卡出保留波形，外侧淡去部分剪掉；Opus 固定 48 kHz 直接写明。</p>
+            </div>
+          </div>
+        </div>
+        <div class="pf-rubric-note"><span class="pf-rubric">原图不覆盖</span></div>
+      </div>
+    </section>
+
+    <section class="pf-section" id="features">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>02</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">The quiet studio · 安静工作室</span>
+          </div>
+          <h2>不覆盖原文件，<span class="pf-hl">也能把活干完。</span></h2>
+          <p class="pf-chapter-lede">
+            Pixelsound 把编辑和导出分开：界面里的预览是快速的，最终文件是原分辨率的。所有媒体操作在本机完成，原文件、音频和输出目录都由你控制。
+          </p>
+        </div>
+
+        <div class="pf-feature-register">
+          {features.map((feature, i) => (
+            <article class="pf-feature">
+              <div class="pf-feature__top">
+                <span class="pf-feature__letter">{letters[i]}.</span>
+                <span class="pf-feature__idx">{feature.index}</span>
+                <span class="pf-feature__tag">{feature.tag}</span>
               </div>
               <h3>{feature.title}</h3>
               <p>{feature.body}</p>
@@ -165,28 +224,34 @@ const description =
           ))}
         </div>
 
-        <div class="split-story">
-          <figure class="product-screen">
-            <Image
-              src={pixelsoundAudio}
-              alt="Pixelsound 音频工作室截图"
-              widths={[600, 900, 1200]}
-              sizes="(max-width: 900px) 90vw, 620px"
-              loading="lazy"
-            />
-            <figcaption>
-              <span>音频工作室 / 波形、修剪与响度</span>
-              <span>REAL BUILD SCREENSHOT</span>
+        <div class="pf-split">
+          <figure class="pf-split__media">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar">
+                <span class="pf-fig-no">FIG. 3</span>
+                <span class="pf-fig-la">de sono</span>
+              </div>
+              <div class="pf-plate-img">
+                <Image
+                  src={pixelsoundAudio}
+                  alt="Pixelsound 音频工作室截图"
+                  widths={[600, 900, 1200]}
+                  sizes="(max-width: 1080px) 92vw, 620px"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap">
+              <span><span class="fig-tag">Tab. C.</span>音频工作室 / 波形、修剪与响度</span>
+              <span class="mono">REAL BUILD SCREENSHOT</span>
             </figcaption>
           </figure>
-          <div class="split-story__copy">
-            <h3>
-              声音也可以<br /><em>被精确对待。</em>
-            </h3>
+          <div class="pf-split__copy">
+            <h3>声音也可以<span class="pf-hl">被精确对待。</span></h3>
             <p>
               代理音频用于播放和波形，修剪与编码回到原始音频。参考级响度标准化、增益与重采样在 FFmpeg 参数里明确写出；进度、取消和临时文件清理都在队列中完成。
             </p>
-            <div class="split-story__list">
+            <div class="pf-split__list">
               <div><strong>TRIM</strong><span>波形手柄与起止时间，两种方式都可精确修剪。</span></div>
               <div><strong>LOUD</strong><span>−16 LUFS 标准化、dB 增益、单/立体声与采样率。</span></div>
               <div><strong>SAFE</strong><span>取消即停止子进程，失败不留下损坏输出。</span></div>
@@ -194,42 +259,48 @@ const description =
           </div>
         </div>
 
-        <div class="split-story split-story--reverse">
-          <figure class="product-screen">
-            <Image
-              src={pixelsoundBatch}
-              alt="Pixelsound 批量图像转换截图"
-              widths={[600, 900, 1200]}
-              sizes="(max-width: 900px) 90vw, 620px"
-              loading="lazy"
-            />
-            <figcaption>
-              <span>批量转换 / 统一配方与安全命名</span>
-              <span>REAL BUILD SCREENSHOT</span>
+        <div class="pf-split pf-split--reverse">
+          <figure class="pf-split__media">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar">
+                <span class="pf-fig-no">FIG. 4</span>
+                <span class="pf-fig-la">de serie</span>
+              </div>
+              <div class="pf-plate-img">
+                <Image
+                  src={pixelsoundBatch}
+                  alt="Pixelsound 批量图像转换截图"
+                  widths={[600, 900, 1200]}
+                  sizes="(max-width: 1080px) 92vw, 620px"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap">
+              <span><span class="fig-tag">Tab. D.</span>批量转换 / 统一配方与安全命名</span>
+              <span class="mono">REAL BUILD SCREENSHOT</span>
             </figcaption>
           </figure>
-          <div class="split-story__copy">
-            <h3>
-              很多文件，<br /><em>一个配方。</em>
-            </h3>
+          <div class="pf-split__copy">
+            <h3>很多文件，<span class="pf-hl">一个配方。</span></h3>
             <p>
               批量图像转换共享格式、缩放、质量、元数据与命名规则；文件逐个进入队列，输出永不静默覆盖同名文件。需要精修时，再回到图像工作室。
             </p>
-            <a class="text-link" href={product.releaseUrl} target="_blank" rel="noopener noreferrer">
-              查看 release 说明
-              <Icon name="arrow-up-right" size={13} />
+            <a class="pf-text-link" href={product.releaseUrl ?? product.repo} target="_blank" rel="noopener noreferrer">
+              查看 release 说明 ↗
             </a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="product-section product-section--tight">
-      <div class="shell">
-        <blockquote class="product-quote">
-          原文件不动，<em>导出从原图重算。</em>
+    <section class="pf-section pf-section--compact pf-section--band">
+      <div class="pf-wrap">
+        <blockquote class="pf-quote">
+          <p>原文件不动，<span class="pf-hl">导出从原图重算。</span></p>
+          <span class="pf-quote__la">origo manet, editio recalculatur</span>
         </blockquote>
-        <div class="product-section__copy">
+        <div class="pf-section__copy">
           <p>
             这不是一句界面口号。它意味着主进程持有渲染配方、预览有请求去重、导出有原子替换、任务有临时文件清理。所有步骤都在本地完成，只有你主动打开外部链接时才会离开这台机器。
           </p>
@@ -237,19 +308,21 @@ const description =
       </div>
     </section>
 
-    <section class="product-section" id="limits">
-      <div class="shell">
-        <div class="product-section__head">
-          <div><div class="eyebrow">02 / Boundaries</div></div>
-          <div>
-            <h2>先把边界<br /><em>写清楚。</em></h2>
-            <p>v0.1.0 是一个真实可下载的 Windows 构建，也是一件仍在迭代的工具。下载前请确认这些限制。</p>
+    <section class="pf-section" id="limits">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>03</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Boundaries · 边界</span>
           </div>
+          <h2>先把边界<span class="pf-hl">写清楚。</span></h2>
+          <p class="pf-chapter-lede">v0.1.0 是一个真实可下载的 Windows 构建，也是一件仍在迭代的工具。下载前请确认这些限制。</p>
         </div>
-        <div class="boundary-list">
+        <div class="pf-boundary-list">
           {boundaries.map((item, index) => (
-            <div class="boundary-item">
-              <span class="boundary-item__index">{String(index + 1).padStart(2, '0')}</span>
+            <div class="pf-boundary">
+              <span class="pf-boundary__index">{String(index + 1).padStart(2, '0')}</span>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
             </div>
@@ -258,8 +331,19 @@ const description =
       </div>
     </section>
 
-    <section class="product-download" id="download">
-      <div class="shell">
+    <section class="pf-section pf-section--band pf-download" id="download">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>04</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Traditio · 交付与校验</span>
+          </div>
+          <h2>带走安静的工作室，<span class="pf-hl">先核对再开声。</span></h2>
+          <p class="pf-chapter-lede">
+            当前仅发布 Windows x64 安装版与便携版，暂不提供 Linux 安装包；两份构建均附完整 SHA-256 与 SHA256SUMS.txt 清单。
+          </p>
+        </div>
         <DownloadBlock product={product} />
       </div>
     </section>

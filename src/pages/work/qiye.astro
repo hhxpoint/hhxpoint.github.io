@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets'
 import ProductLayout from '../../layouts/ProductLayout.astro'
-import Icon from '../../components/Icon.astro'
+import MechanismPlate from '../../components/MechanismPlate.astro'
+import DownloadBlock from '../../components/DownloadBlock.astro'
 import { getProduct } from '../../data/projects'
 import qiyeExport from '../../assets/projects/qiye-export.webp'
 
@@ -69,99 +70,158 @@ const boundaries = [
   }
 ]
 
+const letters = ['a', 'b', 'c', 'd', 'e', 'f']
+
 const pageTitle = '栖页 QIYE — 浏览器本地的文献阅读工作台 · 黄瀚轩'
 const description =
   '栖页是一个本地优先的文献阅读工作台：PDF 阅读、浏览器本地翻译、证据回查、阅读笔记，以及保留图表的 PDF / Word / Markdown 导出。'
 ---
 
-<ProductLayout product={product} pageTitle={pageTitle} description={description} image="/og/qiye.png" themeColor="#f3f0e7">
-  <article class="product">
-    <section class="product-hero" id="product">
-      <div class="shell product-hero__grid">
-        <div class="product-hero__copy">
-          <div class="product-kicker">
-            <span class="eyebrow">Browser library · local inference</span>
-            <span class="product-kicker__version">StudyHack 2026 · 0.1.0 preview</span>
-          </div>
-          <h1 class="product-title">
-            栖页
-            <span class="latin">QIYE</span>
-          </h1>
-          <p class="product-latin">A quieter place to read.</p>
-          <p class="product-lede">
-            把英文文献导入浏览器，在原文旁边生成中文译文，保留页码、证据和笔记，再把整理结果导出成 PDF、Word 或 Markdown。文档正文、译文与笔记都不离开你的设备。
-          </p>
-          <div class="product-actions">
-            <a class="btn btn--accent" href={product.liveSite} target="_blank" rel="noopener noreferrer">
-              打开栖页
-              <Icon name="arrow-up-right" size={15} />
-            </a>
-            <a class="btn" href={product.repo} target="_blank" rel="noopener noreferrer">
-              阅读源码
-              <Icon name="github" size={14} />
-            </a>
-          </div>
-          <div class="product-points">
-            <span>本地翻译</span>
-            <span>原文回查</span>
-            <span>图表保真导出</span>
-            <span>MIT</span>
-          </div>
+<ProductLayout product={product} pageTitle={pageTitle} description={description} image="/og/qiye.png">
+  <article class="pf-page">
+    <section class="pf-hero" id="product">
+      <div class="pf-wrap">
+        <div class="pf-eyebrow-bar">
+          <span class="pf-eyebrow-bar__mono">SCHEDA I · QIYE</span>
+          <span class="pf-eyebrow-bar__la">scheda operis · lectio localis</span>
+          <span class="pf-eyebrow-bar__right">FOLIO {product.order} / IV · v{product.version}</span>
         </div>
 
-        <figure class="product-hero__media">
-          <div class="product-stamp">Local first<br />No cloud LLM</div>
-          <div class="product-screen">
-            <Image
-              src={product.image}
-              alt={product.imageAlt}
-              widths={[680, 1000, 1400]}
-              sizes="(max-width: 900px) 90vw, 640px"
-              loading="eager"
-              fetchpriority="high"
-            />
-            <figcaption>
-              <span>阅读工作台 / 原文、译文与证据</span>
-              <span>QIYE 0.1.0</span>
-            </figcaption>
+        <div class="pf-hero__grid">
+          <div class="pf-hero__copy">
+            <div class="pf-hero__kicker">
+              <span class="pf-hero__kicker-eyebrow">
+                <span class={`pf-dot tone-${product.statusTone}`} aria-hidden="true"></span>
+                <span>Browser library · local inference</span>
+              </span>
+              <span class="pf-hero__kicker-ver">StudyHack 2026 · 0.1.0 preview</span>
+            </div>
+            <h1 class="pf-hero__title">栖页</h1>
+            <p class="pf-hero__sub-la">{product.latin} · {product.latinTagline}</p>
+            <p class="pf-hero__tagline">{product.tagline}</p>
+            <p class="pf-lede">
+              把英文文献导入浏览器，在原文旁边生成中文译文，保留页码、证据和笔记，再把整理结果导出成 PDF、Word 或 Markdown。文档正文、译文与笔记都不离开你的设备。
+            </p>
+            <div class="pf-hero__actions">
+              <a class="btn btn--solid pf-btn pf-btn-solid" href={product.liveSite} target="_blank" rel="noopener noreferrer">
+                打开栖页 ↗
+              </a>
+              <a class="btn pf-btn pf-btn-plain" href={product.repo} target="_blank" rel="noopener noreferrer">
+                阅读源码
+              </a>
+            </div>
+            <div class="pf-hero__links">
+              <a href="#mechanism">先看机理图版 ↓</a>
+              <a href="/downloads/">交付与校验说明 →</a>
+            </div>
+            <ul class="pf-points" aria-label="栖页要点">
+              <li>本地翻译</li>
+              <li>原文回查</li>
+              <li>图表保真导出</li>
+              <li>MIT</li>
+            </ul>
           </div>
-        </figure>
+
+          <figure class="pf-hero__plate">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar">
+                <span class="pf-fig-no">FIG. 1 · REAL BUILD</span>
+                <span class="pf-fig-la">ad naturam</span>
+                <span>{product.latin} 0.1.0</span>
+              </div>
+              <div class="pf-plate-img">
+                <Image
+                  src={product.image}
+                  alt={product.imageAlt}
+                  widths={[680, 1000, 1400]}
+                  sizes="(max-width: 1080px) 92vw, 620px"
+                  loading="eager"
+                  fetchpriority="high"
+                />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap">
+              <span><span class="fig-tag">Tab. B.</span>阅读工作台 / 原文、译文与证据</span>
+              <span class="mono">QIYE 0.1.0 · {product.license}</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="pf-fact-register" aria-label="栖页关键事实">
+          {product.facts.map((fact) => (
+            <div class="pf-fact">
+              <strong>{fact.value}</strong>
+              <span>{fact.label}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
 
-    <div class="fact-strip">
-      <div class="shell fact-strip__inner">
-        {product.facts.map((fact) => (
-          <div class="product-fact">
-            <strong>{fact.value}</strong>
-            <span>{fact.label}</span>
+    <section class="pf-section pf-section--band" id="mechanism">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>01</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Mechanismus · 作用机理</span>
           </div>
-        ))}
-      </div>
-    </div>
-
-    <section class="product-section" id="features">
-      <div class="shell">
-        <div class="product-section__head">
-          <div>
-            <div class="eyebrow">01 / Why QIYE</div>
-          </div>
-          <div>
-            <h2>
-              翻译不是读完，<br /><em>理解才是。</em>
-            </h2>
-            <p>
-              读一篇论文最费力的部分，往往不是把英文换成中文，而是能回到原句核对、保住图表和页码、把笔记贴着出处留下来。栖页围绕这几件事做了一个安静的阅读空间。
-            </p>
-          </div>
+          <h2>本机之内，自成回路。</h2>
+          <p class="pf-chapter-la"><span class="la">Circulus localis</span> — 文献不出机，唯一进机的是公开模型权重</p>
         </div>
 
-        <div class="feature-grid">
-          {features.map((feature) => (
-            <article class="feature-card">
-              <div class="feature-card__top">
-                <span class="feature-card__index">{feature.index}</span>
-                <span class="feature-card__tag">{feature.tag}</span>
+        <div class="pf-mech-frame">
+          <MechanismPlate kind={product.slug} uid={`mech-${product.slug}`} />
+        </div>
+
+        <div class="pf-plate-key">
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">a.</span>
+            <div>
+              <h3>本机边界闭合</h3>
+              <p>PDF 解析、OPUS-MT 翻译与笔记都发生在浏览器内，文献正文不离开这台设备。</p>
+            </div>
+          </div>
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">b.</span>
+            <div>
+              <h3>唯一进机的是权重</h3>
+              <p>首次翻译从 hf-mirror.com 获取约 290 MB 公开模型权重，请求不携带文档正文。</p>
+            </div>
+          </div>
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">c.</span>
+            <div>
+              <h3>回查原句再成册</h3>
+              <p>朱砂虚线沿证据出处回到原 PDF；译文与笔记存入 IndexedDB，可导出三种格式。</p>
+            </div>
+          </div>
+        </div>
+        <div class="pf-rubric-note"><span class="pf-rubric">正文不出机</span></div>
+      </div>
+    </section>
+
+    <section class="pf-section" id="features">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>02</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Why QIYE · 阅读设计</span>
+          </div>
+          <h2>翻译不是读完，<span class="pf-hl">理解才是。</span></h2>
+          <p class="pf-chapter-lede">
+            读一篇论文最费力的部分，往往不是把英文换成中文，而是能回到原句核对、保住图表和页码、把笔记贴着出处留下来。栖页围绕这几件事做了一个安静的阅读空间。
+          </p>
+        </div>
+
+        <div class="pf-feature-register">
+          {features.map((feature, i) => (
+            <article class="pf-feature">
+              <div class="pf-feature__top">
+                <span class="pf-feature__letter">{letters[i]}.</span>
+                <span class="pf-feature__idx">{feature.index}</span>
+                <span class="pf-feature__tag">{feature.tag}</span>
               </div>
               <h3>{feature.title}</h3>
               <p>{feature.body}</p>
@@ -169,32 +229,39 @@ const description =
           ))}
         </div>
 
-        <blockquote class="product-quote">
-          译文只是辅助，<em>原文才是证据。</em>
+        <blockquote class="pf-quote">
+          <p>译文只是辅助，<span class="pf-hl">原文才是证据。</span></p>
+          <span class="pf-quote__la">textus ipse testis est</span>
         </blockquote>
 
-        <div class="split-story">
-          <figure class="product-screen">
-            <Image
-              src={qiyeExport}
-              alt="栖页导出设置界面"
-              widths={[680, 1000, 1400]}
-              sizes="(max-width: 900px) 90vw, 640px"
-              loading="lazy"
-            />
-            <figcaption>
-              <span>导出设置 / 保留原文附录</span>
-              <span>REAL BUILD SCREENSHOT</span>
+        <div class="pf-split">
+          <figure class="pf-split__media">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar">
+                <span class="pf-fig-no">FIG. 3</span>
+                <span class="pf-fig-la">de editione</span>
+              </div>
+              <div class="pf-plate-img">
+                <Image
+                  src={qiyeExport}
+                  alt="栖页导出设置界面"
+                  widths={[680, 1000, 1400]}
+                  sizes="(max-width: 1080px) 92vw, 620px"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap">
+              <span><span class="fig-tag">Tab. C.</span>导出设置 / 保留原文附录</span>
+              <span class="mono">REAL BUILD SCREENSHOT</span>
             </figcaption>
           </figure>
-          <div class="split-story__copy">
-            <h3>
-              把理解，<br /><em>整理成册。</em>
-            </h3>
+          <div class="pf-split__copy">
+            <h3>把理解，<span class="pf-hl">整理成册。</span></h3>
             <p>
               导出不是把译文倒进另一个模板。PDF 会嵌入中文字体、保留来源页码与译文来源；Word 保留可编辑正文，并可按原页方向附加图表页；Markdown 适合归档与继续整理。
             </p>
-            <div class="split-story__list">
+            <div class="pf-split__list">
               <div><strong>PDF</strong><span>可搜索中文、分级标题、页码与来源；可附原 PDF 页面。</span></div>
               <div><strong>WORD</strong><span>原生可编辑文本与页码域，附录为整页图片。</span></div>
               <div><strong>MD</strong><span>纯文本正文与引用，适合检索和二次整理。</span></div>
@@ -204,29 +271,31 @@ const description =
       </div>
     </section>
 
-    <section class="product-section product-section--tight">
-      <div class="shell">
-        <div class="product-section__head">
-          <div><div class="eyebrow">02 / Local loop</div></div>
-          <div>
-            <h2>唯一向外请求的，是公开模型权重。</h2>
-            <p>
-              PDF 解析、译文生成、笔记与导出都在浏览器内完成。页面和模型资源需要网络，但请求不携带文档正文。没有应用服务器，也没有云端语言模型端点。
-            </p>
+    <section class="pf-section pf-section--band">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>03</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Local loop · 本地闭环</span>
           </div>
+          <h2>唯一向外请求的，是公开模型权重。</h2>
+          <p class="pf-chapter-lede">
+            PDF 解析、译文生成、笔记与导出都在浏览器内完成。页面和模型资源需要网络，但请求不携带文档正文。没有应用服务器，也没有云端语言模型端点。
+          </p>
         </div>
-        <div class="steps">
-          <div class="step">
+        <div class="pf-steps">
+          <div class="pf-step">
             <strong>01 / IMPORT</strong>
             <h3>导入你拥有阅读权的文献</h3>
             <p>原生文字英文 PDF，或直接粘贴正文。当前输入限制为 30 MiB / 100 页。</p>
           </div>
-          <div class="step">
+          <div class="pf-step">
             <strong>02 / READ</strong>
             <h3>逐段翻译与回查</h3>
             <p>原文与译文并排，译文可以人工校订；证据摘要保留页码、章节与原句。</p>
           </div>
-          <div class="step">
+          <div class="pf-step">
             <strong>03 / EXPORT</strong>
             <h3>把整理结果带走</h3>
             <p>PDF、Word 或 Markdown；需要时把原 PDF 页面作为图表附录一起导出。</p>
@@ -235,19 +304,21 @@ const description =
       </div>
     </section>
 
-    <section class="product-section" id="limits">
-      <div class="shell">
-        <div class="product-section__head">
-          <div><div class="eyebrow">03 / Boundaries</div></div>
-          <div>
-            <h2>它不做什么，<br /><em>也写在这里。</em></h2>
-            <p>这些边界来自当前实现和公开文档，不是免责话术。翻译和导出仍需要读者自己判断。</p>
+    <section class="pf-section" id="limits">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>04</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Boundaries · 边界</span>
           </div>
+          <h2>它不做什么，<span class="pf-hl">也写在这里。</span></h2>
+          <p class="pf-chapter-lede">这些边界来自当前实现和公开文档，不是免责话术。翻译和导出仍需要读者自己判断。</p>
         </div>
-        <div class="boundary-list">
+        <div class="pf-boundary-list">
           {boundaries.map((item, index) => (
-            <div class="boundary-item">
-              <span class="boundary-item__index">{String(index + 1).padStart(2, '0')}</span>
+            <div class="pf-boundary">
+              <span class="pf-boundary__index">{String(index + 1).padStart(2, '0')}</span>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
             </div>
@@ -256,50 +327,45 @@ const description =
       </div>
     </section>
 
-    <section class="product-download" id="download">
-      <div class="shell">
-        <div class="product-section__head">
-          <div><div class="eyebrow">04 / Use & source</div></div>
-          <div>
-            <h2>打开浏览器，<br /><em>或把源码带走。</em></h2>
-            <p>
-              栖页目前是一个浏览器端应用，不提供虚构的桌面安装包。在线站点使用 Qoder Sites 预览；你也可以下载源码，在本地运行同一套静态应用。
-            </p>
+    <section class="pf-section pf-section--band pf-download" id="download">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>05</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Use &amp; source · 使用与源码</span>
           </div>
+          <h2>打开浏览器，<span class="pf-hl">或把源码带走。</span></h2>
+          <p class="pf-chapter-lede">
+            栖页目前是一个浏览器端应用，不提供虚构的桌面安装包。在线站点使用 Qoder Sites 预览；你也可以下载源码，在本地运行同一套静态应用。
+          </p>
         </div>
 
-        <div class="access-grid" id="use">
-          <a class="access-card access-card--primary" href={product.liveSite} target="_blank" rel="noopener noreferrer">
-            <span class="access-card__icon"><Icon name="globe" size={17} /></span>
+        <div class="pf-access-grid" id="use">
+          <a class="pf-access-card pf-access-card--primary" href={product.liveSite} target="_blank" rel="noopener noreferrer">
+            <span class="pf-access-card__no">a.</span>
             <h3>在线打开栖页</h3>
             <p>无需安装，公开预览。首次使用本地翻译需要下载模型。</p>
-            <span class="access-card__action">
-              访问在线预览
-              <Icon name="arrow-up-right" size={13} />
-            </span>
+            <span class="pf-access-card__action">访问在线预览 ↗</span>
           </a>
-          <a class="access-card" href={product.repo} target="_blank" rel="noopener noreferrer">
-            <span class="access-card__icon"><Icon name="github" size={17} /></span>
+          <a class="pf-access-card" href={product.repo} target="_blank" rel="noopener noreferrer">
+            <span class="pf-access-card__no">b.</span>
             <h3>GitHub 源码</h3>
             <p>架构、导出设计、54 项回归检查与开发说明都在仓库里。</p>
-            <span class="access-card__action">
-              阅读仓库
-              <Icon name="arrow-up-right" size={13} />
-            </span>
+            <span class="pf-access-card__action">阅读仓库 ↗</span>
           </a>
-          <a class="access-card" href={product.downloads[0].url} target="_blank" rel="noopener noreferrer">
-            <span class="access-card__icon"><Icon name="download" size={17} /></span>
+          <a class="pf-access-card" href={product.downloads[0].url} target="_blank" rel="noopener noreferrer">
+            <span class="pf-access-card__no">c.</span>
             <h3>下载源码 ZIP</h3>
             <p>当前 main 分支快照，适合存档与本地构建。</p>
-            <span class="access-card__action">
-              下载源码
-              <Icon name="download" size={13} />
-            </span>
+            <span class="pf-access-card__action">下载源码 ↗</span>
           </a>
         </div>
-        <p class="access-note">
+        <p class="pf-access-note">
           本地运行需要 Node.js 22.13+；详细步骤见仓库 README 的「快速开始」。
         </p>
+
+        <DownloadBlock product={product} />
       </div>
     </section>
   </article>
