@@ -626,7 +626,7 @@ table.dir-table { width: 100%; border-collapse: collapse; min-width: 760px; font
 .to-top:hover { background: var(--red-deep); }
 
 @media (max-width: 640px) {
-  .cards { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
   .search-box { width: 100%; margin-left: 0; min-width: 0; }
   .month-roman { min-width: 52px; font-size: 32px; }
   .month-cnt { margin-left: 0; flex-basis: 100%; }
@@ -645,6 +645,253 @@ table.dir-table { width: 100%; border-collapse: collapse; min-width: 760px; font
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
+}
+
+/* =====================================================================
+   DENSITAS · 紧凑密度层（手稿本就是高密度批注体——压缩留白，不减基因）
+   只覆盖尺寸与间距；圆章、裁切线、抖动滤镜、镜像批注全部保留。
+   ===================================================================== */
+:root { --header-h: 58px; }
+
+/* —— 页头：74 → 58 —— */
+.seal { width: 28px; height: 28px; font-size: 19px; }
+.brand-name { font-size: 13.5px; }
+.header-link { font-size: 12.5px; padding: 6px 0; }
+.header-nav { gap: 20px; }
+.btn { min-height: 36px; padding: 0 16px; font-size: 12.5px; }
+
+/* —— HERO：890 → ≈440（首屏即见急报带与图谱标题） —— */
+.hero { padding: 14px 0 18px; }
+.folio-bar { padding-bottom: 6px; margin-bottom: 14px; font-size: 9.5px; }
+.hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(380px, .85fr); gap: clamp(20px, 2.6vw, 40px); align-items: stretch; }
+.kicker { margin: 0 0 8px; font-size: 10px; }
+.hero-title { font-size: clamp(32px, 3vw, 42px); line-height: 1.06; }
+.hero-title br { display: none; }
+.hero-epigraph { margin: 6px 0 6px; font-size: 15px; }
+.hero-epigraph .cn { font-size: 12.5px; }
+.hero-lede { font-size: 12.5px; line-height: 1.68; max-width: 72ch; }
+.hero-lede .long { display: none; }
+.hero-stats { margin: 12px 0 10px; padding-top: 8px; gap: 12px; max-width: none; }
+.hstat { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; align-items: baseline; }
+.hstat b { font-size: 27px; line-height: 1; grid-row: 1 / 3; }
+.hstat .cn { margin-top: 0; font-size: 11.5px; }
+.hstat .en { margin-top: 0; font-size: 8.5px; }
+.next-ticker { margin: 0 0 10px; padding: 6px 11px; max-width: none; gap: 9px; flex-wrap: nowrap; }
+.next-ticker .nt-label { font-size: 10px; }
+.next-ticker .nt-main { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.next-ticker .nt-clock { font-size: 11.5px; padding: 1px 6px; }
+.hero-cta { gap: 8px; }
+.hero-cta .btn { min-height: 32px; font-size: 11.5px; padding: 0 13px; }
+.hero-sub-links { margin-top: 8px; gap: 12px; font-size: 11px; }
+.plate { padding: 10px 12px 10px; min-width: 0; }
+.plate-head { padding-bottom: 6px; }
+.plate > * { min-width: 0; }
+/* 星盘：圆盘本体限制为 272px 宽，右侧图例随之加宽，整版高度压到 ≈400 */
+.plate-body { grid-template-columns: minmax(0, 272px) minmax(0, 1fr); gap: 14px; }
+.astrolabe-wrap { max-width: 272px; margin: 0 auto; }
+.plate-legend h5 { font-size: 12.5px; margin-bottom: 4px; }
+.leg-row { font-size: 10px; margin-bottom: 3px; }
+.leg-row.hint { font-size: 9.5px !important; line-height: 1.35; margin-top: 4px !important; }
+.legend-note { font-size: 18px; margin-top: 6px; }
+.legend-note small { margin-top: 3px; }
+.astro-readout { padding: 4px 4px 2px; font-size: 9.5px; min-height: 20px; }
+.plate-foot { margin-top: 3px; padding-top: 5px; gap: 10px; }
+.pf-cell .pf-no { font-size: 8px; }
+.pf-cell .pf-body { margin-top: 2px; }
+.mirror-strip { font-size: 11.5px; margin-top: 3px; }
+.mirror-strip .flip { font-size: 12px; }
+.pf-cell:nth-child(3) svg { max-height: 34px; }
+
+/* —— 急报带：95 → ≈74 —— */
+.urgent-label { padding: 10px 16px; }
+.urgent-label b { font-size: 13px; }
+.ug-item { padding: 9px 14px 8px; }
+.ug-item .ug-name { font-size: 18px; }
+
+/* —— 分区：头 132 → ≈84，内边距 88 → 44 —— */
+.section { padding: 44px 0 10px; }
+.sec-head { padding-bottom: 10px; margin-bottom: 14px; gap: 16px; }
+.sec-no { font-size: 10px; }
+.sec-title-wrap h2 { font-size: clamp(22px, 2.4vw, 28px); }
+.sec-latin { font-size: 13.5px; }
+.sec-side { font-size: 10.5px; }
+
+/* —— 工具栏：88+21 → ≈70 —— */
+.chip { padding: 5px 10px; font-size: 11.5px; gap: 5px; }
+.chip .n { font-size: 10px; }
+.toolbar { gap: 7px; margin-bottom: 8px !important; }
+/* 筛选工具栏吸顶：浏览 98 张卡时筛选器始终在手边（纸张底色 + 下边框，不遮挡） */
+#ddl .toolbar {
+  position: sticky; top: var(--header-h); z-index: 60;
+  background: var(--paper); padding: 8px 0 6px; margin: 0 0 6px !important;
+  border-bottom: 1px solid var(--line-strong);
+  box-shadow: 0 10px 18px -18px rgba(45, 34, 18, .5);
+}
+#ddl .toolbar-sub { margin-bottom: 12px; }
+.toolbar-divider { height: 18px; margin: 0 2px; }
+.search-box { padding: 3px 2px; min-width: 200px; }
+.search { font-size: 12px; }
+.toolbar-sub { margin-bottom: 14px; font-size: 11px; }
+.link-btn { font-size: 11px; }
+
+/* —— 月份头：61 → ≈40 —— */
+.month-block { margin-bottom: 24px; }
+.month-head { margin-bottom: 12px; padding-bottom: 6px; gap: 4px 12px; }
+.month-roman { font-size: 26px; min-width: 44px; }
+.month-title { font-size: 16px; }
+.month-latin { font-size: 12.5px; }
+.month-cnt { font-size: 10px; }
+
+/* —— 标本卡：449 → ≈200；三/四栏 —— */
+.cards { grid-template-columns: repeat(auto-fill, minmax(292px, 1fr)); gap: 12px; }
+.card { padding: 12px 14px 10px; scroll-margin-top: calc(var(--header-h) + 64px); min-width: 0; }
+.card > * { min-width: 0; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -22px rgba(45, 34, 18, .5); }
+.card-top { margin-bottom: 4px; }
+.card-title-row { flex-wrap: nowrap; min-width: 0; }
+.card-title-row .conf-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ddl-box .ddl-main { min-width: 0; }
+.field-tag { font-size: 9.5px; }
+.rank-seal { padding: 1px 7px 1px 2px; font-size: 9.5px; gap: 4px; }
+.rank-seal .rs-letter { width: 17px; height: 17px; font-size: 13px; }
+.conf-name { font-size: 25px; }
+.conf-year { font-size: 10.5px; }
+.commit-tag { font-size: 9px; padding: 0 5px; }
+.conf-full { margin: 2px 0 7px; font-size: 12.5px; line-height: 1.3; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ddl-box { padding: 6px 0 4px; border-top: 1px dashed var(--line-strong); border-bottom: 0; }
+.ddl-label { font-size: 8.5px; }
+.ddl-date { font-size: 15px; margin-top: 1px; }
+.card > .ddl-sub { font-family: var(--mono); font-size: 10px; color: var(--ink-3); margin-top: 0; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 5px; border-bottom: 1px solid var(--line-soft); }
+.cd-num { font-size: 26px; }
+.cd-unit { font-size: 11px; }
+.cd-caption { font-size: 8.5px; margin-top: 2px; }
+.venue-row { margin-top: 5px; font-size: 11px; gap: 3px 12px; flex-wrap: nowrap; min-width: 0; }
+.venue-row .v-item { min-width: 0; }
+.venue-row .v-item:first-child { flex: none; }
+.venue-row .v-k { font-size: 9px; }
+.venue-row .v-v { max-width: 150px; }
+.venue-row .v-item:last-child .v-v { max-width: 100%; }
+.card-note { margin-top: 5px; padding: 3px 8px; font-size: 10.5px; line-height: 1.5; display: flex; align-items: center; gap: 5px; }
+.card-note .v-mark { font-size: 10px; }
+.card-note .note-clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.card-foot { padding-top: 6px; font-size: 10.5px; }
+.card-links a, .ics-btn { font-size: 10.5px; }
+.card-links { gap: 10px; }
+.verified-chip { font-size: 9.5px; }
+
+/* —— 校勘记 —— */
+.regulae { margin-top: 24px; padding: 16px 18px 14px; gap: 18px; }
+.regulae h4 { font-size: 13.5px; margin-bottom: 5px; }
+.regulae h4 span { font-size: 9px; margin-bottom: 4px; }
+.regulae p { font-size: 12px; line-height: 1.68; }
+
+/* —— 账簿：单行 ≈28px（摘要日期并入同行） —— */
+table.ledger { font-size: 12px; }
+.ledger th { padding: 7px 12px; font-size: 9.5px; }
+.ledger td { padding: 4px 12px; line-height: 1.5; }
+.ledger .lg-abbr { font-size: 15px; line-height: 1.2; }
+.ledger .mono { font-size: 11px; white-space: nowrap; }
+.ledger .cut { max-width: 150px; }
+.ledger .abs-inline { color: var(--ink-3); font-size: 10px; margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--line-strong); }
+.ledger .yr { margin-left: 4px; }
+.ledger .mini-rank { padding: 0 6px; }
+
+/* —— 第七版变更志 —— */
+.edition-band { margin-bottom: 22px; }
+.eb-inner { gap: 24px; padding: 22px 26px; }
+.eb-kicker { margin-bottom: 8px; font-size: 10px; }
+.eb-title { font-size: clamp(20px, 2.2vw, 25px); margin-bottom: 8px; }
+.eb-title br { display: none; }
+.eb-desc { font-size: 12.5px; line-height: 1.72; margin-bottom: 12px; }
+.eb-row { padding: 7px 12px; }
+.eb-row .b { font-size: 12px; margin-top: 2px; }
+.eb-row .b b { font-size: 14px; }
+.eb-grid { gap: 7px; }
+
+/* —— 十馆 —— */
+.hall-controls { margin-bottom: 10px; gap: 7px; }
+#halls .hall-controls {
+  position: sticky; top: var(--header-h); z-index: 60;
+  background: var(--paper); padding: 8px 0 6px;
+  border-bottom: 1px solid var(--line-strong);
+  box-shadow: 0 10px 18px -18px rgba(45, 34, 18, .5);
+}
+.hall { margin-bottom: 10px; }
+.hall-head { grid-template-columns: 42px 30px auto 1fr auto auto; padding: 8px 16px; gap: 10px; }
+.hall-emblem { width: 40px; height: 40px; }
+.hall-emblem svg { width: 32px; height: 32px; }
+.hall-roman { font-size: 19px; }
+.hall-title h3 { font-size: 15.5px; }
+.hall-title .en { font-size: 11.5px; margin-left: 6px; }
+.hall-meta { font-size: 10.5px; gap: 10px; }
+.hall-fold { width: 26px; height: 26px; font-size: 12px; }
+.hall-body { padding: 12px 16px 16px; }
+.hall-intro { padding: 8px 12px; gap: 10px; margin-bottom: 12px; }
+.hall-intro .hi-latin { font-size: 14px; }
+.hall-intro p { font-size: 12px; line-height: 1.65; }
+.a-spotlight { margin-bottom: 12px; }
+.a-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.a-tile { padding: 8px 10px 7px; }
+.a-tile .at-abbr { font-size: 20px; }
+.a-tile .at-zh { font-size: 10.5px; }
+.a-tile .at-status { font-size: 9.5px; margin-top: 2px; }
+/* —— 十馆名录表：单行 ≈28px —— */
+table.dir-table { font-size: 12px; }
+.dir-table th { padding: 6px 10px; font-size: 9.5px; }
+.dir-table td { padding: 4px 10px; vertical-align: middle; line-height: 1.35; }
+.dir-table .d-abbr { font-size: 15px; line-height: 1.2; }
+.dir-table .d-full { font-size: 12px; line-height: 1.3; }
+.dir-table .status-pill { font-size: 10.5px; }
+.delta-tag { font-size: 9px; margin-left: 4px; }
+
+/* —— 待公布 —— */
+.pending-subhead { margin: 18px 0 10px; }
+.pending-subhead h3 { font-size: 15px; }
+.pending-note { font-size: 12px; margin: 5px 0; line-height: 1.6; }
+.pending-last { font-size: 10.5px; padding-top: 5px; }
+.closed-drawer { margin-top: 16px; padding: 10px 16px; }
+.closed-drawer summary { font-size: 13px; }
+.closed-chips { margin-top: 10px; gap: 6px; }
+.closed-chip { font-size: 10.5px; padding: 3px 8px; }
+
+/* —— 页脚 —— */
+.site-foot { margin-top: 40px; padding: 24px 0 30px; }
+.foot-motto { font-size: 18px; }
+.foot-qed { font-size: 14px; }
+.foot-colophon { margin-top: 16px; padding-top: 10px; }
+
+@media (max-width: 1120px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .plate { max-width: 620px; }
+}
+@media (max-width: 640px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .hero-title { font-size: 32px; }
+  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+  .hstat b { font-size: 26px; }
+  .plate-body { grid-template-columns: minmax(0, 1fr); }
+  .astrolabe-wrap { max-width: 300px; }
+  .plate-legend { border-left: 0 !important; border-top: 1px solid var(--line-soft); padding-left: 0 !important; padding-top: 8px !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .plate-legend > div:first-child { grid-column: 1 / 3; }
+  .plate-legend .leg-row { display: inline-flex; margin-right: 10px; margin-bottom: 3px; }
+  .plate-legend .leg-row.hint { display: block; margin-right: 0; }
+  .legend-note { display: none; }
+  /* 图版脚注：移动端保留密度图 + 印章，镜像格隐藏 */
+  .plate-foot { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .plate-foot .pf-cell:nth-child(2) { display: none; }
+  .hall-head { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 10px 12px; gap: 10px; }
+  .hall-roman { display: none; }
+  .hall-meta { grid-column: 2 / 3; flex-wrap: wrap; gap: 4px 8px; }
+  .hall-fold { grid-column: 3; grid-row: 1; }
+  .month-roman { min-width: 36px; font-size: 22px; }
+  .month-cnt { margin-left: 0; flex-basis: 100%; }
+  .conf-full { white-space: normal; }
+  .ddl-sub { white-space: normal; max-width: none; }
+  .venue-row { flex-wrap: wrap; }
+  .folio-bar { font-size: 9px; letter-spacing: .1em; gap: 6px; }
+  .next-ticker { flex-wrap: wrap; }
+  .next-ticker .nt-main { white-space: normal; }
+  .hall-intro { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 </style>
 </head>
@@ -817,9 +1064,7 @@ table.dir-table { width: 100%; border-collapse: collapse; min-width: 760px; font
           <p class="hero-epigraph"><em>Prima nāviga, deinde scrībe.</em><span class="cn">—— 先看航期，再落笔为文。</span></p>
           <p class="hero-lede">
             严格对准中国计算机学会<strong>《推荐国际学术会议和期刊目录》第七版</strong>（2026 年 3 月 31 日发布，4 月 9 日勘误），
-            将未来一年窗口内所有 AI 相关及计算机十大领域 <strong>A / B / C 类</strong>会议的截稿刻度绘成图纸。
-            重点会议逐一对照<strong>官网原文核验</strong>，ARR 投稿日与 Commitment 承诺日分开注明；
-            官网尚未挂出的日期，宁可留白，<span class="hl-red">绝不编造</span>。
+            将未来一年窗口内所有 AI 相关及计算机十大领域 <strong>A / B / C 类</strong>会议的截稿刻度绘成图纸；<span class="long">重点会议逐一对照<strong>官网原文核验</strong>，ARR 投稿日与 Commitment 承诺日分开注明；官网尚未挂出的日期，宁可留白，</span><span class="hl-red">绝不编造</span>。
           </p>
 
           <div class="hero-stats">
@@ -865,7 +1110,7 @@ table.dir-table { width: 100%; border-collapse: collapse; min-width: 760px; font
                 <div class="leg-row"><span class="leg-sym" style="background:#2a241b"></span>中环 · CCF-B 会议</div>
                 <div class="leg-row"><span class="leg-sym" style="background:#506049"></span>内环 · CCF-C 会议</div>
                 <div class="leg-row"><span class="mk">l.</span>朱线 · 今日基准</div>
-                <div class="leg-row" style="margin-top:8px;color:var(--ink-3);font-size:10.5px">指针顺时针自今日起算一整年，角度即日期。悬停或点击圆点可读数并跳转标本卡。</div>
+                <div class="leg-row hint" style="color:var(--ink-3);font-size:10.5px">指针顺时针自今日起算一整年，角度即日期。悬停或点击圆点可读数并跳转标本卡。</div>
               </div>
               <div class="legend-note">
                 时不我待
@@ -1473,10 +1718,12 @@ function cardHtml(it) {
   }
   const vnote = it.vnote || '';
   const noteSub = it.note && it.note !== vnote ? it.note : '';
-  const noteBlock = (vnote || noteSub || it.verified) ? `
-    <div class="card-note">
-      ${it.verified ? `<div class="verify-line"><span class="v-mark">✓</span><span>${vnote || '已对照会议官网原文核验截稿日期'}</span></div>` : ''}
-      ${noteSub ? `<div class="note-sub">${noteSub}</div>` : ''}
+  const hasNote = vnote || noteSub || it.verified;
+  // 核验批注：紧凑模式下折成一行（图标 + 截断文字），完整内容通过 title 悬停阅读
+  const noteFull = [it.verified ? '✓ ' + (vnote || '已对照会议官网原文核验截稿日期') : '', noteSub].filter(Boolean).join(' ｜ ');
+  const noteBlock = hasNote ? `
+    <div class="card-note" title="${noteFull.replace(Q, '')}">
+      ${it.verified ? '<span class="v-mark">✓</span>' : '<span class="v-mark" style="color:var(--olive)">◈</span>'}<span class="note-clip">${noteFull}</span>
     </div>` : '';
   return `<article class="card rank-${it.ccf}${urgent ? ' is-urgent' : ''}${today ? ' is-today' : ''}" id="conf-${it.conf}" data-sub="${it.sub}" data-rank="${it.ccf}">
     <div class="card-top">
@@ -1488,25 +1735,25 @@ function cardHtml(it) {
       <span class="conf-year">${it.year}</span>
       ${it.isCommitment ? '<span class="commit-tag">ARR 承诺日</span>' : ''}
     </div>
-    <p class="conf-full">${it.full || ''}</p>
+    <p class="conf-full" title="${(it.full || '').replace(Q, '')}">${it.full || ''}</p>
     <div class="ddl-box">
-      <div>
+      <div class="ddl-main">
         <div class="ddl-label">${ddlLabel}</div>
         <div class="ddl-date">${fmtBj(it.ddlTs)}</div>
-        <div class="ddl-sub">${absHtml}${aoeText ? ' · ' + aoeText : ''}</div>
       </div>
       <div class="countdown-box">
         <span class="cd-num">${it.days}</span><span class="cd-unit">天</span>
-        <div class="cd-caption">${today ? '今日截止' : '剩余天数'}</div>
+        <div class="cd-caption">${today ? '今日截止' : '剩余'}</div>
       </div>
     </div>
+    <div class="ddl-sub" title="${absHtml}${aoeText ? ' · ' + aoeText : ''}">${absHtml}${aoeText ? ' · ' + aoeText : ''}</div>
     <div class="venue-row">
       <span class="v-item"><span class="v-k">DATE</span><span class="v-v" title="${it.date || ''}">${it.date || '—'}</span></span>
       <span class="v-item"><span class="v-k">LOC</span><span class="v-v" title="${it.place || ''}">${it.place || '—'}</span></span>
     </div>
     ${noteBlock}
     <div class="card-foot">
-      <span class="verified-chip">${it.verified ? '● 官网核验' : '○ 社区数据 · 待终核'}</span>
+      <span class="verified-chip">${it.verified ? '● 官网核验' : '○ 社区数据'}</span>
       <span class="card-links">
         <button class="ics-btn" type="button" data-ics="${it.conf}">+ 日历</button>
         <a href=${Q}${it.link}${Q} target="_blank" rel="noopener">官网 ↗</a>
@@ -1631,7 +1878,7 @@ function renderLedger() {
       <td style="white-space:nowrap"><span class="lg-abbr"><a href=${Q}${it.link}${Q} target="_blank" rel="noopener">${it.conf}</a></span><span class="yr">${it.year}</span>${it.verified ? ' <span style="color:var(--red-deep);font-size:11px" title="官网已核验">✓</span>' : ''}</td>
       <td><span class="mini-rank m-${it.ccf}">CCF-${it.ccf}</span></td>
       <td style="color:var(--ink-2)">${it.fieldZh || SUB_SHORT[it.sub] || ''}</td>
-      <td class="mono" style="color:${it.days <= 14 ? 'var(--red-deep)' : 'var(--ink)'}">${it.isCommitment ? '承诺 ' : ''}${fmtBj(it.ddlTs)}${it.absTs ? `<br><span style="color:var(--ink-3);font-size:10.5px">摘要 ${fmtBj(it.absTs)}</span>` : ''}</td>
+      <td class="mono" style="color:${it.days <= 14 ? 'var(--red-deep)' : 'var(--ink)'};white-space:nowrap">${it.isCommitment ? '承诺 ' : ''}${fmtBj(it.ddlTs)}${it.absTs ? ` <span class="abs-inline" title="摘要截稿（北京）">摘 ${fmtBj(it.absTs)}</span>` : ''}</td>
       <td><span class="days-bar${it.days <= 14 ? ' hot' : ''}"><span class="track"><i style="width:${barW}px"></i></span>${it.days}d</span></td>
       <td style="font-size:12px;color:var(--ink-2)"><span class="cut" title="${(it.date || '').replace(Q, '')}">${it.date || '—'}</span></td>
       <td style="font-size:12px;color:var(--ink-2)"><span class="cut" title="${(it.place || '').replace(Q, '')}">${it.place || '—'}</span></td>
