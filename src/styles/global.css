@@ -472,12 +472,18 @@ ol {
   margin-left: auto;
 }
 
-@media (min-width: 981px) and (max-width: 1140px) {
+@media (min-width: 981px) and (max-width: 1260px) {
+  .header-inner {
+    gap: 14px;
+  }
   .header-nav {
-    gap: 16px;
+    gap: 15px;
   }
   .header-link {
     font-size: 13px;
+  }
+  .header-link span {
+    display: none;
   }
 }
 

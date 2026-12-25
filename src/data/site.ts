@@ -15,6 +15,7 @@ export const site = {
 
 export const nav = [
   { label: '作品', en: 'Work', href: '/work/' },
+  { label: '具身', en: 'Motus', href: '/embodied/' },
   { label: '游戏', en: 'Ludus', href: '/games/' },
   { label: '简历', en: 'Resume', href: '/resume/' },
   { label: '写作', en: 'Writing', href: '/writing/' },

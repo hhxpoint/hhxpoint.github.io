@@ -1,0 +1,992 @@
+---
+import fs from 'node:fs'
+import path from 'node:path'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import EmbodiedPlate from '../../components/EmbodiedPlate.astro'
+import '../../styles/embodied.css'
+
+const pub = (...p: string[]) => path.join(process.cwd(), 'public', ...p)
+const manifest = JSON.parse(fs.readFileSync(pub('embodied/manifest.json'), 'utf8'))
+const ep0 = JSON.parse(fs.readFileSync(pub('embodied/episodes', `${manifest.defaultEpisode}.json`), 'utf8'))
+
+const epIndex = manifest.episodes.findIndex((e: { id: string }) => e.id === manifest.defaultEpisode)
+const step0 = ep0.steps[0]
+const suiteName: Record<string, string> = {
+  libero_object: '物体',
+  libero_spatial: '空间',
+  libero_goal: '目标',
+  libero_10: '长程'
+}
+const scheduleName = (c: { schedule: string; baseChunks: number }) =>
+  c.schedule === 'mixed' ? `前 ${c.baseChunks} 块基线→优化` : c.schedule === 'base' ? '全程基线 Eager' : '全程文本缓存+Graph'
+
+const epJsonList: { id: string; label: string; step: number }[] = manifest.episodes.map(
+  (c: { id: string; label: string; step: number }) => ({ id: c.id, label: c.label, step: c.step })
+)
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  name: '具身智能与 TurboVLA 部署优化 · 运动图志 CODEX MOTUS',
+  description: '基于真实遥测轨迹、合成基准分布与 LIBERO 四套件评测的交互式具身系统演示。',
+  author: { '@type': 'Person', name: '黄瀚轩' }
+}
+---
+
+<BaseLayout
+  title="具身 / Motus — 黄瀚轩"
+  description="CODEX MOTUS 运动图志：TurboVLA 0.2B 在 LIBERO 上的 7 组真实遥测回合、3D 轨迹与 12×7 动作块检验台、延迟显微镜、等价性证据与 40 任务评测档案。"
+  image="/og/embodied.png"
+  jsonLd={jsonLd}
+>
+  <div class="emb-page" id="embodied-root" data-default-ep={manifest.defaultEpisode}>
+    <section class="emb-hero">
+      <div class="shell">
+        <div class="emb-eyebrow-row">
+          <span><i class="dot-red"></i>CODEX MOTUS · EMBODIED INTELLIGENCE</span>
+          <span>TABULA DE MANU · LIBERO · TURBOVLA 0.2B BF16</span>
+        </div>
+
+        <div class="emb-hero-grid">
+          <div>
+            <h1 class="emb-h1">把机械臂，<br />搬进<span class="emb-accent">纸页实验台</span>。</h1>
+            <p class="emb-latin-sub">De manu et cogitatione<span>论手，亦论思</span></p>
+            <p class="emb-hero-desc">
+              这里不是一段循环播放的演示片，而是一册<strong>可以拨动、拆解与交叉核验</strong>的运动图志。主角是 0.2B 的 VLA 模型
+              <strong>TurboVLA</strong>：看视觉与语言如何变成一块 12×7 的动作，看在文本嵌入缓存与 CUDA Graph 之后，每一块动作怎样快起来，又怎样保持逐位不变。
+            </p>
+            <p class="emb-hero-desc">
+              下方所有轨迹、相机画面、动作矩阵、物体位置与延迟读数，全部来自真机 GPU 上的 LIBERO 实录或独立延迟基准原始样本；成功与失败一并入档，不同测试口径分开标明。
+            </p>
+
+            <div class="emb-hero-pills">
+              <span class="emb-pill is-red"><b>4.335 ms</b>合成基准 C 组中位</span>
+              <span class="emb-pill"><b>5.19×</b>A→C 同协议加速</span>
+              <span class="emb-pill"><b>97.05%</b>官方 40k 四套件均值</span>
+              <span class="emb-pill"><b>Δ = 0</b>123 块影子复核</span>
+            </div>
+
+            <div class="emb-hero-ctas">
+              <a class="emb-btn emb-btn--solid" href="#examen">进入轨迹检验台 ↓</a>
+              <a class="emb-btn" href="#latentia">拨动延迟显微镜</a>
+              <a class="emb-btn" href="#pontem">连接实机后端</a>
+            </div>
+          </div>
+
+          <div class="emb-hero-plate-wrap">
+            <EmbodiedPlate uid="emb-hero" />
+          </div>
+        </div>
+
+        <div class="emb-ledger" aria-label="核心指标账本">
+          <div class="emb-ledger-cell is-red">
+            <div class="emb-ledger-k">I · Latentia · 独立延迟脚本</div>
+            <div class="emb-ledger-v">4.335<small>ms</small></div>
+            <div class="emb-ledger-t">文本缓存 + CUDA Graph</div>
+            <div class="emb-ledger-n">GPU-ready bf16 输入 → 动作块；A·Eager 22.493 ms，官方基线脚本 25.017 ms，同脚本 A→C 5.19×。</div>
+          </div>
+          <div class="emb-ledger-cell">
+            <div class="emb-ledger-k">II · Benchmark · 官方权重评测</div>
+            <div class="emb-ledger-v">97.05<small>%</small></div>
+            <div class="emb-ledger-t">四套件 2000 回合成功率</div>
+            <div class="emb-ledger-n">官方 40k 权重 1941/2000；自训 20k 为 96.80%（1936/2000），长程套件低 2.2 pt，如实列出。</div>
+          </div>
+          <div class="emb-ledger-cell">
+            <div class="emb-ledger-k">III · Corpus · 真机遥测档案</div>
+            <div class="emb-ledger-v">7<small>组 / 1630 步</small></div>
+            <div class="emb-ledger-t">6 组达成 + 1 组真实失败</div>
+            <div class="emb-ledger-n">逐块记录 pre/gpu/post、12×7 动作、末端位姿、物体坐标与 1724 张去重相机帧。</div>
+          </div>
+          <div class="emb-ledger-cell">
+            <div class="emb-ledger-k">IV · Aequivalentia · 逐位一致</div>
+            <div class="emb-ledger-v">Δ = 0.00</div>
+            <div class="emb-ledger-t">优化不改变动作数值</div>
+            <div class="emb-ledger-n">123 个优化块逐块跑基线影子复核全为 0；同起点三回合执行动作序列差值 0.0。</div>
+          </div>
+        </div>
+
+        <nav class="emb-toc" aria-label="本页目录">
+          <strong>INDEX CODICIS</strong>
+          <a href="#examen">I · 轨迹检验台</a>
+          <a href="#latentia">II · 延迟显微镜</a>
+          <a href="#catena">III · 推理链路与等价性</a>
+          <a href="#archivum">IV · 四套件评测档案</a>
+          <a href="#imagines">V · 演示影像与系统</a>
+          <a href="#pontem">VI · 实机连接桥</a>
+          <a href="#nota">VII · 口径与原始数据</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ==================== TABULA I ==================== -->
+    <section class="emb-section" id="examen">
+      <div class="shell">
+        <div class="emb-chap-head">
+          <div>
+            <div class="emb-chap-no">TABULA I · EXAMEN MOTUS</div>
+            <h2 class="emb-chap-title">多回合轨迹检验台<em>examinare trajectorias</em></h2>
+          </div>
+          <p class="emb-chap-note">
+            拨动时间轴，观察每一次重规划之后机械臂如何走完这 12 步开环动作。左列相机为原始未旋转观测；三维图按真实末端与物体世界坐标投影。
+          </p>
+        </div>
+
+        <div class="emb-ep-strip" id="emb-ep-cards" role="listbox" aria-label="选择实录回合">
+          {manifest.episodes.map((c: { id: string; label: string; step: number; success: boolean; suite: string; schedule: string; baseChunks: number }, i: number) => (
+            <button
+              type="button"
+              class={`emb-ep-card${i === epIndex ? ' is-active' : ''}`}
+              data-ep-id={c.id}
+              aria-pressed={i === epIndex ? 'true' : 'false'}
+            >
+              <div class="emb-ep-card-top">
+                <span>No. {String(i + 1).padStart(2, '0')} · {suiteName[c.suite] || c.suite}</span>
+                <span class={`emb-stamp ${c.success ? 'emb-stamp--ok' : 'emb-stamp--fail'}`}>{c.success ? '达成' : '未达成'}</span>
+              </div>
+              <div class="emb-ep-card-title">{c.label}</div>
+              <div class="emb-ep-card-meta">
+                <span>{c.step} 步</span>
+                <span>{c.schedule === 'mixed' ? '热切换' : c.schedule === 'base' ? '基线' : '全优化'}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <div class="emb-bench-bar">
+          <div class="emb-controls-row">
+            <span class="emb-badge emb-badge--ink"><span class="emb-live-dot"></span>离线实录回放 · 非实时渲染</span>
+            <span id="emb-bench-suite" class="emb-mono" style="font-size:12px">libero_object · task 0 · ep 0 · seed 7</span>
+          </div>
+          <div class="emb-controls-row" style="font-size:12.5px">
+            <span id="emb-bench-instruction" style="font-style:italic;font-family:var(--la-serif);font-size:17px;color:var(--ink)">
+              {ep0.meta.instruction}
+            </span>
+          </div>
+        </div>
+
+        <div class="emb-compare-bar">
+          <strong style="font-family:var(--cn-serif)">对照叠加：</strong>
+          <label for="emb-compare-select">副轨迹 B</label>
+          <select id="emb-compare-select" class="emb-select" style="height:30px;font-size:12px">
+            <option value="">不叠加（单回合视图）</option>
+            {manifest.episodes.map((c: { id: string; label: string }) => (
+              <option value={c.id} disabled={c.id === manifest.defaultEpisode}>{c.label}</option>
+            ))}
+          </select>
+          <button type="button" class="emb-btn emb-btn--sm" data-preset-compare="obj-t0-opt">同起点比：全优化</button>
+          <button type="button" class="emb-btn emb-btn--sm" data-preset-compare="l10-t8-fail" id="emb-preset-fail">对照真实失败回合</button>
+          <span id="emb-compare-note" class="emb-mono" style="font-size:11px;color:var(--ink-3)">B 轨迹以墨绿虚线绘制，按仿真步对齐。</span>
+        </div>
+
+        <div class="emb-transport">
+          <div class="emb-transport-btns">
+            <button type="button" class="emb-btn emb-btn--solid emb-btn--sm" id="emb-play" aria-label="播放或暂停">▶ 播放</button>
+            <button type="button" class="emb-btn emb-btn--sm" id="emb-prev-step" title="后退 1 步">−1 步</button>
+            <button type="button" class="emb-btn emb-btn--sm" id="emb-next-step" title="前进 1 步">+1 步</button>
+            <button type="button" class="emb-btn emb-btn--sm" id="emb-prev-chunk" title="跳到上一动作块">⏮ 上块</button>
+            <button type="button" class="emb-btn emb-btn--sm" id="emb-next-chunk" title="跳到下一动作块">下块 ⏭</button>
+            <span class="emb-divider-v"></span>
+            {[0.5, 1, 2, 4].map((sp) => (
+              <button type="button" class={`emb-btn emb-btn--sm emb-speed${sp === 1 ? ' is-active' : ''}`} data-speed={sp}>{sp}×</button>
+            ))}
+          </div>
+          <div class="emb-timeline-box">
+            <input
+              type="range"
+              class="emb-range"
+              id="emb-scrub"
+              min="0"
+              max={ep0.step}
+              value="0"
+              step="1"
+              aria-label="仿真步时间轴"
+            />
+            <canvas id="emb-ribbon" class="emb-chunk-ribbon" height="28" aria-label="动作块区间色带，点击跳转"></canvas>
+          </div>
+          <div class="emb-timeline-readout">
+            <b id="emb-step-big">000</b> / <span id="emb-step-max">{ep0.step}</span> 步<br />
+            <span id="emb-sim-clock" style="font-size:11px">t_sim = 0.00 s · 20 Hz</span>
+          </div>
+        </div>
+
+        <div class="emb-bench-grid">
+          <div class="emb-bench-col-cam" style="display:flex;flex-direction:column;gap:12px">
+            <div class="emb-panel emb-panel-pad" style="padding:12px">
+              <div class="emb-cam-pair">
+                <figure class="emb-cam-card" style="margin:0">
+                  <div class="emb-cam-head"><span>主视角</span><span class="emb-mono">agentview</span></div>
+                  <div class="emb-cam-img-wrap">
+                    <img id="emb-cam-agent" src={`/embodied/frames/${step0.f[0]}`} alt="当前仿真步主视角相机画面" width="256" height="256" />
+                    <span class="emb-cam-corner" id="emb-cam-a-tag">s=0</span>
+                  </div>
+                </figure>
+                <figure class="emb-cam-card" style="margin:0">
+                  <div class="emb-cam-head"><span>腕部视角</span><span class="emb-mono">eye_in_hand</span></div>
+                  <div class="emb-cam-img-wrap">
+                    <img id="emb-cam-wrist" src={`/embodied/frames/${step0.f[1]}`} alt="当前仿真步腕部相机画面" width="256" height="256" />
+                    <span class="emb-cam-corner" id="emb-cam-w-tag">s=0</span>
+                  </div>
+                </figure>
+              </div>
+              <div class="emb-cam-foot" id="emb-cam-caption">
+                原始观测未旋转（策略输入端旋转 180°）。<span id="emb-frame-note">当前显示第 0 步实录帧。</span>
+              </div>
+            </div>
+
+            <div class="emb-panel emb-panel-pad" style="padding:12px 13px">
+              <div class="emb-panel-title" style="margin-bottom:8px">回合小档案<small>schedula</small></div>
+              <div class="emb-mini-rows" id="emb-ep-facts">
+                <div class="emb-mini-row"><span>推理模式排程</span><b>{scheduleName(ep0.meta)}</b></div>
+                <div class="emb-mini-row"><span>动作块数 / 步幅</span><b>{ep0.chunkCount} 块 · stride {ep0.meta.frame_stride}</b></div>
+                <div class="emb-mini-row"><span>基线 total 中位</span><b>{ep0.summaries.base?.median ?? '—'} ms</b></div>
+                <div class="emb-mini-row"><span>优化 total 中位</span><b>{ep0.summaries.optimized?.median ?? '—'} ms</b></div>
+                <div class="emb-mini-row"><span>仿真时长 / 控制频率</span><b>{ep0.summaries.env_sim_seconds} s · {ep0.meta.control_freq_hz} Hz</b></div>
+                <div class="emb-mini-row"><span>初始等价 max|Δ|</span><b>{ep0.equivalence.max_abs_diff}</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="emb-panel emb-panel-pad" style="height:100%">
+              <div class="emb-3d-toolbar">
+                <strong style="font-family:var(--cn-serif);font-size:14px">三维轨迹与物体台 <span class="emb-la" style="font-weight:400;color:var(--ink-3)">spatium 3D</span></strong>
+                <div class="emb-controls-row" style="gap:4px">
+                  <button type="button" class="emb-btn emb-btn--sm is-active" data-cam-preset="iso">等轴测</button>
+                  <button type="button" class="emb-btn emb-btn--sm" data-cam-preset="top">顶视</button>
+                  <button type="button" class="emb-btn emb-btn--sm" data-cam-preset="front">正视</button>
+                  <button type="button" class="emb-btn emb-btn--sm" data-cam-preset="side">侧视</button>
+                  <button type="button" class="emb-btn emb-btn--sm" id="emb-3d-reset" title="复位视角">复位</button>
+                </div>
+              </div>
+              <div class="emb-canvas-wrap">
+                <canvas id="emb-canvas3d" height="430" style="height:430px" aria-label="三维末端轨迹与物体位置画布，可拖拽旋转"></canvas>
+              </div>
+              <div class="emb-controls-row" style="margin-top:8px;justify-content:space-between;font-size:11.5px;color:var(--ink-2)">
+                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                  <input type="checkbox" id="emb-ghost-full" checked style="accent-color:var(--red-deep)" /> 淡显后续完整轨迹
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                  <input type="checkbox" id="emb-obj-trails" checked style="accent-color:var(--red-deep)" /> 物体运动轨迹
+                </label>
+                <span class="emb-mono" style="font-size:10.5px">拖拽旋转 · 滚轮缩放</span>
+              </div>
+              <div class="emb-legend-inline" id="emb-3d-legend">
+                <span><i class="emb-swatch"></i>基线块轨迹</span>
+                <span><i class="emb-swatch emb-swatch--red"></i>优化块轨迹</span>
+                <span><i class="emb-swatch emb-swatch--dash"></i>B 对照轨迹</span>
+                <span>○ 目标物体当前位置 · □ 收纳目标位置</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="emb-panel emb-panel-pad">
+              <div class="emb-panel-title" style="margin-bottom:10px">
+                <span id="emb-cur-chunk-title">块 C01 · 基线 Eager</span>
+                <span class="emb-badge" id="emb-shadow-badge">基线块</span>
+              </div>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+                <div>
+                  <span class="emb-sub-label">本块推理耗时</span><br />
+                  <b class="emb-la" id="emb-chunk-tot" style="font-size:34px;line-height:1;color:var(--ink)">30.49</b>
+                  <span class="emb-mono" style="font-size:12px;color:var(--ink-3)">ms</span>
+                </div>
+                <div class="emb-mono" style="font-size:11.5px;color:var(--ink-2);text-align:right" id="emb-chunk-span">步 0 → 12</div>
+              </div>
+              <div class="emb-stack-bar" id="emb-chunk-stack" aria-hidden="true">
+                <span style="background:#857866;width:9%"></span>
+                <span style="background:#2a241b;width:89%"></span>
+                <span style="background:#c9bfa9;width:2%"></span>
+              </div>
+              <div class="emb-mini-rows">
+                <div class="emb-mini-row"><span>pre 预处理与拷贝</span><b id="emb-chunk-pre">2.81 ms</b></div>
+                <div class="emb-mini-row"><span>gpu 模型前向 / replay</span><b id="emb-chunk-gpu">27.29 ms</b></div>
+                <div class="emb-mini-row"><span>post 后处理反归一化</span><b id="emb-chunk-post">0.38 ms</b></div>
+              </div>
+              <canvas id="emb-chunk-spark" height="58" style="width:100%;height:58px;display:block;margin-top:10px" aria-label="各动作块总耗时分布"></canvas>
+            </div>
+
+            <div class="emb-panel emb-panel-pad" style="flex:1">
+              <div class="emb-panel-title" style="margin-bottom:10px">本体感觉与开环进度<small>proprioceptio</small></div>
+              <div class="emb-kv-grid">
+                <div class="emb-kv"><small>EEF X (m)</small><b id="emb-eef-x">-0.1526</b></div>
+                <div class="emb-kv"><small>EEF Y (m)</small><b id="emb-eef-y">-0.0063</b></div>
+                <div class="emb-kv"><small>EEF Z (m)</small><b id="emb-eef-z">0.2484</b></div>
+              </div>
+              <div class="emb-mini-rows" style="margin-bottom:6px">
+                <div class="emb-mini-row"><span>夹爪开度 qpos₀−qpos₁</span><b id="emb-grip-val">0.0775</b></div>
+                <div class="emb-mini-row"><span>纯 env.step 耗时</span><b id="emb-env-ms">{step0.em} ms</b></div>
+              </div>
+              <div class="emb-sub-label" id="emb-loop-label">开环进度 0 / 12 · 距下次推理 12 步</div>
+              <div class="emb-12seg" id="emb-12seg">
+                {Array.from({ length: 12 }).map(() => <i></i>)}
+              </div>
+              <div class="emb-sub-label" style="margin-top:8px">本步执行 7 维环境动作 [-1, 1]</div>
+              <div class="emb-action-bars" id="emb-action-bars">
+                {['Δx', 'Δy', 'Δz', 'Δrx', 'Δry', 'Δrz', 'Grip'].map((lab, i) => (
+                  <div class="emb-abar">
+                    <span>{lab}</span>
+                    <div class="emb-abar-track"><div class={`emb-abar-fill${i === 6 ? ' is-grip' : ''}`} id={`emb-ab-${i}`} style="left:50%;width:0%"></div></div>
+                    <span id={`emb-av-${i}`} style="text-align:right">0.000</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="emb-bench-subgrid">
+          <div class="emb-panel emb-panel-pad">
+            <div class="emb-panel-title" style="margin-bottom:8px">
+              <span>当前块 12×7 动作矩阵<small>tabula actionum · 点击列跳转</small></span>
+              <span class="emb-mono" id="emb-matrix-chunk-label" style="font-size:11px">C01 · act[12][7]</span>
+            </div>
+            <div class="emb-table-wrap">
+              <table class="emb-act-matrix" id="emb-act-matrix" aria-label="当前动作块 12 乘 7 矩阵"></table>
+            </div>
+            <div class="emb-legend-inline" style="margin-top:6px">
+              <span>底色深浅对应各维在块内的相对幅值；末列夹爪为朱砂色系。</span>
+              <span class="emb-mono" id="emb-act-verify" style="font-size:10.5px">核对：—</span>
+            </div>
+          </div>
+
+          <div class="emb-panel emb-panel-pad">
+            <div class="emb-panel-title" style="margin-bottom:8px">
+              <span>全回合夹爪与末端高度<small>grip &amp; altitude · 拖动曲线定位</small></span>
+              <span class="emb-mono" id="emb-curve-readout" style="font-size:11px">g = 0.0775 · z = 0.248</span>
+            </div>
+            <div class="emb-canvas-wrap">
+              <canvas id="emb-curve" height="190" style="height:190px;cursor:crosshair" aria-label="夹爪开度与末端高度全回合曲线"></canvas>
+            </div>
+            <div class="emb-legend-inline">
+              <span><i class="emb-swatch emb-swatch--red"></i>夹爪开度 g（右轴自适应）</span>
+              <span><i class="emb-swatch"></i>末端高度 z（左轴，米）</span>
+              <span><i class="emb-swatch emb-swatch--dash"></i>B 夹爪对照</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="emb-bench-notes">
+          <div class="emb-note-box" id="emb-cross-box">
+            <strong>同起点交叉核验 · obj-t0 三胞胎</strong>
+            <p id="emb-cross-text">
+              固定 seed=7 与 episode_idx=0，分别跑「前 4 块基线后切优化」「纯基线」「纯优化」三组。三组执行步数均为 141，逐步执行动作最大绝对差为
+              <b class="emb-mono">0.0</b>，末态末端位姿同为 <span class="emb-mono">[-0.0028, 0.2487, 0.1687]</span>。
+            </p>
+          </div>
+          <div class="emb-note-box is-red" id="emb-forensics-box">
+            <strong>轨迹观察笔记 · <span id="emb-forensics-title">字母汤入篮</span></strong>
+            <p id="emb-forensics-text">拖动时间轴或点击「播放」，观察汤罐三维坐标何时被抬升、何时落入收纳篮坐标附近。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABULA II ==================== -->
+    <section class="emb-section" id="latentia">
+      <div class="shell">
+        <div class="emb-chap-head">
+          <div>
+            <div class="emb-chap-no">TABULA II · MICROSCOPIUM LATENTIAE</div>
+            <h2 class="emb-chap-title">延迟显微镜<em>de millisecondis</em></h2>
+          </div>
+          <p class="emb-chap-note">
+            把均值拆回每一次原始采样。上半是独立合成延迟脚本的 400 个样本（每组 n=100），下半是实机回合引擎 pre / gpu / post 分解与 Amdahl 上限推演。
+          </p>
+        </div>
+
+        <div class="emb-tabs" role="tablist" aria-label="延迟分析视图">
+          <button type="button" class="emb-tab is-active" data-lat-tab="synth" role="tab" aria-selected="true">A · 独立基准分布（n=100 / 组）</button>
+          <button type="button" class="emb-tab" data-lat-tab="rollout" role="tab" aria-selected="false">B · 实机块分解与 Amdahl 推演</button>
+        </div>
+
+        <div class="emb-tab-panel" id="emb-lat-synth">
+          <div class="emb-panel emb-panel-pad" style="margin-bottom:14px">
+            <div class="emb-controls-row" style="justify-content:space-between">
+              <div class="emb-series-toggles" id="emb-series-toggles">
+                <label class="emb-check-chip"><input type="checkbox" data-series="official" /><span class="emb-dot" style="background:#898173"></span>官方基线脚本</label>
+                <label class="emb-check-chip"><input type="checkbox" data-series="eager" checked /><span class="emb-dot" style="background:#514c42"></span>A · Eager</label>
+                <label class="emb-check-chip"><input type="checkbox" data-series="text_cache" checked /><span class="emb-dot" style="background:#506049"></span>B · 文本缓存</label>
+                <label class="emb-check-chip"><input type="checkbox" data-series="cuda_graph" checked /><span class="emb-dot" style="background:#b73519"></span>C · + CUDA Graph</label>
+              </div>
+              <div class="emb-controls-row" style="gap:5px">
+                <button type="button" class="emb-btn emb-btn--sm is-active" data-lat-mode="scatter">散点 + 箱线</button>
+                <button type="button" class="emb-btn emb-btn--sm" data-lat-mode="hist">直方图</button>
+                <button type="button" class="emb-btn emb-btn--sm" data-lat-mode="cdf">CDF 曲线</button>
+              </div>
+            </div>
+            <div class="emb-controls-row" style="margin-top:10px;font-size:12px;color:var(--ink-2)">
+              <span>数据块过滤：</span>
+              <button type="button" class="emb-btn emb-btn--sm is-active" data-lat-block="all">Block 1 + 2</button>
+              <button type="button" class="emb-btn emb-btn--sm" data-lat-block="1">仅 Block 1</button>
+              <button type="button" class="emb-btn emb-btn--sm" data-lat-block="2">仅 Block 2</button>
+              <span class="emb-divider-v"></span>
+              <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                <input type="checkbox" id="emb-lat-quantile-lines" checked style="accent-color:var(--red-deep)" /> P50 / P90 参考线
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                <input type="checkbox" id="emb-lat-paper-ref" style="accent-color:var(--ink)" /> 论文 4090 参考线（非本平台实测）
+              </label>
+            </div>
+          </div>
+
+          <div class="emb-lat-grid">
+            <div class="emb-panel emb-panel-pad">
+              <div class="emb-canvas-wrap" style="border:0">
+                <svg id="emb-lat-svg" viewBox="0 0 860 470" width="100%" style="display:block;background:#f5efe1;border:1px solid var(--ink)" role="img" aria-label="延迟样本分布图"></svg>
+              </div>
+              <div class="emb-legend-inline" style="justify-content:space-between">
+                <span id="emb-lat-scope">口径：GPU-ready bf16 输入 → GPU 动作块输出（不含相机渲染与 env.step）；固定 batch=1，torch.bfloat16。</span>
+                <span class="emb-mono" style="font-size:11px">悬停采样点查看精确 ms</span>
+              </div>
+            </div>
+
+            <div class="emb-panel emb-panel-pad" style="overflow-x:auto">
+              <div class="emb-panel-title">实时统计表<small id="emb-lat-stats-cap">过滤后样本</small></div>
+              <table class="emb-stats-table" id="emb-lat-stats">
+                <thead>
+                  <tr><th>系列</th><th>P50</th><th>均值</th><th>加速比</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <div class="emb-note-box" style="margin-top:14px;padding:11px 13px;font-size:12px">
+                <strong>怎么读这张表</strong>
+                <p>「加速比」以当前勾选样本中 A·Eager 的 P50 为基准 1.00×。文本缓存一项（B）省去的主要是重复 BERT 编码，C 组在 B 之上用 CUDA Graph 消除逐算子启动开销。论文 RTX 4090 的 31.2 / 7.42 ms 来自另一块显卡，仅作参考。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="emb-tab-panel" id="emb-lat-rollout" hidden>
+          <div class="emb-lat-grid">
+            <div class="emb-panel emb-panel-pad">
+              <div class="emb-panel-title">
+                <span>实机回合逐块三段分解<small>pre / gpu / post · 点击条形联动上方检验台</small></span>
+                <select id="emb-rollout-ep-select" class="emb-select" style="height:30px;font-size:12px">
+                  {manifest.episodes.map((c: { id: string; label: string }) => (
+                    <option value={c.id}>{c.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="emb-canvas-wrap" style="border:0">
+                <svg id="emb-stack-svg" viewBox="0 0 860 330" width="100%" style="display:block;background:#f5efe1;border:1px solid var(--ink)" role="img" aria-label="各动作块延迟堆叠柱状图"></svg>
+              </div>
+              <div class="emb-legend-inline">
+                <span><i class="emb-swatch" style="background:#857866"></i>pre 预处理与输入拷贝（底段）</span>
+                <span><i class="emb-swatch" style="background:#2a241b"></i>gpu 基线前向</span>
+                <span><i class="emb-swatch" style="background:#b73519"></i>gpu 优化 replay</span>
+                <span><i class="emb-swatch" style="background:#efe8d8"></i>post 后处理（顶段）</span>
+                <span class="emb-mono" id="emb-rollout-ep-stats" style="font-size:11px"></span>
+              </div>
+            </div>
+
+            <div class="emb-panel emb-panel-pad">
+              <div class="emb-panel-title">非 GPU 开销与加速天花板<small>modello Amdahl</small></div>
+              <p style="font-size:12.5px;color:var(--ink-2);margin:0 0 6px">
+                端到端块耗时 = 固定 CPU 段（pre + post）+ 可被压缩的 GPU 段。假设 GPU 前向再提速 <b>s</b> 倍，而 CPU 段不变：
+              </p>
+              <div class="emb-formula">T(s) = T_cpu + T_gpu / s<br />S_e2e(s) = T₀ / T(s)</div>
+              <div class="emb-slider-row">
+                <span>GPU 再提速 s</span>
+                <input type="range" id="emb-amdahl-s" min="1" max="10" step="0.1" value="2" style="accent-color:var(--red-deep)" />
+                <output id="emb-amdahl-s-out">2.0×</output>
+              </div>
+              <div class="emb-slider-row">
+                <span>固定 T_cpu (ms)</span>
+                <input type="range" id="emb-amdahl-cpu" min="0.5" max="8" step="0.1" value="3.2" style="accent-color:var(--red-deep)" />
+                <output id="emb-amdahl-cpu-out">3.2 ms</output>
+              </div>
+              <div class="emb-kv-grid" style="margin-top:12px">
+                <div class="emb-kv"><small>推演总耗时 T(s)</small><b id="emb-amdahl-tot">—</b></div>
+                <div class="emb-kv"><small>相对当前端到端</small><b id="emb-amdahl-sp">—</b></div>
+                <div class="emb-kv"><small>s→∞ 极限加速</small><b id="emb-amdahl-inf">—</b></div>
+              </div>
+              <p id="emb-amdahl-explain" style="font-size:12px;color:var(--ink-2);margin:10px 0 0;line-height:1.7"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABULA III ==================== -->
+    <section class="emb-section" id="catena">
+      <div class="shell">
+        <div class="emb-chap-head">
+          <div>
+            <div class="emb-chap-no">TABULA III · CATENA INFERENTIAE</div>
+            <h2 class="emb-chap-title">推理链路与等价性证据<em>catena et aequivalentia</em></h2>
+          </div>
+          <p class="emb-chap-note">
+            点击图版中的任一环节，查看它的输入输出形状、计时归属与优化边界。为什么变快了，动作却一个比特都没变？
+          </p>
+        </div>
+
+        <div class="emb-pipe-grid">
+          <div class="emb-panel emb-panel-pad">
+            <svg viewBox="0 0 780 440" width="100%" style="display:block;background:#f5efe1;border:1px solid var(--line)" role="group" aria-label="可点击的推理链路图版">
+              <defs>
+                <pattern id="emb-hatch-soft" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="#857866" stroke-width="0.8" opacity="0.35" />
+                </pattern>
+                <marker id="emb-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9" fill="none" stroke="#2a241b" stroke-width="1.3" />
+                </marker>
+                <marker id="emb-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9" fill="none" stroke="#b73519" stroke-width="1.4" />
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="764" height="424" fill="none" stroke="#2a241b" stroke-width="0.7" />
+              <text x="26" y="33" font-family="JetBrains Mono Variable, monospace" font-size="10" letter-spacing="1.8" fill="#6e6250">FIG. PIPE-1 · TURBOVLA 0.2B · ACTION CHUNK H = 12 · D = 7</text>
+
+              <!-- Edges -->
+              <g fill="none" stroke="#2a241b" stroke-width="1.2" marker-end="url(#emb-arr)">
+                <path d="M196 92 H224" />
+                <path d="M196 136 H212 V220 H224" />
+                <path d="M388 92 H444" />
+                <path d="M388 220 H418 V112 H444" />
+                <path d="M604 92 H630" />
+                <path d="M697 148 V250" />
+                <path d="M634 295 H608" />
+                <path d="M438 295 H210" />
+              </g>
+              <!-- Feedback loop -->
+              <path d="M64 336 V392 H14 V150" fill="none" stroke="#b73519" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#emb-arr-red)" />
+              <text x="396" y="410" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="11.5" fill="#b73519">12 步开环执行完毕（0.60 s @20 Hz）→ 沿左侧朱砂虚线读取新观测，重新规划下一块</text>
+
+              <!-- Node 1 obs -->
+              <g class="emb-pipe-node" data-pipe="obs" tabindex="0" role="button" aria-label="观测与预处理节点">
+                <rect x="26" y="54" width="170" height="96" />
+                <text x="38" y="78" font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#b73519">01 · OBS</text>
+                <text x="38" y="100" font-family="Noto Serif SC, serif" font-weight="600" font-size="14" fill="#151512">双相机 + 本体状态</text>
+                <text x="38" y="120" font-family="Instrument Serif, serif" font-style="italic" font-size="14" fill="#5a4f40">agentview + wrist + qpos</text>
+                <text x="38" y="138" font-family="JetBrains Mono Variable, monospace" font-size="9.5" fill="#6e6250">pre_ms 计时归属</text>
+              </g>
+
+              <!-- Node 2 vis -->
+              <g class="emb-pipe-node" data-pipe="vis" tabindex="0" role="button" aria-label="视觉编码节点">
+                <rect x="228" y="54" width="160" height="76" />
+                <text x="240" y="76" font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#b73519">02 · VISION</text>
+                <text x="240" y="97" font-family="Noto Serif SC, serif" font-weight="600" font-size="14" fill="#151512">DINOv3 视觉骨干</text>
+                <text x="240" y="116" font-family="Instrument Serif, serif" font-style="italic" font-size="13" fill="#5a4f40">image patch tokens</text>
+              </g>
+
+              <!-- Node 3 txt -->
+              <g class="emb-pipe-node" data-pipe="txt" tabindex="0" role="button" aria-label="文本编码与缓存节点">
+                <rect x="228" y="178" width="160" height="84" />
+                <rect x="228" y="178" width="160" height="84" fill="none" stroke="#b73519" stroke-dasharray="4 3" stroke-width="1" />
+                <text x="240" y="199" font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#b73519">03 · TEXT · 可缓存</text>
+                <text x="240" y="220" font-family="Noto Serif SC, serif" font-weight="600" font-size="14" fill="#151512">BERT 指令编码</text>
+                <text x="240" y="239" font-family="Instrument Serif, serif" font-style="italic" font-size="13" fill="#5a4f40">text embeddings · semel</text>
+                <text x="240" y="254" font-family="Noto Serif SC, serif" font-size="9.5" fill="#b73519">同指令只算一次：A → B</text>
+              </g>
+
+              <!-- Node 4 fuse -->
+              <g class="emb-pipe-node" data-pipe="fuse" tabindex="0" role="button" aria-label="多模态融合节点">
+                <rect x="448" y="54" width="156" height="76" />
+                <text x="460" y="76" font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#b73519">04 · FUSION</text>
+                <text x="460" y="97" font-family="Noto Serif SC, serif" font-weight="600" font-size="14" fill="#151512">跨模态投影融合</text>
+                <text x="460" y="116" font-family="Instrument Serif, serif" font-style="italic" font-size="13" fill="#5a4f40">vision + text + state</text>
+              </g>
+
+              <!-- Node 5 act -->
+              <g class="emb-pipe-node is-active" data-pipe="act" tabindex="0" role="button" aria-label="动作专家与 CUDA Graph 节点">
+                <rect x="634" y="54" width="126" height="94" />
+                <rect x="634" y="54" width="126" height="94" fill="url(#emb-hatch-soft)" opacity="0.25" />
+                <text x="645" y="76" font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#b73519">05 · GRAPH</text>
+                <text x="645" y="97" font-family="Noto Serif SC, serif" font-weight="600" font-size="13.5" fill="#151512">动作专家前向</text>
+                <text x="645" y="117" font-family="Instrument Serif, serif" font-style="italic" font-size="14" fill="#b73519">graph.replay()</text>
+                <text x="645" y="136" font-family="JetBrains Mono Variable, monospace" font-size="9.5" fill="#6e6250">B → C 主战场</text>
+              </g>
+
+              <!-- Node 6 post -->
+              <g class="emb-pipe-node" data-pipe="post" tabindex="0" role="button" aria-label="后处理与反归一化节点">
+                <rect x="438" y="254" width="166" height="82" />
+                <text x="450" y="276" font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#b73519">06 · POST</text>
+                <text x="450" y="297" font-family="Noto Serif SC, serif" font-weight="600" font-size="14" fill="#151512">反归一化与裁剪</text>
+                <text x="450" y="316" font-family="Instrument Serif, serif" font-style="italic" font-size="13" fill="#5a4f40">unnormalize · clip</text>
+              </g>
+
+              <!-- Node 7 chunk -->
+              <g class="emb-pipe-node" data-pipe="chunk" tabindex="0" role="button" aria-label="动作块张量节点">
+                <rect x="634" y="254" width="126" height="82" />
+                <text x="645" y="276" font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#b73519">07 · CHUNK</text>
+                <text x="645" y="297" font-family="Noto Serif SC, serif" font-weight="600" font-size="14" fill="#151512">12 × 7 动作块</text>
+                <text x="645" y="316" font-family="Instrument Serif, serif" font-style="italic" font-size="13" fill="#5a4f40">12 steps · 0.60 s</text>
+              </g>
+
+              <!-- Node 8 env -->
+              <g class="emb-pipe-node" data-pipe="env" tabindex="0" role="button" aria-label="仿真环境开环节点">
+                <rect x="26" y="254" width="180" height="82" />
+                <text x="38" y="276" font-family="JetBrains Mono Variable, monospace" font-size="10" fill="#b73519">08 · ENV STEP</text>
+                <text x="38" y="297" font-family="Noto Serif SC, serif" font-weight="600" font-size="14" fill="#151512">MuJoCo 开环执行</text>
+                <text x="38" y="316" font-family="Instrument Serif, serif" font-style="italic" font-size="13" fill="#5a4f40">20 Hz · env.step ×12</text>
+              </g>
+
+              <text x="86" y="382" font-family="Ma Shan Zheng, serif" font-size="20" fill="#b73519" transform="rotate(-3 86 382)">十二步一思量</text>
+              <text x="742" y="398" text-anchor="end" font-family="Instrument Serif, serif" font-style="italic" font-size="14" fill="#857866">deliberatio per duodecim gradus</text>
+            </svg>
+            <div class="emb-legend-inline">
+              <span>计时切分：<span class="emb-code-inline">total_ms = pre_ms + gpu_ms + post_ms</span>；影子等价复核在计时之外单独执行，不污染延迟。</span>
+            </div>
+          </div>
+
+          <div class="emb-panel emb-panel-pad" id="emb-pipe-detail" aria-live="polite">
+            <div class="emb-sub-label" id="emb-pipe-code">05 · GRAPH · 动作专家前向</div>
+            <h3 id="emb-pipe-title" style="font-size:20px;margin:6px 0 10px">CUDA Graph：把一次前向固化为一次 replay</h3>
+            <div class="emb-mini-rows" style="margin-bottom:10px" id="emb-pipe-facts">
+              <div class="emb-mini-row"><span>计时归属</span><b>gpu_ms（3.98 ms vs B 组 15.2 ms）</b></div>
+              <div class="emb-mini-row"><span>输入形状</span><b>固定 batch=1 · 静态地址</b></div>
+              <div class="emb-mini-row"><span>等价性</span><b>影子基线复核 Δ = 0</b></div>
+            </div>
+            <p id="emb-pipe-body" style="font-size:13px;line-height:1.8;color:var(--ink-2);margin:0">
+              小块模型单步推理往往卡在数百次 CUDA kernel 启动开销上，而不是算力本身。CUDA Graph 在首次捕获时把整段动作专家前向的内核序列、参数地址与数据流录成一张图，之后每步只做一次图回放。
+            </p>
+            <ul class="emb-fact-list" id="emb-pipe-bullets">
+              <li>适用前提：输入张量形状固定（batch=1）、存储地址固定，权重不变。</li>
+              <li>边界处理：更换指令时文本缓存重新计算；若图捕获失败，引擎自动记录 graph_error 并回退到 Eager 路径并如实上报。</li>
+              <li>数值纪律：回放的是同一组 bf16 内核与相同计算顺序，因此输出与 Eager 逐位一致。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="emb-eq-cards">
+          <div class="emb-eq-card">
+            <div class="emb-eq-num">Δ = 0.0</div>
+            <h4>123 个优化块逐块影子复核</h4>
+            <p>在 7 组实录中，每一次运行优化模式预测后，都在计时器之外用同一观测与指令再跑一次纯 Eager 基线。7 组共 123 次对照，动作张量最大绝对差全部为 0。</p>
+          </div>
+          <div class="emb-eq-card">
+            <div class="emb-eq-num">3 × 141</div>
+            <h4>同起点三条轨迹完全重合</h4>
+            <p><span class="emb-code-inline">obj-t0-mixed</span>（中途切模式）、<span class="emb-code-inline">obj-t0-base</span>（纯基线）、<span class="emb-code-inline">obj-t0-opt</span>（纯优化）三组的逐步执行动作哈希同为 <span class="emb-code-inline">bdea10cf6e708d6c</span>，序列差值 0.0。</p>
+          </div>
+          <div class="emb-eq-card">
+            <div class="emb-eq-num">A → B</div>
+            <h4>文本缓存：指令只编码一次</h4>
+            <p>同一回合内任务指令不变，BERT 输出是静态张量。在指令首次下发时算好并驻留显存，后续块直接复用——独立脚本里把块时延中位从 22.493 ms 降到 17.654 ms，同时保持数值零改动。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABULA IV ==================== -->
+    <section class="emb-section" id="archivum">
+      <div class="shell">
+        <div class="emb-chap-head">
+          <div>
+            <div class="emb-chap-no">TABULA IV · ARCHIVUM LIBERO</div>
+            <h2 class="emb-chap-title">四套件四十任务评测档案<em>archivum probabilitatis</em></h2>
+          </div>
+          <p class="emb-chap-note">
+            协议：四套件 × 10 任务 × 50 trials，seed=7，bf16，12 步开环动作块。同时列出官方 40k 权重与自训 20k 权重，不藏起落后项。
+          </p>
+        </div>
+
+        <div class="emb-suite-summary" id="emb-suite-cards"></div>
+
+        <div class="emb-panel emb-panel-pad">
+          <div class="emb-controls-row" style="justify-content:space-between;margin-bottom:12px">
+            <div class="emb-controls-row" style="gap:5px" id="emb-bench-suite-filters">
+              <button type="button" class="emb-btn emb-btn--sm is-active" data-suite="all">全部 40 任务</button>
+              <button type="button" class="emb-btn emb-btn--sm" data-suite="libero_object">物体 10</button>
+              <button type="button" class="emb-btn emb-btn--sm" data-suite="libero_spatial">空间 10</button>
+              <button type="button" class="emb-btn emb-btn--sm" data-suite="libero_goal">目标 10</button>
+              <button type="button" class="emb-btn emb-btn--sm" data-suite="libero_10">长程 10</button>
+            </div>
+            <div class="emb-controls-row" style="gap:6px;font-size:12px">
+              <label for="emb-bench-metric">排序依据</label>
+              <select id="emb-bench-metric" class="emb-select" style="height:30px;font-size:12px">
+                <option value="id">按套件与任务编号</option>
+                <option value="drop">自训落后最多优先</option>
+                <option value="gain">自训提升最多优先</option>
+                <option value="off">官方成功率从高到低</option>
+              </select>
+            </div>
+          </div>
+          <div class="emb-table-wrap">
+            <table class="emb-bench-table" id="emb-bench-table">
+              <thead>
+                <tr>
+                  <th>编号 / 套件</th>
+                  <th>任务指令（LIBERO）</th>
+                  <th>官方 40k</th>
+                  <th>自训 20k</th>
+                  <th>差值 (20k−40k)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p style="font-size:12px;color:var(--ink-3);margin:12px 0 0">
+            注：官方 40k 总均值 97.05%（论文报告值 97.6%，评测随机种子或批次设置存在差异，不强行对齐）；自训 20k 均值 96.80%，其中 libero_10 为 91.6% 对官方 93.8%（−2.2 pt）。阶段二优化后未另跑一套新的 50-trials 回归表，因为优化前后动作逐位一致（见 TABULA III），轨迹层面的等价已由实录证明。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABULA V ==================== -->
+    <section class="emb-section" id="imagines">
+      <div class="shell">
+        <div class="emb-chap-head">
+          <div>
+            <div class="emb-chap-no">TABULA V · IMAGINES &amp; SYSTEMA</div>
+            <h2 class="emb-chap-title">演示影像与实时系统<em>imago movens</em></h2>
+          </div>
+          <p class="emb-chap-note">
+            四段可直接播放的真实录像（含一段失败样例），以及这套 FastAPI + WebSocket + MuJoCo EGL 实时演示系统的真实界面截图与结构。
+          </p>
+        </div>
+
+        <div class="emb-video-grid">
+          <div>
+            <div class="emb-video-frame">
+              <video
+                id="emb-video"
+                controls
+                playsinline
+                preload="metadata"
+                poster="/media/embodied/demo-hud-poster.jpg"
+                src="/media/embodied/demo-hud.mp4"
+              ></video>
+            </div>
+            <div class="emb-playlist" id="emb-playlist" role="listbox" aria-label="演示片单">
+              <button type="button" class="emb-pl-item is-active" data-video="/media/embodied/demo-hud.mp4" data-poster="/media/embodied/demo-hud-poster.jpg">
+                <b>01 · HUD 演示成片</b>
+                <span>双路画面 + 推理曲线 + 模式切换</span>
+              </button>
+              <button type="button" class="emb-pl-item" data-video="/media/embodied/sample-t00-success.mp4" data-poster="">
+                <b>02 · task0 成功样本</b>
+                <span>字母汤入篮 · 已转正 180°</span>
+              </button>
+              <button type="button" class="emb-pl-item" data-video="/media/embodied/sample-t05-success.mp4" data-poster="">
+                <b>03 · task5 成功样本</b>
+                <span>物体任务另一构型 · 已转正</span>
+              </button>
+              <button type="button" class="emb-pl-item" data-video="/media/embodied/sample-t03-failure.mp4" data-poster="">
+                <b>04 · task3 失败样本</b>
+                <span>episode 23 未达成 · 如实保留</span>
+              </button>
+            </div>
+            <p id="emb-video-caption" style="font-size:12.5px;color:var(--ink-2);margin:10px 2px 0;line-height:1.7">
+              主片：阶段三 B/S 系统录制的 HUD 演示片。片内叠加延迟曲线来自该批次实机录制（基线中位约 26.02 ms、优化中位约 6.88 ms、约 3.78×），与独立脚本批次（25.017→4.335 ms）口径不同，分开标注。
+            </p>
+          </div>
+
+          <div class="emb-panel emb-panel-pad">
+            <div class="emb-panel-title">三层实时架构<small>architectura B/S</small></div>
+            <div class="emb-mini-rows" style="gap:7px;font-size:12.5px">
+              <div style="padding:8px 10px;border:1px solid var(--line);background:#f7f2e7">
+                <b style="font-family:var(--cn-serif)">浏览器前端 · Browser</b><br />
+                <span style="color:var(--ink-2);font-size:12px">双路 canvas 绘制、HUD 延迟折线、模式热切换按钮；通过 WebSocket 订阅 10 Hz 状态帧，REST 下发控制指令。</span>
+              </div>
+              <div style="text-align:center;color:var(--red-deep);font-family:var(--mono);font-size:11px">↕ HTTP REST + WS JSON（JPEG base64）</div>
+              <div style="padding:8px 10px;border:1px solid var(--line);background:#f7f2e7">
+                <b style="font-family:var(--cn-serif)">推理服务 · FastAPI + TurboVLAEngine</b><br />
+                <span style="color:var(--ink-2);font-size:12px">常驻 0.2B 权重、文本嵌入缓存与 CUDA Graph；后台仿真线程与推理互斥锁隔离，支持运行中切换 base / optimized。</span>
+              </div>
+              <div style="text-align:center;color:var(--red-deep);font-family:var(--mono);font-size:11px">↕ 共享内存数组 / 同进程调用</div>
+              <div style="padding:8px 10px;border:1px solid var(--line);background:#f7f2e7">
+                <b style="font-family:var(--cn-serif)">仿真工作进程 · LIBERO / MuJoCo EGL</b><br />
+                <span style="color:var(--ink-2);font-size:12px">离屏 EGL 渲染双相机，20 Hz 物理步进；成功即提前终止并保留轨迹。</span>
+              </div>
+            </div>
+            <div class="emb-sys-shots">
+              <figure>
+                <img src="/media/embodied/live-ui.webp" alt="实时演示系统初始界面真实截图" width="640" height="400" loading="lazy" />
+                <figcaption>系统待机界面 · 实机截图</figcaption>
+              </figure>
+              <figure>
+                <img src="/media/embodied/live-running.webp" alt="实时演示系统回合运行中真实截图" width="640" height="400" loading="lazy" />
+                <figcaption>回合运行中 · 浏览器实测截图</figcaption>
+              </figure>
+            </div>
+            <p style="font-size:12px;color:var(--ink-2);margin:10px 0 0">
+              计算平台：NVIDIA RTX PRO 6000 Blackwell 96GB（GPU2）· PyTorch 2.7.1+cu128 · bf16。国产算力（昇腾等）适配属于后续展望，不与当前实测混淆。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABULA VI ==================== -->
+    <section class="emb-section" id="pontem">
+      <div class="shell">
+        <div class="emb-chap-head">
+          <div>
+            <div class="emb-chap-no">TABULA VI · AD PONTEM VIVAM</div>
+            <h2 class="emb-chap-title">实机连接桥<em>pontem ad machinam vivam</em></h2>
+          </div>
+          <p class="emb-chap-note">
+            静态站点默认展示上面的离线实录档案。如果你自己在本地开了到 GPU 机器的 SSH 端口转发，这座桥可以当场接上真正的 FastAPI 与 WebSocket，跑一个新回合。
+          </p>
+        </div>
+
+        <div class="emb-bridge-grid">
+          <div class="emb-panel emb-panel-pad">
+            <div class="emb-status-banner" id="emb-bridge-banner">
+              <span><span class="emb-live-dot" id="emb-bridge-dot"></span><b id="emb-bridge-status-text">未连接实机 · 当前为离线实录档案</b></span>
+              <span class="emb-mono" id="emb-bridge-suite-tag" style="font-size:11px">bridge idle</span>
+            </div>
+
+            <div class="emb-field">
+              <label for="emb-bridge-url">后端地址（本地隧道映射端口，支持 CORS）</label>
+              <input type="text" id="emb-bridge-url" class="emb-input" value="http://127.0.0.1:18090" spellcheck="false" />
+            </div>
+            <div class="emb-controls-row" style="margin-bottom:12px">
+              <button type="button" class="emb-btn emb-btn--solid" id="emb-bridge-connect">连接实机</button>
+              <button type="button" class="emb-btn" id="emb-bridge-disconnect" disabled>断开</button>
+            </div>
+            <p id="emb-bridge-msg" style="font-size:12px;color:var(--ink-2);margin:0 0 10px;line-height:1.7">
+              尚未发起连接。网页只会向你填写的地址发起请求（5 秒超时），连不上不会影响上方任何离线检验台功能。
+            </p>
+
+            <div class="emb-sub-label">若你拥有这台 GPU 机器的 SSH 权限，在本机终端执行</div>
+            <div class="emb-codeblock" id="emb-ssh-cmd">ssh -i &lt;私钥路径&gt; -p &lt;SSH端口&gt; -N -L 18090:127.0.0.1:8090 root@&lt;GPU主机&gt;</div>
+            <div class="emb-controls-row" style="margin-bottom:14px">
+              <button type="button" class="emb-btn emb-btn--sm" id="emb-copy-ssh">复制隧道命令模板</button>
+              <span style="font-size:11.5px;color:var(--ink-3)">远端服务监听 127.0.0.1:8090</span>
+            </div>
+
+            <div id="emb-bridge-controls" style="opacity:0.45;pointer-events:none">
+              <div class="emb-field">
+                <label for="emb-bridge-task">LIBERO 任务</label>
+                <select id="emb-bridge-task" class="emb-select"></select>
+              </div>
+              <div class="emb-field-row">
+                <div class="emb-field">
+                  <label for="emb-bridge-ep">episode_idx</label>
+                  <input type="number" id="emb-bridge-ep" class="emb-input" min="0" max="49" value="0" />
+                </div>
+                <div class="emb-field">
+                  <label for="emb-bridge-mode">初始推理模式</label>
+                  <select id="emb-bridge-mode" class="emb-select">
+                    <option value="optimized">optimized（文本缓存+Graph）</option>
+                    <option value="base">base（Eager 基线）</option>
+                  </select>
+                </div>
+              </div>
+              <div class="emb-controls-row">
+                <button type="button" class="emb-btn emb-btn--solid" id="emb-bridge-start">开始回合</button>
+                <button type="button" class="emb-btn" id="emb-bridge-to-opt">切至优化</button>
+                <button type="button" class="emb-btn" id="emb-bridge-to-base">切至基线</button>
+                <button type="button" class="emb-btn emb-btn--red" id="emb-bridge-stop">停止</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="emb-panel emb-panel-pad">
+            <div class="emb-panel-title">
+              <span>实时流监视器<small id="emb-live-sub">等待实机握手</small></span>
+              <div class="emb-controls-row" style="gap:5px">
+                <span class="emb-badge" id="emb-live-equiv">equiv —</span>
+                <span class="emb-badge" id="emb-live-graph">graph —</span>
+              </div>
+            </div>
+            <div class="emb-live-cams">
+              <div class="emb-cam-card">
+                <div class="emb-cam-head"><span>实时主视角</span><span class="emb-mono" id="emb-live-step-a">idle</span></div>
+                <div class="emb-cam-img-wrap">
+                  <img id="emb-live-agent" alt="实机实时主视角" style="display:none" />
+                  <div class="emb-live-placeholder" id="emb-live-ph-a">未连接实机时不伪造画面<br />上方 TABULA I 提供完整实录回放</div>
+                </div>
+              </div>
+              <div class="emb-cam-card">
+                <div class="emb-cam-head"><span>实时腕部视角</span><span class="emb-mono">eye_in_hand</span></div>
+                <div class="emb-cam-img-wrap">
+                  <img id="emb-live-wrist" alt="实机实时腕部视角" style="display:none" />
+                  <div class="emb-live-placeholder" id="emb-live-ph-w">等待 WebSocket 推送</div>
+                </div>
+              </div>
+            </div>
+            <p id="emb-live-instruction" style="font-size:13px;margin:10px 0 4px;font-family:var(--la-serif);font-style:italic;font-size:17px">
+              instruction: —
+            </p>
+            <p id="emb-live-meta" class="emb-mono" style="font-size:11.5px;color:var(--ink-2);margin:0 0 8px">
+              step 0 / 0 · chunk — · mode — · 0 ms
+            </p>
+            <canvas id="emb-live-chart" height="130" style="width:100%;height:130px;display:block;background:#f5efe1;border:1px solid var(--line)" aria-label="实时推理块延迟曲线"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABULA VII ==================== -->
+    <section class="emb-section" id="nota">
+      <div class="shell">
+        <div class="emb-chap-head">
+          <div>
+            <div class="emb-chap-no">TABULA VII · NOTA ET DATA</div>
+            <h2 class="emb-chap-title">口径备忘、适用边界与原始数据<em>nota bene</em></h2>
+          </div>
+          <p class="emb-chap-note">
+            一个诚实的演示台，必须把自己的尺子也摆上台面。以下四条说明本页所有数字的边界。
+          </p>
+        </div>
+
+        <div class="emb-nota-grid">
+          <div class="emb-nota-card">
+            <h4><span>Nota I.</span>三套延迟数字，三种口径，绝不混写</h4>
+            <p>
+              ① 独立合成延迟脚本（GPU-ready bf16 输入直接进模型）：官方脚本 25.017 ms，同脚本复测 A·Eager 22.493 ms → B·文本缓存 17.654 ms → C·CUDA Graph 4.335 ms（A→C 5.19×）。② 实机引擎端到端块计时：多了 CPU 预处理/拷贝（pre 约 2.6 ms）与后处理（post 约 0.5 ms），且共享 GPU 节点存在争用，因此实录基线块 total 中位约 30.7–31.5 ms、优化块约 7.0–7.7 ms。③ HUD 视频录制批次：基线 26.02 ms、优化 6.88 ms。三组各自成立，不能交叉相除。
+            </p>
+          </div>
+          <div class="emb-nota-card">
+            <h4><span>Nota II.</span>优化生效的前提与回退纪律</h4>
+            <p>
+              文本嵌入缓存假设回合内指令字符串不变（换指令时重新编码）；CUDA Graph 假设输入张量形状与显存地址固定（batch=1、静态 buffer 拷贝）。若图捕获或回放异常，引擎记录 graph_error 并回退到优化前路径，状态里如实暴露 graph_ready 标志。20 Hz 是环境物理控制频率，不等于模型推理频率——每 12 步（0.6 s 仿真时间）才推理一次。
+            </p>
+          </div>
+          <div class="emb-nota-card">
+            <h4><span>Nota III.</span>哪些实验还没做，就不写成已完成</h4>
+            <p>
+              阶段一成功率来自官方 40k 与自训 20k 权重的 50-trials 评测；优化后权重的独立 50-trials 大表、96GB 单卡多实例并发压测、不同 checkpoint 步数演化曲线（实验 C）以及毕业论文正文尚未完成，本页不做外推。真实失败回合（如 libero_10 task8 episode 5 跑满 520 步未达成）完整保留在档案与下载数据中。
+            </p>
+          </div>
+          <div class="emb-nota-card">
+            <h4><span>Nota IV.</span>硬件、坐标与可复现性</h4>
+            <p>
+              所有实测在 NVIDIA RTX PRO 6000 Blackwell 96GB（GPU2）上完成，模型为 0.2B TurboVLA bf16，官方权重 40k。动作空间是归一化 7 维环境指令（Δxyz、Δrpy、夹爪，约 [-1,1]），在未乘控制器缩放系数前不把 Δxyz 直接积分冒充世界坐标，因此三维图只画真实上报的末端 eef 位姿与场景物体坐标。所有源 JSON 可直接下载复查。
+            </p>
+          </div>
+        </div>
+
+        <div class="emb-panel emb-panel-pad" style="margin-top:20px">
+          <div class="emb-panel-title">
+            <span>原始数据与上游索引<small>data cruda · 直接下载复查</small></span>
+            <a class="emb-link" href="https://github.com/H-EmbodVis/TurboVLA" target="_blank" rel="noopener noreferrer" style="font-size:12.5px">上游开源项目 H-EmbodVis / TurboVLA ↗</a>
+          </div>
+          <div class="emb-downloads-grid">
+            <a class="emb-dl-card" href="/embodied/manifest.json" download>
+              <span><b>manifest.json</b><small>7 组回合索引、汇总指标与交叉核验</small></span><span class="emb-dl-arrow">↓</span>
+            </a>
+            <a class="emb-dl-card" href="/embodied/latency.json" download>
+              <span><b>latency.json</b><small>400 条合成延迟样本 + 全部块三段耗时</small></span><span class="emb-dl-arrow">↓</span>
+            </a>
+            <a class="emb-dl-card" href="/embodied/benchmark.json" download>
+              <span><b>benchmark.json</b><small>四套件 40 任务 × 50 trials 成功计数</small></span><span class="emb-dl-arrow">↓</span>
+            </a>
+            {epJsonList.map((e, i) => (
+              <a class="emb-dl-card" href={`/embodied/episodes/${e.id}.json`} download>
+                <span><b>{e.id}.json</b><small>No. {String(i + 1).padStart(2, '0')} · {e.step} 步完整遥测与动作块</small></span><span class="emb-dl-arrow">↓</span>
+              </a>
+            ))}
+          </div>
+          <p style="font-size:11.5px;color:var(--ink-3);margin:12px 0 0">
+            相机帧为静态去重 WebP 资源（位于 /embodied/frames/），实验管线脚本与私有毕设仓库未在公开页挂载外链，以免给出无法访问的 404 链接。
+          </p>
+        </div>
+
+        <div class="emb-colophon">
+          <span><em class="emb-la" style="font-size:17px">Finis tabulae motus.</em> · 图、数、码皆出于实测；差池处留墨备查。</span>
+          <span class="emb-rubric">手随心动</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="emb-tip" id="emb-tip" role="tooltip"></div>
+  </div>
+
+  <script>
+    import '../../scripts/embodied'
+  </script>
+</BaseLayout>

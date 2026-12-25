@@ -53,9 +53,9 @@
 | --- | --- |
 | [![简历工坊](docs/screenshots/resume.png)](https://hhxpoint.github.io/resume/) | [![游戏图录](docs/screenshots/games.png)](https://hhxpoint.github.io/games/) |
 
-| 论文截止雷达 `/papers/` | |
+| 论文截止雷达 `/papers/` | 具身智能 `/embodied/` |
 | --- | --- |
-| [![论文截止雷达](docs/screenshots/papers.png)](https://hhxpoint.github.io/papers/) | |
+| [![论文截止雷达](docs/screenshots/papers.png)](https://hhxpoint.github.io/papers/) | [![具身栏目](docs/screenshots/embodied.png)](https://hhxpoint.github.io/embodied/) |
 
 <details>
 <summary>手机端首页（390 × 844 视口截图，点开查看）</summary>
@@ -74,6 +74,7 @@
 - **在线工具与下载中心 `TABULA TRADITIONIS`** — 简历工坊（`/resume/`）：结构化编辑、拖拽排序、实时纸张预览与矢量 PDF 导出，数据只存本机；下载中心（`/downloads/`）以交付四步图版 `TraditioPlate`（封装 `Capsa lignea` / 称重 `Ponderatio in MiB` / 字盘指纹 `Typi et digestum` / 验讫 `Probatium et signaculum`）开篇，四件作品各自立档为 `SCHEDA I–IV` 分册（侧栏档案 + 平台筛选 + 64 位 SHA-256 折叠账本与一键复制 `<sha256>  <文件名>` + SmartScreen 诚实说明），附校验命令复制卡、栖页「无官方桌面安装包」防骗提示与实验室附录；A4 打印自动展开哈希、打印全量并在打印后恢复用户筛选，整册分页不切断卡片。
 - **游戏图录 `/games/` 与站内游戏本体 `/play/`** — 五款游戏分三层固定 URL：总览 `/games/`（博物图录式展览 + 纯代码机括图版 `LudusSketch`）、展签详情 `/games/<slug>/`（15 秒实机宣传片、实机图版、键位表与来源边界说明）、游戏本体 `/play/<slug>/`（同站点直接运行，不跳外链）。其中《飞鸟和蝉》（国风 3D 跑酷 + 本地 Pyodide WASM 判题）、《一路向晚》（手绘 GLSL 灯串暮色）、《鹈鹕再上路》（青海波大道与巨浪走廊，保留经典手绘 2D 在 `/classic/` 双版互跳）、《小王子 · 星旅》（球形重力与 HDR 泛光渲染）四款为灵动 3D 并各配 15 秒实机 mp4 与海报；《糖葫芦历险记》如实标注为微信小游戏同源 Canvas 2D + 轻量 wx 浏览器兼容壳。私有仓《飞鸟和蝉》如实标 `repoUrl: null` 不放外链，公开仓与升级本体挂载关系逐款写明。
 - **论文截止雷达 `/papers/`** — 静态独立页（`public/papers/index.html` + 本地 JSON 与 ICS），头部为纯代码矢量天文钟星盘 `HOROLOGIUM`（365 日分度、真实月份天数与 24 节气二分求根环、三轨截稿与摘要卫星环、啮合齿轮系/摆轮游丝/月相副盘/真太阳日行迹，支持悬停读数、轨道显隐、机芯启停与巡天巡览），桌面/窄屏与单页 A4 打印图版样式协调。
+- **具身栏目 `CODEX MOTUS` `/embodied/`** — TurboVLA 0.2B VLA 推理加速与评测的可核验运动图志：纯代码机械臂手稿图版 `EmbodiedPlate`（工作空间包络、12×7 动作纸带、文本缓存与 CUDA Graph 链路、同尺延迟横条）；7 组真实 LIBERO 回合（6 成功 + 1 真实失败，共 1630 步）离线回放，含双相机最近帧映射、可旋转缩放 3D 末端/物体轨迹、12×7 动作矩阵逐列点击与 `steps[s].a` 逐位核对（`max|Δ| = 0.00000`）、夹爪/高度曲线拖动定位、同起点三胞胎交叉核验与失败回合物体位移取证；延迟显微镜（散点/箱线、直方图、CDF、Block 过滤、实机 pre/gpu/post 堆叠分解与 Amdahl 推演）；可点击推理链路图与 123 块影子等价证据；40 任务评测档案；以及可连本地 SSH 隧道后端（FastAPI + WebSocket）的真实实时控制桥（连不上时不伪造画面，离线回放独立可用）。数据与帧资产已预生成并提交在 `public/embodied/`、`public/media/embodied/`，CI 构建直接打包发布。
 - **没有追踪器** — 纯静态输出，字体自托管，不加载第三方统计或运行时后端。
 
 ## 视觉：达·芬奇手账的方法论
@@ -119,6 +120,7 @@
 | `src/components/MechanismPlate.astro` + `src/components/plates/*.astro` | 四产品机理图版骨架与四套子图（局部闭环、四闸原子落盘、暗房放大光锥、浮子流量计），共享 `src/lib/plateInk.ts` 笔触工具 |
 | `src/components/DownloadMark.astro` | 下载行纯代码器物小图标（安装箱、便携包、磁盘映像、Debian 纸包、清单/校验脚本、网页、源码压缩包） |
 | `src/components/CoverArt.astro` / `RaceArt.astro` / `CollageBackdrop.astro` | 文章封面、赛事卡片图、页脚拼贴底图 |
+| `src/components/EmbodiedPlate.astro` + `src/lib/embodied-plate.ts` | 具身栏目主图版：机械臂夹爪与罐体/收纳篮、动作块纸带、推理链路与同尺延迟条（`buildEmbodiedPlateSvg` 纯函数生成 SVG） |
 
 设计系统与复用方法已沉淀为 Skill [`ink-editorial-design`](.qoder/skills/ink-editorial-design/)（同步安装于用户级 `~/.qoder-cn/skills/ink-editorial-design/`）。设计考据、公式推导、踩坑与三轮截图自比记录见：
 
@@ -162,6 +164,8 @@ npm run capture          # 先要求 dist/ 已构建；本地静态服务于 127
 | `npm run brand` | 生成 favicon、站点默认 OG、四张产品 OG、下载中心 OG（`og/downloads.png`）与游戏总览/五款详情 OG（`og/games*.png`） |
 | `npm run og` | 为每篇文章生成专属 OG 分享图 |
 | `npm run og:competitions` | 生成赛事页 OG 分享图 `public/og/competitions.png` |
+| `node scripts/make-embodied-og.mjs` | 合成具身栏目分享图 `public/og/embodied.png`（纸墨底 SVG + 两张真实录制帧） |
+| `node scripts/build-embodied-data.mjs` | 从离线语料目录（默认 `EMBODIED_CORPUS_DIR=D:/TEMP/embodied-corpus`，毕设目录 `TURBOVLA_THESIS_DIR`）重建 `public/embodied/`（帧去重转 WebP、7 回合精简 JSON、manifest/latency/benchmark）并拷入演示视频/截图；产物已提交进 git，日常构建与 CI 无需重跑 |
 | `npm run capture` | 用本机 Chrome/Edge（或 `CHROME_PATH`）对 `dist/` 拍 `1440×1050` 桌面图与 `390×844` 手机图，输出到 `docs/screenshots/` |
 | `npm run readme:codex` | 用纯代码生成仓库头图 `docs/readme/codex-hero.svg`（`scripts/make-readme-codex.mjs`） |
 | `npm run sync:competitions` | 抓取并合并赛事数据到 `src/data/competitions.json` |
@@ -187,6 +191,7 @@ src/
     about.astro                  关于页（SCHEDA AUCTORIS）
     downloads.astro              下载中心（TABULA TRADITIONIS）
     games/                       游戏图录 index 与 [slug] 展签详情
+    embodied/                    具身栏目（/embodied/，SSR 注入 manifest 与默认回合首帧）
     rss.xml.ts                   写作 RSS
     404.astro                    404
   components/                    手稿图版、封面、卡片、导航、页脚、SEO 等 Astro 组件
@@ -201,6 +206,8 @@ scripts/
   make-redirects.mjs             11 个旧站路径重定向
   make-brand.mjs / make-post-og.mjs / make-competitions-og.mjs
   make-readme-codex.mjs          README 纯代码头图生成器
+  build-embodied-data.mjs        具身语料 → public/embodied 精简 JSON/WebP/视频打包脚本
+  make-embodied-og.mjs           具身栏目 OG 图合成
   capture.mjs                    README 界面截图（默认端口 4338）
   verify-site.mjs                构建产物与内链校验
   competitions/                  赛事抓取源适配器 sources/、同步 sync.mjs、自测 self-test.mjs
@@ -209,7 +216,7 @@ docs/
   readme/                        仓库头图（codex-hero.svg）与历史素材
   screenshots/                   README 界面截图
 assets/                          project-composition.svg 等仓库图表资源
-public/                          favicon、OG 图、robots、manifest、重定向页、resume/ 构建产物、play/<slug>/ 游戏本体（图录源码在 src/pages/games/）、media/games/ 15s 宣传片与海报、papers/ 论文截止雷达静态页
+public/                          favicon、OG 图、robots、manifest、重定向页、resume/ 构建产物、play/<slug>/ 游戏本体（图录源码在 src/pages/games/）、media/games/ 15s 宣传片与海报、papers/ 论文截止雷达静态页、embodied/ 具身预生成遥测与帧库、media/embodied/ 演示视频
 .qoder/skills/ink-editorial-design/  可复用的纸墨手稿与活字编辑设计 Skill
 .github/workflows/               deploy.yml、competitions.yml、chart.yml
 ```

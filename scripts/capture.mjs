@@ -78,7 +78,8 @@ const desktop = [
   ['downloads', '/downloads/'],
   ['resume', '/resume/'],
   ['games', '/games/'],
-  ['papers', '/papers/']
+  ['papers', '/papers/'],
+  ['embodied', '/embodied/']
 ]
 
 for (const [name, url] of desktop) {

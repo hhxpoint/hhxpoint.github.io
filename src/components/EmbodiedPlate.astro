@@ -1,0 +1,26 @@
+---
+import { buildEmbodiedPlateSvg } from '../lib/embodied-plate'
+
+interface Props {
+  uid?: string
+  class?: string
+}
+
+const { uid = 'emb-plate', class: className = '' } = Astro.props
+const svg = buildEmbodiedPlateSvg(uid)
+---
+
+<figure class={`emb-hero-plate ${className}`}>
+  <div class="emb-hero-plate__svg" role="img" aria-label="纯代码手绘机械手稿图版：七轴机械臂夹持字母汤罐对准编织篮，右侧附 12×7 动作块纸带、文本缓存与 CUDA Graph 图捕获链路，底部为同一比例尺下的延迟对照条">
+    <Fragment set:html={`<svg viewBox="0 0 720 640" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="display:block">${svg}</svg>`} />
+  </div>
+  <figcaption class="emb-hero-plate__legend">
+    <span><em>a</em> 基座立柱</span>
+    <span><em>b</em> 大臂连杆</span>
+    <span><em>c</em> 小臂连杆</span>
+    <span><em>d</em> 平行夹爪</span>
+    <span><em>e</em> 目标罐体</span>
+    <span><em>f</em> 收纳篮</span>
+    <span><em>g</em> 动作块纸带</span>
+  </figcaption>
+</figure>
