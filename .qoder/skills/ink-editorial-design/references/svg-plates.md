@@ -95,3 +95,14 @@
 5. **`import type` 只放顶部一次**：不要在函数中间插 `import type { X } from ...`，部分编译器会报重复声明。
 6. **性能与文件体积**：单张精细图版 path 数控制在 300–800 个元素以内（`hatch` 双桶合并后一个区域的排线只占 2 个 `<path>`，这就是为什么文件可以精细到几千条线却只有几十 KB）。坐标统一 `Math.round(n*10)/10` 保留 1 位小数（`f1`），别把 16 位浮点数写进 `d`。
 7. **无障碍**：`<svg role="img" aria-labelledby={`${uid}-title`}>` 配 `<title id={`${uid}-title`}>中文描述</title>`。装饰性细线不需要单独标题。
+
+## 6. 动态机械星盘与天文图版（HOROLOGIUM 范式，2026-12-25 论文历实战）
+
+适合做「把日期/时间刻度画成天体仪器」的首屏主图版（参考 `public/papers/index.html` 的 `#astrolabe`，viewBox `0 0 860 772`）。
+
+1. **数据诚实优先于装饰**：日期角度 = 年内日序 / 365（或真实月份天数不等长分度）；24 节气交节时刻用视太阳黄经 + 二分求根（30–36 次迭代即达亚秒精度）；月相用朔望月 `29.530588853` 天与基准朔 `2000-01-06 18:14 UTC` 计算；真太阳日行迹（analemma）用均时差 `eot` 与赤纬 `decl` 画「8」字，并用小圆点标今日太阳。算不出的日期宁可留白，绝不编造。
+2. **多层同心环的信息层级**：外向内依次是滚花边与 365 日精密分度（外宽内细、逢 5 加长）→ 12 个月罗马字/拉丁弧字环（弧字用 `<textPath>` 沿顶部顺时针圆弧）→ 24 节气环（二分二至用朱砂，其余墨色，中文节气名随环微旋）→ 三条主轨道（间距 ≥38 局部单位）+ 摘要卫星内环。摘要标记统一放在该轨道内侧固定半径（如 `TRACK - 12.5`）的虚线卫星轨上，论文全文珠点用 `[-6.5, 0, 6.5, -10, 10]` 小偏置，避免跨轨道互相侵入显脏。
+3. **动态旋转的「静态父组缩放」模式**：外层写死一个固定变换 `<g transform="translate(OX,OY) scale(S) translate(-cx,-cy)">` 包裹全部绘制，JS 动画只在内层元素上 `setAttribute("transform", "rotate(...)")`，两者矩阵相乘互不覆盖。JS 侧所有角度计算仍在原始局部坐标 `(cx, cy)` 里做，浮卡定位（`getBoundingClientRect` 差值）必须套用同一映射公式 `OX + (bx - cx)*S`，否则会偏几十像素。设 `viewBox` 后删掉 CSS `overflow: visible`，防止引线字跑出容器压侧栏。
+4. **机芯物理可信才耐看**：三齿轮啮合要算初始对齿相位（`meshPhase` 使一轮齿峰对准另一轮齿谷），转速比严格 `θ2 = ph2 - θ1*(n1/n2)` 反向等比；摆轮做 `sin(2π·2.2Hz·t)` 往复振荡 + 游丝缩放呼吸；齿轮中心嵌红宝石轴眼、轴承用黄铜渐变；月相小副盘的亮面路径 `M0 -mr A mr mr 0 0 outerSw 0 mr A rx mr 0 0 termSw 0 -mr Z` 中 `rx = mr*|cos(2π·phase)|`，`outerSw = phase < 0.5 ? 1 : 0`（新月附近两弧同向闭合、满月为整圆），小盘半径至少 ~15 局部单位，低于 10 在整屏里会读成一个小圆圈。
+5. **动效节奏与克制**：只动少量 `transform` 字符串（齿轮、摆轮、秒针、下一场截稿呼吸光环 `opacity`），不每帧改 path `d`；离屏用 `IntersectionObserver` 暂停、`document.hidden` 跳过、`prefers-reduced-motion` 静态降级；巡天（指针环绕巡览）默认关闭，开启时 `aria-pressed` 同步并实时更新读数条；`beforeprint` 停巡天与浮卡，`@media print` 再兜底 `#tour-layer, .astro-halo, .astro-tip, .plate-toolbar { display: none !important }`。
+6. **图例窄栏不折行**：桌面侧栏图例宽度 140–150px 时用「圆点 + `<b>CCF-A</b><em>ORBITA PRIMA</em>` + 右侧计数」一行 flex，长拉丁铭文 `letter-spacing` ≤.07em、必要时 `white-space: nowrap`；打印侧栏若缩到 <120px 优先放大侧栏（126px）而不是硬塞，`em` 降到 7.2px 即可保证 `ORBITA SECVNDA` 不折行。

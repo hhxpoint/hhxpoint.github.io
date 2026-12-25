@@ -906,6 +906,186 @@ table.dir-table { font-size: 12px; }
   .hall-intro { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 
+/* =====================================================================
+   HOROLOGIUM ASTRARIUM · 天文钟星盘图版（大气对开右幅 + 动态机芯 + 超细节刻度）
+   ===================================================================== */
+.hero-grid { grid-template-columns: minmax(0, .92fr) minmax(580px, 1.08fr); gap: clamp(30px, 3.4vw, 56px); align-items: center; }
+.plate--astro {
+  padding: 15px 20px 14px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background:
+    radial-gradient(circle at 36% 44%, rgba(250, 247, 240, .72) 0%, rgba(250, 247, 240, 0) 56%),
+    linear-gradient(180deg, #f1ead8 0%, var(--vellum) 58%, #ece3cf 100%);
+}
+.plate--astro::after {
+  content: ''; position: absolute; inset: 9px; pointer-events: none;
+  border: 1px solid rgba(110, 98, 80, .18);
+}
+.plate-head { padding: 1px 4px 9px; font-size: 10px; letter-spacing: .14em; }
+.plate-head .pt-latin { font-size: 14.5px; }
+.plate-toolbar {
+  position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 0 4px 10px; border-bottom: 1px solid var(--line-soft);
+}
+.pt-mode { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; color: var(--sepia); text-transform: uppercase; }
+.pt-mode .pt-beat { width: 6px; height: 6px; border-radius: 50%; background: var(--red-deep); animation: pulse 2.2s infinite; }
+.pt-actions { display: flex; align-items: center; gap: 7px; }
+.pt-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px;
+  border: 1px solid var(--line-strong); background: rgba(250, 247, 240, .62); color: var(--ink-warm);
+  font-family: var(--cn-serif); font-size: 11.5px; font-weight: 600; letter-spacing: .04em;
+  transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.pt-btn:hover { background: var(--paper-hi); border-color: var(--ink-warm); }
+.pt-btn[aria-pressed="true"] { background: var(--ink-warm); color: var(--paper-hi); border-color: var(--ink-warm); }
+.pt-btn .pt-ico { font-family: var(--mono); font-size: 10px; color: var(--red-deep); }
+.pt-btn[aria-pressed="true"] .pt-ico { color: #f2b5a5; }
+
+.plate--astro .plate-body {
+  grid-template-columns: minmax(0, 1fr) 144px; gap: 13px; align-items: center;
+  padding: 6px 0 5px; flex: 1 1 auto;
+}
+.plate--astro .plate-body > * { min-width: 0; }
+.astrolabe-wrap { position: relative; width: 100%; max-width: 600px; margin: 0 auto; }
+.astrolabe-wrap svg#astrolabe { width: 100%; height: auto; display: block; }
+.astro-bead { cursor: pointer; outline: none; }
+.astro-bead .bead-core { transition: transform .22s var(--ease), stroke-width .18s ease; transform-box: fill-box; transform-origin: center; }
+.astro-bead:hover .bead-core, .astro-bead.is-active .bead-core { transform: scale(1.55); stroke: var(--red-deep); stroke-width: 1.8; }
+.astro-bead.is-active .bead-ring { opacity: 1; }
+.bead-ring { opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+#astrolabe .tier-dim { opacity: .13; transition: opacity .3s ease; }
+#astrolabe .astro-bead, #astrolabe .astro-label { transition: opacity .3s ease; }
+#astrolabe .astro-label { pointer-events: none; }
+.astro-halo { transform-box: fill-box; transform-origin: center; animation: haloPulse 2.6s ease-in-out infinite; pointer-events: none; }
+@keyframes haloPulse { 0%, 100% { opacity: .75; transform: scale(1); } 50% { opacity: .15; transform: scale(1.9); } }
+
+.astro-tip {
+  position: absolute; z-index: 8; pointer-events: none; min-width: 196px; max-width: 258px;
+  background: rgba(250, 247, 240, .97); border: 1px solid var(--ink-warm);
+  box-shadow: 8px 14px 26px -16px rgba(42, 36, 27, .5); padding: 9px 11px 8px;
+}
+.astro-tip::before { content: ''; position: absolute; inset: 3px; border: 1px solid var(--line-soft); pointer-events: none; }
+.astro-tip .tip-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.astro-tip .tip-name { font-family: var(--serif); font-size: 21px; line-height: 1.05; color: var(--ink); }
+.astro-tip .tip-rank { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; color: var(--paper-hi); background: var(--ink-warm); padding: 1px 6px; }
+.astro-tip .tip-rank.r-a { background: var(--red-deep); }
+.astro-tip .tip-sub { margin-top: 4px; font-family: var(--cn-serif); font-size: 11px; color: var(--ink-2); }
+.astro-tip .tip-date { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); font-family: var(--mono); font-size: 10.5px; color: var(--ink-warm); }
+.astro-tip .tip-cta { margin-top: 4px; font-size: 10px; color: var(--red-deep); font-family: var(--cn-serif); }
+
+.plate-legend--astro {
+  border-left: 1px solid var(--line); padding-left: 12px; align-self: stretch;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  padding-top: 4px; padding-bottom: 0;
+}
+.plate-legend--astro h5 { margin: 0 0 5px; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 15px; color: var(--ink-warm); }
+.leg-toggle {
+  width: 100%; display: flex; align-items: center; gap: 7px; text-align: left;
+  padding: 5.5px 2px; margin-bottom: 1px; border: 0; border-bottom: 1px solid var(--line-soft); background: transparent;
+  font-size: 11.5px; color: var(--ink-warm); transition: background .2s ease, opacity .2s ease;
+}
+.leg-toggle:hover { background: rgba(250, 247, 240, .72); }
+.leg-toggle[aria-pressed="false"] { opacity: .34; }
+.leg-toggle[aria-pressed="false"] .leg-sym { background: transparent !important; border: 1px solid var(--ink-3); }
+.leg-toggle .lt-txt { display: flex; flex-direction: column; line-height: 1.25; }
+.leg-toggle .lt-txt b { font-family: var(--cn-serif); font-weight: 600; font-size: 12px; }
+.leg-toggle .lt-txt em { font-family: var(--mono); font-style: normal; font-size: 8.5px; color: var(--ink-3); letter-spacing: .07em; margin-top: 2px; }
+.leg-toggle .lt-n { margin-left: auto; font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--ink); }
+.leg-sym--ring { background: transparent !important; border: 1.4px dashed var(--red-deep) !important; width: 12px !important; height: 12px !important; }
+.leg-row { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font-size: 10.5px; color: var(--ink-2); line-height: 1.3; }
+.leg-row .mk-svg { width: 26px; height: 10px; flex: none; }
+.leg-mini { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); letter-spacing: 0; }
+.leg-note-sm { margin-top: 4px; font-family: var(--cn-serif); font-size: 10px; line-height: 1.5; color: var(--ink-2); }
+
+.sky-almanac {
+  margin-top: 2px; padding: 6px 7px 5px; border: 1px solid var(--line); background: rgba(250, 247, 240, .48);
+}
+.sky-almanac .sa-head { font-family: var(--mono); font-size: 8.5px; letter-spacing: .14em; color: var(--sepia); text-transform: uppercase; margin-bottom: 6px; }
+.sa-moon-row { display: flex; align-items: center; gap: 9px; }
+.sa-moon { width: 30px; height: 30px; flex: none; }
+.sa-moon-info { font-family: var(--cn-serif); font-size: 11px; color: var(--ink-warm); line-height: 1.35; }
+.sa-moon-info em { display: block; font-family: var(--mono); font-style: normal; font-size: 8.5px; color: var(--ink-3); margin-top: 1px; }
+.sa-term { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); font-family: var(--cn-serif); font-size: 11px; color: var(--ink-2); }
+.sa-term b { color: var(--red-deep); font-weight: 600; font-size: 12.5px; margin-right: 4px; }
+.sa-term #term-next { display: block; font-style: normal; font-family: var(--mono); font-size: 9px; color: var(--ink-3); margin-top: 3px; white-space: nowrap; }
+.legend-note { font-size: 23px; margin-top: 2px; line-height: 1.2; }
+.legend-note small { margin-top: 6px; font-size: 8px; transform: rotate(0deg); }
+
+.astro-readout--astro {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 8px 10px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-soft);
+  background: rgba(250, 247, 240, .42); min-height: 48px; font-family: var(--cn-serif); font-size: 12px;
+}
+.ar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ar-seal {
+  flex: none; width: 28px; height: 28px; display: grid; place-items: center;
+  border: 1.2px solid var(--red-deep); color: var(--red-deep); font-family: var(--serif); font-style: italic; font-size: 19px;
+  background: var(--paper-hi);
+}
+.ar-seal.b { border-color: var(--ink-warm); color: var(--ink-warm); }
+.ar-seal.c { border-color: var(--olive); color: var(--olive); }
+.ar-main { min-width: 0; }
+.ar-title { font-family: var(--serif); font-size: 19px; color: var(--ink); line-height: 1.1; }
+.ar-title small { font-family: var(--mono); font-size: 10px; color: var(--ink-3); margin-left: 7px; letter-spacing: .04em; }
+.ar-sub { font-family: var(--cn-serif); font-size: 11px; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
+.ar-sub b { color: var(--ink); font-weight: 600; }
+.ar-right { flex: none; text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.ar-cd { font-size: 13px; color: var(--red-deep); letter-spacing: .02em; }
+.ar-cd-cap { font-size: 8.5px; color: var(--ink-3); letter-spacing: .1em; margin-top: 2px; }
+
+.plate-foot--astro { grid-template-columns: 1.24fr 1.05fr .95fr; gap: 14px; margin-top: 8px; padding-top: 9px; }
+.pf-cell .pf-no { font-size: 8.5px; letter-spacing: .07em; display: flex; justify-content: flex-start; align-items: baseline; gap: 8px; white-space: nowrap; }
+.pf-cell .pf-no span { color: var(--ink-3); font-family: var(--serif); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 11px; }
+.pf-cell .pf-body { margin-top: 5px; }
+.pf-cell svg { width: 100%; height: auto; }
+.plate-foot--astro .pf-body svg { width: 100%; height: auto; display: block; }
+.pf-cell:nth-child(3) svg { max-height: none; }
+
+@media screen and (max-width: 1320px) {
+  .hero-grid { grid-template-columns: minmax(0, .92fr) minmax(550px, 1.08fr); gap: 30px; }
+  .plate--astro .plate-body { grid-template-columns: minmax(0, 1fr) 150px; gap: 11px; }
+  .plate--astro { padding: 13px 15px 12px; }
+}
+@media screen and (max-width: 1180px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .plate--astro { max-width: 880px; margin: 0 auto; }
+  .plate--astro .plate-body { grid-template-columns: minmax(0, 1fr) 180px; gap: 20px; }
+  .astrolabe-wrap { max-width: 580px; }
+}
+@media (max-width: 680px) {
+  .plate--astro .plate-body { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .astrolabe-wrap { max-width: 380px; }
+  .plate-legend--astro {
+    border-left: 0 !important; border-top: 1px solid var(--line-soft); padding: 10px 2px 2px !important;
+    display: grid; grid-template-columns: 1fr; gap: 8px;
+  }
+  .plate-legend--astro .leg-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .plate-legend--astro .leg-group h5 { grid-column: 1 / -1; margin-bottom: 3px; }
+  .leg-toggle { margin-bottom: 0; padding: 6px 4px; justify-content: center; }
+  .leg-toggle .lt-pre, .leg-toggle .lt-n { display: none; }
+  .leg-toggle .lt-txt em { display: none; }
+  .leg-toggle .lt-txt b { font-size: 12.5px; white-space: nowrap; }
+  .leg-mini-rows { display: none; }
+  .pf-cell .pf-no span { display: none; }
+  .plate--astro .plate-head { gap: 8px; font-size: 8px; letter-spacing: .1em; }
+  .plate--astro .plate-head .pt-latin { display: none; }
+  .plate--astro .plate-head > span { white-space: nowrap; }
+  .astro-readout--astro .ar-left { align-items: flex-start; }
+  .astro-readout--astro .ar-title small { display: block; margin-left: 0; margin-top: 3px; font-size: 9px; }
+  .astro-readout--astro .ar-right { margin-left: 38px; text-align: left; display: flex; align-items: baseline; gap: 8px; }
+  .astro-readout--astro .ar-cd-cap { margin-top: 0; }
+  .sky-almanac { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .sky-almanac .sa-head, .sky-almanac .sa-term { display: none; }
+  .plate-legend--astro .legend-note { display: none; }
+  .astro-readout--astro { flex-wrap: wrap; gap: 6px; padding: 7px 8px; }
+  .ar-sub { max-width: 100%; white-space: normal; }
+  .ar-right { text-align: left; margin-left: 38px; }
+  .plate-foot--astro { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .plate-foot--astro .pf-cell:nth-child(2) { display: block; }
+  .plate-foot--astro .pf-cell:nth-child(3) { display: none; }
+  .plate-toolbar { flex-wrap: wrap; }
+}
+
 @media print {
   @page { size: A4; margin: 12mm 12mm 13mm; }
   html, body { background: #fff !important; min-height: 0 !important; }
@@ -917,12 +1097,13 @@ table.dir-table { font-size: 12px; }
   .hero::before { display: none !important; }
   .folio-bar { padding-bottom: 8px !important; margin-bottom: 14px !important; font-size: 9px !important; }
   .kicker { font-size: 9.5px !important; margin-bottom: 8px !important; }
-  .hero-grid { grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr) !important; gap: 20px !important; }
-  .hero-title { font-size: 38px !important; line-height: 1.12 !important; }
-  .hero-epigraph { margin: 10px 0 8px !important; font-size: 16px !important; }
-  .hero-epigraph .cn { font-size: 12px !important; }
-  .hero-lede { font-size: 11px !important; line-height: 1.65 !important; }
-  .hero-stats { margin: 10px 0 8px !important; padding-top: 8px !important; gap: 8px !important; }
+  .hero-grid { grid-template-columns: 1fr !important; gap: 10px !important; align-items: start !important; }
+  .hero-title { font-size: 34px !important; line-height: 1.12 !important; }
+  .hero-title br { display: none !important; }
+  .hero-epigraph { margin: 4px 0 6px !important; font-size: 15px !important; }
+  .hero-epigraph .cn { font-size: 11.5px !important; }
+  .hero-lede { font-size: 10.5px !important; line-height: 1.6 !important; max-width: 100% !important; }
+  .hero-stats { margin: 6px 0 6px !important; padding-top: 6px !important; gap: 8px !important; }
   .hstat b { font-size: 27px !important; }
   .hstat .cn { font-size: 10.5px !important; margin-top: 4px; }
   .hstat .en { display: none !important; }
@@ -968,6 +1149,39 @@ table.dir-table { font-size: 12px; }
   .regulae p { font-size: 10.5px !important; line-height: 1.6 !important; }
   svg, svg *, .month-head::after { filter: none !important; }
   svg rect[filter] { display: none !important; }
+  .plate--astro { max-width: none !important; margin: 0 !important; padding: 8px 11px !important; }
+  .plate-toolbar { display: none !important; }
+  .plate--astro .plate-body { grid-template-columns: minmax(0, 1fr) 126px !important; gap: 12px !important; padding: 4px 0 !important; align-items: center !important; }
+  .astrolabe-wrap { max-width: 432px !important; margin: 0 auto !important; }
+  .plate-legend--astro { padding-left: 11px !important; border-left: 1px solid var(--line) !important; border-top: 0 !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 6px !important; }
+  .plate-legend--astro h5 { font-size: 13px !important; margin-bottom: 3px !important; }
+  .plate-legend--astro .leg-group { display: block !important; }
+  .plate-legend--astro .leg-group h5 { display: none !important; }
+  .leg-toggle { padding: 2px 2px !important; margin-bottom: 3px !important; border: 0 !important; background: transparent !important; opacity: 1 !important; gap: 6px !important; }
+  .leg-toggle .lt-txt em { display: block !important; font-size: 7.2px !important; letter-spacing: .02em !important; white-space: nowrap !important; }
+  .leg-toggle .lt-n { display: block !important; font-size: 14px !important; }
+  .leg-mini-rows, .leg-note-sm { display: none !important; }
+  .sky-almanac { margin-top: 2px !important; padding: 5px 6px !important; }
+  .sa-head { font-size: 8px !important; }
+  .sa-moon { width: 24px !important; height: 24px !important; }
+  .sa-moon-info { font-size: 10px !important; white-space: nowrap; }
+  .sa-moon-info em { font-size: 7.5px !important; white-space: normal !important; }
+  .sa-term { font-size: 10px !important; white-space: nowrap; }
+  #term-next { font-size: 8px !important; }
+  .legend-note { font-size: 19px !important; white-space: nowrap; }
+  .legend-note small { font-size: 7px !important; margin-top: 3px !important; white-space: nowrap; }
+  .astro-tip { display: none !important; }
+  #tour-layer, .astro-halo { display: none !important; }
+  .astro-readout--astro { min-height: 0 !important; padding: 5px 8px !important; }
+  .ar-title { font-size: 14px !important; }
+  .ar-sub { font-size: 9.5px !important; max-width: 460px !important; }
+  .ar-cd { font-size: 10.5px !important; }
+  .ar-seal { width: 22px !important; height: 22px !important; font-size: 15px !important; }
+  .plate-foot--astro { grid-template-columns: 1.15fr 1.1fr .95fr !important; gap: 12px !important; margin-top: 5px !important; padding-top: 6px !important; }
+  .plate-foot--astro .pf-cell:nth-child(2) { display: block !important; }
+  .plate-foot--astro .pf-cell:nth-child(3) { display: block !important; }
+  .plate-foot--astro .pf-no { font-size: 7.5px !important; gap: 6px !important; }
+  .plate-foot--astro .pf-no span { font-size: 9px !important; display: inline !important; }
 }
 </style>
 </head>
@@ -1167,25 +1381,56 @@ table.dir-table { font-size: 12px; }
           </div>
         </div>
 
-        <!-- 图版 I：时间浑天仪 -->
-        <aside class="plate" aria-label="时间星盘图版">
+        <!-- 图版 I：时间浑天仪 × 天文钟机芯 -->
+        <aside class="plate plate--astro" aria-label="时间星盘天文钟图版">
           <div class="plate-head">
-            <span class="pt-title"><span class="dot"></span> CODEX DE TEMPORIBUS</span>
+            <span class="pt-title"><span class="dot"></span> CODEX DE TEMPORIBUS · HOROLOGIUM</span>
             <span class="pt-latin">De mensura dierum</span>
-            <span>c. MMXXVII</span>
+            <span>FIG. 1</span>
+          </div>
+          <div class="plate-toolbar">
+            <span class="pt-mode"><span class="pt-beat" id="pt-beat"></span><span id="pt-mode-text">MOTUS · 机芯与岁星运转中</span></span>
+            <div class="pt-actions">
+              <button type="button" class="pt-btn" id="btn-tour" aria-pressed="false"><span class="pt-ico" id="tour-ico">▶</span><span id="tour-label">巡天一周</span></button>
+              <button type="button" class="pt-btn" id="btn-motion" aria-pressed="true"><span class="pt-ico">⟳</span><span id="motion-label">暂停机芯</span></button>
+            </div>
           </div>
           <div class="plate-body">
-            <div class="astrolabe-wrap">
-              <svg id="astrolabe" viewBox="0 0 600 600" role="img" aria-label="未来一年顶会截稿时间星盘：角度对应日期，外中内三环分别对应 CCF A、B、C 类会议"></svg>
+            <div class="astrolabe-wrap" id="astrolabe-wrap">
+              <svg id="astrolabe" viewBox="0 0 860 772" role="img" aria-label="未来一年顶会截稿天文钟星盘：十二点方向为今日，顺时针一整年，外中内三环对应 CCF A、B、C 类会议，外圈为二十四节气与月份分度"></svg>
+              <div class="astro-tip" id="astro-tip" hidden></div>
             </div>
-            <div class="plate-legend">
-              <div>
-                <h5>Legenda · 图例</h5>
-                <div class="leg-row"><span class="leg-sym" style="background:#b73519"></span>外环 · CCF-A 顶会</div>
-                <div class="leg-row"><span class="leg-sym" style="background:#2a241b"></span>中环 · CCF-B 会议</div>
-                <div class="leg-row"><span class="leg-sym" style="background:#506049"></span>内环 · CCF-C 会议</div>
-                <div class="leg-row"><span class="mk">l.</span>朱线 · 今日基准</div>
-                <div class="leg-row hint" style="color:var(--ink-3);font-size:10.5px">指针顺时针自今日起算一整年，角度即日期。悬停或点击圆点可读数并跳转标本卡。</div>
+            <div class="plate-legend plate-legend--astro">
+              <div class="leg-group">
+                <h5>Legenda · 三环图例</h5>
+                <button type="button" class="leg-toggle" data-tier="A" aria-pressed="true">
+                  <span class="leg-sym" style="background:#b73519"></span>
+                  <span class="lt-txt"><b>CCF-A</b><em>ORBITA PRIMA</em></span>
+                  <span class="lt-n" id="lc-A">—</span>
+                </button>
+                <button type="button" class="leg-toggle" data-tier="B" aria-pressed="true">
+                  <span class="leg-sym" style="background:#2a241b"></span>
+                  <span class="lt-txt"><b>CCF-B</b><em>ORBITA SECVNDA</em></span>
+                  <span class="lt-n" id="lc-B">—</span>
+                </button>
+                <button type="button" class="leg-toggle" data-tier="C" aria-pressed="true">
+                  <span class="leg-sym" style="background:#506049"></span>
+                  <span class="lt-txt"><b>CCF-C</b><em>ORBITA TERTIA</em></span>
+                  <span class="lt-n" id="lc-C">—</span>
+                </button>
+              </div>
+              <div class="leg-mini-rows">
+                <div class="leg-row"><svg class="mk-svg" viewBox="0 0 34 10" aria-hidden="true"><path d="M4 1.5 L7.5 5 L4 8.5 L0.5 5 Z" fill="#f5efe1" stroke="#6e6250" stroke-width="1"/><line x1="8" y1="5" x2="28" y2="5" stroke="#6e6250" stroke-width="0.8" stroke-dasharray="1.5 1.5"/><circle cx="30" cy="5" r="3.4" fill="#2a241b"/></svg><span>摘要 → 全文日期</span></div>
+                <div class="leg-row"><svg class="mk-svg" viewBox="0 0 34 10" aria-hidden="true"><circle cx="5" cy="5" r="4.2" fill="none" stroke="#b73519" stroke-width="1.2" stroke-dasharray="2 1.4"/></svg><span>朱环 · 下一场截稿</span></div>
+                <div class="leg-note-sm">角度即日期，顺行一岁；点图例可显隐各环。</div>
+              </div>
+              <div class="sky-almanac">
+                <div class="sa-head">CAELVM · 天象今览</div>
+                <div class="sa-moon-row">
+                  <svg class="sa-moon" id="sa-moon" viewBox="0 0 40 40" aria-hidden="true"></svg>
+                  <div class="sa-moon-info"><span id="moon-name">—</span><em id="moon-age">—</em></div>
+                </div>
+                <div class="sa-term">节气 <b id="term-name">—</b><span id="term-sub">—</span><em id="term-next"></em></div>
               </div>
               <div class="legend-note">
                 时不我待
@@ -1193,29 +1438,27 @@ table.dir-table { font-size: 12px; }
               </div>
             </div>
           </div>
-          <div class="astro-readout" id="astro-readout">载入星盘刻度中…</div>
-          <div class="plate-foot">
+          <div class="astro-readout astro-readout--astro" id="astro-readout">星盘刻度绘制中…</div>
+          <div class="plate-foot plate-foot--astro">
             <div class="pf-cell">
-              <div class="pf-no">FIG. 2 · DENSITAS MENSIUM</div>
+              <div class="pf-no">FIG. 2 · DENSITAS <span>逐月截稿密度</span></div>
               <div class="pf-body" id="pf-density"></div>
             </div>
             <div class="pf-cell">
-              <div class="pf-no">FIG. 3 · SPECULUM（镜像）</div>
-              <div class="mirror-strip">
-                <span class="flip">prima naviga</span>
-                正读：<em>先看航期再落笔。</em>
-              </div>
+              <div class="pf-no">FIG. 3 · ANALEMMA <span>真太阳日行迹</span></div>
+              <div class="pf-body" id="pf-analemma"></div>
             </div>
             <div class="pf-cell">
-              <div class="pf-no">FIG. 4 · SIGILLUM VII</div>
+              <div class="pf-no">FIG. 4 · SIGILLVM <span>第七版印鉴</span></div>
               <div class="pf-body">
-                <svg viewBox="0 0 150 58" aria-hidden="true">
-                  <circle cx="30" cy="29" r="24" fill="none" stroke="#b73519" stroke-width="1.4" stroke-dasharray="180 8" />
-                  <circle cx="30" cy="29" r="20" fill="none" stroke="#b73519" stroke-width=".8" opacity=".6" />
-                  <text x="30" y="36" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="21" fill="#b73519">七</text>
-                  <text x="64" y="23" font-family="monospace" font-size="8.5" fill="#514c42">ORDO CCF · VII</text>
-                  <text x="64" y="37" font-family="Georgia,serif" font-style="italic" font-size="12" fill="#2a241b">IJCAI A→B</text>
-                  <text x="64" y="50" font-family="monospace" font-size="8" fill="#898173">ICLR in A · 2026</text>
+                <svg viewBox="0 0 168 54" aria-hidden="true">
+                  <circle cx="27" cy="27" r="23.5" fill="none" stroke="#b73519" stroke-width="1.35" stroke-dasharray="164 7" />
+                  <circle cx="27" cy="27" r="20" fill="none" stroke="#b73519" stroke-width=".7" opacity=".65" />
+                  <circle cx="27" cy="27" r="17" fill="none" stroke="#b73519" stroke-width=".45" stroke-dasharray="1.5 2" opacity=".7" />
+                  <text x="27" y="34" text-anchor="middle" font-family="'Noto Serif SC',SimSun,serif" font-size="18" fill="#b73519">七</text>
+                  <text x="60" y="19" font-family="'JetBrains Mono Variable',monospace" font-size="8" fill="#514c42">ORDO CCF · VII</text>
+                  <text x="60" y="33" font-family="'Instrument Serif',Georgia,serif" font-style="italic" font-size="13" fill="#2a241b">IJCAI A→B</text>
+                  <text x="60" y="46" font-family="'JetBrains Mono Variable',monospace" font-size="7.5" fill="#898173">ICLR in A · 2026</text>
                 </svg>
               </div>
             </div>
@@ -1533,179 +1776,708 @@ document.getElementById('n-all').textContent = items.length;
   `).join('') + `<div class="eb-row"><div class="t">重要边界</div><div class="b">CoRL、COLM <b>未入 CCF 第七版</b>，页面不标 CCF 等级；AISTATS 为 CCF-C。</div></div>`;
 })();
 
-/* ---------- 时间星盘（Astrolabe of Deadlines） ---------- */
+/* ---------- 时间星盘 × 天文钟机芯（Horologium Astrarium） ---------- */
 (function drawAstrolabe() {
   const svg = document.getElementById('astrolabe');
+  const wrapEl = document.getElementById('astrolabe-wrap');
   const readout = document.getElementById('astro-readout');
-  const cx = 300, cy = 306;
-  const now = Date.now();
+  const tip = document.getElementById('astro-tip');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const F_SERIF = "'Instrument Serif',Georgia,serif";
+  const F_MONO = "'JetBrains Mono Variable',Consolas,monospace";
+  const F_SONG = "'Noto Serif SC',SimSun,'Songti SC',serif";
+  const INK = '#2a241b', SEP = '#6e6250', CIN = '#b73519', OLIVE = '#506049';
+
+  const cx = 450, cy = 400;
+  const VB_W = 860, DIAL_S = 0.985, DIAL_OX = 430, DIAL_OY = 386;
+  const nowInit = Date.now();
+  const pNow = bjParts(nowInit);
+  const t0 = Date.UTC(pNow.y, pNow.m - 1, pNow.d) - BJ_OFFSET; // 今日北京时间零点（12 点钟基准）
   const YEAR = 365 * DAY;
-  const t0 = now; // 自今日 12 点钟位置顺时针旋转一整年
   const angOf = ts => -Math.PI / 2 + ((ts - t0) / YEAR) * Math.PI * 2;
-  const polar = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+  const pt = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+  const xy = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
 
-  let out = '';
-  // 外刻度环
-  out += `<circle cx="${cx}" cy="${cy}" r="244" fill="none" stroke="#2a241b" stroke-width="0.8" stroke-opacity=".45"/>`;
-  out += `<circle cx="${cx}" cy="${cy}" r="232" fill="none" stroke="#2a241b" stroke-width="0.6" stroke-opacity=".3"/>`;
-  for (let i = 0; i < 365; i += 1) {
-    if (i % 2 !== 0 && i % 30 !== 0) continue;
-    const a = -Math.PI / 2 + (i / 365) * Math.PI * 2;
-    const major = i % 30 === 0;
-    const r1 = major ? 230 : 236, r2 = 244;
-    out += `<line x1="${(cx + r1 * Math.cos(a)).toFixed(1)}" y1="${(cy + r1 * Math.sin(a)).toFixed(1)}" x2="${(cx + r2 * Math.cos(a)).toFixed(1)}" y2="${(cy + r2 * Math.sin(a)).toFixed(1)}" stroke="#2a241b" stroke-width="${major ? 1.1 : 0.5}" stroke-opacity="${major ? 0.7 : 0.35}"/>`;
+  /* —— 天文学工具：视太阳黄经与节气精确交节时刻（二分法解算，误差 < 1 分钟） —— */
+  function sunLonDeg(ms) {
+    const T = (ms / DAY + 2440587.5 - 2451545.0) / 36525;
+    const L0 = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360;
+    const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * Math.PI / 180;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+      + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+    return ((L0 + C) % 360 + 360) % 360;
   }
-  // 月份分度与罗马字标注（未来 12 个月）
-  const startMonth = bjParts(now).m;
-  const startY = bjParts(now).y;
-  for (let m = 1; m <= 12; m++) {
-    const d1 = new Date(Date.UTC(startY, startMonth - 1 + m - 1, 1));
-    const dMid = m === 1 ? new Date(now + 3.5 * DAY) : new Date(Date.UTC(startY, startMonth - 1 + m - 1, 16));
-    if (m > 1) {
-      const am = angOf(d1.getTime());
-      out += `<line x1="${cx + 190 * Math.cos(am)}" y1="${cy + 190 * Math.sin(am)}" x2="${cx + 244 * Math.cos(am)}" y2="${cy + 244 * Math.sin(am)}" stroke="#6e6250" stroke-width="0.55" stroke-dasharray="2 3" stroke-opacity=".5"/>`;
+  function termAfter(targetLon, afterMs) {
+    const d = ms => ((sunLonDeg(ms) - targetLon + 180) % 360 + 360) % 360 - 180;
+    let lo = afterMs - DAY;
+    while (d(lo) >= 0) lo -= DAY;
+    let hi = lo + DAY;
+    while (d(hi) < 0) { lo = hi; hi += DAY; }
+    for (let i = 0; i < 36; i++) {
+      const m = (lo + hi) / 2;
+      if (d(m) < 0) lo = m; else hi = m;
     }
-    const amid = angOf(dMid.getTime());
-    const lx = cx + 216 * Math.cos(amid), ly = cy + 216 * Math.sin(amid);
-    const realM = bjParts(dMid.getTime()).m;
-    out += `<text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#514c42">${ROMANS[realM - 1]}</text>`;
+    return (lo + hi) / 2;
   }
-
-  // 三环轨道参考圆（A/B/C）
-  [176, 142, 108].forEach((r, idx) => {
-    out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${idx === 0 ? '#b73519' : '#6e6250'}" stroke-width="0.55" stroke-opacity="${idx === 0 ? 0.28 : 0.3}" stroke-dasharray="3 4"/>`;
+  const TERMS_24 = [
+    ['立春', 315], ['雨水', 330], ['惊蛰', 345], ['春分', 0], ['清明', 15], ['谷雨', 30],
+    ['立夏', 45], ['小满', 60], ['芒种', 75], ['夏至', 90], ['小暑', 105], ['大暑', 120],
+    ['立秋', 135], ['处暑', 150], ['白露', 165], ['秋分', 180], ['寒露', 195], ['霜降', 210],
+    ['立冬', 225], ['小雪', 240], ['大雪', 255], ['冬至', 270], ['小寒', 285], ['大寒', 300]
+  ];
+  const allTerms = [];
+  TERMS_24.forEach(([name, lon]) => {
+    const tA = termAfter(lon, t0 - 18 * DAY);
+    const tB = termAfter(lon, tA + 300 * DAY);
+    [tA, tB].forEach(ts => allTerms.push({ name, lon, ts }));
   });
-  out += `<circle cx="${cx}" cy="${cy}" r="188" fill="none" stroke="#b73519" stroke-width="0.4" stroke-opacity=".18"/>`;
+  allTerms.sort((a, b) => a.ts - b.ts);
+  const yearTerms = allTerms.filter(t => t.ts >= t0 && t.ts < t0 + YEAR);
+  let curTermIdx = allTerms.findIndex(t => t.ts > nowInit) - 1;
+  if (curTermIdx < 0) curTermIdx = 0;
+  const curTerm = allTerms[curTermIdx], nextTerm = allTerms[curTermIdx + 1] || allTerms[0];
+  const termDay = Math.floor((nowInit - curTerm.ts) / DAY) + 1;
+  document.getElementById('term-name').textContent = curTerm.name;
+  document.getElementById('term-sub').textContent = `第 ${termDay} 天`;
+  const termNextEl = document.getElementById('term-next');
+  if (termNextEl) termNextEl.textContent = `次候 ${nextTerm.name} · ${fmtBj(nextTerm.ts, false)}`;
 
-  // 背景达·芬奇几何构造：内接八角星 + 对数螺旋 + 剖面线内圆
-  out += `<circle cx="${cx}" cy="${cy}" r="92" fill="url(#hatch)" stroke="#2a241b" stroke-width="0.7" stroke-opacity=".5"/>`;
-  for (let k = 0; k < 2; k++) {
-    const pts = [];
-    for (let j = 0; j < 4; j++) {
-      const a = (k * 45 + j * 90 - 90) * Math.PI / 180;
-      pts.push(`${(cx + 92 * Math.cos(a)).toFixed(1)},${(cy + 92 * Math.sin(a)).toFixed(1)}`);
-    }
-    out += `<polygon points="${pts.join(' ')}" fill="none" stroke="#6e6250" stroke-width="0.65" stroke-opacity=".32"/>`;
-  }
-  // 黄金对数螺旋
-  let sp = '';
-  for (let t = 0; t <= 34; t += 0.25) {
-    const r = 2.2 * Math.exp(0.16 * t);
-    if (r > 92) break;
-    const a = -Math.PI / 2 + t * 0.42;
-    sp += (sp ? 'L' : 'M') + `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
-  }
-  out += `<path d="${sp}" fill="none" stroke="#b73519" stroke-width="0.85" stroke-opacity=".42"/>`;
-
-  // 中心小齿轮（呼应主站齿轮）
-  let gear = '';
-  const teeth = 24, rOut = 40, rRoot = 34;
-  for (let i = 0; i < teeth; i++) {
-    const a0 = (i / teeth) * Math.PI * 2, a1 = ((i + 0.5) / teeth) * Math.PI * 2;
-    gear += (i === 0 ? 'M' : 'L') + `${(cx + rRoot * Math.cos(a0)).toFixed(1)} ${(cy + rRoot * Math.sin(a0)).toFixed(1)}`;
-    gear += `L${(cx + rOut * Math.cos(a0 + 0.03)).toFixed(1)} ${(cy + rOut * Math.sin(a0 + 0.03)).toFixed(1)}L${(cx + rOut * Math.cos(a1 - 0.03)).toFixed(1)} ${(cy + rOut * Math.sin(a1 - 0.03)).toFixed(1)}L${(cx + rRoot * Math.cos(a1)).toFixed(1)} ${(cy + rRoot * Math.sin(a1)).toFixed(1)}`;
-  }
-  out += `<path d="${gear}Z" fill="#efe7d4" stroke="#2a241b" stroke-width="1.1" stroke-opacity=".85"/>`;
-  out += `<circle cx="${cx}" cy="${cy}" r="24" fill="none" stroke="#2a241b" stroke-width="0.8"/><circle cx="${cx}" cy="${cy}" r="3.2" fill="#df4726"/>`;
-
-  // 今日基准红线（12 点钟位置）
-  out += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 248}" stroke="#df4726" stroke-width="1.6" stroke-opacity=".92"/>`;
-  out += `<circle cx="${cx}" cy="${cy - 236}" r="3.2" fill="#df4726"/>`;
-  out += `<text x="${cx - 10}" y="${cy - 238}" text-anchor="end" font-family="JetBrains Mono Variable,monospace" font-size="10.5" fill="#b73519">HODIE</text>`;
-
-  // 绘图数据点（按 CCF 分三环 + 确定性微抖动防完全重叠）
-  const trackR = { A: 162, B: 130, C: 96 };
-  const colorMap = { A: '#b73519', B: '#2a241b', C: '#506049' };
-  const dotRefs = [];
-  const labelPrio = ['VLDB', 'ACL', 'IJCAI', 'SIGMOD', 'SIGIR', 'ICML', 'SIGKDD', 'ICCV', 'SIGGRAPH', 'ICAPS'];
-  const labelNames = new Set(labelPrio);
-
-  items.forEach((it, idx) => {
-    if (it.ddlTs > t0 + YEAR) return;
-    const a = angOf(it.ddlTs);
-    const jitter = (((idx * 37) % 17) - 8) * 0.95;
-    const r = (trackR[it.ccf] || 130) + jitter;
-    const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
-    const rad = it.ccf === 'A' ? 4.5 : it.ccf === 'B' ? 3.4 : 2.8;
-    out += `<circle class="astro-dot" data-conf="${it.conf}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="${colorMap[it.ccf]}" stroke="#efe7d4" stroke-width="1.15" style="cursor:pointer"><title>${it.conf} · CCF-${it.ccf} · 北京 ${fmtBj(it.ddlTs)}</title></circle>`;
-    it._ax = x; it._ay = y; it._a = a;
-  });
-
-  // 精选最多 8 个重点会议引线标注：正交折线 + 文本宽度边界钳制 + 避开 HODIE 顶区
-  const byPrio = labelPrio.map(c => items.find(i => i.conf === c)).filter(Boolean);
-  // deg 统一为「自 12 点钟（HODIE）顺时针 0..360」的度数；圆周距离用模 360 计算
-  const circDist = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
-  const usedAngles = [0]; // 0° 即正上方今日红线禁区
-  const labelCandidates = [];
-  for (const it of byPrio) {
-    if (labelCandidates.length >= 8) break;
-    const deg = (((it._a + Math.PI / 2) * 180 / Math.PI) % 360 + 360) % 360;
-    let adj = deg;
-    for (let g = 0; g < 40; g++) {
-      if (usedAngles.every(u => circDist(adj, u) >= 21)) break;
-      adj = (adj + 13) % 360;
-    }
-    if (usedAngles.some(u => circDist(adj, u) < 18)) continue;
-    usedAngles.push(adj);
-    labelCandidates.push({ it, la: (adj - 90) * Math.PI / 180 });
-  }
-  labelCandidates.forEach(({ it, la }) => {
-    const lbl = `${it.conf} ${fmtBj(it.ddlTs, false)}`;
-    const wTxt = lbl.length * 5.6 + 4;
-    const rOut = 256;
-    const x1 = cx + 242 * Math.cos(la), y1 = cy + 242 * Math.sin(la);
-    let x2 = cx + rOut * Math.cos(la), y2 = cy + rOut * Math.sin(la);
-    y2 = Math.max(38, Math.min(572, y2));
-    const rightSide = Math.cos(la) >= -0.05;
-    let tx, edgeX;
-    if (rightSide) {
-      tx = x2 + 6;
-      if (tx + wTxt > 590) tx = 590 - wTxt;
-      edgeX = tx - 4;
+  /* —— 月相计算（朔望月 29.530588853 天，活页月相仪） —— */
+  const synodic = 29.530588853 * DAY;
+  const moonPhase = (((nowInit - Date.UTC(2000, 0, 6, 18, 14)) % synodic) + synodic) % synodic / synodic;
+  const moonAge = moonPhase * 29.530588853;
+  const MOON_NAMES = ['朔月 · 新月', '娥眉月', '上弦月', '盈凸月', '望月 · 满月', '亏凸月', '下弦月', '残月'];
+  const moonName = MOON_NAMES[Math.floor(((moonPhase + 1 / 16) % 1) * 8)];
+  document.getElementById('moon-name').textContent = moonName;
+  document.getElementById('moon-age').textContent = `LUNATIO · 月龄 ${moonAge.toFixed(1)}d`;
+  (function renderMoon() {
+    const r = 14, mx = 20, my = 20;
+    let d = '';
+    const rx = Math.abs(r * Math.cos(2 * Math.PI * moonPhase)).toFixed(2);
+    if (moonPhase < 0.5) {
+      const sw = moonPhase < 0.25 ? 0 : 1;
+      d = `M${mx} ${my - r} A${r} ${r} 0 0 1 ${mx} ${my + r} A${rx} ${r} 0 0 ${sw} ${mx} ${my - r} Z`;
     } else {
-      tx = x2 - 6;
-      if (tx - wTxt < 10) tx = 10 + wTxt;
-      edgeX = tx + 4;
+      const sw = moonPhase < 0.75 ? 0 : 1;
+      d = `M${mx} ${my - r} A${r} ${r} 0 0 0 ${mx} ${my + r} A${rx} ${r} 0 0 ${sw} ${mx} ${my - r} Z`;
     }
-    const anchor = rightSide ? 'start' : 'end';
-    out += `<path d="M${it._ax.toFixed(1)} ${it._ay.toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)} L${edgeX.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#2a241b" stroke-width="0.7" stroke-opacity=".58"/>`;
-    out += `<text x="${tx.toFixed(1)}" y="${(y2 + 3.5).toFixed(1)}" text-anchor="${anchor}" font-family="JetBrains Mono Variable,monospace" font-size="10" fill="#2a241b">${lbl}</text>`;
+    document.getElementById('sa-moon').innerHTML =
+      `<circle cx="${mx}" cy="${my}" r="16.5" fill="none" stroke="${SEP}" stroke-width=".6" stroke-dasharray="1 2"/>` +
+      `<circle cx="${mx}" cy="${my}" r="${r}" fill="#e7dfcf" stroke="${INK}" stroke-width="1"/>` +
+      `<path d="${d}" fill="#fbf7ee"/>` +
+      `<circle cx="${mx}" cy="${my}" r="${r}" fill="none" stroke="${INK}" stroke-width="1"/>` +
+      `<circle cx="12" cy="13" r="1.1" fill="${SEP}" opacity=".35"/><circle cx="14" cy="26" r=".9" fill="${SEP}" opacity=".3"/>`;
+  })();
+
+  /* —— 刻度路径与机械零件生成器 —— */
+  const defs = [`<defs>`];
+  for (let m = 0; m < 12; m++) {
+    const mStart = Date.UTC(pNow.y, pNow.m - 1 + m, 1);
+    const mEnd = Date.UTC(pNow.y, pNow.m + m, 1);
+    let a1 = angOf(Math.max(mStart, t0)) + 0.022, a2 = angOf(mEnd) - 0.022;
+    const topHalf = Math.sin((a1 + a2) / 2) < 0;
+    const rBase = topHalf ? 316 : 325;
+    const large = (a2 - a1) > Math.PI ? 1 : 0;
+    if (topHalf) {
+      const [x1, y1] = xy(rBase, a1), [x2, y2] = xy(rBase, a2);
+      defs.push(`<path id='mpath-${m}' d='M${x1} ${y1} A${rBase} ${rBase} 0 ${large} 1 ${x2} ${y2}' fill='none'/>`);
+    } else {
+      const [x1, y1] = xy(rBase, a2), [x2, y2] = xy(rBase, a1);
+      defs.push(`<path id='mpath-${m}' d='M${x1} ${y1} A${rBase} ${rBase} 0 ${large} 0 ${x2} ${y2}' fill='none'/>`);
+    }
+  }
+  defs.push(`<radialGradient id='chamber-g' cx='50%' cy='42%' r='58%'><stop offset='0%' stop-color='#fbf7ee'/><stop offset='100%' stop-color='#ebe1cb'/></radialGradient>`);
+  defs.push(`<linearGradient id='brass-g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#f8f1df'/><stop offset='100%' stop-color='#e6d8b8'/></linearGradient>`);
+  defs.push('</defs>');
+
+  function gearOuterD(teeth, rRoot, rOut) {
+    const step = (Math.PI * 2) / teeth;
+    let d = '';
+    for (let i = 0; i < teeth; i++) {
+      const ac = i * step;
+      const pts = [
+        [rRoot, ac - 0.30 * step], [rOut, ac - 0.16 * step],
+        [rOut, ac + 0.16 * step], [rRoot, ac + 0.30 * step],
+        [rRoot, ac + 0.50 * step]
+      ];
+      d += pts.map(([r, a], j) => `${(j === 0 && i === 0 ? 'M' : 'L') + (r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`).join('');
+    }
+    return d + 'Z';
+  }
+  function sectorWindowD(rIn, rOut, a1, a2) {
+    let d = `M${(rIn * Math.cos(a1)).toFixed(2)} ${(rIn * Math.sin(a1)).toFixed(2)}`;
+    for (let k = 1; k <= 8; k++) {
+      const a = a1 + (a2 - a1) * (k / 8);
+      d += `L${(rOut * Math.cos(a)).toFixed(2)} ${(rOut * Math.sin(a)).toFixed(2)}`;
+    }
+    for (let k = 7; k >= 0; k--) {
+      const a = a1 + (a2 - a1) * (k / 8);
+      d += `L${(rIn * Math.cos(a)).toFixed(2)} ${(rIn * Math.sin(a)).toFixed(2)}`;
+    }
+    return d + 'Z';
+  }
+  // 外啮合齿轮初始相位：保证齿轮 1 在啮合点「对齿」，齿轮 2 在啮合点「对隙」
+  function meshPhase(alphaDeg, n1, n2) {
+    return (180 - n1 * (0 - alphaDeg)) / n2 + (alphaDeg + 180);
+  }
+  function wheelSvg(id, teeth, rRoot, rOut, spokes, rWinIn, rWinOut, hubR) {
+    const gD = gearOuterD(teeth, rRoot, rOut);
+    const step = (Math.PI * 2) / spokes;
+    let holes = '', holeStrokes = '';
+    for (let k = 0; k < spokes; k++) {
+      const a1 = k * step + 0.11 * step, a2 = (k + 1) * step - 0.11 * step;
+      const wd = sectorWindowD(rWinIn, rWinOut, a1, a2);
+      holes += wd;
+      holeStrokes += `<path d="${wd}" fill="none" stroke="${INK}" stroke-width="0.95" stroke-opacity=".85"/>`;
+    }
+    let rings = `<circle cx="0" cy="0" r="${rWinOut + (rRoot - rWinOut) * 0.42}" fill="none" stroke="${INK}" stroke-width="0.55" stroke-opacity=".45"/>` +
+      `<circle cx="0" cy="0" r="${hubR}" fill="url(#brass-g)" stroke="${INK}" stroke-width="1.1"/>` +
+      `<circle cx="0" cy="0" r="${(hubR * 0.56).toFixed(1)}" fill="none" stroke="${INK}" stroke-width="0.65"/>`;
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2 + 0.3, rr = hubR * 0.78;
+      rings += `<circle cx="${(rr * Math.cos(a)).toFixed(2)}" cy="${(rr * Math.sin(a)).toFixed(2)}" r="1.05" fill="${CIN}" opacity=".8"/>`;
+    }
+    return `<g id="${id}"><path d="${gD + holes}" fill="url(#brass-g)" fill-rule="evenodd" stroke="none"/>` +
+      `<path d="${gD}" fill="none" stroke="${INK}" stroke-width="1.15" stroke-linejoin="round"/>${holeStrokes}${rings}</g>`;
+  }
+
+  let s = defs.join('');
+  s += `<g transform="translate(${DIAL_OX},${DIAL_OY}) scale(${DIAL_S}) translate(${-cx},${-cy})">`;
+  /* 1. 背景参考网格：达·芬奇罗盘辅助线与极坐标细网 */
+  s += `<g stroke="${SEP}" fill="none" stroke-opacity=".11">`;
+  [60, 120, 180, 240, 300, 368].forEach(r => { s += `<circle cx="${cx}" cy="${cy}" r="${r}" stroke-width="0.5"/>`; });
+  for (let k = 0; k < 24; k++) {
+    const a = (k / 24) * Math.PI * 2;
+    s += `<line x1="${(cx + 122 * Math.cos(a)).toFixed(1)}" y1="${(cy + 122 * Math.sin(a)).toFixed(1)}" x2="${(cx + 368 * Math.cos(a)).toFixed(1)}" y2="${(cy + 368 * Math.sin(a)).toFixed(1)}" stroke-width="0.45" ${k % 2 ? 'stroke-dasharray="1 4"' : ''}/>`;
+  }
+  s += `</g>`;
+
+  /* 2. 四角博物志边注（字母编号 + 引线指向对应机械层） */
+  const corners = [
+    { x: 20, y: 28, anchor: 'start', tag: 'a.', lat: 'Limbus graduum', cn: '岁实三百六十五分', lx: cx + 366 * Math.cos(-2.36), ly: cy + 366 * Math.sin(-2.36) },
+    { x: 880, y: 28, anchor: 'end', tag: 'b.', lat: 'Termini solares', cn: '廿四节气交节刻度', lx: cx + 308 * Math.cos(-0.52), ly: cy + 308 * Math.sin(-0.52) },
+    { x: 20, y: 764, anchor: 'start', tag: 'c.', lat: 'Orbitae tripartitae', cn: '甲乙丙三环布星', lx: cx + 240 * Math.cos(2.42), ly: cy + 240 * Math.sin(2.42) },
+    { x: 880, y: 764, anchor: 'end', tag: 'd.', lat: 'Motus horologicus', cn: '擒纵摆轮与齿轮系', lx: cx + 126 * Math.cos(1.16), ly: cy + 126 * Math.sin(1.16) }
+  ];
+  corners.forEach(c => {
+    const sx = c.anchor === 'start' ? c.x + 12 : c.x - 12;
+    s += `<path d="M${sx} ${c.y - 8} L${sx} ${c.y + 4} L${c.lx.toFixed(1)} ${c.ly.toFixed(1)}" fill="none" stroke="${SEP}" stroke-width="0.55" stroke-opacity=".32" stroke-dasharray="2 3"/>` +
+      `<circle cx="${c.lx.toFixed(1)}" cy="${c.ly.toFixed(1)}" r="1.8" fill="${SEP}" opacity=".55"/>` +
+      `<text x="${c.x}" y="${c.y}" text-anchor="${c.anchor}" font-family="${F_SERIF}" font-style="italic" font-size="15.5" fill="${INK}"><tspan fill="${CIN}">${c.tag}</tspan> ${c.lat}</text>` +
+      `<text x="${c.x}" y="${c.y + 16}" text-anchor="${c.anchor}" font-family="${F_SONG}" font-size="10.5" fill="${SEP}" letter-spacing="1">${c.cn}</text>`;
   });
 
-  svg.innerHTML = out;
+  /* 3. 外盘滚花表圈 + 365 日精密分度 */
+  s += `<circle cx="${cx}" cy="${cy}" r="368" fill="none" stroke="${INK}" stroke-width="1.6"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="364.5" fill="none" stroke="${INK}" stroke-width="0.6" stroke-opacity=".7"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="348" fill="none" stroke="${INK}" stroke-width="1.15"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="345.5" fill="none" stroke="${INK}" stroke-width="0.5" stroke-opacity=".55"/>`;
+  for (let k = 0; k < 240; k++) {
+    const a = (k / 240) * Math.PI * 2;
+    s += `<line x1="${(cx + 364.5 * Math.cos(a)).toFixed(2)}" y1="${(cy + 364.5 * Math.sin(a)).toFixed(2)}" x2="${(cx + 368 * Math.cos(a)).toFixed(2)}" y2="${(cy + 368 * Math.sin(a)).toFixed(2)}" stroke="${INK}" stroke-width="0.7" stroke-opacity=".45"/>`;
+  }
+  for (let i = 0; i < 365; i++) {
+    const a = angOf(t0 + i * DAY);
+    const r1 = i % 10 === 0 ? 348 : i % 5 === 0 ? 351.5 : 355.5;
+    const sw = i % 10 === 0 ? 1.15 : i % 5 === 0 ? 0.85 : 0.55;
+    const op = i % 10 === 0 ? 0.85 : i % 5 === 0 ? 0.6 : 0.36;
+    s += `<line x1="${(cx + r1 * Math.cos(a)).toFixed(2)}" y1="${(cy + r1 * Math.sin(a)).toFixed(2)}" x2="${(cx + 364 * Math.cos(a)).toFixed(2)}" y2="${(cy + 364 * Math.sin(a)).toFixed(2)}" stroke="${INK}" stroke-width="${sw}" stroke-opacity="${op}"/>`;
+  }
 
-  const findItem = c => items.find(i => i.conf === c);
-  svg.querySelectorAll('.astro-dot').forEach(dot => {
-    const it = findItem(dot.dataset.conf);
+  /* 4. 月份环：按真实天数不等距分月 + 放射罗马字 + 弧形拉丁月名 */
+  for (let m = 0; m < 12; m++) {
+    const mStart = Date.UTC(pNow.y, pNow.m - 1 + m, 1);
+    const mEnd = Date.UTC(pNow.y, pNow.m + m, 1);
+    const aStart = angOf(Math.max(mStart, t0)), aEnd = angOf(mEnd);
+    const am = (aStart + aEnd) / 2;
+    const [rx0, ry0] = xy(309, aStart), [rx1, ry1] = xy(348, aStart);
+    const realM = bjParts(mEnd - 1).m;
+    const [nx, ny] = xy(335, am);
+    const rot = ((am * 180 / Math.PI) + 90) % 360;
+    s += `<line x1="${rx0.toFixed(2)}" y1="${ry0.toFixed(2)}" x2="${rx1.toFixed(2)}" y2="${ry1.toFixed(2)}" stroke="${SEP}" stroke-width="0.8" stroke-dasharray="2.5 2.5" stroke-opacity=".62"/>` +
+      `<circle cx="${rx1.toFixed(1)}" cy="${ry1.toFixed(1)}" r="2" fill="#efe7d4" stroke="${INK}" stroke-width="0.8"/>` +
+      `<text transform="translate(${nx.toFixed(2)},${ny.toFixed(2)}) rotate(${rot.toFixed(2)})" text-anchor="middle" dominant-baseline="central" font-family="${F_SERIF}" font-style="italic" font-size="17.5" fill="${INK}">${ROMANS[realM - 1]}</text>` +
+      `<text font-family="${F_MONO}" font-size="7.6" letter-spacing="1.6" fill="${SEP}"><textPath href='#mpath-${m}' startOffset='50%' text-anchor='middle'>${LATIN_MONTHS[realM - 1]}</textPath></text>`;
+  }
+  s += `<circle cx="${cx}" cy="${cy}" r="313" fill="none" stroke="${INK}" stroke-width="0.5" stroke-opacity=".32"/>`;
+
+  /* 5. 廿四节气环（太阳视黄经实时解算位置） */
+  s += `<circle cx="${cx}" cy="${cy}" r="307.5" fill="none" stroke="${INK}" stroke-width="0.8" stroke-opacity=".55"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="274.5" fill="none" stroke="${INK}" stroke-width="0.8" stroke-opacity=".55"/>`;
+  const EQUINOX_SOLSTICE = new Set(['春分', '夏至', '秋分', '冬至']);
+  const SILI = new Set(['立春', '立夏', '立秋', '立冬']);
+  yearTerms.forEach(t => {
+    const a = angOf(t.ts);
+    const isEq = EQUINOX_SOLSTICE.has(t.name), isLi = SILI.has(t.name);
+    const r1 = isEq ? 294 : isLi ? 297 : 300.5;
+    const col = isEq ? CIN : isLi ? INK : SEP;
+    const [x1, y1] = xy(r1, a), [x2, y2] = xy(307, a);
+    s += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${col}" stroke-width="${isEq || isLi ? 1.35 : 0.85}" stroke-opacity="${isEq || isLi ? 0.95 : 0.7}"/>`;
+    const [tx, ty] = xy(286, a);
+    s += `<text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="${F_SONG}" font-size="${isEq ? 11.5 : 10.5}" font-weight="${isEq ? 600 : 400}" fill="${isEq ? CIN : INK}">${t.name}</text>`;
+    const ma = angOf(t.ts + 7.63 * DAY);
+    const [px, py] = xy(276.5, ma);
+    s += `<circle cx="${px.toFixed(2)}" cy="${py.toFixed(2)}" r="0.95" fill="${SEP}" opacity=".6"/>`;
+  });
+
+  // 二分二至季节经线（淡虚线辐射内庭）
+  yearTerms.filter(t => EQUINOX_SOLSTICE.has(t.name)).forEach(t => {
+    const a = angOf(t.ts);
+    s += `<line x1="${(cx + 124 * Math.cos(a)).toFixed(1)}" y1="${(cy + 124 * Math.sin(a)).toFixed(1)}" x2="${(cx + 273 * Math.cos(a)).toFixed(1)}" y2="${(cy + 273 * Math.sin(a)).toFixed(1)}" stroke="${SEP}" stroke-width="0.7" stroke-dasharray="2 4" stroke-opacity=".32"/>`;
+  });
+
+  /* 6. 三环轨道（A/B/C 计时盘微刻度环） */
+  const TRACK = { A: 226, B: 186, C: 146 };
+  const TIER_COL = { A: CIN, B: INK, C: OLIVE };
+  [{ k: 'A', r: TRACK.A, b1: 240, b2: 213 }, { k: 'B', r: TRACK.B, b1: 202, b2: 170 }, { k: 'C', r: TRACK.C, b1: 162, b2: 130 }].forEach(tr => {
+    const col = tr.k === 'A' ? CIN : SEP;
+    s += `<circle cx="${cx}" cy="${cy}" r="${tr.b1}" fill="none" stroke="${col}" stroke-width="0.5" stroke-opacity=".26"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="${tr.b2}" fill="none" stroke="${col}" stroke-width="0.5" stroke-opacity=".24"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="${tr.r}" fill="none" stroke="${col}" stroke-width="0.65" stroke-dasharray="3 4" stroke-opacity=".32"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="${tr.r - 12.5}" fill="none" stroke="${col}" stroke-width="0.45" stroke-dasharray="1 3" stroke-opacity=".24"/>`;
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      s += `<line x1="${(cx + (tr.b1 - 3.2) * Math.cos(a)).toFixed(2)}" y1="${(cy + (tr.b1 - 3.2) * Math.sin(a)).toFixed(2)}" x2="${(cx + tr.b1 * Math.cos(a)).toFixed(2)}" y2="${(cy + tr.b1 * Math.sin(a)).toFixed(2)}" stroke="${col}" stroke-width="0.6" stroke-opacity=".32"/>`;
+    }
+    // 轨道小铭牌（9 点钟水平轴左侧标轨号 A/B/C）
+    const ly = cy + tr.r + 3.5;
+    s += `<text x="${cx - 8}" y="${ly}" text-anchor="end" font-family="${F_SERIF}" font-style="italic" font-size="11.5" fill="${TIER_COL[tr.k]}" opacity=".85">${tr.k}</text>`;
+  });
+
+  /* 7. 下一场截稿倒计时弧（自今日零点起算） */
+  const nextItem = items.find(i => i.ddlTs > nowInit) || items[0];
+  const nextAng = angOf(Math.min(nextItem.ddlTs, t0 + YEAR));
+  const a0 = -Math.PI / 2;
+  const largeNext = (nextAng - a0) > Math.PI ? 1 : 0;
+  s += `<circle cx="${cx}" cy="${cy}" r="263" fill="none" stroke="${CIN}" stroke-width="0.5" stroke-dasharray="1 4" stroke-opacity=".25"/>` +
+    `<path d="M${pt(263, a0)} A263 263 0 ${largeNext} 1 ${pt(263, nextAng)}" fill="none" stroke="${CIN}" stroke-width="2.6" stroke-linecap="round" stroke-opacity=".9"/>`;
+
+  /* 8. 中央机芯庭：机雕日内瓦纹底纹 + 三齿轮啮合系 + 摆轮游丝 */
+  s += `<circle cx="${cx}" cy="${cy}" r="122" fill="url(#chamber-g)" stroke="${INK}" stroke-width="1.25"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="118.5" fill="none" stroke="${INK}" stroke-width="0.5" stroke-opacity=".55"/>`;
+  let guil = '';
+  for (let g = 0; g < 18; g++) {
+    const phase = (g / 18) * Math.PI * 2;
+    for (let t = 0; t <= Math.PI * 2 + 0.01; t += 0.05) {
+      const R = 44, rr = 15, d = 47;
+      const x = (R - rr) * Math.cos(t) + d * Math.cos(((R - rr) / rr) * t + phase);
+      const y = (R - rr) * Math.sin(t) - d * Math.sin(((R - rr) / rr) * t + phase);
+      guil += (t === 0 ? 'M' : 'L') + `${(cx + x * 1.32).toFixed(1)} ${(cy + y * 1.32).toFixed(1)}`;
+    }
+    guil += 'Z';
+  }
+  s += `<path d="${guil}" fill="none" stroke="${SEP}" stroke-width="0.45" stroke-opacity=".12"/>`;
+  // 达·芬奇内接几何：方内切圆与对角线
+  s += `<g fill="none" stroke="${INK}" stroke-opacity=".14" stroke-width="0.65">` +
+    `<rect x="${cx - 74}" y="${cy - 74}" width="148" height="148" transform="rotate(22.5 ${cx} ${cy})"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="88" stroke-dasharray="2 3"/>` +
+    `<line x1="${cx - 108}" y1="${cy}" x2="${cx + 108}" y2="${cy}"/><line x1="${cx}" y1="${cy - 108}" x2="${cx}" y2="${cy + 108}"/>` +
+    `</g>`;
+
+  // 三齿轮参数（局部坐标系原点在各自轴心）
+  const G1 = { x: cx, y: cy - 4, n: 40, rRoot: 48.5, rOut: 57, rp: 52 };
+  const a12 = -52 * Math.PI / 180, d12 = G1.rp + 20.8;
+  const G2 = { x: G1.x + d12 * Math.cos(a12), y: G1.y + d12 * Math.sin(a12), n: 16, rRoot: 18, rOut: 23.8 };
+  const a13 = 136 * Math.PI / 180, d13 = G1.rp + 26;
+  const G3 = { x: G1.x + d13 * Math.cos(a13), y: G1.y + d13 * Math.sin(a13), n: 20, rRoot: 23.5, rOut: 29.4 };
+  const ph1 = 0;
+  const ph2 = meshPhase(-52, G1.n, G2.n);
+  const ph3 = meshPhase(136, G1.n, G3.n);
+
+  s += `<g transform="translate(${G2.x.toFixed(2)},${G2.y.toFixed(2)})">${wheelSvg('gear-2', G2.n, G2.rRoot, G2.rOut, 4, 7.5, 13.5, 5.5)}</g>`;
+  s += `<g transform="translate(${G3.x.toFixed(2)},${G3.y.toFixed(2)})">${wheelSvg('gear-3', G3.n, G3.rRoot, G3.rOut, 5, 9, 18.5, 7)}</g>`;
+  s += `<g transform="translate(${G1.x.toFixed(2)},${G1.y.toFixed(2)})">${wheelSvg('gear-1', G1.n, G1.rRoot, G1.rOut, 5, 19.5, 41.5, 12.5)}</g>`;
+
+  // 摆轮游丝组件（右下独立摆夹板）
+  const bx = cx + 50, by = cy + 64;
+  let spiral = '';
+  for (let th = 0; th <= Math.PI * 9; th += 0.12) {
+    const r = 2.3 + 0.5 * th;
+    spiral += (th === 0 ? 'M' : 'L') + `${(r * Math.cos(th)).toFixed(2)} ${(r * Math.sin(th)).toFixed(2)}`;
+  }
+  s += `<g transform="translate(${bx},${by})">` +
+    `<circle cx="0" cy="0" r="20" fill="url(#chamber-g)" stroke="${SEP}" stroke-width="0.6" stroke-opacity=".6"/>` +
+    `<g id="balance-rim">` +
+      `<circle cx="0" cy="0" r="17.2" fill="none" stroke="${INK}" stroke-width="2.3"/>` +
+      `<circle cx="0" cy="0" r="15.6" fill="none" stroke="${INK}" stroke-width="0.55"/>` +
+      [0, 120, 240].map(deg => `<line x1="0" y1="0" x2="${(16 * Math.cos(deg * Math.PI / 180)).toFixed(2)}" y2="${(16 * Math.sin(deg * Math.PI / 180)).toFixed(2)}" stroke="${INK}" stroke-width="1.4"/>`).join('') +
+      Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<circle cx="${(18.2 * Math.cos(a)).toFixed(2)}" cy="${(18.2 * Math.sin(a)).toFixed(2)}" r="1.15" fill="url(#brass-g)" stroke="${INK}" stroke-width="0.55"/>`; }).join('') +
+    `</g>` +
+    `<g id="hairspring"><path d="${spiral}" fill="none" stroke="${CIN}" stroke-width="0.62" stroke-opacity=".9"/></g>` +
+    // 摆夹板（带日内瓦条纹与红宝石轴承）
+    `<g transform="rotate(-26)">` +
+      `<path d="M-27 -3.6 L24 -3.6 Q30 -3.6 30 0 Q30 3.6 24 3.6 L-27 3.6 Q-31 3.6 -31 0 Q-31 -3.6 -27 -3.6 Z" fill="url(#brass-g)" stroke="${INK}" stroke-width="0.85"/>` +
+      [-22, -17, -12, 10, 15, 20].map(x => `<line x1="${x}" y1="-3.2" x2="${x + 3}" y2="3.2" stroke="${INK}" stroke-width="0.5" stroke-opacity=".38"/>`).join('') +
+      `<circle cx="-25" cy="0" r="2" fill="none" stroke="${INK}" stroke-width="0.6"/><line x1="-26.2" y1="-1.2" x2="-23.8" y2="1.2" stroke="${INK}" stroke-width="0.6"/>` +
+    `</g>` +
+    `<circle cx="0" cy="0" r="3.6" fill="url(#brass-g)" stroke="${INK}" stroke-width="0.8"/>` +
+    `<circle cx="0" cy="0" r="1.9" fill="${CIN}"/>` +
+  `</g>`;
+  // 月相小副盘（左下净空区）与机芯弧形铭文
+  (function moonSubdial() {
+    const sx = cx - 8, sy = cy + 80, r = 14.8, mr = 11.8;
+    const rx = (mr * Math.abs(Math.cos(2 * Math.PI * moonPhase))).toFixed(2);
+    const outerSw = moonPhase < 0.5 ? 1 : 0;
+    const termSw = ((Math.cos(2 * Math.PI * moonPhase) > 0) === (moonPhase >= 0.5)) ? 1 : 0;
+    const md = `M0 ${-mr} A${mr} ${mr} 0 0 ${outerSw} 0 ${mr} A${rx} ${mr} 0 0 ${termSw} 0 ${-mr} Z`;
+    const stars = [[-10.6, -10.6], [10.6, -10.6], [-10.6, 10.6], [10.6, 10.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".65" fill="#efe7d4" opacity=".8"/>`).join('');
+    s += `<g transform="translate(${sx},${sy})">` +
+      `<circle cx="0" cy="0" r="${r + 2.2}" fill="url(#brass-g)" stroke="${INK}" stroke-width="0.9"/>` +
+      `<circle cx="0" cy="0" r="${r}" fill="#3d3327" stroke="${INK}" stroke-width="0.8"/>` + stars +
+      `<path d="${md}" fill="#efe7d4"/>` +
+      `<circle cx="0" cy="0" r="${r}" fill="none" stroke="${INK}" stroke-width="0.7"/>` +
+      `<text x="0" y="${r + 8.2}" text-anchor="middle" font-family="${F_MONO}" font-size="6.4" letter-spacing="1.1" fill="${SEP}">LUNATIO</text>` +
+      `</g>`;
+  })();
+  s += `<defs><path id="cham-arc" d="M${cx - 104} ${cy} A104 104 0 0 1 ${cx + 104} ${cy}" fill="none"/></defs>` +
+    `<text font-family="${F_MONO}" font-size="7.2" letter-spacing="2.2" fill="${SEP}" opacity=".72"><textPath href="#cham-arc" startOffset="50%" text-anchor="middle">HOROLOGIUM ASTRARIUM · CAL. VII</textPath></text>`;
+
+  // 主轮中心红宝石轴眼（压在齿轮与秒针座之下层）
+  s += `<circle cx="${G1.x}" cy="${G1.y}" r="3.4" fill="${CIN}" stroke="${INK}" stroke-width="0.7"/>`;
+
+  // 4 颗一字槽固圈螺钉（位于所有运动件包络之外）
+  [20, 110, 200, 290].forEach(deg => {
+    const a = deg * Math.PI / 180, [sx, sy] = xy(115.6, a);
+    s += `<g transform="translate(${sx.toFixed(2)},${sy.toFixed(2)}) rotate(${deg + 35})"><circle cx="0" cy="0" r="2.7" fill="#fbf7ee" stroke="${INK}" stroke-width="0.75"/><line x1="-2.1" y1="0" x2="2.1" y2="0" stroke="${INK}" stroke-width="0.75"/></g>`;
+  });
+
+  /* 9. 截稿星点：A/B/C 三轨 + 摘要空心菱卫星刻度（避让重叠分配径向槽位） */
+  const winItems = items.filter(it => it.ddlTs >= t0 && it.ddlTs < t0 + YEAR);
+  const counts = { A: 0, B: 0, C: 0 };
+  const placedByTier = { A: [], B: [], C: [] };
+  const candidateOff = [-6.5, 0, 6.5, -10, 10];
+  winItems.forEach(it => {
+    const tier = it.ccf in TRACK ? it.ccf : 'B';
+    counts[tier]++;
+    const a = angOf(it.ddlTs);
+    const neighbors = placedByTier[tier].filter(p => Math.abs(a - p.a) < 0.11);
+    let bestOff = 0, bestScore = -Infinity;
+    candidateOff.forEach(off => {
+      const r = TRACK[tier] + off;
+      const [x, y] = xy(r, a);
+      let minD = Infinity;
+      neighbors.forEach(n => { minD = Math.min(minD, Math.hypot(x - n.x, y - n.y)); });
+      const score = neighbors.length ? minD : 99 - Math.abs(off) * 0.05;
+      if (score > bestScore) { bestScore = score; bestOff = off; }
+    });
+    const r = TRACK[tier] + bestOff;
+    const [x, y] = xy(r, a);
+    placedByTier[tier].push({ x, y, a });
+    it._bx = x; it._by = y; it._ba = a; it._br = r;
+
+    const rad = tier === 'A' ? 6.2 : tier === 'B' ? 5.0 : 4.2;
+    let bead = `<g class="astro-bead" data-conf="${esc(it.conf)}" data-tier="${tier}" data-idx="${items.indexOf(it)}" aria-label="${esc(it.conf)} CCF-${tier}">` +
+      `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="#ffffff" fill-opacity="0" pointer-events="all"/>`;
+    if (it.absTs && it.absTs < it.ddlTs - 3600000 && it.absTs >= t0) {
+      const aa = angOf(it.absTs);
+      const rAbs = TRACK[tier] - 12.5;
+      const [ax, ay] = xy(rAbs, aa);
+      bead += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${TIER_COL[tier]}" stroke-width="0.65" stroke-opacity=".38"/>` +
+        `<path d="M${ax.toFixed(1)} ${(ay - 2.9).toFixed(1)} L${(ax + 2.9).toFixed(1)} ${ay.toFixed(1)} L${ax.toFixed(1)} ${(ay + 2.9).toFixed(1)} L${(ax - 2.9).toFixed(1)} ${ay.toFixed(1)} Z" fill="#f5efe1" stroke="${TIER_COL[tier]}" stroke-width="0.95"/>`;
+    }
+    bead += `<circle class="bead-ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad + 4.5}" fill="none" stroke="${CIN}" stroke-width="1.4" stroke-dasharray="3 2"/>` +
+      `<circle class="bead-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="${TIER_COL[tier]}" stroke="#f5efe1" stroke-width="1.3"/>` +
+      `</g>`;
+    s += bead;
+  });
+  ['A', 'B', 'C'].forEach(k => { const el = document.getElementById('lc-' + k); if (el) el.textContent = counts[k]; });
+
+  // 下一场截稿呼吸朱环
+  const nx = nextItem._bx, ny = nextItem._by;
+  s += `<circle class="astro-halo" cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="12" fill="none" stroke="${CIN}" stroke-width="1.8"/>`;
+
+  /* 10. 重点会议精选引线标注（优先左右两侧净空带，避开 HODIE 正上方） */
+  const labelPrio = ['VLDB', 'ICML', 'ACL', 'SIGKDD', 'SIGIR', 'SIGMOD', 'ICCV', 'IJCAI', 'SIGGRAPH', 'CVPR'];
+  const byPrio = labelPrio.map(c => winItems.find(i => i.conf === c && i._bx)).filter(Boolean);
+  const chosenLabels = [];
+  const circDist = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+  for (const it of byPrio) {
+    if (chosenLabels.length >= 7) break;
+    const deg = (((it._ba + Math.PI / 2) * 180 / Math.PI) % 360 + 360) % 360;
+    if (circDist(deg, 0) < 13) continue; // 让出 HODIE 区
+    if (chosenLabels.some(o => circDist(deg, o.deg) < 22)) continue;
+    chosenLabels.push({ it, deg });
+  }
+  chosenLabels.forEach(({ it, deg }) => {
+    const la = (deg - 90) * Math.PI / 180;
+    const sideRight = Math.cos(la) >= 0;
+    const rStart = it._br + 7;
+    const [sx, sy] = xy(rStart, la);
+    const rBend = 369;
+    const [bx0, by0] = xy(rBend, la);
+    let ty = Math.max(96, Math.min(704, by0));
+    if (!sideRight && deg < 18) ty = 96;
+    const xEnd = sideRight ? Math.max(bx0 + 8, cx + 370) : Math.min(bx0 - 8, cx - 370);
+    const tx = sideRight ? xEnd + 4 : xEnd - 4;
+    const anchor = sideRight ? 'start' : 'end';
+    s += `<g class="astro-label" data-tier="${it.ccf}">` +
+      `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} L${bx0.toFixed(1)} ${by0.toFixed(1)} L${xEnd.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${INK}" stroke-width="0.65" stroke-opacity=".6"/>` +
+      `<circle cx="${xEnd.toFixed(1)}" cy="${ty.toFixed(1)}" r="1.4" fill="${CIN}"/>` +
+      `<text x="${tx.toFixed(1)}" y="${(ty - 1).toFixed(1)}" text-anchor="${anchor}" font-family="${F_SERIF}" font-size="14.5" fill="${INK}">${esc(it.conf)}</text>` +
+      `<text x="${tx.toFixed(1)}" y="${(ty + 11).toFixed(1)}" text-anchor="${anchor}" font-family="${F_MONO}" font-size="8.2" fill="${SEP}">${fmtBj(it.ddlTs, false)}</text>` +
+      `</g>`;
+  });
+
+  /* 11. 今日基准线 HODIE（12 点零点）与实走秒针 */
+  s += `<g id="hodie-marker">` +
+    `<line x1="${cx}" y1="${cy - 243}" x2="${cx}" y2="${cy - 372}" stroke="${CIN}" stroke-width="1.7" stroke-opacity=".95"/>` +
+    `<path d="M${cx} ${cy - 366} L${cx - 5.5} ${cy - 376} L${cx + 5.5} ${cy - 376} Z" fill="${CIN}"/>` +
+    `<circle cx="${cx}" cy="${cy - 250}" r="3" fill="${CIN}"/>` +
+    `<text x="${cx - 10}" y="${cy - 356}" text-anchor="end" font-family="${F_SERIF}" font-style="italic" font-size="13.5" fill="${CIN}" style="paint-order:stroke" stroke="#efe7d4" stroke-width="4">HODIE</text>` +
+    `<text x="${cx - 10}" y="${cy - 343}" text-anchor="end" font-family="${F_MONO}" font-size="8.8" fill="${CIN}" style="paint-order:stroke" stroke="#efe7d4" stroke-width="3.5">${fmtBj(t0, false)}</text>` +
+    `</g>`;
+  s += `<g id="tour-layer" opacity="0" style="transition:opacity .4s ease;pointer-events:none">` +
+    `<line id="tour-arm" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 252}" stroke="${CIN}" stroke-width="1.1" stroke-opacity=".8"/>` +
+    `<g id="tour-loupe"><circle cx="0" cy="0" r="21" fill="#fbf7ee" fill-opacity=".18" stroke="${CIN}" stroke-width="1.5"/><circle cx="0" cy="0" r="25.5" fill="none" stroke="${CIN}" stroke-width="0.6" stroke-dasharray="2 3"/><line x1="-8" y1="0" x2="8" y2="0" stroke="${CIN}" stroke-width="0.6"/><line x1="0" y1="-8" x2="0" y2="8" stroke="${CIN}" stroke-width="0.6"/></g>` +
+    `</g>`;
+  s += `<g id="sweep-hand" style="pointer-events:none">` +
+    `<line x1="${cx}" y1="${cy + 30}" x2="${cx}" y2="${cy - 263}" stroke="${INK}" stroke-width="0.95" stroke-opacity=".78"/>` +
+    `<circle cx="${cx}" cy="${cy - 263}" r="2.6" fill="${CIN}"/>` +
+    `<circle cx="${cx}" cy="${cy + 34}" r="3.6" fill="none" stroke="${INK}" stroke-width="1.1"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="2.6" fill="${CIN}" stroke="#fbf7ee" stroke-width="1"/>` +
+    `</g>`;
+
+  svg.innerHTML = s + '</g>';
+
+  /* —— 读数栏与浮动读数卡 —— */
+  const defaultHtml = () => {
+    return `<div class="ar-left"><div class="ar-seal">☉</div><div class="ar-main">` +
+      `<div class="ar-title">HODIE · 今日星历<small>未来一年窗口共 ${winItems.length} 场 A/B/C 截稿</small></div>` +
+      `<div class="ar-sub">下一场 <b>${esc(nextItem.conf)} ${nextItem.year}</b> · ${fmtBjFull(nextItem.ddlTs)}（北京）· 悬停读数，点击跳转标本卡</div>` +
+      `</div></div><div class="ar-right"><div class="ar-cd" id="ar-live-cd">${Math.max(0, nextItem.days)} 天</div><div class="ar-cd-cap">距 PROXIMA</div></div>`;
+  };
+  function fmtCd(ms) {
+    const diff = Math.max(0, ms - Date.now());
+    const d = Math.floor(diff / DAY), h = Math.floor((diff % DAY) / 3600000), m = Math.floor((diff % 3600000) / 60000), sec = Math.floor((diff % 60000) / 1000);
+    return `${String(d).padStart(2, '0')}天 ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  }
+  function setReadout(it, tagText) {
+    const tier = it.ccf in TRACK ? it.ccf : 'B';
+    const label = tagText || (it.isCommitment ? 'ARR 承诺' : '截稿');
+    readout.innerHTML = `<div class="ar-left"><div class="ar-seal ${tier.toLowerCase()}">${tier}</div><div class="ar-main">` +
+      `<div class="ar-title">${esc(it.conf)} ${it.year}<small>CCF-${tier} · ${esc(SUB_SHORT[it.sub] || it.fieldZh || '')}</small></div>` +
+      `<div class="ar-sub">${label}（北京）<b>${fmtBjFull(it.ddlTs)}</b>${it.absTs ? ` · 摘要 ${fmtBj(it.absTs)}` : ''} · 点击星点跳转标本卡</div>` +
+      `</div></div><div class="ar-right"><div class="ar-cd" data-cd-ts="${it.ddlTs}">${fmtCd(it.ddlTs)}</div><div class="ar-cd-cap">COUNTDOWN</div></div>`;
+  }
+  readout.innerHTML = defaultHtml();
+
+  function showTip(it, gEl) {
+    const tier = it.ccf in TRACK ? it.ccf : 'B';
+    tip.innerHTML = `<div class="tip-top"><span class="tip-name">${esc(it.conf)}</span><span class="tip-rank ${tier === 'A' ? 'r-a' : ''}">CCF-${tier}</span></div>` +
+      `<div class="tip-sub">${esc(it.fieldZh || SUB_SHORT[it.sub] || '')} · ${it.year}</div>` +
+      `<div class="tip-date">截稿 ${fmtBjFull(it.ddlTs)}（北京）</div>` +
+      `<div class="tip-cta">点击跳转下方标本卡 →</div>`;
+    tip.hidden = false;
+    const svgRect = svg.getBoundingClientRect();
+    const wrapRect = wrapEl.getBoundingClientRect();
+    const unit = svgRect.width / VB_W;
+    const scale = unit * DIAL_S;
+    const bx = svgRect.left - wrapRect.left + (DIAL_OX + (it._bx - cx) * DIAL_S) * unit;
+    const by = svgRect.top - wrapRect.top + (DIAL_OY + (it._by - cy) * DIAL_S) * unit;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let lx = bx + 16, ly = by - th - 12;
+    if (lx + tw > wrapRect.width + 12) lx = bx - tw - 16;
+    lx = Math.max(4, Math.min(wrapRect.width - tw - 4, lx));
+    if (ly < 4) ly = by + 18;
+    tip.style.left = `${lx.toFixed(1)}px`;
+    tip.style.top = `${ly.toFixed(1)}px`;
+    svg.querySelectorAll('.astro-bead.is-active').forEach(el => el.classList.remove('is-active'));
+    gEl.classList.add('is-active');
+  }
+  function hideTip() {
+    tip.hidden = true;
+    svg.querySelectorAll('.astro-bead.is-active').forEach(el => el.classList.remove('is-active'));
+  }
+
+  let hovered = null;
+  svg.querySelectorAll('.astro-bead').forEach(gEl => {
+    const it = items.find(i => i.conf === gEl.dataset.conf);
     if (!it) return;
-    const show = () => {
-      readout.innerHTML = `<b>${it.conf} ${it.year}</b> · CCF-${it.ccf} ${it.fieldZh || ''} · 截稿（北京）<b>${fmtBjFull(it.ddlTs)}</b> · 剩 ${it.days} 天（点击跳转标本卡）`;
-    };
-    dot.addEventListener('mouseenter', show);
-    dot.addEventListener('click', () => jumpToCard(it.conf));
+    gEl.addEventListener('pointerenter', () => {
+      hovered = it;
+      if (tourOn) stopTour(false);
+      showTip(it, gEl);
+      setReadout(it);
+    });
+    gEl.addEventListener('pointerleave', () => {
+      hovered = null;
+      hideTip();
+      if (!tourOn) readout.innerHTML = defaultHtml();
+    });
+    gEl.addEventListener('click', () => { hideTip(); jumpToCard(it.conf); });
   });
-  readout.innerHTML = `星盘共绘入 <b>${dotRefs.length}</b> 个未截止刻度 · 今日 ${fmtBj(now, false)} 起算顺时针 365 天，外环 A / 中环 B / 内环 C`;
+
+  /* —— 三轨独立显隐切换 —— */
+  const tierState = { A: true, B: true, C: true };
+  document.querySelectorAll('.leg-toggle[data-tier]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.tier;
+      tierState[t] = !tierState[t];
+      btn.setAttribute('aria-pressed', tierState[t] ? 'true' : 'false');
+      svg.querySelectorAll(`.astro-bead[data-tier="${t}"], .astro-label[data-tier="${t}"]`).forEach(el => el.classList.toggle('tier-dim', !tierState[t]));
+    });
+  });
+
+  /* —— 动态机芯 + 巡天仪 rAF 循环（离屏暂停、reduced-motion 静态降级） —— */
+  const gear1El = svg.querySelector('#gear-1'), gear2El = svg.querySelector('#gear-2'), gear3El = svg.querySelector('#gear-3');
+  const balEl = svg.querySelector('#balance-rim'), hsEl = svg.querySelector('#hairspring');
+  const sweepEl = svg.querySelector('#sweep-hand');
+  const tourLayer = svg.querySelector('#tour-layer'), tourArm = svg.querySelector('#tour-arm'), tourLoupe = svg.querySelector('#tour-loupe');
+  const btnTour = document.getElementById('btn-tour'), btnMotion = document.getElementById('btn-motion');
+  let mechOn = !reducedMotion, inView = true, tourOn = false, rafId = 0, lastTs = performance.now();
+  let gearAngle = 0, tourProg = 0, lastTourIdx = -1;
+
+  function applyMotion(ms) {
+    gear1El.setAttribute('transform', `rotate(${gearAngle.toFixed(3)})`);
+    gear2El.setAttribute('transform', `rotate(${(ph2 - gearAngle * (G1.n / G2.n)).toFixed(3)})`);
+    gear3El.setAttribute('transform', `rotate(${(ph3 - gearAngle * (G1.n / G3.n)).toFixed(3)})`);
+    const osc = mechOn ? Math.sin(2 * Math.PI * 2.2 * (ms / 1000)) : 0.42;
+    balEl.setAttribute('transform', `rotate(${(osc * 32).toFixed(2)})`);
+    const breath = 1 + osc * 0.032;
+    hsEl.setAttribute('transform', `rotate(${(osc * 9).toFixed(2)}) scale(${breath.toFixed(4)})`);
+    const secDeg = ((Date.now() % 60000) / 60000) * 360;
+    sweepEl.setAttribute('transform', `rotate(${secDeg.toFixed(3)} ${cx} ${cy})`);
+  }
+
+  function tourStep(dt) {
+    // 26 秒匀速巡天一整年（360°）
+    tourProg = (tourProg + dt / 26000) % 1;
+    const deg = tourProg * 360;
+    tourLayer.setAttribute('transform', `rotate(${deg.toFixed(3)} ${cx} ${cy})`);
+    const la = (-90 + deg) * Math.PI / 180;
+    tourLoupe.setAttribute('transform', `translate(${(cx + 195 * Math.cos(la)).toFixed(2)},${(cy + 195 * Math.sin(la)).toFixed(2)})`);
+    const targetTs = t0 + tourProg * YEAR;
+    const inWin = winItems.filter(i => tierState[i.ccf] !== false);
+    let nearestIdx = 0, best = Infinity;
+    inWin.forEach((it, idx) => { const d = Math.abs(it.ddlTs - targetTs); if (d < best) { best = d; nearestIdx = idx; } });
+    if (nearestIdx !== lastTourIdx && inWin[nearestIdx]) {
+      lastTourIdx = nearestIdx;
+      const it = inWin[nearestIdx];
+      setReadout(it, `巡天行至 ${fmtBj(targetTs, false)} · 最近截稿`);
+    }
+  }
+
+  function loop(nowMs) {
+    rafId = 0;
+    const dt = Math.min(100, nowMs - lastTs);
+    lastTs = nowMs;
+    if (inView && !document.hidden) {
+      if (mechOn) gearAngle = (gearAngle + dt * 0.0042) % 360; // 主轮约 95 秒一周，摆轮 2.2Hz 往复
+      if (tourOn) tourStep(dt);
+      if (mechOn || tourOn || !reducedMotion) applyMotion(nowMs);
+      // 每秒刷新一次倒计时读数
+      if (Math.floor(nowMs / 1000) !== Math.floor((nowMs - dt) / 1000)) {
+        const cdEl = readout.querySelector('[data-cd-ts]');
+        if (cdEl) cdEl.textContent = fmtCd(Number(cdEl.dataset.cdTs));
+        else {
+          const el = document.getElementById('ar-live-cd');
+          if (el) { const rem = Math.max(0, nextItem.ddlTs - Date.now()); el.textContent = `${Math.floor(rem / DAY)} 天 ${Math.floor((rem % DAY) / 3600000)} 时`; }
+        }
+      }
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function startTour() {
+    tourOn = true; lastTourIdx = -1;
+    tourLayer.setAttribute('opacity', '1');
+    btnTour.setAttribute('aria-pressed', 'true');
+    document.getElementById('tour-label').textContent = '停止巡天';
+    document.getElementById('tour-ico').textContent = '■';
+    document.getElementById('pt-mode-text').textContent = 'PEREGRINATIO · 巡天仪绕岁一周';
+  }
+  function stopTour(resetReadout = true) {
+    tourOn = false;
+    tourLayer.setAttribute('opacity', '0');
+    btnTour.setAttribute('aria-pressed', 'false');
+    document.getElementById('tour-label').textContent = '巡天一周';
+    document.getElementById('tour-ico').textContent = '▶';
+    document.getElementById('pt-mode-text').textContent = mechOn ? 'MOTUS · 机芯与岁星运转中' : 'QUIES · 机芯已静置';
+    if (resetReadout) readout.innerHTML = defaultHtml();
+  }
+
+  btnTour.addEventListener('click', () => { tourOn ? stopTour(true) : startTour(); });
+  btnMotion.addEventListener('click', () => {
+    mechOn = !mechOn;
+    btnMotion.setAttribute('aria-pressed', mechOn ? 'true' : 'false');
+    document.getElementById('motion-label').textContent = mechOn ? '暂停机芯' : '启动机芯';
+    document.getElementById('pt-beat').style.animationPlayState = mechOn ? 'running' : 'paused';
+    document.getElementById('pt-mode-text').textContent = mechOn ? 'MOTUS · 机芯与岁星运转中' : 'QUIES · 机芯已静置';
+    applyMotion(performance.now());
+  });
+
+  applyMotion(performance.now());
+  if (reducedMotion) {
+    document.getElementById('motion-label').textContent = '启动机芯';
+    btnMotion.setAttribute('aria-pressed', 'false');
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => { inView = entries[0].isIntersecting; }, { threshold: 0.02 }).observe(wrapEl);
+  }
+  window.addEventListener('beforeprint', () => { if (tourOn) stopTour(true); });
+  rafId = requestAnimationFrame(loop);
 })();
 
-/* 月度密度小图 FIG. 2 */
-(function drawDensity() {
+/* 月度密度 FIG. 2（未来 12 个自然月）与真太阳日行迹 FIG. 3 */
+(function drawPlateFigures() {
+  const nowP = bjParts(Date.now());
   const bins = {};
   items.forEach(i => {
     const p = bjParts(i.ddlTs);
     const k = `${p.y}-${String(p.m).padStart(2, '0')}`;
     bins[k] = (bins[k] || 0) + 1;
   });
-  const keys = Object.keys(bins).sort().slice(0, 8);
-  const max = Math.max(...keys.map(k => bins[k]), 1);
-  let bars = '';
-  keys.forEach((k, idx) => {
-    const h = Math.max(3, Math.round((bins[k] / max) * 34));
-    const x = idx * 23 + 2;
-    const m = Number(k.split('-')[1]);
-    bars += `<rect x="${x}" y="${38 - h}" width="15" height="${h}" fill="${bins[k] >= max * 0.8 ? 'url(#hatch-red)' : 'url(#hatch)'}" stroke="#2a241b" stroke-width="0.7" stroke-opacity=".7"/>`;
-    bars += `<text x="${x + 7.5}" y="49" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#6e6250">${m}月</text>`;
+  const keys = Array.from({ length: 12 }, (_, m) => {
+    const d = new Date(Date.UTC(nowP.y, nowP.m - 1 + m, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
   });
-  document.getElementById('pf-density').innerHTML = `<svg viewBox="0 0 188 52" aria-hidden="true">${bars}</svg>`;
+  const vals = keys.map(k => bins[k] || 0);
+  const max = Math.max(...vals, 1);
+  let bars = `<line x1="4" y1="43" x2="200" y2="43" stroke="#2a241b" stroke-width="0.8"/>`;
+  vals.forEach((v, idx) => {
+    const h = Math.max(1.5, (v / max) * 28);
+    const x = 5 + idx * 16.2;
+    const m = Number(keys[idx].split('-')[1]);
+    const hot = v >= max * 0.8 && v > 0;
+    bars += `<rect x="${x.toFixed(1)}" y="${(43 - h).toFixed(1)}" width="11.4" height="${h.toFixed(1)}" fill="${hot ? 'url(#hatch-red)' : 'url(#hatch)'}" stroke="${hot ? '#b73519' : '#2a241b'}" stroke-width="0.7"/>` +
+      `<text x="${(x + 5.7).toFixed(1)}" y="${(40.5 - h).toFixed(1)}" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="7.8" fill="${hot ? '#b73519' : '#514c42'}">${v || ''}</text>` +
+      `<text x="${(x + 5.7).toFixed(1)}" y="52" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="7.6" fill="#6e6250">${m}</text>`;
+  });
+  bars += `<text x="204" y="52" text-anchor="end" font-family="'Noto Serif SC',SimSun,serif" font-size="7.2" fill="#898173">月</text>`;
+  document.getElementById('pf-density').innerHTML = `<svg viewBox="0 0 210 56" aria-label="未来十二个月截稿数量分布">${bars}</svg>`;
+
+  // 日行迹（Equation of Time × 太阳赤纬）：一年间正午太阳在天空画出的 8 字
+  function eotAndDecl(dayIdx) {
+    const gamma = (2 * Math.PI / 365) * dayIdx;
+    const eot = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+    const decl = (0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma)) * 180 / Math.PI;
+    return { eot, decl };
+  }
+  const mx = eot => 42 + eot * 1.32, my = dec => 28 - dec * 1.07;
+  let aSvg = `<line x1="${mx(0).toFixed(1)}" y1="2" x2="${mx(0).toFixed(1)}" y2="54" stroke="#6e6250" stroke-width="0.45" stroke-opacity=".55" stroke-dasharray="1.5 2"/>` +
+    `<line x1="16" y1="${my(0)}" x2="72" y2="${my(0)}" stroke="#6e6250" stroke-width="0.45" stroke-opacity=".45" stroke-dasharray="1.5 2"/>`;
+  let dPath = '';
+  for (let d = 0; d <= 365; d++) {
+    const { eot, decl } = eotAndDecl(d);
+    dPath += (d === 0 ? 'M' : 'L') + `${mx(eot).toFixed(2)} ${my(decl).toFixed(2)}`;
+  }
+  aSvg += `<path d="${dPath}Z" fill="none" stroke="#2a241b" stroke-width="0.95" stroke-opacity=".88"/>`;
+  [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334].forEach(d => {
+    const { eot, decl } = eotAndDecl(d);
+    aSvg += `<circle cx="${mx(eot).toFixed(1)}" cy="${my(decl).toFixed(1)}" r="1.3" fill="#f5efe1" stroke="#2a241b" stroke-width="0.6"/>`;
+  });
+  const dayOfYear = Math.floor((Date.UTC(nowP.y, nowP.m - 1, nowP.d) - Date.UTC(nowP.y, 0, 1)) / 86400000);
+  const todayEq = eotAndDecl(dayOfYear);
+  aSvg += `<circle cx="${mx(todayEq.eot).toFixed(1)}" cy="${my(todayEq.decl).toFixed(1)}" r="2.5" fill="#b73519" stroke="#f5efe1" stroke-width="0.8"/>`;
+  const solN = eotAndDecl(172), solS = eotAndDecl(355);
+  aSvg += `<text x="${(mx(solN.eot) + 5).toFixed(1)}" y="${(my(solN.decl) + 3).toFixed(1)}" font-family="'Noto Serif SC',SimSun,serif" font-size="7.2" fill="#514c42">夏至</text>` +
+    `<text x="${(mx(solS.eot) + 5).toFixed(1)}" y="${(my(solS.decl) + 1).toFixed(1)}" font-family="'Noto Serif SC',SimSun,serif" font-size="7.2" fill="#514c42">冬至</text>` +
+    `<text x="86" y="13" font-family="'Noto Serif SC',SimSun,serif" font-size="7.6" fill="#514c42">至点 ±23°26′</text>` +
+    `<text x="86" y="29" font-family="'Noto Serif SC',SimSun,serif" font-size="7.6" fill="#b73519">红点 · 今日太阳</text>` +
+    `<text x="86" y="43" font-family="'Noto Serif SC',SimSun,serif" font-size="7.4" fill="#514c42">均时差</text>` +
+    `<text x="86" y="52" font-family="'JetBrains Mono Variable',monospace" font-size="6" fill="#898173">EQUATIO TEMP.</text>`;
+  document.getElementById('pf-analemma').innerHTML = `<svg viewBox="0 0 180 56" aria-label="真太阳日行迹八字曲线与今日太阳位置">${aSvg}</svg>`;
 })();
 
 /* ---------- 三十日急报带 ---------- */

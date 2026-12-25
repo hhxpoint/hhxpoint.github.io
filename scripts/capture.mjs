@@ -60,7 +60,11 @@ const origin = `http://127.0.0.1:${port}`
 const shotDir = path.join(root, 'docs', 'screenshots')
 fs.mkdirSync(shotDir, { recursive: true })
 
-const browser = await chromium.launch({ executablePath, headless: true })
+const browser = await chromium.launch({
+  executablePath,
+  headless: true,
+  args: ['--disable-dev-shm-usage', '--disable-features=CDPScreenshotNewSurface']
+})
 const desktop = [
   ['home', '/'],
   ['work', '/work/'],

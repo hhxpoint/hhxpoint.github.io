@@ -97,6 +97,7 @@ const main = async () => {
   const browser = await chromium.launch({
     executablePath: findChrome(args.chrome),
     headless: true,
+    args: ['--disable-dev-shm-usage', '--disable-features=CDPScreenshotNewSurface'],
   })
   try {
     const page = await browser.newPage({

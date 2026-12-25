@@ -32,6 +32,7 @@ node scripts/shot.mjs --url http://127.0.0.1:4321/about/ --out D:/tmp/p --pdf D:
 - **本地 `.svg` 文件直接 `goto` 会超时**：Chrome 对顶层 `.svg` 文档的 `load` 处理特殊；脚本已自动读文件内联进 HTML `<body>` 再 `setContent`，顺便让 `--selector` 能选中 SVG 内部节点。
 - **PDF 纸型坑**：`@page` 只写 `margin: 13mm` 没写 `size` 时，`preferCSSPageSize: true` 会让纸型回退到 Letter（短 17.6mm），同一份 CSS 从 3 页变 4 页。所以脚本默认 `format: 'A4', preferCSSPageSize: false`。
 - **PDF 导出绝不在 `pdf()` 前调 `emulateMedia({ media: 'print' })`**：原生 `page.pdf()` 自己会切到 print 媒体并触发 `beforeprint`/`afterprint`；一旦先调 `emulateMedia('print')`（即使之后再调回 `'screen'`），该页面之后的 `page.pdf()` 会被 Chromium 整页光栅化成每页重复的 `846×1241` RGB+SMask 位图（一份 5 页 PDF 从 0.6 MB 膨胀到 35–50 MB）。因此 `shot.mjs` 在 `--pdf` 时另开一个从未调用过 `emulateMedia` 的干净页面（同时兼容同命令里的 `--measure-print`/`--print-media`），预载懒图与字体后再 `page.pdf()`。
+- **Windows 无头 Chrome 连拍崩溃**：Chrome 默认开启 `--enable-features=CDPScreenshotNewSurface`，在 Windows headless 下连续 `locator.screenshot()` / hover / `page.pdf` 时极易让整个浏览器进程直接退出（报 `Target page, context or browser has been closed` / `browser disconnected`），看起来像页面 JS 崩溃但其实业务 JS 完全无辜。`scripts/shot.mjs` 已内置 `args: ['--disable-dev-shm-usage', '--disable-features=CDPScreenshotNewSurface']`；自己手写 Playwright 脚本或改项目 `scripts/capture.mjs` 时也必须带上这两个参数。
 - **执行顺序隔离**：先完成所有 Edit/Write 工具调用，在**下一个独立 Bash 调用**里跑截图/PDF 脚本。绝不把「改 CSS 的 Edit」和「生成 PDF 的 Bash」放在同一个并行工具批次里——Bash 可能先执行，拍到旧代码。
 - 截图/测试产物放系统临时目录（如 `D:\TEMP\...`），**不要**留在仓库工作区里被误提交。
 
@@ -154,3 +155,8 @@ node scripts/shot.mjs --url http://127.0.0.1:4321/about/ --out D:/tmp/p --pdf D:
   - 不要加 `src/pages/resume.astro`（会和 `dist/resume/index.html` 在 `astro build` 时冲突或覆盖掉 React 入口 HTML）；
   - 不要加 Astro `redirects` 跳走（线上本来就有内容，跳走是多此一举）；
   - 不要只告诉用户「本地请访问 `/resume/index.html`」——用户点的是导航栏「简历」，验收时必须用 Playwright 从 `/about/` 或首页**真实点击 `a[href="/resume/"]`**，断言落地后 URL 为 `/resume/`、`.paper-frame` 存在、标题为简历工坊、`is404 === false`，部署后再对线上 `https://.../resume/` 做同样点击验证。
+
+### 动态图版的打印版式补充（2026-12-25 论文历星盘）
+- **别把屏幕的双栏 hero 按比例缩进 A4**：A4 左右 12mm 边距后正文只有 ~703px 宽，若 print 仍用 `1.06fr / .94fr` 双栏，右侧图版只剩 ~325px、内部 88px 图例栏疯狂折行（`ORBITA SECVNDA`、`时不我待`、签名全断行），反而把图版撑到 640px 高，星盘居中后上下留两大块空白。正确做法是 `@media print` 把 `.hero-grid` 改成 `1fr` 单栏（标题 `<br>` 用 `display:none !important` 收成单行），图版整宽放下，左侧图例栏给足 126px，星盘容器 `max-width: 432px` 居中——首屏标题 + 星盘 + 底部三小图 + 三十日急报恰好放进一页 1024px 预算内。
+- **打印规则要和窄屏媒体查询隔离**：写 `@media (max-width: 680px)` 不加 `screen` 时，打印宽度若落在阈值内也会命中它。面向屏幕的响应式断点一律写 `@media screen and (max-width: ...)`，打印覆盖规则用更高特异度（`.plate--astro .plate-body`）加 `!important`，并用 `display: flex/block !important` 还原被窄屏断点改掉的 grid/flex 方向。
+- **月相副盘等微小元素用隔离验证排除误判**：低分辨率缩略图里「亮环黑心」常被旋转秒针扫过造成的视觉重叠误导，先看整盘大图或单独把该 `<g>` 克隆到空白页渲染，确认路径闭合与填充正常后再改几何，别盲改。
