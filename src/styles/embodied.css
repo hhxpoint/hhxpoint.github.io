@@ -1956,6 +1956,234 @@
 
 /* ---------------- 打印 ---------------- */
 
+.emb-term-panel {
+  background: #f8f3e8;
+  border: 1px solid rgba(42, 36, 27, 0.38);
+  box-shadow: inset 0 0 0 3px #f8f3e8, inset 0 0 0 4px rgba(42, 36, 27, 0.12);
+  border-radius: 2px;
+}
+
+.emb-term-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(42, 36, 27, 0.22);
+  background: #f2ecdf;
+}
+
+.emb-term-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.emb-term-title em {
+  font-style: normal;
+  font-family: var(--cn-serif);
+  font-weight: 400;
+  color: var(--ink-3, #6e6250);
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.emb-term-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: #b73519;
+  color: #fbf7ee;
+  font-family: var(--cn-serif);
+  font-size: 12px;
+  line-height: 1;
+  border-radius: 1px;
+}
+
+.emb-term-topright {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.emb-term-mode {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #5a4f40;
+  border: 1px solid rgba(42, 36, 27, 0.25);
+  padding: 2px 8px;
+  background: #fbf7ee;
+}
+
+.emb-term-mode.is-live {
+  color: #b73519;
+  border-color: rgba(183, 53, 25, 0.45);
+}
+
+.emb-term-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px dashed rgba(42, 36, 27, 0.2);
+}
+
+.emb-term-chips button {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #2a241b;
+  background: #fbf7ee;
+  border: 1px solid rgba(42, 36, 27, 0.28);
+  padding: 3px 9px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.emb-term-chips button:hover {
+  background: #efe7d6;
+  border-color: #b73519;
+}
+
+.emb-term-chips button:focus-visible {
+  outline: 2px solid #b73519;
+  outline-offset: 1px;
+}
+
+.emb-term-log {
+  height: 380px;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 12px 16px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #2a241b;
+  background: #fbf7ee;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(42, 36, 27, 0.3) transparent;
+}
+
+.emb-term-line {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  min-height: 1.2em;
+}
+
+.emb-term-line--pre {
+  white-space: pre;
+}
+
+.emb-term-line--cmd {
+  font-weight: 600;
+  color: #b73519;
+  margin-top: 5px;
+}
+
+.emb-term-line--ok {
+  color: #3f523a;
+  font-weight: 600;
+}
+
+.emb-term-line--err {
+  color: #b73519;
+}
+
+.emb-term-line--dim {
+  color: #6e6250;
+  font-size: 11.8px;
+}
+
+.emb-term-line--info {
+  font-weight: 600;
+}
+
+.emb-term-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(42, 36, 27, 0.32);
+  background: #f8f3e8;
+}
+
+.emb-term-form:focus-within {
+  box-shadow: inset 0 2px 0 rgba(183, 53, 25, 0.55);
+}
+
+.emb-term-prompt {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #b73519;
+  white-space: nowrap;
+}
+
+.emb-term-form input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #2a241b;
+  outline: none;
+}
+
+.emb-term-form input::placeholder {
+  color: #8c8170;
+  font-size: 12px;
+}
+
+.emb-term-foot {
+  padding: 0 14px 9px;
+  background: #f8f3e8;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #6e6250;
+  min-height: 22px;
+}
+
+.emb-term-note {
+  font-size: 12px;
+  color: var(--ink-3, #6e6250);
+  margin: 12px 2px 0;
+  line-height: 1.8;
+}
+
+.emb-term-note code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  background: rgba(42, 36, 27, 0.06);
+  padding: 1px 5px;
+}
+
+@media (max-width: 640px) {
+  .emb-term-log {
+    height: 320px;
+    font-size: 11.2px;
+    padding: 10px 11px;
+  }
+  .emb-term-title em {
+    display: none;
+  }
+  .emb-term-chips {
+    padding: 8px 10px;
+  }
+  .emb-term-form input {
+    font-size: 12px;
+  }
+  .emb-term-form input::placeholder {
+    font-size: 11px;
+  }
+}
+
 @media print {
   html,
   body,
@@ -1984,6 +2212,7 @@
   .emb-controls-row button,
   .emb-compare-bar button,
   #pontem,
+  #terminus,
   .emb-toast,
   #emb-tip,
   #emb-bench-metric,

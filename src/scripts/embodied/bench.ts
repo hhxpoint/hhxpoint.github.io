@@ -2,6 +2,17 @@ import { $, C, MONO_FONT, CN_FONT, fetchJson, fitCanvas, type Episode, type Mani
 
 export interface BenchHandle {
   selectEpisode: (id: string, targetStep?: number) => Promise<void>
+  play: () => void
+  pause: () => void
+  seek: (n: number) => void
+  getState: () => {
+    episodeId: string | null
+    step: number
+    maxStep: number
+    playing: boolean
+    chunkIndex: number
+    chunkCount: number
+  }
   dispose: () => void
 }
 
@@ -1002,6 +1013,28 @@ export function initBench(manifest: Manifest): BenchHandle {
 
   return {
     selectEpisode,
+    play() {
+      if (!playing && epA && step >= epA.step) step = 0
+      setPlaying(true)
+    },
+    pause() {
+      setPlaying(false)
+    },
+    seek(n: number) {
+      setPlaying(false)
+      jumpTo(n)
+    },
+    getState() {
+      const ci = epA ? execChunkIdx(epA, Math.max(1, step)) : 0
+      return {
+        episodeId: epA?.id ?? null,
+        step,
+        maxStep: epA?.step ?? 0,
+        playing,
+        chunkIndex: epA?.chunks[ci]?.c ?? 0,
+        chunkCount: epA?.chunks.length ?? 0
+      }
+    },
     dispose() {
       setPlaying(false)
       cancelAnimationFrame(rafId)

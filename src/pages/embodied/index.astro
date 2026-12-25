@@ -113,7 +113,8 @@ const jsonLd = {
           <a href="#archivum">IV · 四套件评测档案</a>
           <a href="#imagines">V · 演示影像与系统</a>
           <a href="#pontem">VI · 实机连接桥</a>
-          <a href="#nota">VII · 口径与原始数据</a>
+          <a href="#terminus">VII · 指令台终端</a>
+          <a href="#nota">VIII · 口径与原始数据</a>
         </nav>
       </div>
     </section>
@@ -910,12 +911,74 @@ const jsonLd = {
       </div>
     </section>
 
-    <!-- ==================== TABULA VII ==================== -->
+    <!-- ==================== TABULA VII · TERMINALIA ==================== -->
+    <section class="emb-section" id="terminus">
+      <div class="shell">
+        <div class="emb-chap-head">
+          <div>
+            <div class="emb-chap-no">TABULA VII · TERMINALIA IMPERATIVA</div>
+            <h2 class="emb-chap-title">指令台：命令驱动回放与<span style="white-space:nowrap">实机</span><em>per verba imperare</em></h2>
+          </div>
+          <p class="emb-chap-note">
+            同一套命令解释器，两种执行路径：未连接时直接驱动 7 组真实录制轨迹、12×7 动作矩阵与 40 任务评测 JSON；连接本机 4060 或 SSH 隧道后端后，<code>exec</code>、<code>switch</code> 等命令直接下发到真实推理进程。
+          </p>
+        </div>
+
+        <div class="emb-term-panel" id="emb-term">
+          <div class="emb-term-topbar">
+            <div class="emb-term-title">
+              <span class="emb-term-seal" aria-hidden="true">令</span>
+              <span>motus-shell <em>· 纸墨指令终端</em></span>
+            </div>
+            <div class="emb-term-topright">
+              <span class="emb-term-mode" id="emb-term-mode">OFFLINE · 离线实录</span>
+              <button type="button" class="emb-btn emb-btn--sm" id="emb-term-clear">清空</button>
+            </div>
+          </div>
+
+          <div class="emb-term-chips" role="group" aria-label="快捷指令">
+            <button type="button" data-term-cmd="help">help</button>
+            <button type="button" data-term-cmd="ls replay">ls replay</button>
+            <button type="button" data-term-cmd="run mixed">run mixed</button>
+            <button type="button" data-term-cmd="inspect chunk 2">inspect chunk 2</button>
+            <button type="button" data-term-cmd="bench libero_10">bench libero_10</button>
+            <button type="button" data-term-cmd="status">status</button>
+            <button type="button" data-term-cmd="connect local">connect local</button>
+            <button type="button" data-term-cmd="connect tunnel">connect tunnel</button>
+          </div>
+
+          <div class="emb-term-log" id="emb-term-log" role="log" aria-live="polite" aria-label="指令台输出"></div>
+
+          <form class="emb-term-form" id="emb-term-form" autocomplete="off">
+            <label class="emb-term-prompt" for="emb-term-input">motus:~$</label>
+            <input
+              type="text"
+              id="emb-term-input"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              placeholder="输入 help 查看命令；Tab 补全，↑↓ 翻历史，或直接点上方快捷指令…"
+              aria-label="指令输入框"
+            />
+            <button type="submit" class="emb-btn emb-btn--solid emb-btn--sm">执行</button>
+          </form>
+          <div class="emb-term-foot">
+            <span id="emb-term-hint">支持引号包裹参数 · 离线不伪造画面与推理，在线只连你填写的地址</span>
+          </div>
+        </div>
+
+        <p class="emb-term-note">
+          三位一体的执行位置：① 本站静态页（离线回放 + 手填隧道/本机地址）；② 你本机 Docker 拉起的 TurboVLA 引擎（默认 <code>http://127.0.0.1:8090</code>，输入 <code>connect local</code> 即可连接，无需 SSH）；③ 桌面客户端内嵌的同一页面与「引擎管家」。三者共用同一后端 API 与 CORS 协议。
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== TABULA VIII ==================== -->
     <section class="emb-section" id="nota">
       <div class="shell">
         <div class="emb-chap-head">
           <div>
-            <div class="emb-chap-no">TABULA VII · NOTA ET DATA</div>
+            <div class="emb-chap-no">TABULA VIII · NOTA ET DATA</div>
             <h2 class="emb-chap-title">口径备忘、适用边界与原始数据<em>nota bene</em></h2>
           </div>
           <p class="emb-chap-note">

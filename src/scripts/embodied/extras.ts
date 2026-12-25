@@ -1,4 +1,5 @@
 import { $, C, MONO_FONT, fitCanvas, type BenchmarkData } from './types'
+import type { LiveClient, LiveState } from './transport'
 
 interface PipeInfo {
   code: string
@@ -246,39 +247,7 @@ export function initVideo(): void {
   })
 }
 
-interface LiveChunk {
-  chunk: number
-  mode: string
-  t_ms: number
-  total_ms: number
-  gpu_ms: number
-  pre_ms: number
-  post_ms: number
-  step: number
-}
-
-interface LiveState {
-  type: string
-  status?: string
-  phase?: string
-  message?: string
-  task_id?: number
-  episode_idx?: number
-  instruction?: string
-  step?: number
-  max_steps?: number
-  chunk_idx?: number
-  mode?: string
-  success?: boolean
-  elapsed_ms?: number
-  chunks?: LiveChunk[]
-  frames?: { agent?: string; wrist?: string }
-  equiv?: { max_abs_diff?: number; identical?: boolean; graph_ready?: boolean }
-  graph_ready?: boolean
-  graph_error?: string | null
-}
-
-export function initBridge(): () => void {
+export function initBridge(liveClient: LiveClient): () => void {
   const urlInput = $<HTMLInputElement>('emb-bridge-url')
   const connectBtn = $<HTMLButtonElement>('emb-bridge-connect')
   const discBtn = $<HTMLButtonElement>('emb-bridge-disconnect')
@@ -290,11 +259,9 @@ export function initBridge(): () => void {
   const agentImg = $<HTMLImageElement>('emb-live-agent')
   const wristImg = $<HTMLImageElement>('emb-live-wrist')
 
-  let base = ''
-  let ws: WebSocket | null = null
-  let live = false
-  let disposed = false
-  let lastMsg: LiveState | null = null
+  let live = liveClient.live
+  let lastMsg: LiveState | null = liveClient.lastMsg
+  const unsubs: (() => void)[] = []
 
   const setMsg = (text: string) => {
     msgEl.textContent = text
@@ -342,7 +309,7 @@ export function initBridge(): () => void {
 
   const setLiveUI = (ok: boolean) => {
     live = ok
-    connectBtn.disabled = ok
+    connectBtn.disabled = ok || liveClient.connecting
     discBtn.disabled = !ok
     controls.style.opacity = ok ? '1' : '0.45'
     controls.style.pointerEvents = ok ? 'auto' : 'none'
@@ -364,114 +331,62 @@ export function initBridge(): () => void {
     }
   }
 
-  async function postApi(path: string, body?: Record<string, unknown>): Promise<Response> {
-    const res = await fetch(`${base}${path}`, {
-      method: 'POST',
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(8000)
-    })
-    return res
-  }
-
   const connect = async () => {
-    const raw = urlInput.value.trim().replace(/\/+$/, '')
-    if (!/^https?:\/\//i.test(raw)) {
-      setMsg('请输入以 http:// 或 https:// 开头的后端地址，例如 http://127.0.0.1:18090。')
-      return
-    }
-    base = raw
-    connectBtn.disabled = true
-    setMsg(`正在连接 ${base}（5 秒超时）…`)
-    try {
-      const [stRes, tkRes] = await Promise.all([
-        fetch(`${base}/api/status`, { signal: AbortSignal.timeout(5000) }),
-        fetch(`${base}/api/tasks`, { signal: AbortSignal.timeout(5000) })
-      ])
-      if (!stRes.ok || !tkRes.ok) throw new Error(`HTTP status=${stRes.status}, tasks=${tkRes.status}`)
-      const st = (await stRes.json()) as { suite?: string; mode?: string; graph_ready?: boolean }
-      const tk = (await tkRes.json()) as { tasks?: { task_id: number; language: string }[]; suite?: string }
-      const tasks = tk.tasks || []
-      taskSel.innerHTML = tasks.length
-        ? tasks.map((t) => `<option value="${t.task_id}">task ${t.task_id} · ${t.language}</option>`).join('')
-        : '<option value="0">task 0（服务端未返回任务列表，使用默认 0）</option>'
-      $('emb-bridge-suite-tag').textContent = tk.suite || st.suite || 'libero'
-
-      // Open WebSocket stream
-      const wsUrl = base.replace(/^http/i, (m) => (m.toLowerCase() === 'https' ? 'wss' : 'ws')) + '/ws'
-      if (ws) ws.close()
-      ws = new WebSocket(wsUrl)
-      ws.onopen = () => {
-        setLiveUI(true)
-        setMsg(`已连接 ${base}（WS 实时流已建立）。可以开始一个新回合，或在回合运行中切换基线/优化模式。`)
-      }
-      ws.onmessage = (ev) => {
-        try {
-          const m = JSON.parse(String(ev.data)) as LiveState
-          if (m.type !== 'state') return
-          lastMsg = m
-          $('emb-live-sub').textContent = `status: ${m.status || '—'} · ${m.phase || ''}`
-          $('emb-live-instruction').textContent = m.instruction ? `"${m.instruction}"` : 'instruction: —'
-          $('emb-live-meta').textContent = `step ${m.step ?? 0} / ${m.max_steps ?? 0} · chunk ${m.chunk_idx ?? '—'} · mode ${m.mode ?? '—'} · elapsed ${(m.elapsed_ms ?? 0).toFixed(0)} ms`
-          if (m.message) $('emb-bridge-msg').textContent = m.message
-          if (m.frames?.agent) {
-            const s = m.frames.agent.startsWith('data:') ? m.frames.agent : `data:image/jpeg;base64,${m.frames.agent}`
-            agentImg.src = s
-            agentImg.style.display = 'block'
-            $('emb-live-ph-a').style.display = 'none'
-          }
-          if (m.frames?.wrist) {
-            const s = m.frames.wrist.startsWith('data:') ? m.frames.wrist : `data:image/jpeg;base64,${m.frames.wrist}`
-            wristImg.src = s
-            wristImg.style.display = 'block'
-            $('emb-live-ph-w').style.display = 'none'
-          }
-          $('emb-live-step-a').textContent = `s=${m.step ?? 0}`
-          if (m.equiv) {
-            $('emb-live-equiv').textContent = `equiv Δ=${m.equiv.max_abs_diff ?? '—'}`
-            $('emb-live-equiv').className = `emb-badge ${m.equiv.identical !== false ? 'emb-badge--ok' : 'emb-badge--fail'}`
-          }
-          const gr = m.graph_ready ?? m.equiv?.graph_ready
-          $('emb-live-graph').textContent = gr ? 'graph ready ✓' : m.graph_error ? 'graph fallback' : 'graph warming'
-          drawLiveChart()
-        } catch {
-          // ignore malformed frame
-        }
-      }
-      ws.onerror = () => {
-        if (live) setMsg('WebSocket 出现异常：请检查 SSH 隧道是否仍在运行。')
-      }
-      ws.onclose = () => {
-        if (live && !disposed) {
-          setLiveUI(false)
-          setMsg('WebSocket 已断开。若远端回合仍在运行，请确认隧道后重新连接。')
-        }
-      }
-    } catch (err) {
-      connectBtn.disabled = false
-      setLiveUI(false)
-      setMsg(
-        `未检测到本地实机服务（${err instanceof Error ? err.message : '连接超时或拒绝'}）。请先在本地终端建立隧道（如 ssh -N -L 18090:127.0.0.1:8090 …）并确认远端 /workspace/turbovla-demo 服务已启动；上方离线实录功能不受影响。`
-      )
-    }
+    await liveClient.connect(urlInput.value)
   }
+
+  const applyState = (m: LiveState) => {
+    lastMsg = m
+    $('emb-live-sub').textContent = `status: ${m.status || '—'} · ${m.phase || ''}`
+    $('emb-live-instruction').textContent = m.instruction ? `"${m.instruction}"` : 'instruction: —'
+    $('emb-live-meta').textContent = `step ${m.step ?? 0} / ${m.max_steps ?? 0} · chunk ${m.chunk_idx ?? '—'} · mode ${m.mode ?? '—'} · elapsed ${(m.elapsed_ms ?? 0).toFixed(0)} ms`
+    if (m.message) $('emb-bridge-msg').textContent = m.message
+    if (m.frames?.agent) {
+      const s = m.frames.agent.startsWith('data:') ? m.frames.agent : `data:image/jpeg;base64,${m.frames.agent}`
+      agentImg.src = s
+      agentImg.style.display = 'block'
+      $('emb-live-ph-a').style.display = 'none'
+    }
+    if (m.frames?.wrist) {
+      const s = m.frames.wrist.startsWith('data:') ? m.frames.wrist : `data:image/jpeg;base64,${m.frames.wrist}`
+      wristImg.src = s
+      wristImg.style.display = 'block'
+      $('emb-live-ph-w').style.display = 'none'
+    }
+    $('emb-live-step-a').textContent = `s=${m.step ?? 0}`
+    if (m.equiv) {
+      $('emb-live-equiv').textContent = `equiv Δ=${m.equiv.max_abs_diff ?? '—'}`
+      $('emb-live-equiv').className = `emb-badge ${m.equiv.identical !== false ? 'emb-badge--ok' : 'emb-badge--fail'}`
+    }
+    const gr = m.graph_ready ?? m.equiv?.graph_ready
+    $('emb-live-graph').textContent = gr ? 'graph ready ✓' : m.graph_error ? 'graph fallback' : 'graph warming'
+    drawLiveChart()
+  }
+
+  unsubs.push(liveClient.onMsg((text) => setMsg(text)))
+  unsubs.push(
+    liveClient.onConn((c) => {
+      setLiveUI(c.live)
+      if (c.base) urlInput.value = c.base
+      connectBtn.disabled = c.live || c.connecting
+      taskSel.innerHTML = c.tasks.length
+        ? c.tasks.map((t) => `<option value="${t.task_id}">task ${t.task_id} · ${t.language}</option>`).join('')
+        : '<option value="0">task 0（服务端未返回任务列表，使用默认 0）</option>'
+      $('emb-bridge-suite-tag').textContent = c.live || c.connecting ? c.suite || 'libero' : 'bridge idle'
+    })
+  )
+  unsubs.push(liveClient.onState(applyState))
 
   connectBtn.addEventListener('click', () => void connect())
   discBtn.addEventListener('click', () => {
-    if (ws) {
-      ws.onclose = null
-      ws.close()
-      ws = null
-    }
     lastMsg = null
-    setLiveUI(false)
-    setMsg('已手动断开实机连接。离线实录档案继续可用。')
+    liveClient.disconnect()
   })
 
   $('emb-bridge-start').addEventListener('click', async () => {
     if (!live) return
     try {
-      const res = await postApi('/api/start', {
+      const res = await liveClient.postApi('/api/start', {
         task_id: Number(taskSel.value),
         episode_idx: Number(epInput.value),
         mode: modeSel.value
@@ -488,17 +403,17 @@ export function initBridge(): () => void {
   })
   $('emb-bridge-to-opt').addEventListener('click', async () => {
     if (!live) return
-    const r = await postApi('/api/mode', { mode: 'optimized' }).catch(() => null)
+    const r = await liveClient.postApi('/api/mode', { mode: 'optimized' }).catch(() => null)
     setMsg(r?.ok ? '已请求切换到优化模式（文本缓存 + CUDA Graph）。' : '切换模式请求未成功（可能回合未在运行）。')
   })
   $('emb-bridge-to-base').addEventListener('click', async () => {
     if (!live) return
-    const r = await postApi('/api/mode', { mode: 'base' }).catch(() => null)
+    const r = await liveClient.postApi('/api/mode', { mode: 'base' }).catch(() => null)
     setMsg(r?.ok ? '已请求切换到基线 Eager 模式。' : '切换模式请求未成功（可能回合未在运行）。')
   })
   $('emb-bridge-stop').addEventListener('click', async () => {
     if (!live) return
-    const r = await postApi('/api/stop').catch(() => null)
+    const r = await liveClient.postApi('/api/stop').catch(() => null)
     setMsg(r?.ok ? '已发送停止指令。' : '停止请求未成功。')
   })
 
@@ -512,14 +427,11 @@ export function initBridge(): () => void {
     }
   })
 
+  if (liveClient.live) setLiveUI(true)
   drawLiveChart()
 
   return () => {
-    disposed = true
-    if (ws) {
-      ws.onclose = null
-      try { ws.close() } catch { /* noop */ }
-    }
+    unsubs.forEach((u) => u())
     videoCleanup()
   }
 }
