@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-26T05:56:31.400Z",
+  "updatedAt": "2026-12-26T17:41:44.922Z",
   "counts": {
-    "total": 34,
+    "total": 33,
     "active": 33,
-    "ended": 1,
+    "ended": 0,
     "byKind": {
-      "competition": 30,
+      "competition": 29,
       "hackathon": 4
     }
   },
@@ -17,18 +17,18 @@
       "ok": true,
       "count": 10,
       "rawCount": 10,
-      "durationMs": 2275,
-      "fetchedAt": "2026-12-26T05:56:31.400Z"
+      "durationMs": 1828,
+      "fetchedAt": "2026-12-26T17:41:44.922Z"
     },
     {
       "key": "modelscope",
       "name": "ModelScope 魔搭社区",
       "status": "ok",
       "ok": true,
-      "count": 6,
+      "count": 5,
       "rawCount": 195,
-      "durationMs": 28237,
-      "fetchedAt": "2026-12-26T05:56:31.400Z"
+      "durationMs": 19496,
+      "fetchedAt": "2026-12-26T17:41:44.922Z"
     },
     {
       "key": "heywhale",
@@ -37,8 +37,8 @@
       "ok": true,
       "count": 1,
       "rawCount": 200,
-      "durationMs": 2287,
-      "fetchedAt": "2026-12-26T05:56:31.400Z"
+      "durationMs": 2152,
+      "fetchedAt": "2026-12-26T17:41:44.922Z"
     },
     {
       "key": "datafountain",
@@ -47,8 +47,8 @@
       "ok": false,
       "count": 0,
       "rawCount": 0,
-      "durationMs": 975,
-      "fetchedAt": "2026-12-26T05:56:31.400Z",
+      "durationMs": 997,
+      "fetchedAt": "2026-12-26T17:41:44.922Z",
       "error": "HTTP 404 for https://www.datafountain.cn/api/competitions?page=1"
     },
     {
@@ -58,8 +58,8 @@
       "ok": true,
       "count": 13,
       "rawCount": 419,
-      "durationMs": 503,
-      "fetchedAt": "2026-12-26T05:56:31.400Z"
+      "durationMs": 985,
+      "fetchedAt": "2026-12-26T17:41:44.922Z"
     },
     {
       "key": "drivendata",
@@ -68,8 +68,8 @@
       "ok": true,
       "count": 5,
       "rawCount": 78,
-      "durationMs": 1072,
-      "fetchedAt": "2026-12-26T05:56:31.400Z"
+      "durationMs": 1516,
+      "fetchedAt": "2026-12-26T17:41:44.922Z"
     },
     {
       "key": "aicrowd",
@@ -78,8 +78,8 @@
       "ok": true,
       "count": 0,
       "rawCount": 36,
-      "durationMs": 1976,
-      "fetchedAt": "2026-12-26T05:56:31.400Z"
+      "durationMs": 1884,
+      "fetchedAt": "2026-12-26T17:41:44.922Z"
     },
     {
       "key": "grandchallenge",
@@ -88,8 +88,8 @@
       "ok": true,
       "count": 0,
       "rawCount": 150,
-      "durationMs": 1747,
-      "fetchedAt": "2026-12-26T05:56:31.400Z"
+      "durationMs": 2433,
+      "fetchedAt": "2026-12-26T17:41:44.922Z"
     },
     {
       "key": "kaggle",
@@ -99,7 +99,7 @@
       "count": 0,
       "rawCount": 0,
       "durationMs": 0,
-      "fetchedAt": "2026-12-26T05:56:31.400Z",
+      "fetchedAt": "2026-12-26T17:41:44.922Z",
       "error": "未配置 KAGGLE_USERNAME / KAGGLE_KEY（可选增强；Kaggle 赛事已由 ML Contests 聚合层收录）"
     }
   ],
@@ -162,7 +162,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -192,7 +192,7 @@
       "prizeAmount": 20000,
       "prizeCurrency": "CNY",
       "prizeCny": 20000,
-      "teamsCount": 3892,
+      "teamsCount": 3904,
       "startAt": "2026-09-30T16:00:00.000Z",
       "signupStartAt": "2026-09-30T16:00:00.000Z",
       "signupDeadline": "2026-12-31T15:59:59.000Z",
@@ -229,7 +229,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -292,7 +292,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -319,7 +319,7 @@
       ],
       "prizeText": "现金+显卡+AMD开发者云积分+魔搭魔粒",
       "teamSize": "最多 5 人/队",
-      "participants": 1536,
+      "participants": 1574,
       "startAt": "2026-12-05T04:55:34.000Z",
       "signupStartAt": "2026-12-05T04:55:34.000Z",
       "signupDeadline": "2027-01-04T16:00:00.000Z",
@@ -351,7 +351,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -409,7 +409,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -474,7 +474,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -505,7 +505,7 @@
       ],
       "prizeText": "现金+实物奖品+真格合伙人 1v1+实习/校招机会+联合证书",
       "teamSize": "最多 3 人/队",
-      "participants": 545,
+      "participants": 570,
       "startAt": "2026-12-10T16:00:00.000Z",
       "signupStartAt": "2026-12-10T16:00:00.000Z",
       "signupDeadline": "2027-01-10T10:00:00.000Z",
@@ -537,7 +537,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -603,7 +603,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -671,7 +671,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -728,7 +728,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -793,7 +793,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -820,7 +820,7 @@
       "prizeAmount": 100000,
       "prizeCurrency": "CNY",
       "prizeCny": 100000,
-      "teamsCount": 800,
+      "teamsCount": 822,
       "startAt": "2026-11-29T16:00:00.000Z",
       "signupStartAt": "2026-11-29T16:00:00.000Z",
       "signupDeadline": "2027-02-15T15:59:59.000Z",
@@ -857,7 +857,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -883,7 +883,7 @@
       "prizeAmount": 100000,
       "prizeCurrency": "CNY",
       "prizeCny": 100000,
-      "teamsCount": 535,
+      "teamsCount": 551,
       "startAt": "2026-11-29T16:00:00.000Z",
       "signupStartAt": "2026-11-29T16:00:00.000Z",
       "signupDeadline": "2027-02-15T15:59:59.000Z",
@@ -920,7 +920,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -983,7 +983,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -1048,7 +1048,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -1076,7 +1076,7 @@
       "prizeAmount": 500000,
       "prizeCurrency": "CNY",
       "prizeCny": 500000,
-      "teamsCount": 621,
+      "teamsCount": 631,
       "startAt": "2026-09-22T16:00:00.000Z",
       "signupStartAt": "2026-09-22T16:00:00.000Z",
       "signupDeadline": "2027-05-31T15:59:59.000Z",
@@ -1113,7 +1113,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -1176,7 +1176,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -1238,7 +1238,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -1264,7 +1264,7 @@
       "prizeAmount": 5000,
       "prizeCurrency": "CNY",
       "prizeCny": 5000,
-      "teamsCount": 768,
+      "teamsCount": 769,
       "startAt": "2025-06-19T16:00:00.000Z",
       "signupStartAt": "2025-06-19T16:00:00.000Z",
       "signupDeadline": "2027-05-24T15:59:59.000Z",
@@ -1301,7 +1301,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -1365,7 +1365,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "registration"
     },
     {
@@ -1442,7 +1442,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -1519,7 +1519,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -1583,7 +1583,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -1637,7 +1637,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -1691,7 +1691,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -1741,7 +1741,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -1761,7 +1761,7 @@
         "science"
       ],
       "tags": [],
-      "participants": 200,
+      "participants": 202,
       "startAt": "2026-02-18T00:00:00.000Z",
       "endAt": "2027-02-01T23:59:59.000Z",
       "dateOnly": true,
@@ -1791,7 +1791,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -1846,7 +1846,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -1854,7 +1854,7 @@
       "title": "Data to Discovery: Advancing Space Crops & Astronaut Health",
       "summary": "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space cr",
       "description": [
-        "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space crop viability. 384 joined",
+        "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space crop viability. 389 joined",
         "DrivenData 平台发布的 NASA Tournament Lab 主题数据科学竞赛，旨在用机器学习解决真实社会问题。"
       ],
       "organizer": "NASA Tournament Lab",
@@ -1871,7 +1871,7 @@
       "prizeAmount": 380000,
       "prizeCurrency": "USD",
       "prizeCny": 2736000,
-      "participants": 385,
+      "participants": 390,
       "startAt": "2026-12-10T00:00:00.000Z",
       "endAt": "2027-02-23T23:59:59.000Z",
       "dateOnly": true,
@@ -1901,7 +1901,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -1957,7 +1957,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -1981,7 +1981,7 @@
       "prizeAmount": 11000,
       "prizeCurrency": "CNY",
       "prizeCny": 11000,
-      "teamsCount": 3162,
+      "teamsCount": 3163,
       "startAt": "2025-06-19T16:00:00.000Z",
       "signupStartAt": "2025-06-19T16:00:00.000Z",
       "endAt": "2027-05-25T15:59:59.000Z",
@@ -2022,7 +2022,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -2046,7 +2046,7 @@
       "prizeAmount": 500000,
       "prizeCurrency": "USD",
       "prizeCny": 3600000,
-      "participants": 308,
+      "participants": 349,
       "startAt": "2026-12-15T00:00:00.000Z",
       "endAt": "2028-01-28T23:59:59.000Z",
       "dateOnly": true,
@@ -2076,7 +2076,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-23T19:01:09.900Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
     },
     {
@@ -2147,68 +2147,8 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
+      "lastSeenAt": "2026-12-26T17:41:44.922Z",
       "status": "ongoing"
-    },
-    {
-      "slug": "aigc-fc60cb",
-      "title": "AIGC 赏金猎人计划 · 第二期",
-      "summary": "用故事展示能力，带着作品谈合作。叙事自由创作 × 叙事广告双赛道，6 个获奖名额，双赛道现金奖金共 4,000 元，并提供 AIX 会员、征片咨询、发展咨询、联名周边及首页曝光权益。60 秒至 5 分钟横屏短片，至少 1080P。",
-      "description": [
-        "用故事展示能力，带着作品谈合作。叙事自由创作 × 叙事广告双赛道，6 个获奖名额，双赛道现金奖金共 4,000 元，并提供 AIX 会员、征片咨询、发展咨询、联名周边及首页曝光权益。60 秒至 5 分钟横屏短片，至少 1080P。"
-      ],
-      "organizer": "新影力人工智能公共数据平台",
-      "platform": "ModelScope 魔搭",
-      "platformKey": "modelscope",
-      "region": "cn",
-      "kind": "competition",
-      "url": "https://modelscope.cn/events/450",
-      "signupUrl": "https://www.novaframe-ai.com/events/NOVA-2026-BOUNTY-02",
-      "tracks": [
-        "cv",
-        "aigc"
-      ],
-      "tags": [
-        "图片生成/视频生成赛"
-      ],
-      "prizeText": "4,000 元奖金池",
-      "prizeAmount": 4000,
-      "prizeCurrency": "CNY",
-      "prizeCny": 4000,
-      "teamSize": "单人参赛",
-      "startAt": "2026-12-03T16:00:00.000Z",
-      "signupStartAt": "2026-12-03T16:00:00.000Z",
-      "signupDeadline": "2026-12-24T16:00:00.000Z",
-      "endAt": "2026-12-24T16:00:00.000Z",
-      "dateOnly": false,
-      "timezoneLabel": "北京时间",
-      "milestones": [
-        {
-          "type": "start",
-          "label": "报名/开赛",
-          "at": "2026-12-03T16:00:00.000Z"
-        },
-        {
-          "type": "end",
-          "label": "赛程/提交截止",
-          "at": "2026-12-24T16:00:00.000Z"
-        }
-      ],
-      "sourceIds": [
-        "modelscope:450"
-      ],
-      "sources": [
-        {
-          "name": "ModelScope 魔搭",
-          "url": "https://modelscope.cn/events/450",
-          "confidence": "official_api"
-        }
-      ],
-      "confidence": "official_api",
-      "featured": false,
-      "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-26T05:56:31.400Z",
-      "status": "ended"
     }
   ]
 }
