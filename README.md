@@ -291,7 +291,7 @@ npm run build && npm run capture   # 刷新 docs/screenshots/*.png
 
 <a href="assets/project-composition.svg"><img src="assets/project-composition.svg" alt="File type composition of hhxpoint/hhxpoint.github.io" width="100%"></a>
 
-<sub>146 files by type · snapshot 2026-12-14</sub>
+<sub>2225 files by type · snapshot 2026-12-28</sub>
 <!-- project-chart:end -->
 
 ## 许可与版权
