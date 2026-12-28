@@ -330,8 +330,8 @@ export const labProjects: LabProject[] = [
   {
     name: '潮汐 · Tide',
     latin: 'TIDE',
-    description: '把 Orca 编码派发和 openSkydive 桌面验收放在同一份分支清单里，逐项复核后再回传。',
-    status: 'v0.2.0 预览',
+    description: '把 Orca 1.4.324 的完整工作区和 openSkydive 的 Dive 验收面板装进同一个 Windows 应用，桌面只留一个 Tide。',
+    status: 'v0.3.0 本地预览',
     href: '/work/tide/'
   },
   {
