@@ -50,6 +50,14 @@ const required = [
   'media/embodied/demo-hud.mp4',
   'media/embodied/sample-t00-success.mp4',
   'media/embodied/live-ui.webp',
+  'media/games/nailong-promo.mp4',
+  'media/games/nailong-demo.mp4',
+  'media/games/nailong-poster.jpg',
+  'play/nailong-adventure/vendor/three.module.js',
+  'play/nailong-adventure/style.css',
+  ...['audio', 'badges', 'dragon', 'kit', 'main', 'run', 'scenery', 'view'].map(
+    (name) => `play/nailong-adventure/js/${name}.js`
+  ),
   'media/games/bird-cicada-promo.mp4',
   'media/games/toward-dusk-promo.mp4',
   'media/games/pelican-promo.mp4',
@@ -64,7 +72,8 @@ const required = [
     'toward-dusk',
     'pelican-back-on-the-road',
     'petit-prince-starlight',
-    'tanghulu-adventure'
+    'tanghulu-adventure',
+    'nailong-adventure'
   ].flatMap((slug) => [`games/${slug}/index.html`, `og/games-${slug}.png`, `play/${slug}/index.html`])
 ]
 

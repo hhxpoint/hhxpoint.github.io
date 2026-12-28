@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#5fc8ed" />
+    <meta
+      name="description"
+      content="跟着背着小邮包的薄荷色小龙芽芽，在一场 2160 米的四季旅程中，从牧场跑到极光之上。"
+    />
+    <title>奶龙历险记 · 芽芽的四季邮路</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-mode="home">
+    <svg style="position: absolute; width: 0; height: 0" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M4 12h17" /></symbol>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+        </symbol>
+        <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6" /></symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M4 15v5h5" /></symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="5" /></symbol>
+        <symbol id="help" viewBox="0 0 24 24">
+          <path d="M7 8a5 5 0 1 1 8 4q-3 2-3 4m0 4v.1" stroke-width="3" />
+        </symbol>
+        <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z" fill="currentColor" /></symbol>
+        <symbol id="eye" viewBox="0 0 24 24">
+          <path d="M1 12Q12-3 23 12Q12 27 1 12Z" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" /></symbol>
+        <symbol id="star" viewBox="0 0 24 24">
+          <path
+            d="m12 2 3 6.4 7 .93-5.1 5.05 1.36 7.15L12 18l-6.26 3.53 1.35-7.15L2 9.33l7-.93z"
+            fill="#ffcf31"
+            stroke="#f39815"
+            stroke-width="1.6"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <canvas id="world" aria-label="三维跑酷场景，左右换道，上跳下滑"></canvas>
+    <div id="vignette"></div>
+    <div id="speed"></div>
+    <div id="flash"></div>
+    <div id="edition"><i></i><span>NAILONG / ADVENTURE</span><small>WEBGL RUNNER · 06</small></div>
+    <a id="backlink" class="pill" href="https://hhxpoint.github.io/games/"
+      ><svg><use href="#back" /></svg>游戏图录</a
+    >
+    <nav>
+      <button id="how" class="icon" aria-label="怎么玩">
+        <svg><use href="#help" /></svg></button
+      ><button id="volume" class="icon" aria-label="关闭声音">
+        <svg><use href="#sound" /></svg></button
+      ><button id="fullscreen" class="icon" aria-label="全屏">
+        <svg><use href="#expand" /></svg></button
+      ><button id="stop" class="icon" aria-label="暂停">
+        <svg><use href="#pause" /></svg>
+      </button>
+    </nav>
+    <main id="home">
+      <section id="hero">
+        <h1><img src="./title.svg" alt="奶龙历险记" /></h1>
+        <div class="ribbon"><span>芽芽的四季邮路</span></div>
+        <div class="actions">
+          <button class="go" id="start">
+            <svg><use href="#play" /></svg>开始冒险</button
+          ><button id="auto" class="pill">
+            <svg><use href="#eye" /></svg>看它跑
+          </button>
+        </div>
+      </section>
+      <aside id="mission" aria-label="旅程信息">
+        <div class="mission-grid">
+          <span><b>2,160</b><small>米 · 全程</small></span>
+          <span><b>06</b><small>沿途驿站</small></span>
+          <span><b id="best-score">0</b><small>个人最佳</small></span>
+        </div>
+      </aside>
+      <section id="route" aria-label="预览沿途风景">
+        <div id="route-buttons"></div>
+        <div class="location"><b id="location"></b><span id="forecast"></span></div>
+      </section>
+    </main>
+    <section id="hud" aria-label="跑酷进度" hidden>
+      <div class="stats">
+        <div>
+          <svg><use href="#star" /></svg><b id="points">0</b><small id="mult"></small>
+        </div>
+        <div id="life"></div>
+      </div>
+      <div class="progress">
+        <div><b id="chapter"></b><span id="meters"></span></div>
+        <div class="track"><i></i></div>
+      </div>
+      <div id="powers"></div>
+      <div id="combo" aria-label="实时连击"><small>连击</small><b id="combo-value">x1</b><i id="combo-streak">0</i></div>
+      <div id="cue"></div>
+      <div id="toast" role="status"></div>
+      <div id="stagetitle"><small></small><b></b><span></span></div>
+      <button class="pill" id="takeover">接手跑酷</button>
+      <div id="keys"><span>← →　换道</span><span>空格　跳跃</span><span>↓　滑行</span></div>
+      <div id="run-signature">芽芽邮路 <span>·</span> LIVE</div>
+    </section>
+    <dialog id="guide">
+      <form method="dialog">
+        <button class="icon close" aria-label="关闭说明">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </form>
+      <small>玩法手册</small>
+      <h2>沿着星星跑</h2>
+      <p>
+        小龙芽芽要给沿途六座驿站送信。每章都有一枚金色花印，试试集齐六枚！封面下方的图标可预览六地风景，出发时从牧场起跑。
+      </p>
+      <div class="manual">
+        <b>左右换道</b><span>← → / A D</span><em>绕开高箱</em><b>跳跃 · 二段跳</b><span>↑ / W / 空格</span
+        ><em>跃过矮栏</em><b>下滑 · 速降</b><span>↓ / S</span><em>穿过吊杆</em><b>暂停 / 继续</b
+        ><span>Esc / P</span><em>休息一下</em>
+      </div>
+      <p>
+        手机左右滑换道，上滑或轻点跳跃，下滑俯身。捡星连击最高 5
+        倍；桃子补心、泡泡挡伤、磁铁吸星、闪电冲刺。体力耗尽时风会托住你，旅程不会中断。
+      </p>
+      <form method="dialog"><button class="go">知道了</button></form>
+    </dialog>
+    <section class="cover" id="overlay" hidden>
+      <article>
+        <small id="eyebrow"></small>
+        <h2 id="headline"></h2>
+        <p id="copy"></p>
+        <div id="results"></div>
+        <button class="go" id="resume"></button><button class="plain" id="home-btn">回到封面</button>
+      </article>
+    </section>
+    <div id="loading">
+      <img src="./icon.svg" alt="" /><b>风车正在转起来…</b
+      ><button hidden onclick="location.reload()">重新加载</button>
+    </div>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

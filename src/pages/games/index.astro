@@ -27,7 +27,7 @@ const jsonLd = {
 
 const pageTitle = '游戏 / Games — 黄瀚轩'
 const description =
-  '游艺图录 TABULA LUDORUM：飞鸟和蝉、一路向晚、鹈鹕再上路、小王子星旅与糖葫芦历险记。五款游戏本体直接挂载在站内 /play/ 点开即玩，四款 3D 作品附 15 秒实机宣传片与玩法展签。'
+  '游艺图录 TABULA LUDORUM：飞鸟和蝉、一路向晚、鹈鹕再上路、小王子星旅、糖葫芦历险记与奶龙历险记。六款游戏本体直接挂载在站内 /play/ 点开即玩，五款 3D 作品附 15 秒实机宣传片与玩法展签。'
 ---
 
 <BaseLayout title={pageTitle} description={description} image="/og/games.png" jsonLd={jsonLd}>
@@ -36,7 +36,7 @@ const description =
       <div class="shell work-shell">
         <div class="work-hero__eyebrow">
           <span class="work-hero__eyebrow-left">LUDUS · TABULA LUDORUM</span>
-          <span class="work-hero__eyebrow-right">05 PLAYABLE WORLDS · IN BROWSER</span>
+          <span class="work-hero__eyebrow-right">{String(gamesCount).padStart(2, '0')} PLAYABLE WORLDS · IN BROWSER</span>
         </div>
 
         <div class="work-hero__grid">
@@ -44,7 +44,7 @@ const description =
             <h1>把游戏，<br />挂进<span class="work-accent">纸页</span>里。</h1>
             <p class="work-hero__latin">Ludus in pagina, motus ex codice.</p>
             <p class="work-hero__desc">
-              五款亲手写出来的游戏，可运行的 HTML 本体全部直接挂在本站 <span class="mono-inline">/play/</span> 之下。点一下图版或「直接开玩」就能跳进游戏，不跳外链、不装模拟器；跑酷、破阵、海岸骑行与星球漫步，每一帧都出自代码。
+              {gamesCount} 款亲手写出来的游戏，可运行的 HTML 本体全部直接挂在本站 <span class="mono-inline">/play/</span> 之下。点一下图版或「直接开玩」就能跳进游戏，不跳外链、不装模拟器；跑酷、破阵、海岸骑行与星球漫步，每一帧都出自代码。
             </p>
             <div class="work-hero__meta">
               <span><i></i>{gamesCount} 款点开即玩</span>
@@ -117,7 +117,7 @@ const description =
               </div>
 
               <div class="work-entry__actions">
-                <a class="btn btn--solid btn--small" href={game.playUrl}>
+                <a class="btn btn--solid btn--small" data-astro-reload href={game.playUrl}>
                   直接开玩
                   <Icon name="arrow-right" size={13} />
                 </a>
@@ -156,8 +156,12 @@ const description =
                   ></video>
                 </div>
                 <div class="work-entry__caption game-plate-caption">
-                  <span>15 秒实机宣传片 · 点击播放键观看</span>
-                  <a href={game.playUrl}>跳过演示，直接进游戏 ↗</a>
+                  {game.demo ? (
+                    <a href={`${game.detailUrl}#film`}>看 30 秒完整版 · 六站选播 ↗</a>
+                  ) : (
+                    <span>15 秒实机宣传片 · 点击播放键观看</span>
+                  )}
+                  <a data-astro-reload href={game.playUrl}>跳过演示，直接进游戏 ↗</a>
                 </div>
               </div>
             ) : game.portraitImage ? (
@@ -173,13 +177,13 @@ const description =
                     <h3>竖屏原生比例，<br />鼠标键盘也能跑。</h3>
                     <p>左侧点「开始旅程」，键盘方向键或空格换道跳跃；触屏则直接点按屏幕。同源 Canvas 2D 代码实时运行，分数与最高纪录留在本地浏览器。</p>
                     <p style="margin-top: 14px">
-                      <a class="work-link" href={game.playUrl}>
+                      <a class="work-link" data-astro-reload href={game.playUrl}>
                         进入竖屏舞台开玩
                         <Icon name="arrow-right" size={12} />
                       </a>
                     </p>
                   </div>
-                  <a href={game.playUrl} aria-label={`直接开玩 ${game.name}`}>
+                  <a data-astro-reload href={game.playUrl} aria-label={`直接开玩 ${game.name}`}>
                     <Image
                       src={game.image}
                       alt={game.imageAlt}
@@ -191,11 +195,11 @@ const description =
                 </div>
                 <div class="work-entry__caption game-plate-caption">
                   <span>{game.caption}</span>
-                  <a href={game.playUrl}>点击画面直接开玩 ↗</a>
+                  <a data-astro-reload href={game.playUrl}>点击画面直接开玩 ↗</a>
                 </div>
               </div>
             ) : (
-              <a class="work-entry__media" href={game.playUrl} aria-label={`点击直接开玩 ${game.name}`}>
+              <a class="work-entry__media" data-astro-reload href={game.playUrl} aria-label={`点击直接开玩 ${game.name}`}>
                 <div class="work-entry__plate-bar">
                   <span class="work-entry__plate-no">PLATE {game.order}</span>
                   <span class="work-entry__plate-rule"></span>
@@ -228,7 +232,7 @@ const description =
         <div class="games-appendix__item">
           <span class="no">NOTA I</span>
           <h3>全部跑在本站路径下</h3>
-          <p>五款游戏本体都在 <span class="mono-inline">/play/&lt;slug&gt;/</span> 同源目录，从图录点「直接开玩」本页跳转，玩完用浏览器「后退」即可回到这一页，也可以从展签页「新窗口打开」双开对照。</p>
+          <p>{gamesCount} 款游戏本体都在 <span class="mono-inline">/play/&lt;slug&gt;/</span> 同源目录，从图录点「直接开玩」本页跳转，玩完用浏览器「后退」即可回到这一页，也可以从展签页「新窗口打开」双开对照。</p>
         </div>
         <div class="games-appendix__item">
           <span class="no">NOTA II</span>
@@ -238,12 +242,12 @@ const description =
         <div class="games-appendix__item">
           <span class="no">NOTA III</span>
           <h3>3D 作品与鹈鹕双版本</h3>
-          <p>四款 3D 作品首次进入会在本地编译着色器；公开链接不会清空已有存档。《鹈鹕》手机端建议横屏，并可在封面或展签一键切回完整保留的经典手绘 2D 版。</p>
+          <p>五款 3D 作品首次进入会在本地编译着色器；公开链接不会清空已有存档。《鹈鹕》手机端建议横屏，并可在封面或展签一键切回完整保留的经典手绘 2D 版。</p>
         </div>
         <div class="games-appendix__item">
           <span class="no">NOTA IV</span>
           <h3>私有仓与同源代码</h3>
-          <p>《飞鸟和蝉》GitHub 仓库目前为私有仓，因此不挂失效外链，但完整可玩本体与判题运行时已全部公开挂载在本站。《糖葫芦》则是微信小游戏同源代码配轻量 wx 兼容壳实时运行。</p>
+          <p>《飞鸟和蝉》与《奶龙历险记》的源码仓目前为私有仓，因此不挂失效外链，但两款可玩本体及《飞鸟和蝉》的判题运行时均已挂载在本站。《糖葫芦》则是微信小游戏同源代码配轻量 wx 兼容壳实时运行。</p>
         </div>
       </div>
 
@@ -264,17 +268,6 @@ const description =
   </div>
 </BaseLayout>
 
-<script is:inline>
-  (() => {
-    let hadControls = [];
-    window.addEventListener('beforeprint', () => {
-      const vids = Array.from(document.querySelectorAll('video[controls]'));
-      hadControls = vids;
-      vids.forEach((v) => v.removeAttribute('controls'));
-    });
-    window.addEventListener('afterprint', () => {
-      hadControls.forEach((v) => v.setAttribute('controls', ''));
-      hadControls = [];
-    });
-  })();
+<script>
+  import '../../scripts/game-films'
 </script>

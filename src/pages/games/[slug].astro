@@ -25,8 +25,9 @@ interface Props {
 }
 
 const { game, prevGame, nextGame } = Astro.props
-const letters = ['a.', 'b.', 'c.', 'd.', 'e.', 'f.']
+const letters = ['a.', 'b.', 'c.', 'd.', 'e.', 'f.', 'g.']
 
+const film = game.demo ?? game.video
 const galleryItems = game.video
   ? game.gallery
   : [{ src: game.image, label: `${game.name} · 主画面`, note: game.caption }, ...game.gallery]
@@ -71,11 +72,11 @@ const jsonLd = {
           <p class="game-detail-hero__desc">{game.description}</p>
 
           <div class="game-detail-hero__actions">
-            <a class="btn btn--solid" href={game.playUrl}>
+            <a class="btn btn--solid" data-astro-reload href={game.playUrl}>
               立即进入游戏
               <Icon name="arrow-right" size={14} />
             </a>
-            <a class="work-link" href={game.playUrl} target="_blank" rel="noopener noreferrer">
+            <a class="work-link" data-astro-reload href={game.playUrl} target="_blank" rel="noopener noreferrer">
               新窗口打开
               <Icon name="arrow-up-right" size={12} />
             </a>
@@ -99,26 +100,36 @@ const jsonLd = {
         </div>
 
         <div class="game-detail-hero__stage">
-          {game.video ? (
+          {game.video && film ? (
             <div>
-              <div class="game-plate-frame game-video-box">
+              <div class="game-plate-frame game-video-box" id="film">
                 <video
-                  src={game.video.src}
+                  src={film.src}
                   poster={game.video.poster}
                   controls
                   playsinline
                   preload="metadata"
-                  aria-label={`${game.name} 15 秒实机宣传片`}
+                  aria-label={`${game.name} 实机演示 ${film.durationLabel}`}
                 ></video>
+                {game.demo && (
+                  <div class="film-stops" role="group" aria-label="按驿站播放演示" hidden>
+                    {game.demo.chapters.map(({ at, title }) => (
+                      <button type="button" data-at={at} aria-label={`从 ${at} 秒播放${title}`}>
+                        <span>{`00:${at.toFixed(1).padStart(4, '0')}`}</span>
+                        {title}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div class="game-plate-caption">
-                  <span>{game.video.caption} · {game.video.durationLabel}</span>
-                  <a href={game.playUrl}>跳过视频直接玩 ↗</a>
+                  <span>{film.caption} · {film.durationLabel}</span>
+                  {game.demo ? <a href={game.demo.src} download>下载完整演示 ↓</a> : <a data-astro-reload href={game.playUrl}>跳过视频直接玩 ↗</a>}
                 </div>
               </div>
               {game.quickModes && (
                 <div class="game-quick-modes" aria-label="快捷模式直达">
                   {game.quickModes.map((mode) => (
-                    <a class="game-quick-mode" href={mode.href}>
+                    <a class="game-quick-mode" data-astro-reload href={mode.href}>
                       <strong>{mode.label} →</strong>
                       <span>{mode.note}</span>
                     </a>
@@ -127,7 +138,7 @@ const jsonLd = {
               )}
             </div>
           ) : (
-            <a class="game-plate-frame" href={game.playUrl} aria-label={`点击画面直接开玩 ${game.name}`}>
+            <a class="game-plate-frame" data-astro-reload href={game.playUrl} aria-label={`点击画面直接开玩 ${game.name}`}>
               <Image
                 src={game.image}
                 alt={game.imageAlt}
@@ -245,7 +256,7 @@ const jsonLd = {
           <p>Ludus inchoatur in uno clic — 本体就在本站，点开即玩。</p>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center">
-          <a class="btn btn--red" href={game.playUrl}>
+          <a class="btn btn--red" data-astro-reload href={game.playUrl}>
             立即开玩
             <Icon name="arrow-right" size={14} />
           </a>
@@ -276,17 +287,6 @@ const jsonLd = {
   }
 </style>
 
-<script is:inline>
-  (() => {
-    let hadControls = [];
-    window.addEventListener('beforeprint', () => {
-      const vids = Array.from(document.querySelectorAll('video[controls]'));
-      hadControls = vids;
-      vids.forEach((v) => v.removeAttribute('controls'));
-    });
-    window.addEventListener('afterprint', () => {
-      hadControls.forEach((v) => v.setAttribute('controls', ''));
-      hadControls = [];
-    });
-  })();
+<script>
+  import '../../scripts/game-films'
 </script>

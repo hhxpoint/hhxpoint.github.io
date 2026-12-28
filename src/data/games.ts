@@ -20,6 +20,14 @@ import tanghulu1 from '../assets/games/tanghulu-1.webp'
 import tanghulu2 from '../assets/games/tanghulu-2.webp'
 import tanghuluTitle from '../assets/games/tanghulu-title.webp'
 
+import nai0 from '../assets/games/nailong-0.webp'
+import nai1 from '../assets/games/nailong-1.webp'
+import nai2 from '../assets/games/nailong-2.webp'
+import nai3 from '../assets/games/nailong-3.webp'
+import nai4 from '../assets/games/nailong-4.webp'
+import nai5 from '../assets/games/nailong-5.webp'
+import nai6 from '../assets/games/nailong-6.webp'
+
 export interface GameControl {
   keys: string
   action: string
@@ -61,6 +69,12 @@ export interface GameEntry {
   imageAlt: string
   caption: string
   gallery: GameGalleryItem[]
+  demo?: {
+    src: string
+    caption: string
+    durationLabel: string
+    chapters: { at: number; title: string }[]
+  }
   video?: {
     src: string
     poster: string
@@ -361,6 +375,79 @@ export const games: GameEntry[] = [
       { keys: '↓', action: '下滑铲过障碍（或向下滑动）' },
       { keys: '鼠标点按 / 拖拽', action: '开始游戏、点按换道或拖拽滑动' },
       { keys: 'Esc', action: '暂停本局' }
+    ]
+  },
+  {
+    slug: 'nailong-adventure',
+    order: '06',
+    roman: 'VI',
+    scheda: 'LUDUS VI',
+    name: '奶龙历险记',
+    enName: 'The Little Dragon’s Mail Run',
+    latinGloss: 'Per tempora anni — 一封信，寄往四季的尽头',
+    genre: '3D 成长跑酷',
+    tech: 'Three.js · GLSL 天幕 · 程序化建模',
+    tagline: '春天寄出一封信。等它抵达极光，送信的小龙也长大了。',
+    description:
+      '芽芽破壳时，头顶只有两片嫩叶。它系好橘色围巾，在风车转过第一圈时出发。邮路掠过白帆，沉入鲸的影子，再沿着被秋雨敲响的木桥爬上雪线。一路上，枝角渐长，小翅膀也张开了。跑完这 2,160 米，记得翻一翻邮包，看看六座驿站的花印还缺哪一枚。',
+    facts: [
+      { value: '6 章', label: '牧场、海岸、海底、雨林、高原、极光' },
+      { value: '2,160 米', label: '一口气跑完，约 100 至 110 秒' },
+      { value: '6 枚', label: '每站仅有一枚的金色花印' }
+    ],
+    tags: ['三车道', '二段跳', '四季天气', '花印收集', '自动观景'],
+    playUrl: '/play/nailong-adventure/',
+    detailUrl: '/games/nailong-adventure/',
+    repoUrl: null,
+    repoNote: '独立私有源码仓 · 可玩版本完整挂载本站',
+    platformNote: '需要支持 WebGL 2 的浏览器。键盘、鼠标和触屏均可操作，手机横竖屏都能玩。切换标签页会自动暂停。',
+    originNote: '薄荷色邮差龙「芽芽」及六地风景均为原创。角色由分层几何模型驱动，风车、鲸群、海上白帆、飘雪和极光在浏览器中实时绘制。观景模式沿用相同的物理和碰撞规则，不写入个人纪录。',
+    demo: {
+      src: '/media/games/nailong-demo.mp4',
+      durationLabel: '00:30',
+      caption: '四季邮路 · 实机剪辑与原创配乐',
+      chapters: [
+        { at: 0, title: '云朵牧场' },
+        { at: 5.5, title: '潮汐海岸' },
+        { at: 9.5, title: '深蓝海底' },
+        { at: 13, title: '琥珀雨林' },
+        { at: 18, title: '风起高原' },
+        { at: 22, title: '极光天穹' }
+      ]
+    },
+    image: nai0,
+    imageAlt: '小龙芽芽站在春日牧场，橘色围巾飘向花丛，远处风车和热气球升起',
+    caption: '实机图版 · 云朵牧场的第一封信',
+    video: {
+      src: '/media/games/nailong-promo.mp4',
+      poster: '/media/games/nailong-poster.jpg',
+      durationLabel: '00:15',
+      caption: '15 秒实机短片 · 跟着芽芽越过雪线，去极光下投递最后一封信。'
+    },
+    quickModes: [
+      { label: '直接起跑', note: '从云朵牧场出发，手动挑战六枚花印', href: '/play/nailong-adventure/?run=1' },
+      { label: '跟着芽芽看风景', note: '自动跑完全程，按方向键或滑动即可接手', href: '/play/nailong-adventure/?auto=1' }
+    ],
+    gallery: [
+      { src: nai0, label: 'Tab. A · 破壳', note: '嫩叶、枝角与橘色围巾，春日的第一位小邮差。' },
+      { src: nai1, label: 'Tab. B · 牧场', note: '木栅、风车与热气球之间，星星铺成一条路。' },
+      { src: nai2, label: 'Tab. C · 潮汐', note: '白帆越过灯塔，沙滩上留下了夏天。' },
+      { src: nai3, label: 'Tab. D · 潜游', note: '气泡穿过珊瑚，鲸影游过头顶。' },
+      { src: nai4, label: 'Tab. E · 秋雨', note: '木桥两侧，雨林的树冠渐渐染成琥珀色。' },
+      { src: nai5, label: 'Tab. F · 越岭', note: '山口飘雪，灯火标出下一段邮路。' },
+      { src: nai6, label: 'Tab. G · 归星', note: '极光在水晶之间垂落，最后一封信即将送达。' }
+    ],
+    highlights: [
+      { title: '看着芽芽长大', body: '出发时还摇摇晃晃的小龙，渐渐背起邮包，枝角长高，翅膀舒展。跑到极光下，头顶多了一圈星光。' },
+      { title: '星星是路标，也是分数', body: '星路绕开高箱，在矮栏前抬起。每连续捡到 8 颗星，倍率就升一级，最高 5 倍。遇见朝下的箭头，记得贴地滑行。' },
+      { title: '四件小礼物', body: '泡泡挡一次碰撞，磁铁吸来邻道的星星，闪电让你穿过路障，甜桃补回一颗心。即使失误，风也会托住你，让每次出发都有终点。' }
+    ],
+    controls: [
+      { keys: '← → / A D', action: '左右换道，或左右滑动绕过高箱' },
+      { keys: '↑ / W / 空格', action: '跳跃；空中再按可二段跳，触屏轻点或上滑' },
+      { keys: '↓ / S', action: '下滑穿过吊杆，空中按下可快速落地' },
+      { keys: 'Esc / P', action: '暂停或继续' },
+      { keys: 'M', action: '切换游戏音效' }
     ]
   }
 ]
