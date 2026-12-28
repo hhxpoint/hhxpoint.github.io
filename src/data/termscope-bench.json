@@ -1,0 +1,23 @@
+{
+  "envShort": "Core i7-13700H / 16 GB RAM / RTX 4060 Laptop",
+  "restSnapshot": {
+    "n": 200,
+    "p50": 18.68,
+    "p95": 35.34,
+    "mean": 22.85
+  },
+  "restHealth": {
+    "n": 200,
+    "p50": 2.2,
+    "p95": 3.18
+  },
+  "wsSeconds": 12,
+  "wsHz": 0.75,
+  "wsIntervalP95": 1534.9,
+  "wsHostCpu": 72.8,
+  "rttCount": 30,
+  "rttP50": 61.4,
+  "rttP95": 107.2,
+  "create8Ms": 318.8,
+  "close8Ms": 9039.1
+}

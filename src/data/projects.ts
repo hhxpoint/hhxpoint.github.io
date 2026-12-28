@@ -7,8 +7,9 @@ import pixelsoundIcon from '../assets/projects/pixelsound-icon.svg'
 import tokenpanelDashboard from '../assets/projects/tokenpanel-dashboard.webp'
 import tokenpanelIcon from '../assets/projects/tokenpanel-icon.png'
 import algoStudio from '../assets/projects/algo-studio.webp'
+import termscopeOverview from '../assets/projects/termscope-overview.webp'
 
-export type ProductSlug = 'qiye' | 'gather' | 'pixelsound' | 'tokenpanel'
+export type ProductSlug = 'qiye' | 'gather' | 'pixelsound' | 'tokenpanel' | 'termscope'
 export type ProductTheme = ProductSlug
 
 export type DownloadKind = 'binary' | 'source' | 'checksum' | 'web'
@@ -313,6 +314,72 @@ export const products: Product[] = [
         kind: 'checksum',
         size: '82 B'
       }
+    ]
+  },
+  {
+    slug: 'termscope',
+    order: '05',
+    name: 'TermScope',
+    latin: 'TERMSCOPE',
+    mark: 'T',
+    theme: 'termscope',
+    type: 'Desktop + CLI',
+    version: '0.5.0',
+    date: '2026.12.28',
+    status: '已发布',
+    statusTone: 'release',
+    license: 'MIT',
+    tagline: '多终端并发与系统负载，收进同一座暖铜驾驶舱。',
+    latinTagline: 'Consoles in concert, on your own machine.',
+    summary: '基于 Rust 与 ConPTY 的多终端资源协同管理系统：单后端多窗口、1/2/4 独立分屏、协同工作区、广播与外部终端双向镜像、资源洞察与持续阈值告警。',
+    description:
+      '跑 Agent、构建矩阵和本地服务时，窗口常常比思路先乱。TermScope 把进程治理、资源洞察和 1/2/4 路伪控制台放进同一套 Rust 后端：多个窗口共享同一组会话，外部终端也能接进来对照；所有数据留在本机。',
+    tags: ['Rust', 'ConPTY', 'Tauri 2', 'React'],
+    image: termscopeOverview,
+    imageAlt: 'TermScope 暖铜总览驾驶舱：CPU、内存、双 GPU 与负载压力态势带',
+    imagePosition: 'center top',
+    logo: null,
+    facts: [
+      { label: '运行拓扑', value: '单后端 · 多窗口' },
+      { label: '分屏编排', value: '1–8 路工作区' },
+      { label: '单元测试', value: '55 项' },
+      { label: '许可', value: 'MIT' }
+    ],
+    repo: `${RELEASE_BASE}/termscope`,
+    releaseUrl: `${RELEASE_BASE}/termscope/releases/tag/v0.5.0`,
+    downloads: [
+      // TERM_SCOPE_DOWNLOADS_START
+      {
+        id: 'termscope-win-exe',
+        platform: 'Windows',
+        label: 'TermScope-windows-x64.exe',
+        url: `${RELEASE_BASE}/termscope/releases/download/v0.5.0/TermScope-windows-x64.exe`,
+        kind: 'binary',
+        size: '11.8 MiB',
+        sha256: '1046cdea6b86b5629e79a9d0535dd782bf1db0c297f6db0ce317396300d2ccf0',
+        note: '桌面主程序 · 单文件免安装 · 未签名 · 需 WebView2',
+        primary: true
+      },
+      {
+        id: 'termscope-cli-exe',
+        platform: 'Windows',
+        label: 'termscope-cli-windows-x64.exe',
+        url: `${RELEASE_BASE}/termscope/releases/download/v0.5.0/termscope-cli-windows-x64.exe`,
+        kind: 'binary',
+        size: '4.62 MiB',
+        sha256: 'ef821c358eb020c826fd72b9b0be6dc5a0a5f8ca5e838003b61dd8d52e25465e',
+        note: '命令行与 --console-bridge 桥接配套程序'
+      },
+      {
+        id: 'termscope-sha',
+        platform: 'All',
+        label: 'SHA256SUMS.txt',
+        url: `${RELEASE_BASE}/termscope/releases/download/v0.5.0/SHA256SUMS.txt`,
+        kind: 'checksum',
+        size: '190 B',
+        note: '官方 SHA-256 校验清单'
+      }
+      // TERM_SCOPE_DOWNLOADS_END
     ]
   }
 ]

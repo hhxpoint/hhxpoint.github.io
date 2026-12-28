@@ -5,9 +5,10 @@ import QiyeMechanism from './plates/QiyeMechanism.astro'
 import GatherMechanism from './plates/GatherMechanism.astro'
 import PixelsoundMechanism from './plates/PixelsoundMechanism.astro'
 import TokenpanelMechanism from './plates/TokenpanelMechanism.astro'
+import TermscopeMechanism from './plates/TermscopeMechanism.astro'
 
 interface Props {
-  kind: 'qiye' | 'gather' | 'pixelsound' | 'tokenpanel'
+  kind: 'qiye' | 'gather' | 'pixelsound' | 'tokenpanel' | 'termscope'
   uid?: string
 }
 
@@ -40,6 +41,15 @@ const meta = {
     caption: '预览用代理，导出回原图全分辨率重算；音频本地完成 7 种格式转换。',
     rightNote: 'Opus 48 kHz / -16 LUFS',
     aria: 'Pixelsound 机理图版：左侧加锁的原图底板旁是暗房放大机（带 f/8 标牌、皮腔与光圈叶片剖视），光锥不交叉地投在导出相纸上，配方卡记录裁切与去 EXIF；右侧黄铜卡尺以 t0 与 t1 游标卡出保留波形区间，旁标 Opus 固定 48 kHz 采样率。'
+  },
+  termscope: {
+    roman: 'V',
+    fig: '5',
+    la: 'de concordia consoleorum',
+    series: 'CONCENTUS LOCALIS',
+    caption: '单后端多窗口共享会话；四路伪控制台可独立分屏或显式广播，断开外部镜像不伤原终端。',
+    rightNote: 'ConPTY / loopback token',
+    aria: 'TermScope 机理图版：四路 ConPTY 伪控制台铜管汇入总管，进入标注 127.0.0.1:47921 的单后端齿轮与 1Hz 摆轮机芯；机芯驱动上方 1/2/4 分屏显字窗与下方共享会话的 win-2 副窗口；右上外部 cmd.exe 镜匣经虚线双向管接入，断开阀门用红叉标注只断开不杀外部进程；右下安全护栏挡住指向 PID 4 与系统关键进程的红色箭头；机芯下方是 workspaces.json 原子重命名、900 点内存环与 localStorage 三张本地卡片。'
   },
   tokenpanel: {
     roman: 'IV',
@@ -83,6 +93,7 @@ const meta = {
   {kind === 'gather' && <GatherMechanism uid={uid} />}
   {kind === 'pixelsound' && <PixelsoundMechanism uid={uid} />}
   {kind === 'tokenpanel' && <TokenpanelMechanism uid={uid} />}
+  {kind === 'termscope' && <TermscopeMechanism uid={uid} />}
 
   <path d={sline(28, 334, 932, 334, 5104, 0.2, 8)} stroke={INK} stroke-width="0.45" opacity="0.4" fill="none" />
   <text x="30" y="355">

@@ -18,7 +18,9 @@ const { product, pageTitle, description, image, themeColor = '#f3efe7' } = Astro
 const applicationCategory =
   product.slug === 'qiye' || product.slug === 'gather'
     ? 'ProductivityApplication'
-    : 'MultimediaApplication'
+    : product.slug === 'termscope'
+      ? 'DeveloperApplication'
+      : 'MultimediaApplication'
 const operatingSystem =
   product.slug === 'qiye'
     ? 'Web'

@@ -1,0 +1,477 @@
+---
+import { Image } from 'astro:assets'
+import ProductLayout from '../../layouts/ProductLayout.astro'
+import MechanismPlate from '../../components/MechanismPlate.astro'
+import DownloadBlock from '../../components/DownloadBlock.astro'
+import { getProduct } from '../../data/projects'
+import bench from '../../data/termscope-bench.json'
+import termscopeTerminals from '../../assets/projects/termscope-terminals.webp'
+import termscopeInsights from '../../assets/projects/termscope-insights.webp'
+import termscopeProcesses from '../../assets/projects/termscope-processes.webp'
+import termscopePaper from '../../assets/projects/termscope-paper.webp'
+import termscopeMirror from '../../assets/projects/termscope-mirror.webp'
+import termscopePalette from '../../assets/projects/termscope-palette.webp'
+
+const product = getProduct('termscope')
+
+const features = [
+  {
+    index: '01',
+    tag: 'Theme',
+    title: '暖铜 Ember 与暖纸 Paper',
+    body: '告别冷青蓝的监控大屏感。整套界面围绕暖铜棕、琥珀金与暖纸米色重绘，顶栏一键切换并跨窗口实时同步，xterm.js 终端配色与字号（12–15px）同步联动。'
+  },
+  {
+    index: '02',
+    tag: 'Topology',
+    title: '单后端，多窗口',
+    body: '第一个进程持有采样线程、Tokio/axum 回环服务与 ConPTY 会话表；再双击一次图标、托盘「新建窗口」或顶栏「多开窗口」，只是多开一扇共享同一端口的窗口。'
+  },
+  {
+    index: '03',
+    tag: 'ConPTY',
+    title: '1 / 2 / 4 独立分屏',
+    body: '单屏、双屏、四宫格自由切换，每个窗格都可下拉换绑不同会话。非聚焦窗格也会跟随容器尺寸调整列行数，输出流按字节游标增量同步。'
+  },
+  {
+    index: '04',
+    tag: 'Workspace',
+    title: '协同工作区与启动编排',
+    body: '把 1–8 路会话的 shell、工作目录与启动命令存进 workspaces.json。内置三组预设，一键拉起整组会话，并在提示符就绪后投递启动命令。'
+  },
+  {
+    index: '05',
+    tag: 'Broadcast',
+    title: '片段库与显式广播',
+    body: '内置与自定义命令片段本地保存；显式开启广播后勾选目标会话，一条指令一次投递到多个会话，后端返回逐会话 delivered / failed 明细。'
+  },
+  {
+    index: '06',
+    tag: 'Mirror',
+    title: '外部终端双向镜像',
+    body: '自动发现机器上正在运行的 cmd、PowerShell 与终端页签，通过隐藏的 --console-bridge 桥接进程镜像可见屏幕并注入按键；断开镜像绝不结束外部进程。'
+  },
+  {
+    index: '07',
+    tag: 'Insight',
+    title: '资源洞察与持续告警',
+    body: 'CPU P50/P95、内存 P95、GPU 峰值与核心离散度 σ，多维时序曲线与进程生灭差分；告警按连续 N 次越限触发、60 秒冷却，多窗口租约去重。'
+  },
+  {
+    index: '08',
+    tag: 'Governance',
+    title: '进程树与安全护栏',
+    body: '列表与防循环进程树切换、范围筛选、CSV 导出与工作集裁剪；结束进程前依次检查禁止名单、IsProcessCritical 以及同一进程句柄上的 PID 与启动时间。'
+  }
+]
+
+const boundaries = [
+  {
+    title: '外部镜像有会话与权限边界',
+    body: '镜像依赖 Win32 AttachConsole 与 CONIN$/CONOUT$，只支持同一用户、同一会话中的非提权控制台。全屏 TUI 应用镜像的是当前屏幕快照，不包含原窗口的完整历史滚动缓冲。'
+  },
+  {
+    title: 'GPU 与核心指标取决于计数器可用性',
+    body: 'GPU 利用率与显存来自 DXGI 枚举与 PDH GPU 计数器；在虚拟机、远程桌面或计数器被禁用的环境中会优雅降级为空或不可用，而不是编造百分比。进程生灭流来自相邻快照差分，不是 ETW 实时事件流。'
+  },
+  {
+    title: '告警引擎在窗口打开时工作',
+    body: '持续阈值规则在前端全局采样流上评估，规则与最近 120 条事件存于 localStorage；所有窗口都关闭后不会继续评估。它是本机负载提醒，不是 7×24 企业监控服务。'
+  },
+  {
+    title: '单文件未签名，回环令牌保护',
+    body: 'TermScope.exe 未购买代码签名证书，首次运行可能触发 SmartScreen，请先核对 SHA-256。服务只绑定 127.0.0.1，除 /api/health 外全部校验 Bearer Token；需要 Windows 10 1809+ / Windows 11 与 WebView2。'
+  }
+]
+
+const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+
+const pageTitle = 'TermScope — 基于 Rust 与 ConPTY 的多终端资源协同管理系统 · 黄瀚轩'
+const description =
+  'TermScope v0.5.0：本地优先的多终端资源协同管理系统。暖铜/暖纸双主题、单后端多窗口、1/2/4 ConPTY 独立分屏、协同工作区、广播与外部终端双向镜像、资源洞察与告警。'
+---
+
+<ProductLayout product={product} pageTitle={pageTitle} description={description} image="/og/termscope.png">
+  <article class="pf-page">
+    <section class="pf-hero" id="product">
+      <div class="pf-wrap">
+        <div class="pf-eyebrow-bar">
+          <span class="pf-eyebrow-bar__mono">SCHEDA V · TERMSCOPE</span>
+          <span class="pf-eyebrow-bar__la">scheda operis · concentus consoleorum</span>
+          <span class="pf-eyebrow-bar__right">FOLIO {product.order} / V · v{product.version}</span>
+        </div>
+
+        <div class="pf-hero__grid">
+          <div class="pf-hero__copy">
+            <div class="pf-hero__kicker">
+              <span class="pf-hero__kicker-eyebrow">
+                <span class={`pf-dot tone-${product.statusTone}`} aria-hidden="true"></span>
+                <span>Rust · ConPTY · Tauri 2</span>
+              </span>
+              <span class="pf-hero__kicker-ver">Windows x64 · v{product.version}</span>
+            </div>
+            <h1 class="pf-hero__title">TermScope</h1>
+            <p class="pf-hero__sub-la">CONSOLES IN CONCERT, ON YOUR OWN MACHINE</p>
+            <p class="pf-hero__tagline">多终端并发与系统负载，收进同一座暖铜驾驶舱。</p>
+            <p class="pf-lede">
+              跑 Agent、构建矩阵和本地服务时，窗口常常比思路先乱。TermScope 把进程治理、资源洞察和 1/2/4 路伪控制台放进同一套 Rust 后端里：多个窗口共享同一组会话，外部终端也能接进来对照。
+            </p>
+            <div class="pf-hero__actions">
+              <a class="btn btn--solid pf-btn pf-btn-solid" href="#download">下载 TermScope ↓</a>
+              <a class="btn pf-btn pf-btn-plain" href="#mechanism">看作用机理</a>
+            </div>
+            <div class="pf-hero__links">
+              <a href={product.repo} target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+              {product.releaseUrl && <a href={product.releaseUrl} target="_blank" rel="noopener noreferrer">Release 说明 ↗</a>}
+            </div>
+            <ul class="pf-points" aria-label="TermScope 要点">
+              <li>单后端多窗口</li>
+              <li>1/2/4 分屏</li>
+              <li>双向镜像</li>
+              <li>本地优先 · MIT</li>
+            </ul>
+          </div>
+
+          <figure class="pf-hero__plate">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar">
+                <span class="pf-fig-no">FIG. 1 · REAL BUILD</span>
+                <span class="pf-fig-la">ad naturam</span>
+                <span>v0.5.0 · Ember</span>
+              </div>
+              <div class="pf-plate-img">
+                <Image
+                  src={product.image}
+                  alt={product.imageAlt}
+                  widths={[680, 1000, 1440]}
+                  sizes="(max-width: 1080px) 92vw, 620px"
+                  loading="eager"
+                  fetchpriority="high"
+                />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap">
+              <span><span class="fig-tag">Tab. A.</span>暖铜总览驾驶舱 / 压力态势带与双 GPU</span>
+              <span class="mono">REAL TAURI BUILD SCREENSHOT</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="pf-fact-register" aria-label="TermScope 关键事实">
+          {product.facts.map((fact) => (
+            <div class="pf-fact">
+              <strong>{fact.value}</strong>
+              <span>{fact.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-section pf-section--band" id="mechanism">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>01</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Mechanismus · 作用机理</span>
+          </div>
+          <h2>四管入一机，多窗共一张会话表。</h2>
+          <p class="pf-chapter-la"><span class="la">Concentus localis</span> — 本地回环协同，数据不出机</p>
+        </div>
+
+        <div class="pf-mech-frame">
+          <MechanismPlate kind={product.slug} uid={`mech-${product.slug}`} />
+        </div>
+
+        <div class="pf-plate-key">
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">a.</span>
+            <div>
+              <h3>四路伪控制台汇入单后端</h3>
+              <p>便携式 PTY 封装 Win32 ConPTY，会话输出进入每路 512 KiB 字节环；采样、终端与 HTTP/WebSocket 服务都在同一进程里。</p>
+            </div>
+          </div>
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">b.</span>
+            <div>
+              <h3>分屏与多窗口共享同一状态</h3>
+              <p>窗格切换的只是视图绑定，后端会话不重建；另开的窗口连接同一端口与同一份会话表，主题和规则经 localStorage 事件同步。</p>
+            </div>
+          </div>
+          <div class="pf-plate-key__item">
+            <span class="pf-plate-key__mark">c.</span>
+            <div>
+              <h3>镜像只断桥，护栏挡红线</h3>
+              <p>外部镜像通过独立桥接进程接入，关闭会话只 FreeConsole 并结束桥接进程；安全护栏直接拦截 PID 0/4、自身 PID 与系统关键进程。</p>
+            </div>
+          </div>
+        </div>
+        <div class="pf-rubric-note"><span class="pf-rubric">不杀错一个终端</span></div>
+      </div>
+    </section>
+
+    <section class="pf-section" id="features">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>02</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Capabilities · 能力</span>
+          </div>
+          <h2>从「看资源」到<span class="pf-hl">「一起干活」。</span></h2>
+          <p class="pf-chapter-lede">
+            v0.5.0 把原本分散的监控面板和多终端窗口，做成一套能编排、能广播、能接入外部窗口的本机工作台。
+          </p>
+        </div>
+
+        <div class="pf-feature-register">
+          {features.map((feature, i) => (
+            <article class="pf-feature">
+              <div class="pf-feature__top">
+                <span class="pf-feature__letter">{letters[i]}.</span>
+                <span class="pf-feature__idx">{feature.index}</span>
+                <span class="pf-feature__tag">{feature.tag}</span>
+              </div>
+              <h3>{feature.title}</h3>
+              <p>{feature.body}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="pf-split">
+          <figure class="pf-split__media">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar">
+                <span class="pf-fig-no">FIG. 3</span>
+                <span class="pf-fig-la">de partitione</span>
+              </div>
+              <div class="pf-plate-img">
+                <Image
+                  src={termscopeTerminals}
+                  alt="TermScope 四宫格多终端协同：工作区四路会话同时运行"
+                  widths={[680, 1000, 1600]}
+                  sizes="(max-width: 1080px) 92vw, 620px"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap">
+              <span><span class="fig-tag">Tab. B.</span>四宫格独立分屏 · 一键启动工作区四路会话</span>
+              <span class="mono">REAL TAURI BUILD SCREENSHOT</span>
+            </figcaption>
+          </figure>
+          <div class="pf-split__copy">
+            <h3>不是把一个窗口<span class="pf-hl">切成四块。</span></h3>
+            <p>
+              每个窗格背后都是独立的 ConPTY 会话，有自己的字节偏移游标和广播流。把工作区里的四路命令一次拉起，它们会各自落进窗格并自动执行启动命令；切回双屏或单屏，后台 shell 照样运行。
+            </p>
+            <div class="pf-split__list">
+              <div><strong>编排</strong><span>1–8 路会话 CRUD，原子写入 workspaces.json。</span></div>
+              <div><strong>投递</strong><span>命令片段与广播一次写多个会话，返回逐路回执。</span></div>
+              <div><strong>联动</strong><span>Ctrl+K 指令台搜工作区或进程名，一步跳转。</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pf-split pf-split--reverse" style="margin-top: clamp(40px, 5vw, 72px);">
+          <figure class="pf-split__media">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar">
+                <span class="pf-fig-no">FIG. 4</span>
+                <span class="pf-fig-la">de mensura</span>
+              </div>
+              <div class="pf-plate-img">
+                <Image
+                  src={termscopeInsights}
+                  alt="TermScope 资源洞察：多维时间序列、核心负载排行与告警规则"
+                  widths={[680, 1000, 1600]}
+                  sizes="(max-width: 1080px) 92vw, 620px"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap">
+              <span><span class="fig-tag">Tab. C.</span>资源洞察 · 时序曲线、核心 σ 与持续阈值规则</span>
+              <span class="mono">REAL TAURI BUILD SCREENSHOT</span>
+            </figcaption>
+          </figure>
+          <div class="pf-split__copy">
+            <h3>阈值不是为了闪一下，<span class="pf-hl">是为了看持续。</span></h3>
+            <p>
+              瞬时尖峰不该刷屏。告警规则要求连续 N 次采样越限才触发，并在 60 秒内冷却；多窗口同时开着时，用 3.5 秒租约选出唯一评估者，避免同一事件弹四遍。
+            </p>
+            <div class="pf-split__list">
+              <div><strong>分位</strong><span>CPU 均值 / P50 / P95、内存 P95、GPU 峰值。</span></div>
+              <div><strong>离散</strong><span>逐核负载排序与 σ 指标，识别单核打满。</span></div>
+              <div><strong>带走</strong><span>历史与当前进程筛选结果导出 UTF-8 BOM CSV。</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ts-gallery">
+          <figure class="ts-gallery__item">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar"><span class="pf-fig-no">FIG. 5</span><span class="pf-fig-la">de speculo externo</span></div>
+              <div class="pf-plate-img">
+                <Image src={termscopeMirror} alt="TermScope 接入外部 cmd 控制台并双向镜像" widths={[640, 1100]} sizes="(max-width: 1080px) 92vw, 560px" loading="lazy" />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap"><span><span class="fig-tag">Tab. D.</span>外部终端接入与双向同步</span></figcaption>
+          </figure>
+          <figure class="ts-gallery__item">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar"><span class="pf-fig-no">FIG. 6</span><span class="pf-fig-la">de charta calida</span></div>
+              <div class="pf-plate-img">
+                <Image src={termscopePaper} alt="TermScope 暖纸 Paper 浅色主题下的终端" widths={[640, 1100]} sizes="(max-width: 1080px) 92vw, 560px" loading="lazy" />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap"><span><span class="fig-tag">Tab. E.</span>暖纸 Paper 主题与终端配色联动</span></figcaption>
+          </figure>
+          <figure class="ts-gallery__item">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar"><span class="pf-fig-no">FIG. 7</span><span class="pf-fig-la">de arbore processuum</span></div>
+              <div class="pf-plate-img">
+                <Image src={termscopeProcesses} alt="TermScope 进程树视图与展开详情" widths={[640, 1100]} sizes="(max-width: 1080px) 92vw, 560px" loading="lazy" />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap"><span><span class="fig-tag">Tab. F.</span>进程树层级缩进与详情展开</span></figcaption>
+          </figure>
+          <figure class="ts-gallery__item">
+            <div class="pf-plate-mount">
+              <div class="pf-plate-mount__bar"><span class="pf-fig-no">FIG. 8</span><span class="pf-fig-la">de praecepto rapido</span></div>
+              <div class="pf-plate-img">
+                <Image src={termscopePalette} alt="TermScope Ctrl+K 全局指令台" widths={[640, 1100]} sizes="(max-width: 1080px) 92vw, 560px" loading="lazy" />
+              </div>
+            </div>
+            <figcaption class="pf-plate-cap"><span><span class="fig-tag">Tab. G.</span>Ctrl+K 全局指令台</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-section pf-section--band" id="measured">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>03</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Probatio · 实测</span>
+          </div>
+          <h2>数字只从<span class="pf-hl">真实构建</span>里来。</h2>
+          <p class="pf-chapter-lede">
+            以下数据在 v0.5.0 Release 二进制本机实测得到：测试机 {bench.envShort}；单条样本存在本机回环与轮询开销，不代表跨机网络性能。
+          </p>
+        </div>
+
+        <div class="ts-table-wrap">
+          <table class="ts-bench-table">
+            <caption>表 1 · v0.5.0 本机接口与 ConPTY 实测指标</caption>
+            <thead>
+              <tr><th>测量项</th><th>条件</th><th>实测结果</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>REST 快照读取</td><td>GET /api/snapshot，{bench.restSnapshot.n} 次串行</td><td>P50 {bench.restSnapshot.p50} ms · P95 {bench.restSnapshot.p95} ms · 均值 {bench.restSnapshot.mean} ms</td></tr>
+              <tr><td>健康检查</td><td>GET /api/health，{bench.restHealth.n} 次串行</td><td>P50 {bench.restHealth.p50} ms · P95 {bench.restHealth.p95} ms</td></tr>
+              <tr><td>快照推送节奏</td><td>WebSocket /api/stream，持续 {bench.wsSeconds} s</td><td>实测 {bench.wsHz} Hz · 帧间隔 P95 {bench.wsIntervalP95} ms</td></tr>
+              <tr><td>命令往返延迟</td><td>PowerShell 输入 → 输出标记出现（{bench.rttCount} 次）</td><td>P50 {bench.rttP50} ms · P95 {bench.rttP95} ms（含 5 ms 轮询粒度）</td></tr>
+              <tr><td>多会话扩展</td><td>并发拉起 8 路 cmd.exe ConPTY 会话</td><td>批量创建 {bench.create8Ms} ms · 进程回收 {bench.close8Ms} ms</td></tr>
+              <tr><td>外部镜像断开</td><td>断开已接入的外部 cmd.exe 镜像</td><td>外部目标进程保持存活（实测验证）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ts-bench-note">测试覆盖 55 项 Rust 单元测试、Clippy 零警告，以及真实桌面 WebView2 的端到端点击、广播、外部镜像、跨窗同步与进程回收检查。WebSocket 推送为固定延迟周期（采样耗时 + 1 s 休眠）；基准观测窗口内宿主机后台平均 CPU 占用约 {bench.wsHostCpu}%，因此实测节奏低于空闲标称值，此处按实测原始数据如实列出。</p>
+      </div>
+    </section>
+
+    <section class="pf-section" id="limits">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>04</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Boundaries · 边界</span>
+          </div>
+          <h2>先知道<span class="pf-hl">它不做什么。</span></h2>
+          <p class="pf-chapter-lede">TermScope 是本机工具，不是云端运维平台；把边界写清楚，才不会在关键时刻误判。</p>
+        </div>
+        <div class="pf-boundary-list">
+          {boundaries.map((item, index) => (
+            <div class="pf-boundary">
+              <span class="pf-boundary__index">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-section pf-section--band pf-download" id="download">
+      <div class="pf-wrap">
+        <div class="pf-chapter-head">
+          <div class="pf-chapter-rail">
+            <span>05</span>
+            <i aria-hidden="true"></i>
+            <span class="pf-chapter-rail__label">Traditio · 交付与校验</span>
+          </div>
+          <h2>主程序与 CLI 一起发布，<span class="pf-hl">先核对再双击。</span></h2>
+          <p class="pf-chapter-lede">
+            GitHub Actions 在 Windows 构建机上编译前端并产出桌面主程序 TermScope.exe、命令行 termscope-cli.exe 与打包 ZIP；两者包含一致的 --console-bridge 外部镜像逻辑，建议放在同一目录。
+          </p>
+        </div>
+        <DownloadBlock product={product} />
+      </div>
+    </section>
+  </article>
+</ProductLayout>
+
+<style>
+  .ts-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
+    margin-top: clamp(40px, 5vw, 72px);
+  }
+  .ts-table-wrap {
+    overflow-x: auto;
+    border: 1px solid rgba(42, 36, 27, 0.2);
+    background: #fbf7ee;
+    padding: 10px 18px 16px;
+  }
+  .ts-bench-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #2a241b;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .ts-bench-table caption {
+    text-align: center;
+    font-weight: 600;
+    padding: 10px 0 12px;
+  }
+  .ts-bench-table th,
+  .ts-bench-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border: 0;
+  }
+  .ts-bench-table thead tr {
+    border-top: 2px solid #2a241b;
+    border-bottom: 1px solid #2a241b;
+  }
+  .ts-bench-table tbody tr:last-child {
+    border-bottom: 2px solid #2a241b;
+  }
+  .ts-bench-note {
+    margin-top: 14px;
+    color: #5a4f40;
+    font-size: 13.5px;
+  }
+  @media (max-width: 860px) {
+    .ts-gallery {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

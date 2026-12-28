@@ -72,6 +72,7 @@ const desktop = [
   ['gather', '/work/gather/'],
   ['pixelsound', '/work/pixelsound/'],
   ['tokenpanel', '/work/tokenpanel/'],
+  ['termscope', '/work/termscope/'],
   ['writing', '/writing/'],
   ['competitions', '/competitions/'],
   ['about', '/about/'],

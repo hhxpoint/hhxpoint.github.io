@@ -175,4 +175,29 @@ const gatherRows = [35, 43, 51, 59, 67, 75].map((y, i) => handRow(45, y, i % 3 =
       <text x="12" y="110" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={SEPIA}>mensura</text>
     </g>
   )}
+
+  {slug === 'termscope' && (
+    <g>
+      {/* terminal console body */}
+      <rect x="20" y="22" width="78" height="68" fill={PAPER} stroke={INK} stroke-width="1.05" stroke-linejoin="round" />
+      <rect x="20" y="22" width="78" height="13" fill={PAPER_DEEP} stroke={INK} stroke-width="0.85" />
+      <circle cx="26.5" cy="28.5" r="2" fill={RED} />
+      <circle cx="32.5" cy="28.5" r="1.6" fill="none" stroke={INK} stroke-width="0.7" />
+      <text x="84" y="31.5" text-anchor="end" font-family="var(--mono)" font-size="5.6" fill={SOFT}>127.0.0.1</text>
+      {/* 2x2 split panes */}
+      <line x1="59" y1="35" x2="59" y2="90" stroke={INK} stroke-width="0.95" />
+      <line x1="20" y1="62" x2="98" y2="62" stroke={INK} stroke-width="0.95" />
+      <path d="M26 43L30 46.5L26 50M34 46.5H44" stroke={INK} stroke-width="0.95" fill="none" stroke-linecap="round" />
+      <path d="M64 43L68 46.5L64 50M72 46.5H86" stroke={INK} stroke-width="0.95" fill="none" stroke-linecap="round" />
+      <path d="M26 70L30 73.5L26 77M34 73.5H46M26 82H40" stroke={INK} stroke-width="0.95" fill="none" stroke-linecap="round" />
+      <path d="M64 70L68 73.5L64 77M72 73.5H88" stroke={INK} stroke-width="0.95" fill="none" stroke-linecap="round" />
+      <rect x="48" y="47" width="3.5" height="3.2" fill={RED} />
+      <rect x="86" y="70" width="3.5" height="3.2" fill={RED} />
+      {/* little gear / governor badge */}
+      <circle cx="98" cy="91" r="11" fill={PAPER_DEEP} stroke={INK} stroke-width="1" />
+      <circle cx="98" cy="91" r="4" fill={PAPER} stroke={INK} stroke-width="0.8" />
+      <path d="M98 78V82M98 100V104M85 91H89M107 91H111M89 82L92 85M104 97L107 100M89 100L92 97M104 85L107 82" stroke={INK} stroke-width="0.95" />
+      <text x="12" y="110" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="10.5" fill={SEPIA}>concentus</text>
+    </g>
+  )}
 </svg>

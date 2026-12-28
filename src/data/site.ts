@@ -5,7 +5,7 @@ export const site = {
   role: '计算机专业学生 / 独立开发者',
   title: '黄瀚轩 · hhxpoint — 作品与写作',
   description:
-    '黄瀚轩（hhxpoint）的个人站。做本地优先的工具、可审阅的 AI，以及能被验证的产品。栖页、Gather、Pixelsound、TokenPanel 的作者。',
+    '黄瀚轩（hhxpoint）的个人站。做本地优先的工具、可审阅的 AI，以及能被验证的产品。栖页、Gather、Pixelsound、TokenPanel、TermScope 的作者。',
   url: 'https://hhxpoint.github.io',
   github: 'https://github.com/hhxpoint',
   siteRepo: 'https://github.com/hhxpoint/hhxpoint.github.io',

@@ -8,7 +8,7 @@ interface Props {
 const { product } = Astro.props
 const index = products.findIndex((item) => item.slug === product.slug)
 const next = products[(index + 1) % products.length]
-const roman = ['I', 'II', 'III', 'IV'][index] ?? 'I'
+const roman = ['I', 'II', 'III', 'IV', 'V'][index] ?? 'I'
 ---
 
 <div class="pf-foot">

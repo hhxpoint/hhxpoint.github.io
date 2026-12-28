@@ -1,0 +1,154 @@
+---
+import { sline, hatch, scircle, handRow, gearD } from '../../lib/sketch'
+import { INK, SEPIA, MUTED, RED, HI, DEEP, CN, LA, MONO, arrowHead, crossMark } from '../../lib/plateInk'
+
+interface Props {
+  uid: string
+}
+const { uid } = Astro.props
+
+const pipeYs = [104, 148, 192, 236]
+const manifoldHatch = hatch(216, 174, 28, 176, 45, 4.2, 6101, 0.5, 0.4)
+const housingHatch = hatch(366, 270, 208, 10, -35, 3, 6102, 0.5, 0.45)
+const mirrorHatch = hatch(836, 86, 156, 12, 35, 3.4, 6103, 0.45, 0.4)
+
+const promptLinesA = [
+  'M538 126L543 131L538 136M549 131H566',
+  'M630 126L635 131L630 136M641 131H662',
+  'M538 158L543 163L538 168M549 163H562',
+  'M630 158L635 163L630 168M641 163H660'
+].join('')
+
+const promptLinesB = handRow(540, 232, 130, 6110, 0.9) + handRow(540, 244, 150, 6111, 0.9) + handRow(540, 256, 96, 6112, 0.9)
+---
+
+<g>
+  {/* a. Four ConPTY copper pipes into one manifold */}
+  {pipeYs.map((y, i) => (
+    <g>
+      <rect x="48" y={y - 11} width="118" height="22" fill={DEEP} stroke={INK} stroke-width="0.9" />
+      <line x1="48" y1={y - 5} x2="166" y2={y - 5} stroke={SEPIA} stroke-width="0.5" opacity="0.6" />
+      <path d={sline(30, y, 48, y, 6120 + i, 0.3, 2)} stroke={INK} stroke-width="1" fill="none" />
+      <rect x="40" y={y - 7} width="8" height="14" fill={HI} stroke={INK} stroke-width="0.85" />
+      <circle cx="92" cy={y} r="4" fill={HI} stroke={INK} stroke-width="0.8" />
+      <path d={`M89 ${y}H95M92 ${y - 3}V${y + 3}`} stroke={INK} stroke-width="0.7" />
+      <text x="74" y={y - 4} text-anchor="middle" font-family={MONO} font-size="7.5" fill={MUTED}>{`PTY ${i + 1}`}</text>
+    </g>
+  ))}
+  <rect x="198" y="86" width="36" height="176" fill={DEEP} stroke={INK} stroke-width="1.15" />
+  <g stroke={INK} opacity="0.45" fill="none">
+    {manifoldHatch.map((h) => <path d={h.d} stroke-width={h.w} />)}
+  </g>
+  <line x1="216" y1="92" x2="216" y2="256" stroke={INK} stroke-width="1" />
+  <text x="216" y="278" text-anchor="middle" font-family={MONO} font-size="8" fill={INK}>CONPTY MUX</text>
+
+  {/* convergence lines from manifold into single backend housing */}
+  <path d="M234 112 C250 112 248 136 262 136 M234 156 H262 M234 192 H262 M234 226 C250 226 248 202 262 202" fill="none" stroke={INK} stroke-width="1" />
+  <text x="44" y="290" font-family={CN} font-size="10.5" fill={INK}>四路伪控制台，汇成一股数据流</text>
+  <text x="44" y="305" font-family={MONO} font-size="8" fill={SEPIA}>portable-pty · CreatePseudoConsole</text>
+
+  {/* Central single-backend clockwork */}
+  <rect x="262" y="76" width="212" height="196" rx="4" fill={HI} stroke={INK} stroke-width="1.3" />
+  <rect x="268" y="82" width="200" height="184" rx="2" fill="none" stroke={SEPIA} stroke-width="0.45" />
+  <rect x="286" y="68" width="164" height="18" fill={DEEP} stroke={INK} stroke-width="0.95" />
+  <text x="368" y="80.5" text-anchor="middle" font-family={MONO} font-size="8.5" letter-spacing="0.8" fill={INK}>BACKEND · 127.0.0.1:47921</text>
+
+  {/* gears */}
+  <path d={gearD(336, 172, 42, 35, 16)} fill={DEEP} stroke={INK} stroke-width="1" />
+  <circle cx="336" cy="172" r="23" fill={HI} stroke={INK} stroke-width="0.8" />
+  <path d="M336 149V195M313 172H359M320 156L352 188M320 188L352 156" stroke={INK} stroke-width="0.8" />
+  <circle cx="336" cy="172" r="5" fill={DEEP} stroke={INK} stroke-width="1" />
+
+  <path d={gearD(408, 190, 31, 25.5, 12, 0.2)} fill={DEEP} stroke={INK} stroke-width="1" />
+  <circle cx="408" cy="190" r="15" fill={HI} stroke={INK} stroke-width="0.7" />
+  <path d="M408 175V205M393 190H423" stroke={INK} stroke-width="0.85" />
+  <circle cx="408" cy="190" r="4" fill={DEEP} stroke={INK} stroke-width="0.9" />
+
+  {/* pendulum / sampler */}
+  <path d="M372 104 L356 236" stroke={INK} stroke-width="1.2" />
+  <circle cx="356" cy="236" r="9" fill={DEEP} stroke={INK} stroke-width="1" />
+  <circle cx="372" cy="104" r="3.5" fill={INK} />
+  <path d={scircle(372, 112, 30, 30, 6115)} fill="none" stroke={SEPIA} stroke-width="0.6" stroke-dasharray="3 3" />
+  <path d={arrowHead(372, 103, 388, 108, 5)} stroke={INK} stroke-width="0.8" fill="none" />
+  <text x="368" y="97" font-family={MONO} font-size="7.5" fill={RED}>1 Hz</text>
+
+  <g fill="none" stroke={INK} opacity="0.5">
+    {housingHatch.map((h) => <path d={h.d} stroke-width={h.w} />)}
+  </g>
+  <text x="368" y="258" text-anchor="middle" font-family={CN} font-size="10" fill={INK}>单后端 · 采样 / ConPTY / 会话表</text>
+
+  {/* local persistence cards under housing */}
+  <rect x="278" y="286" width="56" height="30" fill={DEEP} stroke={INK} stroke-width="0.8" />
+  <rect x="344" y="286" width="64" height="30" fill={DEEP} stroke={INK} stroke-width="0.8" />
+  <rect x="418" y="286" width="50" height="30" fill={DEEP} stroke={INK} stroke-width="0.8" />
+  <path d="M368 272V286M366 284L368 288L370 284" stroke={INK} stroke-width="0.8" fill="none" />
+  <text x="306" y="299" text-anchor="middle" font-family={MONO} font-size="6.8" fill={INK}>workspaces</text>
+  <text x="306" y="310" text-anchor="middle" font-family={MONO} font-size="6.2" fill={MUTED}>.json.tmp→rename</text>
+  <text x="376" y="299" text-anchor="middle" font-family={MONO} font-size="6.8" fill={INK}>ring 900</text>
+  <text x="376" y="310" text-anchor="middle" font-family={MONO} font-size="6.2" fill={MUTED}>in-memory</text>
+  <text x="443" y="299" text-anchor="middle" font-family={MONO} font-size="6.8" fill={INK}>local</text>
+  <text x="443" y="310" text-anchor="middle" font-family={MONO} font-size="6.2" fill={MUTED}>Storage</text>
+
+  {/* b. Output shafts to multi-pane windows */}
+  <path d="M474 134 H512 M474 220 H512" stroke={INK} stroke-width="2.2" />
+  <path d="M490 134 V220" stroke={INK} stroke-width="1.4" />
+  <path d={arrowHead(508, 134, 520, 134, 6) + ' ' + arrowHead(508, 220, 520, 220, 6)} stroke={INK} stroke-width="1" fill="none" />
+
+  {/* Upper window: 2x2 split */}
+  <rect x="522" y="76" width="192" height="102" fill={HI} stroke={INK} stroke-width="1.15" />
+  <rect x="522" y="76" width="192" height="16" fill={DEEP} stroke={INK} stroke-width="0.8" />
+  <circle cx="531" cy="84" r="2.2" fill={RED} />
+  <circle cx="538" cy="84" r="2.2" fill={SEPIA} />
+  <text x="612" y="87.5" text-anchor="middle" font-family={MONO} font-size="7.5" fill={INK}>SPLIT · 1 / 2 / 4</text>
+  <line x1="618" y1="92" x2="618" y2="178" stroke={INK} stroke-width="0.95" />
+  <line x1="522" y1="148" x2="714" y2="148" stroke={INK} stroke-width="0.95" />
+  <path d={promptLinesA} stroke={INK} stroke-width="0.95" fill="none" stroke-linecap="round" />
+  <rect x="566" y="129" width="5" height="4" fill={RED} />
+  <rect x="662" y="161" width="5" height="4" fill={RED} />
+  <text x="618" y="193" text-anchor="middle" font-family={CN} font-size="10" fill={INK}>每格独立会话 · 显式广播</text>
+
+  {/* Lower window: second window sharing state */}
+  <rect x="522" y="204" width="192" height="76" fill={HI} stroke={INK} stroke-width="1.15" />
+  <rect x="522" y="204" width="192" height="15" fill={DEEP} stroke={INK} stroke-width="0.8" />
+  <text x="540" y="215" font-family={MONO} font-size="7.5" fill={INK}>win-2</text>
+  <text x="640" y="215" text-anchor="middle" font-family={CN} font-size="8.5" fill={INK}>共享同一后端与端口</text>
+  <path d={promptLinesB} stroke={INK} stroke-width="0.6" fill="none" opacity="0.85" />
+  <text x="618" y="295" text-anchor="middle" font-family={MONO} font-size="7.5" fill={SEPIA}>storage event sync</text>
+
+  {/* c. External mirror bridge (top right) */}
+  <rect x="760" y="74" width="162" height="98" fill={HI} stroke={INK} stroke-width="1.05" stroke-dasharray="5 3" />
+  <g fill="none" stroke={INK} opacity="0.35">
+    {mirrorHatch.map((h) => <path d={h.d} stroke-width={h.w} />)}
+  </g>
+  <text x="841" y="96" text-anchor="middle" font-family={MONO} font-size="8.5" fill={INK}>EXTERNAL cmd.exe</text>
+  <text x="841" y="112" text-anchor="middle" font-family={MONO} font-size="8" fill={SEPIA}>AttachConsole(pid)</text>
+  <rect x="782" y="122" width="118" height="34" fill={DEEP} stroke={INK} stroke-width="0.85" />
+  <text x="841" y="136" text-anchor="middle" font-family={MONO} font-size="7.5" fill={INK}>--console-bridge</text>
+  <text x="841" y="149" text-anchor="middle" font-family={CN} font-size="9" fill={INK}>双向镜像 · 断开不杀</text>
+
+  {/* bridge pipe from upper window to external box */}
+  <path d="M714 118 H746 M746 118 H758" stroke={INK} stroke-width="1" fill="none" />
+  <path d="M760 124 H728" stroke={INK} stroke-width="1" stroke-dasharray="3 2" fill="none" />
+  <path d={arrowHead(736, 124, 726, 124, 5) + ' ' + arrowHead(740, 118, 752, 118, 5)} stroke={INK} stroke-width="0.9" fill="none" />
+  <circle cx="737" cy="121" r="7" fill={HI} stroke={INK} stroke-width="0.9" />
+  <path d="M733 117L741 125M733 125L741 117" stroke={RED} stroke-width="1.1" />
+
+  {/* Safety guardrail bottom right */}
+  <rect x="760" y="192" width="162" height="88" fill={HI} stroke={INK} stroke-width="1.15" />
+  <text x="841" y="209" text-anchor="middle" font-family={MONO} font-size="8.5" fill={INK}>GUARDRAIL · IsProcessCritical</text>
+  <line x1="772" y1="220" x2="910" y2="220" stroke={INK} stroke-width="0.5" opacity="0.6" />
+  <path d="M772 242 H802" stroke={RED} stroke-width="1.8" fill="none" />
+  <path d={arrowHead(792, 242, 804, 242, 7)} stroke={RED} stroke-width="1.4" fill="none" />
+  <path d={crossMark(814, 242, 8)} stroke={RED} stroke-width="2" />
+  <line x1="824" y1="226" x2="824" y2="264" stroke={INK} stroke-width="2.2" />
+  <text x="834" y="246" font-family={MONO} font-size="9" fill={INK}>PID 4 / 系统关键</text>
+  <text x="834" y="262" font-family={CN} font-size="10" fill={RED}>拒绝终止</text>
+
+  {/* plate letters */}
+  <circle cx="30" cy="62" r="9" fill={HI} stroke={INK} stroke-width="0.9" />
+  <text x="30" y="66" text-anchor="middle" font-family={LA} font-style="italic" font-size="12" fill={INK}>a</text>
+  <circle cx="505" cy="62" r="9" fill={HI} stroke={INK} stroke-width="0.9" />
+  <text x="505" y="66" text-anchor="middle" font-family={LA} font-style="italic" font-size="12" fill={INK}>b</text>
+  <circle cx="744" cy="62" r="9" fill={HI} stroke={INK} stroke-width="0.9" />
+  <text x="744" y="66" text-anchor="middle" font-family={LA} font-style="italic" font-size="12" fill={INK}>c</text>
+</g>

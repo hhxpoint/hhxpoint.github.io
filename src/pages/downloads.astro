@@ -8,7 +8,7 @@ import '../styles/downloads.css'
 
 const pageTitle = '下载与校验 — 黄瀚轩'
 const description =
-  '栖页、Gather、Pixelsound 与 TokenPanel 的官方交付与校验中心：桌面安装包、便携版、AppImage、完整 SHA-256 校验值与核对方法。'
+  '栖页、Gather、Pixelsound、TokenPanel 与 TermScope 的官方交付与校验中心：桌面安装包、便携版、AppImage、完整 SHA-256 校验值与核对方法。'
 
 const totalBinaries = products.reduce(
   (sum, p) => sum + p.downloads.filter((item) => item.kind === 'binary').length,
@@ -19,7 +19,7 @@ const totalHashes = products.reduce(
   0
 )
 
-const romans = ['I', 'II', 'III', 'IV']
+const romans = ['I', 'II', 'III', 'IV', 'V']
 
 const fileOf = (slug: string, pred: (d: { kind: string; platform: string; id: string }) => boolean): string => {
   const product = products.find((p) => p.slug === slug)
@@ -81,7 +81,7 @@ const jsonLd = {
         <div class="dl-eyebrow-bar">
           <span class="dl-eyebrow-bar__mono">TABULA TRADITIONIS · 交付图版</span>
           <span class="dl-eyebrow-bar__la">Index receptionum · MMXXVI</span>
-          <span class="dl-eyebrow-bar__right">NO. 01—04 · OFFICIAL SOURCES</span>
+          <span class="dl-eyebrow-bar__right">NO. 01—05 · OFFICIAL SOURCES</span>
         </div>
 
         <div class="dl-hero__grid">
@@ -138,7 +138,7 @@ const jsonLd = {
             <i aria-hidden="true"></i>
             <span>Index · 交付目录</span>
           </div>
-          <h2>四件作品，逐件立档。</h2>
+          <h2>五件作品，逐件立档。</h2>
           <p class="dl-chapter-la"><span class="la">Index operum · singula cum sua probatione</span></p>
         </div>
 

@@ -85,7 +85,7 @@ const themes = {
   qiye: {
     scheda: 'SCHEDA I',
     gloss: 'de lectione locali',
-    folio: 'FOLIO 01 / IV',
+    folio: 'FOLIO 01 / V',
     label: 'QIYE / BROWSER LIBRARY',
     name: '栖页',
     latin: 'Qiye · A quieter place to read.',
@@ -99,7 +99,7 @@ const themes = {
   gather: {
     scheda: 'SCHEDA II',
     gloss: 'de scriptura locali',
-    folio: 'FOLIO 02 / IV',
+    folio: 'FOLIO 02 / V',
     label: 'GATHER / WRITING WORKSPACE',
     name: 'Gather',
     latin: 'Local-first writing workspace.',
@@ -113,7 +113,7 @@ const themes = {
   pixelsound: {
     scheda: 'SCHEDA III',
     gloss: 'de origine inviolata',
-    folio: 'FOLIO 03 / IV',
+    folio: 'FOLIO 03 / V',
     label: 'PIXELSOUND / MEDIA STUDIO',
     name: 'Pixelsound',
     latin: 'Craft pixels. Shape sound.',
@@ -127,7 +127,7 @@ const themes = {
   tokenpanel: {
     scheda: 'SCHEDA IV',
     gloss: 'de mensura sincera',
-    folio: 'FOLIO 04 / IV',
+    folio: 'FOLIO 04 / V',
     label: 'TOKENPANEL / LOCAL USAGE',
     name: 'TokenPanel',
     latin: 'Every token, on your own machine.',
@@ -137,6 +137,20 @@ const themes = {
     form: 'Windows x64',
     check: 'SHA-256 + verify.bat',
     image: 'src/assets/projects/tokenpanel-dashboard.webp'
+  },
+  termscope: {
+    scheda: 'SCHEDA V',
+    gloss: 'de concordia consoleorum',
+    folio: 'FOLIO 05 / V',
+    label: 'TERMSCOPE / MULTI-PTY COCKPIT',
+    name: 'TermScope',
+    latin: 'Consoles in concert, on your own machine.',
+    tagline: '多终端并发与系统负载，一处协同。',
+    meta: 'RUST + CONPTY + TAURI 2 · V0.5.0 · MIT',
+    caption: '暖铜驾驶舱 · 分屏终端与负载洞察',
+    form: 'Windows x64 + CLI',
+    check: '2 × SHA-256',
+    image: 'src/assets/projects/termscope-overview.webp'
   }
 }
 
@@ -196,7 +210,8 @@ const folioCards = [
   { scheda: 'SCHEDA I', name: '栖页', ver: 'v0.1.0', tag: '在线预览' },
   { scheda: 'SCHEDA II', name: 'Gather', ver: 'v0.1.0', tag: '4 × SHA-256' },
   { scheda: 'SCHEDA III', name: 'Pixelsound', ver: 'v0.1.0', tag: '2 × SHA-256' },
-  { scheda: 'SCHEDA IV', name: 'TokenPanel', ver: 'v0.4.0', tag: '1 × SHA-256' }
+  { scheda: 'SCHEDA IV', name: 'TokenPanel', ver: 'v0.4.0', tag: '1 × SHA-256' },
+  { scheda: 'SCHEDA V', name: 'TermScope', ver: 'v0.5.0', tag: '2 × SHA-256' }
 ]
 const downloadsOg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#f5efe1"/>
@@ -206,19 +221,19 @@ const downloadsOg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height
   <text x="90" y="88" text-anchor="middle" font-family="${laSerif}" font-style="italic" font-size="25" fill="#fbf7ee">H</text>
   <text x="122" y="80" font-family="${cnSerif}" font-weight="600" font-size="15" fill="#2a241b">黄瀚轩 · 交付总目</text>
   <text x="122" y="99" font-family="${mono}" font-size="10" letter-spacing="1.6" fill="#6e6250">TABULA TRADITIONIS · INDEX RECEPTIONUM · MMXXVI</text>
-  <text x="1128" y="88" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="20" fill="#6e6250">NO. 01—04 · Official sources</text>
+  <text x="1128" y="88" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="20" fill="#6e6250">NO. 01—05 · Official sources</text>
   <line x1="72" y1="120" x2="1128" y2="120" stroke="#2a241b" stroke-opacity="0.28"/>
   <text x="72" y="232" font-family="${cnSerif}" font-weight="600" font-size="76" fill="#2a241b">交到你手里，</text>
   <text x="72" y="326" font-family="${cnSerif}" font-weight="600" font-size="76" fill="#b73519">先校验，再运行。</text>
   <text x="74" y="376" font-family="${laSerif}" font-style="italic" font-size="26" fill="#5a4f40">Traditio cum probatione — every binary, accounted for.</text>
-  <text x="74" y="424" font-family="${cnSerif}" font-size="18" fill="#2a241b">7 个官方桌面构建 · 7 份完整 64 位 SHA-256 · 栖页仅浏览器在线使用与源码</text>
+  <text x="74" y="424" font-family="${cnSerif}" font-size="18" fill="#2a241b">9 个官方桌面构建 · 9 份完整 64 位 SHA-256 · 栖页仅浏览器在线使用与源码</text>
   ${folioCards
     .map((c, i) => {
-      const x = 72 + i * 268
-      return `<rect x="${x}" y="462" width="250" height="82" fill="#fbf7ee" stroke="#2a241b" stroke-opacity="0.28"/>
+      const x = 72 + i * 214
+      return `<rect x="${x}" y="462" width="200" height="82" fill="#fbf7ee" stroke="#2a241b" stroke-opacity="0.28"/>
     <text x="${x + 14}" y="486" font-family="${mono}" font-size="9.5" letter-spacing="1.4" fill="#b73519">${c.scheda}</text>
-    <text x="${x + 14}" y="516" font-family="${cnSerif}" font-weight="600" font-size="21" fill="#2a241b">${c.name}</text>
-    <text x="${x + 14}" y="536" font-family="${mono}" font-size="10" fill="#6e6250">${c.ver} · ${c.tag}</text>`
+    <text x="${x + 14}" y="516" font-family="${cnSerif}" font-weight="600" font-size="18" fill="#2a241b">${c.name}</text>
+    <text x="${x + 14}" y="536" font-family="${mono}" font-size="9" fill="#6e6250">${c.ver} · ${c.tag}</text>`
     })
     .join('\n  ')}
   <text x="72" y="582" font-family="${mono}" font-size="10" letter-spacing="1.4" fill="#6e6250">HHXPOINT.GITHUB.IO / DOWNLOADS</text>
