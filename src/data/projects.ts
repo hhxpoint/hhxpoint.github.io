@@ -328,6 +328,13 @@ export interface LabProject {
 
 export const labProjects: LabProject[] = [
   {
+    name: '潮汐 · Tide',
+    latin: 'TIDE',
+    description: '把 Orca 编码派发和 openSkydive 桌面验收放在同一份分支清单里，逐项复核后再回传。',
+    status: 'v0.2.0 预览',
+    href: '/work/tide/'
+  },
+  {
     name: '简历工坊',
     latin: 'RESUME BUILDER',
     description: '在线简历编辑器：四套精品模板、实时纸张预览与可选中文字的矢量 PDF 导出。',

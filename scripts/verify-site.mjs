@@ -17,6 +17,7 @@ const required = [
   'work/gather/index.html',
   'work/pixelsound/index.html',
   'work/tokenpanel/index.html',
+  'work/tide/index.html',
   'writing/index.html',
   'about/index.html',
   'downloads/index.html',

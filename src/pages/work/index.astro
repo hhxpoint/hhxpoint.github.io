@@ -10,7 +10,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: '黄瀚轩的作品',
-  itemListElement: products.map((product, index) => ({
+  itemListElement: [...products, { name: '潮汐 · Tide', slug: 'tide' }].map((product, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     name: product.name,
@@ -20,7 +20,7 @@ const jsonLd = {
 
 const pageTitle = '作品 / Work — 黄瀚轩'
 const description =
-  '黄瀚轩正在维护的产品：栖页、Gather、Pixelsound 与 TokenPanel。每个项目都有独立的产品页、下载入口与边界说明。'
+  '黄瀚轩正在维护的产品：栖页、Gather、Pixelsound 与 TokenPanel。另收录潮汐 Tide 等开源实验，附使用说明和能力边界。'
 ---
 
 <BaseLayout title={pageTitle} description={description} image="/og/default.png" jsonLd={jsonLd}>
@@ -47,6 +47,7 @@ const description =
                 全部下载入口
                 <Icon name="download" size={12} />
               </a>
+              <a class="work-link" href="/work/tide/">新实验 · 潮汐 <Icon name="arrow-up-right" size={12} /></a>
             </div>
           </div>
 
@@ -134,7 +135,7 @@ const description =
         <div class="lab-head">
           <div class="lab-head__label">
             <span class="work-hero__eyebrow-left">APPENDIX · LAB</span>
-            <span class="lab-head__count">06</span>
+            <span class="lab-head__count">{String(labProjects.length).padStart(2, '0')}</span>
           </div>
           <div class="lab-head__copy">
             <h2>还在路上的，也写下来。</h2>

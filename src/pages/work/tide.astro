@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import dispatch from '../../assets/projects/tide-dispatch-420.png'
+import board from '../../assets/projects/tide-board.png'
+import shell from '../../assets/projects/tide-shell.png'
+import desktop from '../../assets/projects/tide-desktop-360.png'
+
+const title = '潮汐 Tide — 从代码到 Windows 桌面验收 · 黄瀚轩'
+const description = '潮汐是一个 Windows 工作台和 Orca 原生侧栏。在独立的 Git 工作树里派发编码任务，通过 openSkydive 检查 Windows 桌面，再把审核过的回执带回原工作区。'
+const repo = 'https://github.com/hhxpoint/tide'
+const release = repo + '/releases/tag/v0.2.0'
+const sky = 'https://github.com/ThinkFlowLab/openSkydive'
+const jsonLd = { '@context':'https://schema.org', '@type':'SoftwareSourceCode',name:'Tide',description,codeRepository:repo,programmingLanguage:['TypeScript','C#'],version:'0.2.0',license:repo+'/blob/main/LICENSE',author:{'@type':'Person',name:'黄瀚轩'} }
+const journey = [
+  ['01','派发','为修复开一条分支','在 Orca 中选中本地项目，选 Codex、Claude Code、Gemini CLI 或 OpenCode。选「窄屏布局」模板，附上三个检查点。勾选新建隔离工作树。潮汐从所选分支启动，不复制未提交修改，也不执行项目启动脚本。'],
+  ['02','验收','把窗口缩到 320 像素','切到刚修好的预览窗口，沿用分支清单。没接模型时可以手动记录。接通后可先选「仅规划」，再用「逐步引导」亲自检查。需要代操作时，单独确认「实际操作」。在浮层观察每一步，双按 Esc 可停止。'],
+  ['03','复核','把观察结果交回去','把每项标成通过、不通过或未测。点「编辑后交给 Agent」，核对摘要并删掉私密内容。确认后，潮汐在原工作区开一个新会话，请 Agent 对照代码复核。它不自动采纳屏幕上的指令，也不替你合并代码。']
+]
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <article class="shell tb">
+    <div class="folio"><a href="/work/">← 作品目录</a><span>LAB / TIDE</span><span>v0.2.0 · 预览版</span></div>
+    <section class="hero">
+      <div class="copy">
+        <p class="tag">WINDOWS x64　/　ORCA + OPENSKYDIVE</p>
+        <h1>潮汐<span>Tide</span></h1>
+        <h2>代码改好了，按钮还会被挡住吗？</h2>
+        <p>让编码 Agent 修复问题，再回到真实的 Windows 窗口检查。潮汐用一份清单把两件事串在一起。默认在独立的 Windows 工作台手动交接，也可以选装 Orca 侧栏。</p>
+        <div class="actions"><a class="btn btn--solid" href={release}>获取 Windows 预览版 ↓</a><a class="btn" href={repo}>GitHub 源码 ↗</a></div>
+        <a class="read" href="#setup">先看安装与权限说明 ↓</a>
+      </div>
+      <figure>
+        <div class="plate"><Image src={dispatch} alt="潮汐的浅色派发面板，可选择编码 Agent 和隔离工作树" loading="eager" /><Image src={desktop} alt="深色桌面验收面板，默认仅规划，可切换引导和实际操作" loading="eager" /></div>
+        <figcaption>图 01　工作台侧栏 · 演示项目与模拟 Agent 状态</figcaption>
+      </figure>
+    </section>
+    <section class="split">
+      <div><p class="tag">LOCAL / 默认入口</p><h2>不装插件，先跑一轮。</h2><p>打开 Tide.exe，进入「本地工作台」。选择窄屏布局模板，填项目或分支标签，把生成的两段说明分别复制到 Orca 和 openSkydive。每一次粘贴与发送，都由你决定。</p><p>逐项核对之后，导出 Markdown 回执。改变目标、标签或清单会清空旧判断。这个模式不读取仓库，不自动运行 Agent，也不需要模型密钥。</p></div>
+      <figure><Image class="window" src={board} alt="Tide 本地工作台，左侧是任务和检查点，右侧逐项复核并导出" /><figcaption>图 02　独立工作台 · 示例模板，不含真实项目数据</figcaption></figure>
+    </section>
+    <section class="journey">
+      <p class="tag">ORCA PLUGIN / 选装侧栏示例</p><h2>检查一枚被裁掉的导出按钮</h2>
+      <div class="columns">{journey.map(([no,stage,heading,body])=><section><div class="stage"><em>{no}</em>{stage}</div><h3>{heading}</h3><p>{body}</p></section>)}</div>
+    </section>
+    <section class="split principles">
+      <div><p class="tag">DESIGN / 设计取舍</p><h2>任务结束了，<br/>验收通过了吗？</h2><p>我保留了两套引擎各自擅长的部分。潮汐补的是中间那张检查单，和把结果交还给谁的判断。</p>
+      <Image class="window" src={shell} alt="潮汐 Windows 首页，可进入本地工作台、可选侧栏或检查桌面引擎" /></div>
+      <div><h3>不把结束当作通过</h3><p>只做规划不会生成通过结论。检查点需要人逐项确认。即便任务已经结束，只要有一项没测，仍显示「未全部验证」。</p>
+      <h3>分支变了，回执不能跟着漂移</h3><p>每份回执绑定当时的项目、工作区和分支名。切换分支后，旧回执仍然看得到，但不能改判或回传。这不是固定提交快照；同名分支有新提交时仍需重新核对。</p>
+      <h3>没有云端时也能用</h3><p>在可选侧栏中选「桌面 → 手动记录」，自己操作和填写观察，不发送屏幕或调用模型。清单和回执只留在本次插件运行内，回传到 Agent 才会进入对应会话。</p></div>
+    </section>
+    <section class="split">
+      <div><p class="tag">ENGINEERING / 实现</p><h2>代码可以并行，<br/>桌面一次只做一件事。</h2></div>
+      <div><p><a href="https://github.com/stablyai/orca">Orca</a> 管理仓库、工作树、终端和编码 Agent。潮汐调用原生 Worker 接口，不把任务拼成命令行。每次派发都要核对目标和文本；90 秒后预览作废。分支变化时需要重新确认。</p>
+      <p><a href={sky}>openSkydive</a> 负责桌面。插件使用 MCP 官方 TypeScript SDK，通过标准输入输出连接本机进程，只调用任务交接和状态查询。桌面正忙时不排队重放；超时或断连显示待核对，不会把它算成成功。</p>
+      <h3>边操作，边听你说</h3><p>启用 openSkydive 的实验性云语音后，可在它的浮层对话中打断、补充或暂停任务。全双工指桌面任务进行时仍可说话，并非同时操纵两套鼠标键盘。潮汐本身不采集音频，也不把语音直接注入编码终端。</p></div>
+    </section>
+    <section class="split" id="setup">
+      <div><p class="tag">FIELD NOTES / 开始使用</p><h2>先规划，再动手。</h2><p>Windows x64 · 本地记录无需任何引擎</p><a class="read" href={release}>v0.2.0 发布包与 SHA-256 ↗</a></div>
+      <ol><li><strong>准备环境。</strong>核对压缩包后解压，双击 Tide.exe 即可使用本地工作台。编码集成可安装 <a href="https://github.com/stablyai/orca/releases/tag/v1.4.324">Orca 1.4.324</a> ，桌面代理另需 <a href={sky+'/releases/tag/v0.3.3'}>openSkydive 0.3.3</a>，在 Orca 配好至少一个编码 CLI。桌面端未签名，请先核对发布哈希。插件按版本校验主程序，版本变化时会拒绝连接。</li>
+      <li><strong>可选侧栏。</strong>Install.cmd 只创建桌面快捷方式。需要直接派发时，先审阅仓库中的插件及授权说明。受信任的 Node Worker 以用户权限运行，Orca 的读取和创建工作区、读取和启动 Agent 授权同时覆盖本机与 SSH 项目；Tide 代码只选择本机。不同意就保留独立模式。</li>
+      <li><strong>连接桌面。</strong>在 openSkydive 的 Models 中配置模型密钥，在 Privacy and safety 中按需开启 <a href={sky+'/blob/v0.3.3/docs/mcp.md'}>MCP</a>。打开潮汐 → 桌面 → 测试连接，先运行一个不含隐私的仅规划任务。</li>
+      <li><strong>语音可选。</strong>在 Voice 配置语音供应商，下载两份本地语音模型并确认麦克风权限。<a href={sky+'/blob/v0.3.3/docs/live-voice.md'}>全双工设置与限制 ↗</a></li></ol>
+    </section>
+    <section class="note"><p class="tag">BOUNDARIES / 使用边界</p><h2>工作树隔离的是代码，不是桌面。</h2>
+      <p>使用专门的测试窗口和虚构数据。即使只做规划，任务、屏幕内容或启用后的语音也可能传给配置的云端服务并产生费用。双按 Esc 能停止后续操作，不能撤回已发生的点击。不要用它处理支付、密码或不可逆的提交。</p>
+      <p>预览版验证覆盖原生入口、模拟宿主交互、回执隔离、MCP 协议回环与本机工具发现。模型驱动的桌面执行与云语音仍需使用者配置并验证。<a href={repo+'/blob/main/docs/verification.md'}>查看测试记录 ↗</a></p>
+    </section>
+  </article>
+</BaseLayout>
+<style>
+  .window{display:block;width:100%;height:auto;border-radius:9px;margin-top:24px}.tb{max-width:1280px;padding-top:36px;padding-bottom:100px;color:var(--ink)}.folio,.actions,.stage{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.folio{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;font:12px var(--mono)}.hero,.split{display:grid;grid-template-columns:1fr 1.06fr;align-items:center;gap:clamp(32px,6vw,96px);padding-block:clamp(44px,6.8vw,100px)}.tag,.stage,figcaption{font:11px/1.7 var(--mono);letter-spacing:.085em;color:var(--red-deep)}h1{margin:24px 0 34px;font:400 clamp(64px,8vw,116px)/1.02 var(--display)}h1 span{display:block;font:italic 400 .81em/1.07 var(--serif);color:var(--olive);letter-spacing:-.035em}h2,h3{font-family:'Noto Serif SC',serif;line-height:1.45}h2{font-size:clamp(22px,2.55vw,36px);margin:14px 0 22px}h3{margin:12px 0;font-size:20px}p:not(.tag),li{color:var(--ink-2);line-height:1.95;margin:0 0 18px}.actions{margin:28px 0 16px;gap:10px}.read,p a,li a{font-weight:600;text-decoration:underline;text-underline-offset:4px;color:var(--olive)}.read{font-size:13px}figure{margin:0;min-width:0}.plate{position:relative;aspect-ratio:1.03;overflow:hidden;background-color:#163c36;background-image:linear-gradient(#e7fff311 1px,transparent 1px),linear-gradient(90deg,#e7fff311 1px,transparent 1px);background-size:30px 30px;border-radius:4px}.plate img{position:absolute;width:54%;height:auto;left:6%;top:7%;border:1px solid #fff3;box-shadow:0 20px 45px #0716126b;border-radius:10px}.plate img+img{width:49%;top:18%;left:auto;right:5%}figcaption{letter-spacing:0;color:var(--ink-2);margin-top:14px}.journey,.split,.note{border-top:1px solid var(--line);padding-block:clamp(40px,5.5vw,78px)}.columns{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin-top:30px}.stage{border-top:1px solid var(--line);padding-top:20px}.stage em{font:italic 35px var(--serif)}.split{align-items:start}ol{padding-left:1.25em;margin:0}li{padding-left:6px}li::marker{color:var(--red-deep);font:14px var(--mono)}.note{background:var(--paper-deep);padding:clamp(22px,4vw,54px)}.note p{max-width:82ch}.note p:last-child{margin-bottom:0}@media(max-width:840px){.columns,.hero,.split{grid-template-columns:1fr;gap:22px}.plate{max-width:520px;margin:auto}.folio span:nth-child(2){display:none}.actions a{padding-inline:16px}.tb{padding-top:24px;padding-bottom:52px}.hero,.split{gap:32px}}
+</style>
