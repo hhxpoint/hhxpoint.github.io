@@ -1,0 +1,814 @@
+/* 案头翻页小台历：纸墨朱砂体系，纯代码 3D 双铰链纸张翻页 */
+
+.desk-cal {
+  --dc-w: 136px;
+  --dc-h: 152px;
+  --seg1-h: 92px;
+  --seg2-h: 60px;
+  --dc-paper: #fbf7ee;
+  --dc-paper-dim: #f3ede0;
+  --dc-ink: #2a241b;
+  --dc-soft: #5a4f40;
+  --dc-muted: #7a7060;
+  --dc-vermilion: #b73519;
+  --dc-rule: rgba(42, 36, 27, 0.16);
+  --dc-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.14 0 0 0 0 0.1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  position: fixed;
+  top: calc(var(--header-h) + 22px);
+  right: 24px;
+  width: var(--dc-w);
+  z-index: 79;
+  pointer-events: none;
+  font-family: var(--sans);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.cal-card {
+  position: relative;
+  width: var(--dc-w);
+  pointer-events: auto;
+  user-select: none;
+}
+
+.cal-board {
+  position: absolute;
+  top: 19px;
+  left: 0;
+  right: 0;
+  bottom: 21px;
+  background: #e6dece;
+  border: 1px solid rgba(42, 36, 27, 0.2);
+  border-radius: 1px;
+  box-shadow:
+    0 20px 32px -20px rgba(42, 36, 27, 0.42),
+    0 5px 10px -5px rgba(42, 36, 27, 0.2);
+}
+
+.cal-ribbon {
+  position: absolute;
+  left: 38px;
+  bottom: 3px;
+  width: 7px;
+  height: 23px;
+  background: linear-gradient(90deg, #a42e15 0%, #c03d20 45%, #a83016 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  z-index: 8;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(42, 36, 27, 0.22));
+}
+
+.cal-binding {
+  position: relative;
+  z-index: 6;
+  height: 20px;
+  background-color: #e9e2d3;
+  background-image: repeating-linear-gradient(90deg, rgba(42, 36, 27, 0.03) 0 1px, transparent 1px 3px);
+  border: 1px solid rgba(42, 36, 27, 0.24);
+  border-bottom-color: rgba(42, 36, 27, 0.34);
+  border-radius: 1px 1px 0 0;
+}
+
+.cal-rings-back {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 136px;
+  height: 24px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cal-close {
+  display: none;
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dc-muted);
+  z-index: 9;
+}
+
+.cal-close:hover {
+  color: var(--dc-vermilion);
+}
+
+.cal-scene {
+  position: relative;
+  width: var(--dc-w);
+  height: var(--dc-h);
+  perspective: 1500px;
+  perspective-origin: 50% 30%;
+  transform-style: preserve-3d;
+}
+
+.cal-pile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--dc-w);
+  height: var(--dc-h);
+  border: 1px solid rgba(42, 36, 27, 0.15);
+  background-image: var(--dc-grain);
+}
+
+.cal-pile--1 {
+  background-color: #f2ece0;
+  transform: translate3d(0.8px, 1.2px, -1px);
+}
+
+.cal-pile--2 {
+  background-color: #ebe4d5;
+  transform: translate3d(1.4px, 2.2px, -2px);
+}
+
+.cal-pile--3 {
+  background-color: #e3dbca;
+  transform: translate3d(2px, 3.2px, -3px);
+}
+
+.cal-under {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, 0, 0px);
+  background-color: var(--dc-paper);
+  background-image:
+    radial-gradient(130% 110% at 30% 8%, rgba(255, 253, 248, 0.55) 0%, rgba(222, 212, 192, 0.16) 100%),
+    var(--dc-grain);
+  border: 1px solid rgba(42, 36, 27, 0.2);
+  cursor: pointer;
+}
+
+.cal-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--dc-h);
+}
+
+.cal-art::before,
+.cal-art::after {
+  content: '';
+  position: absolute;
+  top: 1.9px;
+  width: 4.4px;
+  height: 3.2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, #3f382d 0 45%, #cfc6b4 85%, transparent 100%);
+  opacity: 0.85;
+}
+
+.cal-art::before {
+  left: 34.8px;
+}
+
+.cal-art::after {
+  left: 94.8px;
+}
+
+.cal-art--lower {
+  top: calc(-1 * var(--seg1-h));
+}
+
+.cal-cast {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(42, 36, 27, 0.52) 0%, rgba(42, 36, 27, 0.2) 42%, rgba(42, 36, 27, 0.04) 100%);
+  opacity: var(--cast, 0);
+}
+
+.cal-dogear {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  transition: width 0.32s var(--ease), height 0.32s var(--ease);
+  background: linear-gradient(135deg, rgba(42, 36, 27, 0.16) 0 48%, #e4dccb 50%, #f3ede0 100%);
+  border-top-left-radius: 2px;
+  box-shadow: -1px -1px 2px rgba(42, 36, 27, 0.12);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+}
+
+.cal-card:hover .cal-dogear {
+  width: 21px;
+  height: 21px;
+}
+
+/* 翻页双铰链纸叶 */
+.cal-turn {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0%;
+  transform-style: preserve-3d;
+  transform: translate3d(0, 0, var(--tz, 2px)) rotateX(var(--ang, 0deg)) rotateZ(var(--rz, 0deg));
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.desk-cal.is-flipping .cal-turn {
+  will-change: transform;
+}
+
+.cal-seg1 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--seg1-h);
+  transform-style: preserve-3d;
+}
+
+.cal-seg2 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--seg1-h);
+  height: var(--seg2-h);
+  transform-origin: 50% 0%;
+  transform: rotateX(var(--bend, 0deg));
+  transform-style: preserve-3d;
+}
+
+.cal-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cal-b {
+  transform: rotateX(180deg);
+}
+
+.cal-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--dc-paper);
+  background-image:
+    radial-gradient(130% 110% at 30% 8%, rgba(255, 253, 248, 0.55) 0%, rgba(222, 212, 192, 0.16) 100%),
+    var(--dc-grain);
+  border-left: 1px solid rgba(42, 36, 27, 0.2);
+  border-right: 1px solid rgba(42, 36, 27, 0.2);
+}
+
+.cal-seg1 .cal-clip {
+  border-top: 1px solid rgba(42, 36, 27, 0.2);
+  border-bottom: 0;
+}
+
+.cal-seg2 .cal-clip {
+  border-bottom: 1px solid rgba(42, 36, 27, 0.2);
+  border-top: 0;
+}
+
+.cal-backpaper {
+  background-color: var(--dc-paper-dim);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(42, 36, 27, 0.025) 0 5px, transparent 5px 10px),
+    var(--dc-grain);
+}
+
+.cal-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(42, 33, 23, 0.85), rgba(42, 33, 23, 1));
+  opacity: var(--s1, 0);
+}
+
+.cal-seg2 .cal-shade {
+  opacity: var(--s2, 0);
+}
+
+.cal-crease {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 13px;
+  pointer-events: none;
+  opacity: var(--crease, 0);
+}
+
+.cal-crease--b {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(42, 33, 23, 0.9), transparent);
+}
+
+.cal-crease--t {
+  top: 0;
+  background: linear-gradient(180deg, rgba(42, 33, 23, 0.9), transparent);
+}
+
+.cal-rings-front {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 26px;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.cal-rings-front svg {
+  display: block;
+  width: 136px;
+  height: 26px;
+}
+
+.cal-foot {
+  position: relative;
+  z-index: 7;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5px;
+  background: #ece5d6;
+  background-image: var(--dc-grain);
+  border: 1px solid rgba(42, 36, 27, 0.24);
+  border-top-color: rgba(42, 36, 27, 0.2);
+  border-radius: 0 0 1px 1px;
+}
+
+.cal-nav {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dc-muted);
+  transition: color 0.2s var(--ease);
+}
+
+.cal-nav:hover {
+  color: var(--dc-vermilion);
+}
+
+.cal-dots {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.cal-dots i {
+  width: 4px;
+  height: 4px;
+  border: 0.8px solid #948a79;
+  background: transparent;
+  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.cal-dots i.is-active {
+  background: var(--dc-vermilion);
+  border-color: var(--dc-vermilion);
+}
+
+.cal-tab:focus-visible,
+.cal-nav:focus-visible,
+.cal-close:focus-visible,
+.header-cal-chip:focus-visible {
+  outline: 1.5px solid var(--dc-vermilion, #b73519);
+  outline-offset: 2px;
+}
+
+/* 页片排版 */
+.cal-art-in {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 13px 11px 7px;
+  color: var(--dc-ink);
+  text-align: left;
+}
+
+.cal-eyebrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 7.2px;
+  letter-spacing: 0.9px;
+  line-height: 11px;
+  color: var(--dc-muted);
+  margin-bottom: 4px;
+}
+
+.cal-monline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 15px;
+  margin-bottom: 1px;
+}
+
+.cal-mon-cn {
+  font-family: 'Noto Serif SC', 'Songti SC', serif;
+  font-size: 10.5px;
+  color: var(--dc-soft);
+  letter-spacing: 0.06em;
+}
+
+.cal-monline i {
+  flex: 1;
+  height: 1px;
+  background: var(--dc-rule);
+}
+
+.cal-yr {
+  font-family: var(--mono);
+  font-size: 7.8px;
+  color: var(--dc-muted);
+}
+
+.cal-bigday {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 54px;
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+  color: var(--dc-ink);
+  margin-top: 2px;
+}
+
+.cal-bigday::after {
+  content: '';
+  display: inline-block;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--dc-vermilion);
+  margin-left: 3px;
+  vertical-align: baseline;
+}
+
+.cal-wday {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 4px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 9.8px;
+  line-height: 14px;
+  color: var(--dc-soft);
+}
+
+.cal-wday em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 11.5px;
+  color: var(--dc-soft);
+}
+
+.cal-rubric {
+  margin-top: auto;
+  align-self: flex-start;
+  font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif;
+  font-size: 13.5px;
+  line-height: 17px;
+  color: var(--dc-vermilion);
+  padding-top: 4px;
+  border-top: 1px solid rgba(183, 53, 25, 0.24);
+  transform: rotate(-3.2deg);
+  transform-origin: left top;
+  margin-bottom: 2px;
+  margin-left: 3px;
+}
+
+.cal-motto {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.24;
+  color: var(--dc-ink);
+  margin-top: 5px;
+  min-height: 35px;
+}
+
+.cal-note-cn {
+  margin-top: 9px;
+  font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif;
+  font-size: 18.5px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--dc-ink);
+  transform: rotate(-1.8deg);
+  transform-origin: left top;
+}
+
+.cal-note-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--dc-rule);
+  color: var(--dc-soft);
+}
+
+.cal-note-foot em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 10.5px;
+}
+
+.cal-miniseal {
+  display: inline-grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  background: var(--dc-vermilion);
+  color: #fbf7ee;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 10px;
+  line-height: 1;
+  border-radius: 1px;
+}
+
+.cal-ratio-label {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 9.5px;
+  color: var(--dc-muted);
+  margin-top: 4px;
+  letter-spacing: 0.08em;
+}
+
+.cal-ratio-num {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 1px;
+}
+
+.cal-ratio-num b {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 35px;
+  line-height: 1.05;
+  color: var(--dc-ink);
+}
+
+.cal-ratio-num span {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: var(--dc-muted);
+}
+
+.cal-bar {
+  margin-top: 6px;
+  height: 2px;
+  background: rgba(42, 36, 27, 0.12);
+  position: relative;
+}
+
+.cal-bar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--dc-soft);
+}
+
+.cal-bar i::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: -1px;
+  width: 3px;
+  height: 4px;
+  background: var(--dc-vermilion);
+}
+
+.cal-ratio-foot {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--dc-rule);
+  min-height: 24px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.cal-ratio-foot em {
+  font-family: 'Ma Shan Zheng', serif;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--dc-vermilion);
+  transform: rotate(-2.5deg);
+}
+
+.cal-ratio-stats {
+  font-family: var(--mono);
+  font-size: 7.4px;
+  line-height: 1.4;
+  letter-spacing: -0.1px;
+  color: var(--dc-soft);
+  white-space: nowrap;
+}
+
+/* 书脊签（981–1699px 默认收拢态） */
+.cal-tab {
+  display: none;
+}
+
+/* 中等屏宽：收拢为右侧书脊签，悬停/点击展开 */
+@media screen and (min-width: 981px) and (max-width: 1699px) {
+  .desk-cal {
+    right: 10px;
+    width: 30px;
+  }
+
+  .cal-tab {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 30px;
+    height: 194px;
+    padding: 14px 0 12px;
+    border: 1px solid rgba(42, 36, 27, 0.2);
+    border-right: 0;
+    border-radius: 2px 0 0 2px;
+    background-color: var(--dc-paper);
+    background-image:
+      linear-gradient(90deg, #d9d0be 0 1px, #f6f1e6 1px 3px, #ece5d6 3px 4px, #fbf7ee 4px 100%),
+      var(--dc-grain);
+    box-shadow: -8px 14px 22px -16px rgba(42, 36, 27, 0.45);
+    color: var(--dc-ink);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+
+  .cal-tab:hover {
+    transform: translateX(-2px);
+    box-shadow: -12px 18px 26px -16px rgba(42, 36, 27, 0.5);
+  }
+
+  .cal-tab-mon {
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.6px;
+    color: var(--dc-muted);
+  }
+
+  .cal-tab-day {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 23px;
+    line-height: 1.15;
+    color: var(--dc-ink);
+  }
+
+  .cal-tab-rule {
+    width: 12px;
+    height: 1px;
+    background: var(--dc-rule);
+    margin: 6px 0 8px;
+  }
+
+  .cal-tab-word {
+    writing-mode: vertical-rl;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 10px;
+    letter-spacing: 3.5px;
+    color: var(--dc-soft);
+  }
+
+  .cal-tab-seal {
+    margin-top: auto;
+    width: 6px;
+    height: 6px;
+    background: var(--dc-vermilion);
+  }
+
+  .cal-card {
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 3;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(12px);
+    pointer-events: none;
+    transition: opacity 0.26s var(--ease), transform 0.32s var(--ease), visibility 0.26s;
+  }
+
+  .desk-cal.is-expanded .cal-card {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .desk-cal.is-expanded .cal-close {
+    display: grid;
+  }
+}
+
+/* 小屏：收进页眉日期小印章，点开成纸签弹层 */
+.header-cal-chip {
+  display: none;
+}
+
+@media screen and (max-width: 980px) {
+  .desk-cal {
+    top: 0;
+    right: 0;
+    left: 0;
+    width: auto;
+  }
+
+  .cal-tab {
+    display: none;
+  }
+
+  .cal-card {
+    position: absolute;
+    top: calc(var(--header-h) + 10px);
+    right: 14px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.24s var(--ease), transform 0.28s var(--ease), visibility 0.24s;
+  }
+
+  .desk-cal.is-sheet-open .cal-card {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .desk-cal .cal-close {
+    display: grid;
+  }
+
+  .header-cal-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--paper-hi);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .header-cal-chip small {
+    font-family: var(--mono);
+    font-size: 7.5px;
+    font-style: normal;
+    letter-spacing: 0.6px;
+    color: var(--ink-3);
+  }
+
+  .header-cal-chip[aria-expanded='true'] {
+    border-color: var(--red-deep);
+    color: var(--red-deep);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-tab,
+  .cal-card,
+  .cal-dogear,
+  .cal-dots i,
+  .cal-nav {
+    transition: none !important;
+  }
+
+  .cal-card:hover .cal-dogear {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+@media print {
+  .desk-cal,
+  .header-cal-chip {
+    display: none !important;
+  }
+}

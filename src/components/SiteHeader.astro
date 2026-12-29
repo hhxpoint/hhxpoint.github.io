@@ -4,6 +4,8 @@ import Icon from './Icon.astro'
 import Seal from './Seal.astro'
 
 const pathname = Astro.url.pathname
+const now = new Date()
+const chipMon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][now.getMonth()]
 const isActive = (href: string): boolean =>
   pathname === href || pathname.startsWith(href)
 ---
@@ -32,6 +34,10 @@ const isActive = (href: string): boolean =>
     </nav>
 
     <div class="header-actions">
+      <button type="button" class="header-cal-chip" data-cal-toggle aria-label="打开今日小台历" aria-expanded="false">
+        <span data-cal-chip-day>{now.getDate()}</span>
+        <small data-cal-chip-mon>{chipMon}</small>
+      </button>
       <a class="icon-link" href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
         <Icon name="github" size={15} />
       </a>

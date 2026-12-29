@@ -1,0 +1,111 @@
+---
+import '../styles/desk-calendar.css'
+const { ...rest } = Astro.props
+---
+
+<div {...rest} class="desk-cal" id="desk-cal" data-desk-cal data-endpoint="https://count.hhxpoint.me">
+  <p class="sr-only" aria-live="polite" data-cal-live></p>
+
+  <button type="button" class="cal-tab" data-cal-tab aria-label="展开案头翻页日历" aria-expanded="false">
+    <span class="cal-tab-mon" data-cal-tab-mon>DEC</span>
+    <span class="cal-tab-day" data-cal-tab-day>29</span>
+    <i class="cal-tab-rule" aria-hidden="true"></i>
+    <span class="cal-tab-word">日历手札</span>
+    <span class="cal-tab-seal" aria-hidden="true"></span>
+  </button>
+
+  <div class="cal-card" data-cal-card role="group" aria-label="案头翻页日历">
+    <div class="cal-board" aria-hidden="true"></div>
+    <span class="cal-ribbon" aria-hidden="true"></span>
+
+    <div class="cal-binding">
+      <svg class="cal-rings-back" viewBox="0 0 136 24" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="dcal-metal" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0" stop-color="#4a4338" />
+            <stop offset="0.38" stop-color="#d5ccbc" />
+            <stop offset="0.6" stop-color="#7a715f" />
+            <stop offset="1" stop-color="#3e372d" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="38" cy="13" rx="5.2" ry="10.5" fill="none" stroke="url(#dcal-metal)" stroke-width="2.2" />
+        <ellipse cx="98" cy="13" rx="5.2" ry="10.5" fill="none" stroke="url(#dcal-metal)" stroke-width="2.2" />
+      </svg>
+      <button type="button" class="cal-close" data-cal-close aria-label="收起日历">
+        <svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true" focusable="false">
+          <path d="M1.2 1.2l7.6 7.6M8.8 1.2L1.2 8.8" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="cal-scene">
+      <div class="cal-pile cal-pile--3" aria-hidden="true"></div>
+      <div class="cal-pile cal-pile--2" aria-hidden="true"></div>
+      <div class="cal-pile cal-pile--1" aria-hidden="true"></div>
+
+      <div class="cal-under" data-cal-under>
+        <div class="cal-art" data-cal-under-art></div>
+        <div class="cal-cast" aria-hidden="true"></div>
+        <span class="cal-dogear" aria-hidden="true"></span>
+      </div>
+
+      <div class="cal-turn" data-cal-turn aria-hidden="true">
+        <div class="cal-seg1">
+          <div class="cal-face cal-f">
+            <div class="cal-clip">
+              <div class="cal-art" data-turn-art="1"></div>
+              <div class="cal-shade"></div>
+              <div class="cal-crease cal-crease--b"></div>
+            </div>
+          </div>
+          <div class="cal-face cal-b">
+            <div class="cal-clip cal-backpaper"></div>
+          </div>
+        </div>
+        <div class="cal-seg2">
+          <div class="cal-face cal-f">
+            <div class="cal-clip">
+              <div class="cal-art cal-art--lower" data-turn-art="2"></div>
+              <div class="cal-shade"></div>
+              <div class="cal-crease cal-crease--t"></div>
+            </div>
+          </div>
+          <div class="cal-face cal-b">
+            <div class="cal-clip cal-backpaper"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cal-rings-front" aria-hidden="true">
+      <svg viewBox="0 0 136 26" aria-hidden="true" focusable="false">
+        <path d="M32.8 13 A5.2 10.5 0 0 0 43.2 13" fill="none" stroke="#3f392e" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M32.8 13 A5.2 10.5 0 0 0 43.2 13" fill="none" stroke="#c9c0af" stroke-width="0.8" stroke-linecap="round" />
+        <path d="M92.8 13 A5.2 10.5 0 0 0 103.2 13" fill="none" stroke="#3f392e" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M92.8 13 A5.2 10.5 0 0 0 103.2 13" fill="none" stroke="#c9c0af" stroke-width="0.8" stroke-linecap="round" />
+        <ellipse cx="38" cy="23.5" rx="1.5" ry="0.9" fill="#6e6250" opacity="0.7" />
+        <ellipse cx="98" cy="23.5" rx="1.5" ry="0.9" fill="#6e6250" opacity="0.7" />
+      </svg>
+    </div>
+
+    <div class="cal-foot">
+      <button type="button" class="cal-nav" data-cal-prev aria-label="上一页">
+        <svg viewBox="0 0 8 12" width="7" height="10" aria-hidden="true" focusable="false">
+          <path d="M6.5 1.5L2 6l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <span class="cal-dots" aria-hidden="true">
+        <i data-cal-dot="0" class="is-active"></i><i data-cal-dot="1"></i><i data-cal-dot="2"></i>
+      </span>
+      <button type="button" class="cal-nav" data-cal-next aria-label="下一页">
+        <svg viewBox="0 0 8 12" width="7" height="10" aria-hidden="true" focusable="false">
+          <path d="M1.5 1.5L6 6l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/desk-calendar'
+</script>

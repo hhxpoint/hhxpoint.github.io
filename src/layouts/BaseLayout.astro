@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions'
 import SEO from '../components/SEO.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import SiteFooter from '../components/SiteFooter.astro'
+import DeskCalendar from '../components/DeskCalendar.astro'
 import '../styles/global.css'
 import '../styles/editorial.css'
 
@@ -68,6 +69,7 @@ const {
       <>
         <a class="skip-link" href="#main">跳到正文</a>
         <SiteHeader />
+        <DeskCalendar transition:persist="desk-calendar" />
         <main id="main">
           <slot />
         </main>
