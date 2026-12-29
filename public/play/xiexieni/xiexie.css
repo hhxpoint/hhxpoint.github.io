@@ -1,0 +1,36 @@
+/* 蟹蟹你：番外標題小標、海岸五站直達列。配色沿用原作的珊瑚橘、鈷藍與深海墨綠玻璃。 */
+.xx-sub{display:inline-flex;align-items:center;gap:8px;margin:6px auto 0;padding:5px 14px 6px;border-radius:999px;background:#05343fd9;color:#fff4e4;font-size:16px;font-weight:800;letter-spacing:.04em;box-shadow:0 4px 0 #0a2463}
+.xx-sub b{display:inline-block;padding:2px 8px 3px;border-radius:999px;background:var(--coral2);font-size:13px;line-height:1.1;color:#fff}
+h1{letter-spacing:.04em}
+@media (orientation:landscape){h1{flex-wrap:nowrap;width:auto;font-size:min(11.5vw,21vh,128px)}h1 span{width:auto;text-align:center}}
+
+#next-at{font-size:19px;padding:6px 10px 8px;min-width:56px}
+#xx-stops{display:flex;gap:7px;padding:7px;border-radius:18px;background:#05343fd9;box-shadow:0 4px 0 #03222988}
+.xx-stop{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 2px 8px;border:0;border-radius:12px;background:#ffffff12;color:#d8f6f4;cursor:pointer;transition:background .18s,transform .18s,box-shadow .18s;font-family:inherit}
+.xx-stop i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.xx-stop span{font-size:15px;font-weight:900;line-height:1.15}
+.xx-stop small{font-size:10.5px;font-weight:700;opacity:.72;line-height:1.1}
+.xx-stop:hover{background:#ffffff22;transform:translateY(-1px)}
+.xx-stop.on{background:var(--coral2);color:#fff;box-shadow:0 3px 0 #b8331d}
+.xx-stop.on i{box-shadow:0 0 0 2px #fff9,0 0 10px var(--c)}
+.xx-stop:focus-visible{outline:3px solid #ffd257;outline-offset:2px}
+
+@media (orientation:landscape){
+  .xx-sub{position:absolute;left:0;right:auto;top:calc(100% + 2px);margin:0;width:max-content}
+  header{margin-bottom:18px}
+}
+@media (orientation:landscape) and (max-height:480px){
+  .xx-sub{display:none}
+  #xx-stops{padding:5px;gap:5px;border-radius:14px}
+  .xx-stop{flex-direction:row;gap:4px;padding:5px 2px;border-radius:9px}
+  .xx-stop i{width:8px;height:8px}
+  .xx-stop span{font-size:12px}
+  .xx-stop small{display:none}
+  #xx-stops{margin-block:-3px}
+}
+@media (max-width:380px){
+  .xx-sub{font-size:14px;padding:4px 11px 5px}
+  #xx-stops{gap:5px;padding:5px;border-radius:15px}
+  .xx-stop span{font-size:13.5px}
+  .xx-stop small{font-size:10px}
+}

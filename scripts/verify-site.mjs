@@ -82,8 +82,19 @@ const required = [
     'petit-prince-starlight',
     'tanghulu-adventure',
     'nailong-adventure',
-    'runner'
-  ].flatMap((slug) => [`games/${slug}/index.html`, `og/games-${slug}.png`, `play/${slug}/index.html`])
+    'runner',
+    'xiexieni'
+  ].flatMap((slug) => [`games/${slug}/index.html`, `og/games-${slug}.png`, `play/${slug}/index.html`]),
+  ...[
+    'xiexieni-promo.mp4',
+    'xiexieni-poster.jpg'
+  ].map((name) => `media/games/${name}`),
+  'play/xiexieni/xiexie.css',
+  'play/xiexieni/lib/three.min.js',
+  'play/xiexieni/js/xiexie.js',
+  'play/xiexieni/js/xiexie-main.js',
+  'play/xiexieni/fonts/game-600.woff2',
+  'play/xiexieni/fonts/game-900.woff2'
 ]
 
 const errors = []

@@ -52,7 +52,7 @@
 
 .games-index-strip {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: clamp(8px, 2vw, 24px);
   margin-bottom: clamp(36px, 4vw, 56px);
   border-top: 2px solid var(--ink);
@@ -71,8 +71,12 @@
   transition: background-color 0.25s var(--ease);
 }
 
-.games-index-cell:first-child {
+.games-index-cell:nth-child(4n + 1) {
   border-left: 0;
+}
+
+.games-index-cell:nth-child(n + 5) {
+  border-top: 1px solid var(--line);
 }
 
 .games-index-cell:hover {
@@ -775,13 +779,19 @@
 
 @media screen and (max-width: 1120px) {
   .games-index-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .games-index-cell:nth-child(4) {
+  .games-index-cell:nth-child(odd) {
     border-left: 0;
   }
-  .games-index-cell:nth-child(n + 4) {
+  .games-index-cell:nth-child(even) {
+    border-left: 1px solid var(--line);
+  }
+  .games-index-cell:nth-child(n + 3) {
     border-top: 1px solid var(--line);
+  }
+  .games-index-cell:nth-child(-n + 2) {
+    border-top: 0;
   }
   .games-appendix__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -824,11 +834,14 @@
   .games-index-cell:nth-child(odd) {
     border-left: 0;
   }
-  .games-index-cell:nth-child(4) {
+  .games-index-cell:nth-child(even) {
     border-left: 1px solid var(--line);
   }
   .games-index-cell:nth-child(n + 3) {
     border-top: 1px solid var(--line);
+  }
+  .games-index-cell:nth-child(-n + 2) {
+    border-top: 0;
   }
   .games-appendix__grid {
     grid-template-columns: 1fr;

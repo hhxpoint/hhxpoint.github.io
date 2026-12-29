@@ -332,6 +332,17 @@ const gameOgList = [
     image: 'src/assets/games/runner-harbor-ads.webp',
     portrait: false,
     caption: '青瓷海港 AR-4 机瞄实机 · 桌面与 Web 同源工程'
+  },
+  {
+    slug: 'xiexieni',
+    roman: 'VIII',
+    name: '蟹蟹你 · 海岸番外',
+    en: 'Xiexieni — Coast Afterstory',
+    tagline: '寄居蟹上岸了：从碎浪沙滩跑进蓝眼泪夜海，原作 50 关完整保留。',
+    meta: 'THREE.JS · 自定义 GLSL · 5 站海岸 · 15 秒实机宣传片',
+    image: 'src/assets/games/xiexieni-sunset.webp',
+    portrait: false,
+    caption: '夕照渔港暖灯串木栈道 · 海岸番外实机'
   }
 ]
 
@@ -347,19 +358,19 @@ const ogShellStart = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
 const gamesOverviewOg = `${ogShellStart}
   <text x="122" y="80" font-family="${cnSerif}" font-weight="600" font-size="15" fill="#2a241b">黄瀚轩 · 游艺图录</text>
   <text x="122" y="99" font-family="${mono}" font-size="10" letter-spacing="1.6" fill="#6e6250">TABULA LUDORUM · MMXXVI</text>
-  <text x="1128" y="88" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="20" fill="#6e6250">07 playable worlds · In browser</text>
+  <text x="1128" y="88" text-anchor="end" font-family="${laSerif}" font-style="italic" font-size="20" fill="#6e6250">08 playable worlds · In browser</text>
   <line x1="72" y1="120" x2="1128" y2="120" stroke="#2a241b" stroke-opacity="0.28"/>
   <text x="72" y="226" font-family="${cnSerif}" font-weight="600" font-size="76" fill="#2a241b">把游戏，</text>
   <text x="72" y="318" font-family="${cnSerif}" font-weight="600" font-size="76" fill="#2a241b">挂进<tspan fill="#b73519">纸页</tspan>里。</text>
   <text x="74" y="368" font-family="${laSerif}" font-style="italic" font-size="25" fill="#5a4f40">Ludus in pagina, motus ex codice.</text>
-  <text x="74" y="418" font-family="${cnSerif}" font-size="18" fill="#2a241b">七款游戏本体全部挂载本站 /play/ 路径，点开即玩，无需下载安装</text>
+  <text x="74" y="418" font-family="${cnSerif}" font-size="18" fill="#2a241b">八款游戏本体全部挂载本站 /play/ 路径，点开即玩，无需下载安装</text>
   ${gameOgList.map((g, i) => {
-    const x = 72 + i * 150
+    const x = 72 + i * 132
     const short = g.name.split(' · ')[0]
-    return `<rect x="${x}" y="458" width="140" height="82" fill="#fbf7ee" stroke="#2a241b" stroke-opacity="0.28"/>
-    <text x="${x + 13}" y="482" font-family="${mono}" font-size="9.5" letter-spacing="1.3" fill="#b73519">LUDUS ${g.roman}</text>
-    <text x="${x + 13}" y="512" font-family="${cnSerif}" font-weight="600" font-size="${[...short].length > 6 ? 16 : 18}" fill="#2a241b">${short}</text>
-    <text x="${x + 13}" y="532" font-family="${mono}" font-size="9" fill="#6e6250">IN BROWSER ↗</text>`
+    return `<rect x="${x}" y="458" width="124" height="82" fill="#fbf7ee" stroke="#2a241b" stroke-opacity="0.28"/>
+    <text x="${x + 11}" y="482" font-family="${mono}" font-size="9" letter-spacing="1.1" fill="#b73519">LUDUS ${g.roman}</text>
+    <text x="${x + 11}" y="512" font-family="${cnSerif}" font-weight="600" font-size="${[...short].length > 5 ? 15.5 : 18}" fill="#2a241b">${short}</text>
+    <text x="${x + 11}" y="532" font-family="${mono}" font-size="8.5" fill="#6e6250">IN BROWSER ↗</text>`
   }).join('\n  ')}
   <rect x="800" y="148" width="368" height="276" fill="#fbf7ee" stroke="#2a241b" stroke-opacity="0.42"/>
   <rect x="807" y="155" width="354" height="262" fill="none" stroke="#2a241b" stroke-opacity="0.14"/>
