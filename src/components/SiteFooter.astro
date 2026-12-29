@@ -1,6 +1,7 @@
 ---
 import { site, nav, socialLinks } from '../data/site'
 import CollageBackdrop from './CollageBackdrop.astro'
+import VisitorCounter from './VisitorCounter.astro'
 
 const year = new Date().getFullYear()
 ---
@@ -96,7 +97,8 @@ const year = new Date().getFullYear()
     <div class="footer-meta">
       <span>© {year} {site.name} / {site.handle}</span>
       <span>前身 point_xuan · 2021—NOW</span>
-      <span>Built with Astro · No trackers</span>
+      <VisitorCounter />
+      <span>Built with Astro · No third-party trackers</span>
     </div>
   </div>
   <CollageBackdrop />

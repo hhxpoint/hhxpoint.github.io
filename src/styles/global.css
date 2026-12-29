@@ -867,6 +867,20 @@ ol {
   letter-spacing: 0.04em;
 }
 
+.footer-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.footer-count[hidden] {
+  display: none;
+}
+
+.footer-count b {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
 /* shared page cover */
 .page-cover {
   padding-block: clamp(56px, 8vw, 110px) clamp(44px, 6vw, 84px);

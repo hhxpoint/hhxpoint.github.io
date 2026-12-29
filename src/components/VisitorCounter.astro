@@ -1,0 +1,68 @@
+---
+const endpoint = (import.meta.env.PUBLIC_COUNTER_ENDPOINT ?? 'https://count.hhxpoint.me').replace(/\/+$/, '')
+---
+
+<span
+  class="footer-count"
+  data-visitor-counter
+  data-endpoint={endpoint}
+  title="自建第一方匿名计数 · 不设 Cookie · 不存原始 IP"
+  hidden
+>
+  访客 <b data-visitor-uv>0</b> · 访问 <b data-visitor-pv>0</b>
+</span>
+
+<script>
+  type CounterPayload = { ok?: boolean; site?: { pv?: number; uv?: number } }
+
+  const TIMEOUT_MS = 8000
+
+  async function updateVisitorCounter(): Promise<void> {
+    const el = document.querySelector<HTMLElement>('[data-visitor-counter]')
+    if (!el) return
+    const endpoint = (el.dataset.endpoint ?? '').replace(/\/+$/, '')
+    if (!endpoint) return
+
+    let localEndpoint = false
+    try {
+      localEndpoint = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(new URL(endpoint).origin)
+    } catch {
+      return
+    }
+    // 只在正式域名上计数；本地开发除非显式把接口指向本机，否则不打扰线上数字
+    if (location.hostname !== 'hhxpoint.github.io' && !localEndpoint) return
+
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS)
+    try {
+      const path = location.pathname || '/'
+      const res = await fetch(`${endpoint}/hit?path=${encodeURIComponent(path)}`, {
+        signal: controller.signal,
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store',
+        keepalive: true
+      })
+      if (!res.ok) return
+      const data = (await res.json()) as CounterPayload
+      if (!data.ok || !data.site) return
+      const uv = el.querySelector<HTMLElement>('[data-visitor-uv]')
+      const pv = el.querySelector<HTMLElement>('[data-visitor-pv]')
+      if (uv) uv.textContent = Number(data.site.uv ?? 0).toLocaleString('en-US')
+      if (pv) pv.textContent = Number(data.site.pv ?? 0).toLocaleString('en-US')
+      el.hidden = false
+    } catch {
+      // 计数接口不可达时保持隐藏，不显示错误数字
+    } finally {
+      window.clearTimeout(timer)
+    }
+  }
+
+  const counterWindow = window as Window & { __hhxpointCounter?: boolean }
+  if (!counterWindow.__hhxpointCounter) {
+    counterWindow.__hhxpointCounter = true
+    document.addEventListener('astro:page-load', () => {
+      void updateVisitorCounter()
+    })
+  }
+</script>
