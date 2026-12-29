@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="theme-color" content="#0b1624">
+		<title>RUNNER · 疾影战线</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+html, body {
+	width: 100%;
+	height: 100%;
+	background: #0b1624;
+	overflow: hidden;
+	touch-action: none;
+}
+body {
+	color: #eef7fa;
+	font-family: "Chakra Petch", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+#canvas {
+	display: block;
+	outline: none;
+}
+#canvas:focus {
+	outline: none;
+}
+#status {
+	position: fixed;
+	inset: 0;
+	background:
+		radial-gradient(ellipse at 50% 38%, rgba(36, 116, 168, 0.28) 0%, rgba(11, 22, 36, 0.0) 58%),
+		radial-gradient(circle at 85% 85%, rgba(255, 107, 74, 0.10) 0%, rgba(11, 22, 36, 0.0) 40%),
+		linear-gradient(180deg, #0a1320 0%, #0e1e32 100%);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+	transition: opacity 0.38s ease;
+	z-index: 10;
+}
+#status::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background-image:
+		linear-gradient(rgba(112, 190, 235, 0.045) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(112, 190, 235, 0.045) 1px, transparent 1px);
+	background-size: 48px 48px;
+	mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 78%);
+	pointer-events: none;
+}
+#status-splash {
+	display: none;
+}
+.loader-card {
+	position: relative;
+	width: min(560px, 88vw);
+	padding: 44px 44px 34px;
+	box-sizing: border-box;
+	border-radius: 20px;
+	background: linear-gradient(160deg, rgba(18, 36, 58, 0.88), rgba(10, 21, 36, 0.92));
+	border: 1px solid rgba(86, 184, 232, 0.30);
+	box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+	text-align: center;
+}
+.emblem-wrap {
+	width: 112px;
+	height: 112px;
+	margin: 0 auto 18px;
+	position: relative;
+}
+.emblem-wrap svg {
+	width: 112px;
+	height: 112px;
+	display: block;
+}
+.ring-outer {
+	transform-origin: 56px 56px;
+	animation: spin 9s linear infinite;
+}
+.ring-inner {
+	transform-origin: 56px 56px;
+	animation: spinRev 6s linear infinite;
+}
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+.title-en {
+	font-size: 54px;
+	font-weight: 800;
+	letter-spacing: 0.24em;
+	margin-left: 0.24em;
+	line-height: 1.05;
+	background: linear-gradient(180deg, #ffffff 0%, #bfe7ff 100%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+.title-cn {
+	margin-top: 8px;
+	font-size: 20px;
+	font-weight: 700;
+	letter-spacing: 0.62em;
+	margin-left: 0.62em;
+	color: #58c8dc;
+}
+.badge-row {
+	margin-top: 16px;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 13px;
+	border-radius: 999px;
+	border: 1px solid rgba(46, 196, 182, 0.35);
+	background: rgba(46, 196, 182, 0.08);
+	color: #9be8dc;
+	font-size: 12px;
+	letter-spacing: 0.08em;
+}
+.badge-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: #2ec4b6;
+	box-shadow: 0 0 10px #2ec4b6;
+}
+.progress-track {
+	margin: 30px auto 12px;
+	width: 100%;
+	height: 8px;
+	border-radius: 999px;
+	background: rgba(126, 182, 222, 0.13);
+	overflow: hidden;
+	border: 1px solid rgba(126, 182, 222, 0.14);
+}
+#pbar-fill {
+	height: 100%;
+	width: 0%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #2d7ff0 0%, #2ec4b6 75%, #9ef7e8 100%);
+	box-shadow: 0 0 18px rgba(46, 196, 182, 0.65);
+	transition: width 0.12s linear;
+}
+.progress-meta {
+	display: flex;
+	justify-content: space-between;
+	font-size: 13px;
+	color: #9fc2d8;
+}
+#pbar-pct {
+	color: #eef7fa;
+	font-weight: 700;
+}
+#status-progress {
+	display: none;
+}
+#status-notice {
+	display: none;
+	margin-top: 20px;
+	background-color: rgba(91, 57, 67, 0.85);
+	border-radius: 10px;
+	border: 1px solid #c4586b;
+	color: #ffe8ec;
+	line-height: 1.45;
+	padding: 14px 18px;
+	text-align: left;
+	font-size: 13px;
+}
+.keys-strip {
+	position: relative;
+	margin-top: 26px;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 18px;
+	color: rgba(178, 210, 232, 0.72);
+	font-size: 12px;
+	letter-spacing: 0.04em;
+}
+.keys-strip b {
+	color: #dceef8;
+	font-weight: 700;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<meta name="theme-color" content="#0b1624">
+	</head>
+	<body>
+		<canvas id="canvas" tabindex="0">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<div class="loader-card">
+				<div class="emblem-wrap">
+					<svg viewBox="0 0 112 112" fill="none">
+						<g class="ring-outer">
+							<circle cx="56" cy="56" r="50" stroke="#3ea6e8" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="40 14 8 14"/>
+						</g>
+						<g class="ring-inner">
+							<circle cx="56" cy="56" r="40" stroke="#2ec4b6" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="22 12"/>
+						</g>
+						<path d="M56 20 L86 56 L56 92 L26 56 Z" fill="#f4f9fc" stroke="#3ea6e8" stroke-width="2"/>
+						<path d="M56 31 L75 56 L56 81 L37 56 Z" fill="#1a5f96"/>
+						<path d="M56 40 L68 56 L56 72 L44 56 Z" fill="#ff6b4a"/>
+						<path d="M56 14 V26 M56 86 V98 M14 56 H26 M86 56 H98" stroke="#9be8ff" stroke-width="2.5" stroke-linecap="round"/>
+					</svg>
+				</div>
+				<div class="title-en">RUNNER</div>
+				<div class="title-cn">疾影战线</div>
+				<div class="badge-row"><span class="badge-dot"></span>PORCELAIN KINETIC ARENA · WEB EDITION</div>
+				<progress id="status-progress"></progress>
+				<div class="progress-track"><div id="pbar-fill"></div></div>
+				<div class="progress-meta">
+					<span id="pbar-label">正在装填瓷釉竞技场与着色器…</span>
+					<span id="pbar-pct">0%</span>
+				</div>
+				<div id="status-notice"></div>
+			</div>
+			<div class="keys-strip">
+				<span><b>WASD</b> 疾跑</span>
+				<span><b>SHIFT / CTRL</b> 滑铲</span>
+				<span><b>空格</b> 连跳 · 蹬墙跳</span>
+				<span><b>左键</b> 射击</span>
+				<span><b>TAB</b> 战绩</span>
+				<span><b>ESC</b> 释放鼠标</span>
+			</div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6910304,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+	const pbarFill = document.getElementById('pbar-fill');
+	const pbarPct = document.getElementById('pbar-pct');
+	const pbarLabel = document.getElementById('pbar-label');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			initializing = false;
+			statusOverlay.style.opacity = '0';
+			setTimeout(function () { if (statusOverlay.parentNode) statusOverlay.remove(); }, 420);
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusOverlay.style.opacity = '1';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		const missingMsg = '无法启动 Web 版本，浏览器缺少以下特性：\n';
+		displayFailureNotice(missingMsg + missing.join('\n'));
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+					const ratio = Math.max(0, Math.min(1, current / total));
+					const pct = Math.round(ratio * 100);
+					pbarFill.style.width = pct + '%';
+					pbarPct.textContent = pct + '%';
+					pbarLabel.textContent = '正在加载资源 ' + (current / 1048576).toFixed(1) + ' / ' + (total / 1048576).toFixed(1) + ' MB';
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+					pbarLabel.textContent = '正在初始化 WebGL2 渲染与音频…';
+				}
+			},
+		}).then(() => {
+			pbarFill.style.width = '100%';
+			pbarPct.textContent = '100%';
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+

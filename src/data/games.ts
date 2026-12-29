@@ -28,6 +28,17 @@ import nai4 from '../assets/games/nailong-4.webp'
 import nai5 from '../assets/games/nailong-5.webp'
 import nai6 from '../assets/games/nailong-6.webp'
 
+import runnerHarborAds from '../assets/games/runner-harbor-ads.webp'
+import runnerHarborAerial from '../assets/games/runner-harbor-aerial.webp'
+import runnerDuskScope from '../assets/games/runner-dusk-scope.webp'
+import runnerReactor from '../assets/games/runner-reactor.webp'
+import runnerDunes from '../assets/games/runner-dunes.webp'
+import runnerGungame from '../assets/games/runner-gungame.webp'
+import runnerLab from '../assets/games/runner-lab.webp'
+import runnerWorkshop from '../assets/games/runner-workshop.webp'
+import runnerArsenal from '../assets/games/runner-arsenal.webp'
+import runnerResults from '../assets/games/runner-results.webp'
+
 export interface GameControl {
   keys: string
   action: string
@@ -448,6 +459,151 @@ export const games: GameEntry[] = [
       { keys: '↓ / S', action: '下滑穿过吊杆，空中按下可快速落地' },
       { keys: 'Esc / P', action: '暂停或继续' },
       { keys: 'M', action: '切换游戏音效' }
+    ]
+  },
+  {
+    slug: 'runner',
+    order: '07',
+    roman: 'VII',
+    scheda: 'LUDUS VII',
+    name: 'RUNNER · 疾影战线',
+    enName: 'RUNNER',
+    latinGloss: 'Cursus et porcelana — 瓷釉海港里的疾影与火线',
+    genre: '3D 街机 FPS × 跨端联机',
+    tech: 'Godot 4.8 · GDScript · WebGL2 / WebAssembly · ENet + WebSocket',
+    tagline: '青花白瓷铺成海港，珊瑚朱划破火线：60Hz 物理帧里的滑铲、蹬墙跳与十二职业交火。',
+    description:
+      'RUNNER（疾影战线）是一款用 Godot 4.8 完整写出来的快节奏竞技场 FPS，也是图录里第一款从原生桌面工程原样导出 WebAssembly 的 3D 联机射击游戏。它的视觉不走军事写实路线，而是把青花瓷、钴蓝、珊瑚朱和白瓷釉色做成整套竞技场语言：五张地图、四种模式、12 个职业与 18 个武器条目（12 把主武器、5 把副武器加 1 把战术刀）全部由纯代码几何与程序化贴图搭建。本站挂载的就是与 v1.1.0 发行包逐字节一致的 Web 本体，点「立即进入游戏」后在主菜单选「本地离线开局」，不用装任何东西就能和 Bot 打满全场。',
+    facts: [
+      { value: '5 地图 · 4 模式', label: '海港 / 飞檐 / 中枢 / 赤沙 / 校准场' },
+      { value: '12 职业 · 18 武器', label: '12 主武、5 副武与 1 把战术刀' },
+      { value: '60Hz · 跨端联机', label: '固定物理帧 · WebSocket 同桌' }
+    ],
+    tags: ['Godot 4.8', 'WebAssembly', '联机 FPS', '滑铲连跳', '釉色工坊', '原创程序化美术'],
+    playUrl: '/play/runner/',
+    detailUrl: '/games/runner/',
+    repoUrl: null,
+    repoNote:
+      '源码仓 hhxpoint/runner 与 GitHub Release v1.1.0 目前为私有（访客需仓库权限），因此本页不挂公开访客打不开的下载按钮。与发行版完全一致的 Web 可玩本体、海报与 85.7 秒演示视频均已托管在本站，可直接在线游玩与下载演示 MP4；Windows 便携包约 42 MB，解压双击 RUNNER.exe 即玩。',
+    platformNote:
+      '运行环境：推荐桌面端最新版 Chrome / Edge（需支持 WebGL2）。首次进入需加载约 37 MB 本体文件（index.wasm 32 MB + index.pck 6.9 MB，由 GitHub Pages 直接分发），加载完成后即可离线单人对 Bot 开局。浏览器端跨端联机走 WebSocket 7778 加入 Windows 桌面房主；由于公开站是 HTTPS，浏览器会拦截页面直连 ws:// 局域网地址的混合内容请求，所以跨端联机建议在本机用发行包自带 serve_web.py 通过 http://127.0.0.1:8080 打开 Web 版再连房主。按 Esc 释放鼠标后 Chrome 有约 1.2 秒安全冷却，稍候再点「继续疾跑」即可重新锁定视角。',
+    originNote:
+      '技术与净室说明：全部地图几何、建筑立面、程序化贴图、角色与枪械模型、界面与 HUD 均为代码原创，配乐与音效由仓库 tools/bake_audio.py 离线合成烘焙，未使用任何商业游戏资产。移动与射击分别由固定 60Hz 物理步长的 MovementSim / WeaponSim 驱动；联机采用房主权威命中判定、最长 0.35 秒历史回溯延迟补偿与「时钟门禁就绪后统一开表」。离线全量回归含 10 个场景 340 项断言，v1.1.0 发货包另经「双 Windows 便携端 + 真实 Chrome Web 端」三端同局 E2E 指纹比对通过。Web 导出关闭多线程（thread_support=false），普通静态托管无需 COOP/COEP 响应头。本站 Web 包与 Release v1.1.0 的 RUNNER-1.1.0-web.zip（SHA256 前缀 80a9d2a89029…）逐字节一致。',
+    image: runnerHarborAds,
+    imageAlt: 'RUNNER 青瓷海港第一人称机瞄实机：AR-4 雷鸣开镜点射，远处码头雪山与中式飞檐交错',
+    caption: '实机画面 · 青瓷海港 AR-4「雷鸣」机瞄点射',
+    video: {
+      src: '/media/games/runner-showcase.mp4',
+      poster: '/media/games/runner-poster.jpg',
+      durationLabel: '01:25',
+      caption: '85.7 秒 1080p60 完整实机演示 · 五图巡礼、跑酷交火、工坊武器库与冠军结算面板'
+    },
+    demo: {
+      src: '/media/games/runner-showcase.mp4',
+      caption: '85.7 秒完整实机演示（含原创配乐与音效）· 66.5s 起釉色工坊、76.5s 起冠军结算可直接拖进度条查看',
+      durationLabel: '01:25',
+      chapters: [
+        { at: 0, title: '片头与五图' },
+        { at: 23, title: 'AR-4 与火箭筒' },
+        { at: 32, title: '跳台跑酷' },
+        { at: 41, title: '开镜狙击' },
+        { at: 50, title: 'SMG-7 冲点' },
+        { at: 58.5, title: '枪王连升' }
+      ]
+    },
+    gallery: [
+      {
+        src: runnerHarborAds,
+        label: 'Tab. A · 海港机瞄点射',
+        note: '青瓷海港 AR-4「雷鸣」机瞄点射：圆孔机瞄套住远处目标，弹道曳光、协助击杀提示与右侧实时击杀播报同屏出现。'
+      },
+      {
+        src: runnerHarborAerial,
+        label: 'Tab. B · 青瓷海港航拍',
+        note: '青瓷海港全景：青花琉璃瓦、月洞门、宝塔喷泉、红白龙门吊、蓝绿集装箱与海面远山，空中飘着暖黄天灯。'
+      },
+      {
+        src: runnerDuskScope,
+        label: 'Tab. C · 飞檐开镜狙击',
+        note: '暮色飞檐 SR-1「霜瞳」开镜：分划板正中套住屋顶目标，「爆头猎手 +50」「第一滴血 +25」勋章即时弹出。'
+      },
+      {
+        src: runnerReactor,
+        label: 'Tab. D · 釉核中枢',
+        note: '室内主题图釉核中枢：深蓝穹顶环形灯带、中央多轨道发光核心装置与操作台，冷暖光对比强烈。'
+      },
+      {
+        src: runnerDunes,
+        label: 'Tab. E · 赤沙峡谷',
+        note: '户外热区图赤沙峡谷：夯土城墙、仙人掌花池、椰影与浅水绿洲，石板地面带景德镇式青花纹样。'
+      },
+      {
+        src: runnerGungame,
+        label: 'Tab. F · 枪王晋级',
+        note: 'Gun Game 连升现场：击杀自动换枪并弹出「晋级 Lv.11 · SR-1」横幅，右侧播报连续多把不同武器击杀。'
+      },
+      {
+        src: runnerLab,
+        label: 'Tab. G · 极简校准场',
+        note: '练枪与对枪图极简校准场：白瓷蓝线工业厂房、20m/15m 距离标线与靶标箱，用于熟悉弹着与滑铲身位。'
+      },
+      {
+        src: runnerWorkshop,
+        label: 'Tab. H · 釉色工坊',
+        note: '釉色工坊切换「朱漆映月」：左侧釉色卡列表、中央 3D 枪械实时换色预览、右侧主釉/辅釉/金属度参数。'
+      },
+      {
+        src: runnerArsenal,
+        label: 'Tab. I · 武器库',
+        note: '武器库选中 DP-28「双蜂」：18 个武器条目完整列出，右侧展示伤害、射速、射程、机动与腰射稳定五项性能参数与推荐职业。'
+      },
+      {
+        src: runnerResults,
+        label: 'Tab. J · 冠军结算面板',
+        note: '收官展示的冠军结算面板实拍：22 杀 0 死、K/D 22.00、命中率 57%、勋章墙、XP 与釉币升级奖励及八人成绩榜。'
+      }
+    ],
+    highlights: [
+      {
+        title: '60Hz 移动模拟：滑铲、连跳、蹬墙跳与跳台',
+        body: 'MovementSim 以固定 60Hz 步进驱动速度、落速、滑铲加速与空中控制，跳台直接把玩家高抛上屋顶。暮色飞檐一张图就能完成「地面跳台 → 飞檐屋脊越障 → 街面疾跑 → 中央主楼连跳」的完整跑酷链，MovementSim 与 WeaponSim 的结果都由确定性物理步验证。'
+      },
+      {
+        title: '12 职业 × 18 武器条目，枪王 12 段晋级链',
+        body: '从先锋突击、幽灵鹰眼、破门霰锋到幻影双枪、霜刃猎弩，12 个职业各配不同主副武器组合；18 个武器条目覆盖 AR-4 步枪、SR-1 狙击、SMG-7 冲锋枪、LMG-6/DP-28 机枪、SG-5 霰弹、RL-3 火箭筒、霜弩、电弧枪与随身战术刀。枪王模式 12 段武器链击杀自动晋级，被近战刀杀还会降级。'
+      },
+      {
+        title: '四模式与五张纯代码原创地图',
+        body: '自由死斗、团队死斗、据点争夺（热区定时轮转与占点读秒）与枪王晋级四种规则全部可带 Bot 离线玩。青瓷海港、暮色飞檐、釉核中枢、赤沙峡谷、极简校准场五张图在 v1.1.0 完成近景墙面/地面/立面细节与远景天际线精修，新增装饰零碰撞侵入。'
+      },
+      {
+        title: '不只是打靶：勋章、播报、经济釉色与真实结算',
+        body: '爆头、连杀、多杀与超远狙击都会触发勋章和连杀播报；右上角实时击杀信息流显示武器与爆头标。结算面板统计击杀/死亡/助攻/命中率与勋章墙，发放 XP 和釉币并触发等级成长；釉币可在釉色工坊解锁 10 款釉色配方，釉色只改外观不改数值。'
+      },
+      {
+        title: '跨端联机：ENet、WebSocket 与回溯延迟补偿',
+        body: '桌面 ↔ 桌面走 ENet（UDP 7777，局域网 UDP 7779 自动发现），桌面 ↔ 浏览器走 WebSocket（7778）。采用房主权威命中、输入预测/和解与最长 0.35s 历史回溯延迟补偿；所有玩家进图先进入时钟门禁就绪态，房主确认全员就绪后统一按墙钟开表，避免加载差造成的计时漂移。'
+      },
+      {
+        title: '净室原创与可复现的质量门禁',
+        body: '几何、贴图、着色器、音效与配乐全部原创生成，代码 clean-room 重写。仓库内置 10 场景 340 项离线断言回归、防穿墙穿地 fallsafe 检查，以及只解压发行包跑「两台独立 Windows 客户端 + 真实 Chrome Web 端」的三端 E2E 指纹一致性验收；Web 包为单线程 WebGL2 构建，托管零特殊响应头。'
+      }
+    ],
+    controls: [
+      { keys: 'W A S D / ↑↓←→', action: '移动（疾跑）' },
+      { keys: 'Space', action: '跳跃 / 连跳 / 蹬墙跳' },
+      { keys: 'Shift', action: '疾跑中滑铲' },
+      { keys: 'C / Ctrl', action: '蹲伏' },
+      { keys: '鼠标左键', action: '射击' },
+      { keys: '鼠标右键', action: '开镜瞄准（ADS）' },
+      { keys: 'R', action: '换弹' },
+      { keys: '1 / 2 / 3', action: '切换主武器 / 副武器 / 战术刀槽位' },
+      { keys: 'Q / 鼠标滚轮', action: '快速切枪 / 顺序切枪' },
+      { keys: 'V', action: '近战挥刀' },
+      { keys: 'F', action: '武器检视动作' },
+      { keys: 'Tab', action: '按住查看实时计分板' },
+      { keys: 'E / T', action: '交互 / 聊天' },
+      { keys: 'Esc', action: '暂停菜单 / 释放鼠标（浏览器端）' }
     ]
   }
 ]

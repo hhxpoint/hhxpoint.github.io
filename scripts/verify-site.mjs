@@ -69,6 +69,11 @@ const required = [
   'media/games/toward-dusk-poster.jpg',
   'media/games/pelican-poster.jpg',
   'media/games/petit-prince-poster.jpg',
+  'media/games/runner-showcase.mp4',
+  'media/games/runner-poster.jpg',
+  'play/runner/index.js',
+  'play/runner/index.wasm',
+  'play/runner/index.pck',
   'play/pelican-back-on-the-road/classic/index.html',
   ...[
     'bird-cicada',
@@ -76,7 +81,8 @@ const required = [
     'pelican-back-on-the-road',
     'petit-prince-starlight',
     'tanghulu-adventure',
-    'nailong-adventure'
+    'nailong-adventure',
+    'runner'
   ].flatMap((slug) => [`games/${slug}/index.html`, `og/games-${slug}.png`, `play/${slug}/index.html`])
 ]
 
