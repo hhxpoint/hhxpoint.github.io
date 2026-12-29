@@ -274,13 +274,14 @@ npm run build && npm run capture   # 刷新 docs/screenshots/*.png
 
 - **`.github/workflows/deploy.yml`**：推送 `main`、`workflow_dispatch` 或被其他工作流 `workflow_call` 调用时执行 `npm ci` → `npm run check` → `npm run build` → `npm run verify` → 上传 `dist` artifact → `deploy-pages`。`concurrency.group: pages` 且 `cancel-in-progress: false`，保证发布排队不互相打断。
 - **`.github/workflows/competitions.yml`**：`cron: '17 */12 * * *'`（每 12 小时的第 17 分，UTC）与手动触发；先跑 `test:competitions` 再 `sync:competitions`，数据有变化则提交 `src/data/competitions.json`（`[skip ci]`）并推送，随后通过 `workflow_call` 调用 `deploy.yml` 重新构建上线——这就是首页赛事快照每 12 小时自动更新的链路。
+- **`.github/workflows/library.yml`**：`cron: '53 5 * * *'`（每天 UTC 05:53，排在数据仓 `daily.yml` 之后）与手动触发（可指定 40 位 `sha` 锁定版本）；运行 `node scripts/sync-library.mjs` 拉取 [`hhxpoint/ai-paper-library`](https://github.com/hhxpoint/ai-paper-library) 的 `manifest.json` / `featured.json` 写入 `src/data/library/` 与 `source.json`（记录精确 commit SHA），提交后调用 `deploy.yml` 上线。浏览器按 `source.commit` 固定的 40 位 SHA 从 jsDelivr CDN 与 raw.githubusercontent 双镜像按需拉取 `data/shards/<v>/<y>.json` 和摘要 `.abs.json` 侧车，主站仓库不存全量分片，也不开启数据仓 Pages。
 - **`.github/workflows/chart.yml`**：维护 README 底部 `project-chart` 区块的文件构成图（`assets/project-composition.svg`）。
 
 > **重要：不要在同名仓库开启 GitHub Pages 抢子路径。**
 >
 > 用户站 `hhxpoint.github.io` 拥有根域名的全部一级路径：
 > - `/resume/` 由**本仓库** `dist/resume/` 提供。同名仓库 `hhxpoint/resume` 的 Pages 曾经抢占 `/resume/`，已通过 `gh api -X DELETE repos/hhxpoint/resume/pages` 关闭，**必须保持关闭，不要重开**。
-> - 同理，不要给名为 `work`、`about`、`writing`、`competitions`、`downloads`、`tags`、`archives` 等与本站一级路径同名的仓库开启 Pages，以免路径冲突或 404。
+> - 同理，不要给名为 `work`、`about`、`writing`、`competitions`、`downloads`、`tags`、`archives`、`library` 等与本站一级路径同名的仓库开启 Pages（数据仓 `ai-paper-library` 也不开启 Pages），以免路径冲突或 404。
 > - 另外站点规范域名只有 `https://hhxpoint.github.io`（`src/data/site.ts` 的 `url` 与 `astro.config.mjs` 的 `site` 都是它），没有 `.io` 短域名，正文和外链都不要写其他变体。
 
 旧站（Hexo + Butterfly）保存在 Git 标签 `legacy-hexo-2026-03`。11 条旧 URL 与新文章路径的映射由 `scripts/make-redirects.mjs` 生成静态跳转页并写入 `public/`。

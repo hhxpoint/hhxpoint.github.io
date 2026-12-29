@@ -20,7 +20,8 @@
     "readme:codex": "node scripts/make-readme-codex.mjs",
     "sync:competitions": "node scripts/competitions/sync.mjs",
     "test:competitions": "node --test scripts/competitions/self-test.mjs",
-    "og:competitions": "node scripts/make-competitions-og.mjs"
+    "og:competitions": "node scripts/make-competitions-og.mjs",
+    "sync:library": "node scripts/sync-library.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.19",

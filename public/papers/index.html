@@ -853,9 +853,10 @@ table.dir-table { font-size: 12px; }
 .foot-qed { font-size: 14px; }
 .foot-colophon { margin-top: 16px; padding-top: 10px; }
 
-@media screen and (max-width: 1220px) {
+@media screen and (max-width: 1360px) {
   .header-nav { gap: 15px; }
-  .header-link { font-size: 12px; }
+  .header-link { font-size: 12.5px; }
+  .header-link span { display: none; }
   .header-actions { margin-left: 14px; }
 }
 @media screen and (max-width: 1120px) {
@@ -1312,12 +1313,14 @@ table.dir-table { font-size: 12px; }
     </a>
     <nav class="header-nav" aria-label="主导航">
       <a class="header-link" href="/work/">作品<span>01</span></a>
-      <a class="header-link" href="/games/">游戏<span>02</span></a>
-      <a class="header-link" href="/resume/">简历<span>03</span></a>
-      <a class="header-link" href="/writing/">写作<span>04</span></a>
-      <a class="header-link" href="/competitions/">赛事<span>05</span></a>
-      <a class="header-link on" href="/papers/" aria-current="page">论文历<span>06</span></a>
-      <a class="header-link" href="/about/">关于<span>07</span></a>
+      <a class="header-link" href="/embodied/">具身<span>02</span></a>
+      <a class="header-link" href="/games/">游戏<span>03</span></a>
+      <a class="header-link" href="/resume/">简历<span>04</span></a>
+      <a class="header-link" href="/writing/">写作<span>05</span></a>
+      <a class="header-link" href="/competitions/">赛事<span>06</span></a>
+      <a class="header-link on" href="/papers/" aria-current="page">论文历<span>07</span></a>
+      <a class="header-link" href="/library/">文献库<span>08</span></a>
+      <a class="header-link" href="/about/">关于<span>09</span></a>
     </nav>
     <div class="header-actions">
       <a class="btn btn--solid btn--small" href="./deadlines.ics" download>订阅日历 .ics</a>
@@ -1327,12 +1330,14 @@ table.dir-table { font-size: 12px; }
 </header>
 <div class="mobile-nav-panel" id="mobile-nav">
   <a href="/work/">作品 <em>01 / Work</em></a>
-  <a href="/games/">游戏图录 <em>02 / Ludus</em></a>
-  <a href="/resume/">简历 <em>03 / Resume</em></a>
-  <a href="/writing/">写作 <em>04 / Writing</em></a>
-  <a href="/competitions/">赛事雷达 <em>05 / Radar</em></a>
-  <a href="/papers/">论文历 <em>06 / Codex</em></a>
-  <a href="/about/">关于 <em>07 / About</em></a>
+  <a href="/embodied/">具身 <em>02 / Motus</em></a>
+  <a href="/games/">游戏图录 <em>03 / Ludus</em></a>
+  <a href="/resume/">简历 <em>04 / Resume</em></a>
+  <a href="/writing/">写作 <em>05 / Writing</em></a>
+  <a href="/competitions/">赛事雷达 <em>06 / Radar</em></a>
+  <a href="/papers/">论文历 <em>07 / Codex</em></a>
+  <a href="/library/">文献库 <em>08 / Bibliotheca</em></a>
+  <a href="/about/">关于 <em>09 / About</em></a>
   <a href="#ddl">跳到截稿图谱 <em>卷 I</em></a>
   <a href="./deadlines.ics" download>下载日历订阅文件 <em>.ics</em></a>
 </div>
@@ -1373,6 +1378,7 @@ table.dir-table { font-size: 12px; }
           <div class="hero-cta">
             <a class="btn btn--solid" href="#ddl">展开截稿图谱 <span style="font-family:var(--mono)">↓</span></a>
             <a class="btn" href="#halls">十馆顶会全名录 <span style="font-family:var(--mono)">↘</span></a>
+            <a class="btn" href="/library/">文献库 · 全量论文检索 <span style="font-family:var(--mono)">→</span></a>
           </div>
           <div class="hero-sub-links">
             <a href="./deadlines.ics" download>下载完整日历 .ics（151 个截稿/摘要事件，含提前提醒）</a>

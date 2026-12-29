@@ -1,0 +1,1028 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-29T17:07:21Z",
+  "ccfEdition": {
+    "edition": "第七版",
+    "released": "2026-03-31（2026-04-09 勘误更新）",
+    "officialUrl": "https://www.ccf.org.cn/Academic_Evaluation/By_category/",
+    "note": "CCF 等级读取自主站论文历 papers.json（与第七版一致）；IJCAI 由第六版 A 调整为第七版 B，ICLR 第七版直接入选 A。"
+  },
+  "stats": {
+    "totalPapers": 171130,
+    "mainPapers": 151875,
+    "venueCount": 15,
+    "yearMin": 2017,
+    "yearMax": 2026,
+    "awardPapers": 712,
+    "bestOutstandingPapers": 411,
+    "oralPapers": 3866,
+    "spotlightPapers": 6965,
+    "highlightPapers": 1756,
+    "pdfCount": 170587,
+    "pdfRate": 0.9968,
+    "shardCount": 95
+  },
+  "venues": {
+    "neurips": {
+      "id": "neurips",
+      "abbr": "NeurIPS",
+      "ccf": "A",
+      "full": "Conference on Neural Information Processing Systems",
+      "count": 30988,
+      "mainCount": 30988,
+      "pdfCount": 30879,
+      "awardCount": 55,
+      "bestOutstandingCount": 40,
+      "oralCount": 563,
+      "spotlightCount": 2650,
+      "highlightCount": 0,
+      "years": {
+        "2018": {
+          "n": 1009,
+          "mainN": 1009,
+          "pdfN": 1009,
+          "awardN": 4,
+          "status": "ok"
+        },
+        "2019": {
+          "n": 1428,
+          "mainN": 1428,
+          "pdfN": 1428,
+          "awardN": 6,
+          "status": "ok"
+        },
+        "2020": {
+          "n": 1898,
+          "mainN": 1898,
+          "pdfN": 1898,
+          "awardN": 3,
+          "status": "ok"
+        },
+        "2021": {
+          "n": 2334,
+          "mainN": 2334,
+          "pdfN": 2334,
+          "awardN": 6,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 2671,
+          "mainN": 2671,
+          "pdfN": 2671,
+          "awardN": 13,
+          "status": "ok"
+        },
+        "2023": {
+          "n": 3218,
+          "mainN": 3218,
+          "pdfN": 3218,
+          "awardN": 4,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 4034,
+          "mainN": 4034,
+          "pdfN": 4034,
+          "awardN": 4,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 5286,
+          "mainN": 5286,
+          "pdfN": 5286,
+          "awardN": 6,
+          "status": "ok"
+        },
+        "2026": {
+          "n": 9110,
+          "mainN": 9110,
+          "pdfN": 9001,
+          "awardN": 9,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2018,
+        2026
+      ],
+      "pdfRate": 0.9965
+    },
+    "icml": {
+      "id": "icml",
+      "abbr": "ICML",
+      "ccf": "A",
+      "full": "International Conference on Machine Learning",
+      "count": 19648,
+      "mainCount": 19648,
+      "pdfCount": 19648,
+      "awardCount": 61,
+      "bestOutstandingCount": 45,
+      "oralCount": 868,
+      "spotlightCount": 2946,
+      "highlightCount": 0,
+      "years": {
+        "2017": {
+          "n": 434,
+          "mainN": 434,
+          "pdfN": 434,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2018": {
+          "n": 621,
+          "mainN": 621,
+          "pdfN": 621,
+          "awardN": 2,
+          "status": "ok"
+        },
+        "2019": {
+          "n": 773,
+          "mainN": 773,
+          "pdfN": 773,
+          "awardN": 2,
+          "status": "ok"
+        },
+        "2020": {
+          "n": 1084,
+          "mainN": 1084,
+          "pdfN": 1084,
+          "awardN": 4,
+          "status": "ok"
+        },
+        "2021": {
+          "n": 1183,
+          "mainN": 1183,
+          "pdfN": 1183,
+          "awardN": 5,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 1233,
+          "mainN": 1233,
+          "pdfN": 1233,
+          "awardN": 15,
+          "status": "ok"
+        },
+        "2023": {
+          "n": 1828,
+          "mainN": 1828,
+          "pdfN": 1828,
+          "awardN": 6,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 2610,
+          "mainN": 2610,
+          "pdfN": 2610,
+          "awardN": 10,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 3330,
+          "mainN": 3330,
+          "pdfN": 3330,
+          "awardN": 8,
+          "status": "ok"
+        },
+        "2026": {
+          "n": 6552,
+          "mainN": 6552,
+          "pdfN": 6552,
+          "awardN": 8,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2017,
+        2026
+      ],
+      "pdfRate": 1
+    },
+    "iclr": {
+      "id": "iclr",
+      "abbr": "ICLR",
+      "ccf": "A",
+      "full": "International Conference on Learning Representations",
+      "count": 16700,
+      "mainCount": 16700,
+      "pdfCount": 16576,
+      "awardCount": 45,
+      "bestOutstandingCount": 22,
+      "oralCount": 746,
+      "spotlightCount": 1234,
+      "highlightCount": 0,
+      "years": {
+        "2017": {
+          "n": 198,
+          "mainN": 198,
+          "pdfN": 198,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2018": {
+          "n": 337,
+          "mainN": 337,
+          "pdfN": 337,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2019": {
+          "n": 502,
+          "mainN": 502,
+          "pdfN": 502,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2020": {
+          "n": 691,
+          "mainN": 691,
+          "pdfN": 687,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2021": {
+          "n": 860,
+          "mainN": 860,
+          "pdfN": 860,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 1096,
+          "mainN": 1096,
+          "pdfN": 1095,
+          "awardN": 10,
+          "status": "ok"
+        },
+        "2023": {
+          "n": 1585,
+          "mainN": 1585,
+          "pdfN": 1575,
+          "awardN": 9,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 2296,
+          "mainN": 2296,
+          "pdfN": 2260,
+          "awardN": 16,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 3781,
+          "mainN": 3781,
+          "pdfN": 3708,
+          "awardN": 7,
+          "status": "ok"
+        },
+        "2026": {
+          "n": 5354,
+          "mainN": 5354,
+          "pdfN": 5354,
+          "awardN": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2017,
+        2026
+      ],
+      "pdfRate": 0.9926
+    },
+    "cvpr": {
+      "id": "cvpr",
+      "abbr": "CVPR",
+      "ccf": "A",
+      "full": "IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+      "count": 19426,
+      "mainCount": 19426,
+      "pdfCount": 19426,
+      "awardCount": 32,
+      "bestOutstandingCount": 11,
+      "oralCount": 534,
+      "spotlightCount": 0,
+      "highlightCount": 1496,
+      "years": {
+        "2018": {
+          "n": 979,
+          "mainN": 979,
+          "pdfN": 979,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2019": {
+          "n": 1293,
+          "mainN": 1293,
+          "pdfN": 1293,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2020": {
+          "n": 1461,
+          "mainN": 1461,
+          "pdfN": 1461,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2021": {
+          "n": 1655,
+          "mainN": 1655,
+          "pdfN": 1655,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 2071,
+          "mainN": 2071,
+          "pdfN": 2071,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2023": {
+          "n": 2352,
+          "mainN": 2352,
+          "pdfN": 2352,
+          "awardN": 5,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 2713,
+          "mainN": 2713,
+          "pdfN": 2713,
+          "awardN": 10,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 2866,
+          "mainN": 2866,
+          "pdfN": 2866,
+          "awardN": 7,
+          "status": "ok"
+        },
+        "2026": {
+          "n": 4036,
+          "mainN": 4036,
+          "pdfN": 4036,
+          "awardN": 5,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2018,
+        2026
+      ],
+      "pdfRate": 1
+    },
+    "iccv": {
+      "id": "iccv",
+      "abbr": "ICCV",
+      "ccf": "A",
+      "full": "IEEE/CVF International Conference on Computer Vision",
+      "count": 7528,
+      "mainCount": 7528,
+      "pdfCount": 7528,
+      "awardCount": 5,
+      "bestOutstandingCount": 5,
+      "oralCount": 409,
+      "spotlightCount": 0,
+      "highlightCount": 260,
+      "years": {
+        "2019": {
+          "n": 1073,
+          "mainN": 1073,
+          "pdfN": 1073,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2021": {
+          "n": 1610,
+          "mainN": 1610,
+          "pdfN": 1610,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2023": {
+          "n": 2151,
+          "mainN": 2151,
+          "pdfN": 2151,
+          "awardN": 2,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 2694,
+          "mainN": 2694,
+          "pdfN": 2694,
+          "awardN": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2019,
+        2025
+      ],
+      "pdfRate": 1
+    },
+    "eccv": {
+      "id": "eccv",
+      "abbr": "ECCV",
+      "ccf": "B",
+      "full": "European Conference on Computer Vision",
+      "count": 9000,
+      "mainCount": 9000,
+      "pdfCount": 9000,
+      "awardCount": 18,
+      "bestOutstandingCount": 2,
+      "oralCount": 228,
+      "spotlightCount": 135,
+      "highlightCount": 0,
+      "years": {
+        "2018": {
+          "n": 776,
+          "mainN": 776,
+          "pdfN": 776,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2020": {
+          "n": 1358,
+          "mainN": 1358,
+          "pdfN": 1358,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 1645,
+          "mainN": 1645,
+          "pdfN": 1645,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 2387,
+          "mainN": 2387,
+          "pdfN": 2387,
+          "awardN": 15,
+          "status": "ok"
+        },
+        "2026": {
+          "n": 2834,
+          "mainN": 2834,
+          "pdfN": 2834,
+          "awardN": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2018,
+        2026
+      ],
+      "pdfRate": 1
+    },
+    "acl": {
+      "id": "acl",
+      "abbr": "ACL",
+      "ccf": "A",
+      "full": "Annual Meeting of the Association for Computational Linguistics",
+      "count": 15109,
+      "mainCount": 8198,
+      "pdfCount": 15109,
+      "awardCount": 275,
+      "bestOutstandingCount": 154,
+      "oralCount": 0,
+      "spotlightCount": 0,
+      "highlightCount": 0,
+      "years": {
+        "2020": {
+          "n": 821,
+          "mainN": 778,
+          "pdfN": 821,
+          "awardN": 8,
+          "status": "ok"
+        },
+        "2021": {
+          "n": 1210,
+          "mainN": 710,
+          "pdfN": 1210,
+          "awardN": 10,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 1058,
+          "mainN": 700,
+          "pdfN": 1058,
+          "awardN": 12,
+          "status": "ok"
+        },
+        "2023": {
+          "n": 2110,
+          "mainN": 1075,
+          "pdfN": 2110,
+          "awardN": 59,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 1953,
+          "mainN": 940,
+          "pdfN": 1953,
+          "awardN": 60,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 3259,
+          "mainN": 1699,
+          "pdfN": 3259,
+          "awardN": 39,
+          "status": "ok"
+        },
+        "2026": {
+          "n": 4698,
+          "mainN": 2296,
+          "pdfN": 4698,
+          "awardN": 87,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2020,
+        2026
+      ],
+      "pdfRate": 1
+    },
+    "emnlp": {
+      "id": "emnlp",
+      "abbr": "EMNLP",
+      "ccf": "B",
+      "full": "Conference on Empirical Methods in Natural Language Processing",
+      "count": 17719,
+      "mainCount": 9254,
+      "pdfCount": 17719,
+      "awardCount": 137,
+      "bestOutstandingCount": 59,
+      "oralCount": 0,
+      "spotlightCount": 0,
+      "highlightCount": 0,
+      "years": {
+        "2020": {
+          "n": 1227,
+          "mainN": 751,
+          "pdfN": 1227,
+          "awardN": 6,
+          "status": "ok"
+        },
+        "2021": {
+          "n": 1312,
+          "mainN": 847,
+          "pdfN": 1312,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 1483,
+          "mainN": 828,
+          "pdfN": 1483,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2023": {
+          "n": 2235,
+          "mainN": 1047,
+          "pdfN": 2235,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 2444,
+          "mainN": 1268,
+          "pdfN": 2444,
+          "awardN": 33,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 3484,
+          "mainN": 1809,
+          "pdfN": 3484,
+          "awardN": 47,
+          "status": "ok"
+        },
+        "2026": {
+          "n": 5534,
+          "mainN": 2704,
+          "pdfN": 5534,
+          "awardN": 51,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2020,
+        2026
+      ],
+      "pdfRate": 1
+    },
+    "naacl": {
+      "id": "naacl",
+      "abbr": "NAACL",
+      "ccf": "B",
+      "full": "North American Chapter of the Association for Computational Linguistics",
+      "count": 3477,
+      "mainCount": 2199,
+      "pdfCount": 3477,
+      "awardCount": 15,
+      "bestOutstandingCount": 4,
+      "oralCount": 0,
+      "spotlightCount": 0,
+      "highlightCount": 0,
+      "years": {
+        "2021": {
+          "n": 533,
+          "mainN": 477,
+          "pdfN": 533,
+          "awardN": 8,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 705,
+          "mainN": 442,
+          "pdfN": 705,
+          "awardN": 7,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 922,
+          "mainN": 562,
+          "pdfN": 922,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 1317,
+          "mainN": 718,
+          "pdfN": 1317,
+          "awardN": 0,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2021,
+        2025
+      ],
+      "pdfRate": 1
+    },
+    "aaai": {
+      "id": "aaai",
+      "abbr": "AAAI",
+      "ccf": "A",
+      "full": "AAAI Conference on Artificial Intelligence",
+      "count": 16878,
+      "mainCount": 16878,
+      "pdfCount": 16878,
+      "awardCount": 15,
+      "bestOutstandingCount": 15,
+      "oralCount": 0,
+      "spotlightCount": 0,
+      "highlightCount": 0,
+      "years": {
+        "2021": {
+          "n": 1961,
+          "mainN": 1961,
+          "pdfN": 1961,
+          "awardN": 2,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 1624,
+          "mainN": 1624,
+          "pdfN": 1624,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2023": {
+          "n": 2022,
+          "mainN": 2022,
+          "pdfN": 2022,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 2865,
+          "mainN": 2865,
+          "pdfN": 2865,
+          "awardN": 3,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 3486,
+          "mainN": 3486,
+          "pdfN": 3486,
+          "awardN": 3,
+          "status": "ok"
+        },
+        "2026": {
+          "n": 4920,
+          "mainN": 4920,
+          "pdfN": 4920,
+          "awardN": 5,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2021,
+        2026
+      ],
+      "pdfRate": 1
+    },
+    "ijcai": {
+      "id": "ijcai",
+      "abbr": "IJCAI",
+      "ccf": "B",
+      "full": "International Joint Conference on Artificial Intelligence",
+      "count": 7715,
+      "mainCount": 6290,
+      "pdfCount": 7715,
+      "awardCount": 28,
+      "bestOutstandingCount": 28,
+      "oralCount": 0,
+      "spotlightCount": 0,
+      "highlightCount": 0,
+      "years": {
+        "2018": {
+          "n": 764,
+          "mainN": 709,
+          "pdfN": 764,
+          "awardN": 7,
+          "status": "ok"
+        },
+        "2019": {
+          "n": 893,
+          "mainN": 604,
+          "pdfN": 893,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2020": {
+          "n": 704,
+          "mainN": 591,
+          "pdfN": 704,
+          "awardN": 2,
+          "status": "ok"
+        },
+        "2021": {
+          "n": 656,
+          "mainN": 586,
+          "pdfN": 656,
+          "awardN": 3,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 784,
+          "mainN": 678,
+          "pdfN": 784,
+          "awardN": 3,
+          "status": "ok"
+        },
+        "2023": {
+          "n": 769,
+          "mainN": 639,
+          "pdfN": 769,
+          "awardN": 3,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 985,
+          "mainN": 790,
+          "pdfN": 985,
+          "awardN": 3,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 1237,
+          "mainN": 1014,
+          "pdfN": 1237,
+          "awardN": 3,
+          "status": "ok"
+        },
+        "2026": {
+          "n": 923,
+          "mainN": 679,
+          "pdfN": 923,
+          "awardN": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2018,
+        2026
+      ],
+      "pdfRate": 1
+    },
+    "kdd": {
+      "id": "kdd",
+      "abbr": "KDD",
+      "ccf": "A",
+      "full": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining",
+      "count": 3237,
+      "mainCount": 2061,
+      "pdfCount": 3212,
+      "awardCount": 4,
+      "bestOutstandingCount": 4,
+      "oralCount": 0,
+      "spotlightCount": 0,
+      "highlightCount": 0,
+      "years": {
+        "2023": {
+          "n": 496,
+          "mainN": 313,
+          "pdfN": 480,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 562,
+          "mainN": 411,
+          "pdfN": 553,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 771,
+          "mainN": 552,
+          "pdfN": 771,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2026": {
+          "n": 1408,
+          "mainN": 785,
+          "pdfN": 1408,
+          "awardN": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2023,
+        2026
+      ],
+      "pdfRate": 0.9923
+    },
+    "www": {
+      "id": "www",
+      "abbr": "WWW",
+      "ccf": "A",
+      "full": "The Web Conference (ACM Web)",
+      "count": 814,
+      "mainCount": 814,
+      "pdfCount": 814,
+      "awardCount": 2,
+      "bestOutstandingCount": 2,
+      "oralCount": 344,
+      "spotlightCount": 0,
+      "highlightCount": 0,
+      "years": {
+        "2024": {
+          "n": 405,
+          "mainN": 405,
+          "pdfN": 405,
+          "awardN": 1,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 409,
+          "mainN": 409,
+          "pdfN": 409,
+          "awardN": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2024,
+        2025
+      ],
+      "pdfRate": 1
+    },
+    "acmmm": {
+      "id": "acmmm",
+      "abbr": "ACM MM",
+      "ccf": "A",
+      "full": "ACM International Conference on Multimedia",
+      "count": 1148,
+      "mainCount": 1148,
+      "pdfCount": 962,
+      "awardCount": 0,
+      "bestOutstandingCount": 0,
+      "oralCount": 174,
+      "spotlightCount": 0,
+      "highlightCount": 0,
+      "years": {
+        "2024": {
+          "n": 1148,
+          "mainN": 1148,
+          "pdfN": 962,
+          "awardN": 0,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2024,
+        2024
+      ],
+      "pdfRate": 0.838
+    },
+    "siggraph": {
+      "id": "siggraph",
+      "abbr": "SIGGRAPH",
+      "ccf": "A",
+      "full": "ACM SIGGRAPH Conference on Computer Graphics",
+      "count": 1743,
+      "mainCount": 1743,
+      "pdfCount": 1644,
+      "awardCount": 20,
+      "bestOutstandingCount": 20,
+      "oralCount": 0,
+      "spotlightCount": 0,
+      "highlightCount": 0,
+      "years": {
+        "2018": {
+          "n": 167,
+          "mainN": 167,
+          "pdfN": 160,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2019": {
+          "n": 142,
+          "mainN": 142,
+          "pdfN": 136,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2020": {
+          "n": 163,
+          "mainN": 163,
+          "pdfN": 156,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2021": {
+          "n": 176,
+          "mainN": 176,
+          "pdfN": 173,
+          "awardN": 0,
+          "status": "ok"
+        },
+        "2022": {
+          "n": 247,
+          "mainN": 247,
+          "pdfN": 230,
+          "awardN": 5,
+          "status": "ok"
+        },
+        "2023": {
+          "n": 239,
+          "mainN": 239,
+          "pdfN": 231,
+          "awardN": 5,
+          "status": "ok"
+        },
+        "2024": {
+          "n": 279,
+          "mainN": 279,
+          "pdfN": 277,
+          "awardN": 5,
+          "status": "ok"
+        },
+        "2025": {
+          "n": 330,
+          "mainN": 330,
+          "pdfN": 281,
+          "awardN": 5,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "yearRange": [
+        2018,
+        2025
+      ],
+      "pdfRate": 0.9432
+    }
+  },
+  "failedShards": [],
+  "buildInfo": {
+    "partialRun": true,
+    "elapsedSec": 277.7,
+    "githubRunId": null
+  }
+}

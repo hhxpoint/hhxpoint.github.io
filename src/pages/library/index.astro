@@ -1,0 +1,723 @@
+---
+import fs from 'node:fs'
+import path from 'node:path'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import LibraryPlate from '../../components/LibraryPlate.astro'
+import { VENUE_DOSSIERS, VENUE_GROUPS } from '../../data/libraryVenues'
+import '../../styles/library.css'
+
+interface YearStat {
+  n: number
+  mainN: number
+  pdfN: number
+  awardN: number
+  status: string
+}
+interface VenueStat {
+  id: string
+  abbr: string
+  ccf: string
+  full: string
+  count: number
+  mainCount: number
+  pdfCount: number
+  awardCount: number
+  bestOutstandingCount: number
+  oralCount: number
+  spotlightCount: number
+  highlightCount: number
+  years: Record<string, YearStat>
+  status: string
+  yearRange?: [number, number]
+  pdfRate?: number
+}
+interface ManifestShape {
+  generatedAt: string
+  ccfEdition: string
+  stats: {
+    totalPapers: number
+    mainPapers: number
+    venueCount: number
+    yearMin: number
+    yearMax: number
+    awardPapers: number
+    bestOutstandingPapers: number
+    oralPapers: number
+    spotlightPapers: number
+    highlightPapers: number
+    pdfCount: number
+    pdfRate: number
+    shardCount: number
+  }
+  venues: Record<string, VenueStat>
+}
+interface FeaturedRec {
+  i: string
+  t: string
+  a?: string
+  v: string
+  abbr: string
+  y: number
+  p: string
+  aw: string[]
+  pdf?: string
+  url?: string
+  tr?: string
+}
+
+const libDir = path.join(process.cwd(), 'src', 'data', 'library')
+const manifest: ManifestShape = JSON.parse(fs.readFileSync(path.join(libDir, 'manifest.json'), 'utf8'))
+const featuredDoc: { n: number; papers: FeaturedRec[] } = JSON.parse(
+  fs.readFileSync(path.join(libDir, 'featured.json'), 'utf8')
+)
+const source = JSON.parse(fs.readFileSync(path.join(libDir, 'source.json'), 'utf8'))
+const papersJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/papers/papers.json'), 'utf8'))
+
+const ccfByKey = new Map<string, { ccf: string; rank22: string; fieldZh: string }>()
+for (const item of papersJson.directory || []) {
+  ccfByKey.set(item.abbr, { ccf: item.ccf, rank22: item.rank22, fieldZh: item.fieldZh })
+}
+const ccfEditionLabel: string = papersJson.ccfEdition?.edition || '第七版'
+const ccfOfficialUrl: string =
+  papersJson.ccfEdition?.officialUrl || 'https://www.ccf.org.cn/Academic_Evaluation/By_category/'
+
+const fmtInt = (n: number | undefined) => (n ?? 0).toLocaleString('zh-CN')
+const shortCommit = String(source.commit || '').slice(0, 10)
+const isFullSha = /^[0-9a-f]{40}$/.test(String(source.commit || ''))
+const rawBase = `https://raw.githubusercontent.com/${source.repo}/${source.commit}/data`
+const repoCommitUrl = isFullSha ? `https://github.com/${source.repo}/commit/${source.commit}` : source.repoUrl
+
+const dossierOrder = VENUE_GROUPS.flatMap((g) => g.ids as readonly string[])
+const orderedDossiers = dossierOrder
+  .map((id) => VENUE_DOSSIERS.find((d) => d.id === id))
+  .filter((d): d is (typeof VENUE_DOSSIERS)[number] => Boolean(d))
+const dossierMeta = orderedDossiers.map((d, idx) => {
+  const st = manifest.venues[d.id]
+  const ccf = ccfByKey.get(d.ccfKey) || { ccf: st?.ccf || '—', rank22: '—', fieldZh: '' }
+  const changed = ccf.rank22 && ccf.rank22 !== '未收录' && ccf.rank22 !== ccf.ccf
+  const isNew = ccf.rank22 === '未收录'
+  return { ...d, no: String(idx + 1).padStart(2, '0'), st, ccf, changed, isNew }
+})
+
+// SSR curated honors: up to 2 latest per venue so every venue is represented
+const featuredByVenue: FeaturedRec[][] = VENUE_DOSSIERS.map((d) =>
+  featuredDoc.papers.filter((p) => p.v === d.id).slice(0, 2)
+)
+const selectedFeatured: FeaturedRec[] = []
+for (const group of featuredByVenue) selectedFeatured.push(...group)
+selectedFeatured.sort((a, b) => b.y - a.y || a.abbr.localeCompare(b.abbr))
+
+// SSR fallback result rows (first 18 selected awards) replaced by client workbench once loaded
+const ssrRows = featuredDoc.papers.slice(0, 18)
+
+const allYears: number[] = []
+for (let y = manifest.stats.yearMin || 2018; y <= (manifest.stats.yearMax || 2026); y++) allYears.push(y)
+
+const dossierGroupNote: Record<string, string> = {
+  ml: '三大机器学习会之外，补入老牌综合智能 AAAI 与 IJCAI；标签口径各自严格区分 Oral / Spotlight / Poster 与 Top-5% 备注。',
+  cv: '视觉三大会官方开放获取最完整，CVF PDF 全部直链可读；Highlight 是入选等级，不混同 Best Paper 学术奖项。',
+  nlp: '全部取自 ACL Anthology 官方 XML；Findings、Industry 与 Demo 轨道如实标注，可用「仅主轨道」一键收敛。',
+  dm: 'ACM 系会场部分依赖 Crossref 标题完全相等补 DOI；ACM Digital Library 首次打开可能需浏览器人机验证，我们如实提示而不伪造直链。'
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: '文献库 / Bibliotheca — 十五个 AI 顶会全量论文与奖项检索',
+  description: `收录 ${manifest.stats.venueCount} 个 AI 顶会正式录用论文 ${manifest.stats.totalPapers} 篇，标注 Best / Outstanding / Oral / Spotlight / Highlight 等官方标签，支持 PDF 直读、下载与 BibTeX 导出。`,
+  url: 'https://hhxpoint.github.io/library/',
+  isPartOf: { '@type': 'WebSite', name: '黄瀚轩个人站', url: 'https://hhxpoint.github.io/' }
+}
+---
+
+<BaseLayout
+  title="文献库 / Bibliotheca — 十五个 AI 顶会论文与奖项检索 · 黄瀚轩"
+  description={`Bibliotheca 文献库：全量检索 NeurIPS、ICML、ICLR、CVPR、ICCV、ECCV、ACL、EMNLP、NAACL、AAAI、IJCAI、KDD、WWW、ACM MM、SIGGRAPH 共 ${fmtInt(manifest.stats.totalPapers)} 篇正式录用论文，精确标注 Best / Outstanding / Oral / Spotlight，支持 PDF 直读、下载与 BibTeX 导出，每日自动更新。`}
+  image="/og/library.png"
+  jsonLd={jsonLd}
+>
+  <div
+    class="lib-page"
+    id="lib-root"
+    data-commit={source.commit}
+    data-repo={source.repo}
+    data-total-shards={manifest.stats.shardCount}
+  >
+    <div class="shell">
+      <div class="lib-layout">
+        <aside class="lib-rail" aria-label="本页章节轨道">
+          <nav class="lib-rail__inner">
+            <div class="lib-rail__head">INDEX · BIBLIOTHECA</div>
+            <a href="#praefatio"><b>01</b><span>卷首与图版<em>Praefatio</em></span></a>
+            <a href="#laureati"><b>02</b><span>荣誉名录<em>Laureati</em></span></a>
+            <a href="#dossier"><b>03</b><span>十五会志<em>Dossier</em></span></a>
+            <a href="#repertorium"><b>04</b><span>全库检索台<em>Repertorium</em></span></a>
+            <a href="#tabula"><b>05</b><span>覆盖矩阵<em>Tabula operum</em></span></a>
+            <a href="#fons"><b>06</b><span>溯源与导出<em>Fons et probitas</em></span></a>
+          </nav>
+        </aside>
+
+        <div class="lib-main">
+          <!-- 01 HERO -->
+          <section class="lib-hero" id="praefatio" aria-labelledby="lib-h1">
+            <div class="lib-eyebrow-row">
+              <span><i class="lib-dot"></i>BIBLIOTHECA · TOP AI VENUES COMPLETE INDEX</span>
+              <span>FOLIUM I · {ccfEditionLabel} CCF 目录核对</span>
+            </div>
+
+            <div class="lib-hero-grid">
+              <div class="lib-hero-copy">
+                <h1 class="lib-h1" id="lib-h1">把十五个顶会，<br />装订成一册<span class="lib-nowrap"><span class="lib-accent">可查的原典</span>。</span></h1>
+                <p class="lib-latin-sub">De libro et lectione <span>论目录，亦论原页</span></p>
+                <p class="lib-lead">
+                  <span class="lib-dropcap">这</span>里收录 <strong>{fmtInt(manifest.stats.totalPapers)}</strong> 篇正式录用论文（主轨道 {fmtInt(manifest.stats.mainPapers)} 篇），横跨机器学习、视觉、自然语言处理、数据挖掘与图形学十五个会场。我们只把从<strong>官方论文集、OpenReview、CVF Open Access、PMLR、ACL Anthology 与官方目录</strong>核验到的论文编进卡片柜：Best、Outstanding、Oral、Spotlight 有官方出处才写，未录用、撤稿与 Workshop 一律不收。
+                </p>
+                <p class="lib-lead">
+                  想找哪一篇，直接在下方检索台按关键词、年份、会议或奖项组合筛选；有官方 PDF 的给出<strong>直读与下载</strong>，没有公开直链的如实给出论文主页与 arXiv 预印本检索。数据仓库由 GitHub Actions 每天定时巡检更新。
+                </p>
+
+                <div class="lib-hero-pills">
+                  <span class="lib-pill is-red"><b>{fmtInt(manifest.stats.totalPapers)}</b>正式录用篇数</span>
+                  <span class="lib-pill"><b>{fmtInt(manifest.stats.awardPapers)}</b>带奖项/荣誉标签</span>
+                  <span class="lib-pill"><b>{fmtInt(manifest.stats.pdfCount)}</b>附官方 PDF 链接</span>
+                  <span class="lib-pill"><b>{manifest.stats.yearMin}–{manifest.stats.yearMax}</b>覆盖年份</span>
+                </div>
+
+                <div class="lib-hero-ctas">
+                  <a class="lib-btn lib-btn--solid" href="#repertorium">进入全库检索 ↓</a>
+                  <a class="lib-btn" href="#dossier">翻阅十五会志</a>
+                  <a class="lib-btn lib-btn--ghost" href={source.actionsUrl} target="_blank" rel="noopener noreferrer">每日更新 Actions ↗</a>
+                </div>
+              </div>
+
+              <div class="lib-hero-side">
+                <LibraryPlate uid="lib-hero" />
+                <dl class="lib-hero-facts">
+                  <div><dt>数据来源仓</dt><dd><a href={source.repoUrl} target="_blank" rel="noopener noreferrer">{source.repo}</a></dd></div>
+                  <div><dt>锁定数据版本</dt><dd><a href={repoCommitUrl} target="_blank" rel="noopener noreferrer"><code>{shortCommit}</code></a></dd></div>
+                  <div><dt>快照生成时间</dt><dd><code>{manifest.generatedAt.replace('T', ' ').replace('Z', ' UTC')}</code></dd></div>
+                  <div><dt>邻近栏目</dt><dd><a href="/papers/">论文历 Codex → 截稿日历与 CCF 目录</a></dd></div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="lib-ledger" aria-label="核心指标账本">
+              <div class="lib-ledger-cell is-red">
+                <div class="lib-ledger-k">I · Corpus · 全库体量</div>
+                <div class="lib-ledger-v">{fmtInt(manifest.stats.totalPapers)}</div>
+                <div class="lib-ledger-t">篇正式录用 · 主轨道 {fmtInt(manifest.stats.mainPapers)}</div>
+                <div class="lib-ledger-n">共 {manifest.stats.shardCount} 个「会议 × 年份」分片，15 个会场逐一建志。非主轨道（Findings、ADS 等）打标签而不隐藏，可一键只看主轨道。</div>
+              </div>
+              <div class="lib-ledger-cell">
+                <div class="lib-ledger-k">II · Laurea · 奖项与荣誉</div>
+                <div class="lib-ledger-v">{fmtInt(manifest.stats.awardPapers)}</div>
+                <div class="lib-ledger-t">篇带官方奖项标签 · Best/Outstanding {fmtInt(manifest.stats.bestOutstandingPapers)}</div>
+                <div class="lib-ledger-n">Best Paper、Best Student Paper、Outstanding、Honorable Mention、Runner-up、Test of Time 分列原文标签，不用「最佳」一锅烩。</div>
+              </div>
+              <div class="lib-ledger-cell">
+                <div class="lib-ledger-k">III · Praelectio · 报告等级</div>
+                <div class="lib-ledger-v">{fmtInt(manifest.stats.oralPapers + manifest.stats.spotlightPapers)}</div>
+                <div class="lib-ledger-t">篇 Oral 或 Spotlight · Highlight 另计 {fmtInt(manifest.stats.highlightPapers)}</div>
+                <div class="lib-ledger-n">Oral / Spotlight 优先取自官方虚拟日程；CVPR/ICCV 的 Highlight 单独归为报告等级，绝不冒充 Best Paper。</div>
+              </div>
+              <div class="lib-ledger-cell">
+                <div class="lib-ledger-k">IV · Codex PDF · 原页可达</div>
+                <div class="lib-ledger-v">{(manifest.stats.pdfRate * 100).toFixed(1)}<small>%</small></div>
+                <div class="lib-ledger-t">{fmtInt(manifest.stats.pdfCount)} 篇附官方/出版方 PDF</div>
+                <div class="lib-ledger-n">PDF 链接指向出版方官方域（proceedings、CVF、PMLR/mlresearch、Anthology、IJCAI、ACM DL、AAAI OJS、OpenReview 等），浏览器直接打开。</div>
+              </div>
+            </div>
+
+            <nav class="lib-toc" aria-label="快速跳转">
+              <strong>INDEX CODICIS</strong>
+              <a href="#laureati">I · 荣誉名录</a>
+              <a href="#dossier">II · 十五会志</a>
+              <a href="#repertorium">III · 全库检索台</a>
+              <a href="#tabula">IV · 覆盖矩阵</a>
+              <a href="#fons">V · 溯源与全集导出</a>
+              <a href={ccfOfficialUrl} target="_blank" rel="noopener noreferrer">CCF {ccfEditionLabel}原表 ↗</a>
+            </nav>
+          </section>
+
+          <!-- 02 FEATURED HONORS -->
+          <section class="lib-section" id="laureati" aria-labelledby="lib-laureati-h">
+            <div class="lib-chap-head">
+              <div class="lib-chap-head__left">
+                <div class="lib-chap-no">II · LAUREATI</div>
+                <h2 class="lib-chap-title" id="lib-laureati-h">荣誉名录 · 每会的代表作</h2>
+                <p class="lib-chap-latin">Praemia magna, ad fontem verificata</p>
+              </div>
+              <p class="lib-chap-note">
+                从各会带 Best / Outstanding 标签的论文中各取最近一至两篇陈列于此；完整获奖名单可在检索台勾选奖项标签查看。奖项严格挂靠已录用基线，绝不混入 Demo、AI Art 或往届转载奖。
+              </p>
+            </div>
+
+            <div class="lib-featured-grid">
+              {selectedFeatured.map((p, idx) => (
+                <article class="lib-feat-card">
+                  <div class="lib-feat-top">
+                    <span class="lib-feat-no">No. {String(idx + 1).padStart(2, '0')}</span>
+                    <span class="lib-feat-venue"><b>{p.abbr}</b> <i>{p.y}</i></span>
+                  </div>
+                  <h3 class="lib-feat-title">
+                    {p.pdf ? (
+                      <a href={p.pdf} target="_blank" rel="noopener noreferrer">{p.t}</a>
+                    ) : p.url ? (
+                      <a href={p.url} target="_blank" rel="noopener noreferrer">{p.t}</a>
+                    ) : (
+                      p.t
+                    )}
+                  </h3>
+                  {p.a && <p class="lib-feat-authors">{p.a.split(';').slice(0, 4).join(', ')}{p.a.split(';').length > 4 ? ' 等' : ''}</p>}
+                  <div class="lib-tag-row">
+                    {p.aw.slice(0, 3).map((aw) => <span class="lib-tag lib-tag--aw">{aw}</span>)}
+                    {p.p && <span class="lib-tag">{p.p}</span>}
+                    {p.tr && <span class="lib-tag lib-tag--tr">{p.tr}</span>}
+                  </div>
+                  <div class="lib-feat-foot">
+                    {p.pdf ? (
+                      <a class="lib-mini-btn is-primary" href={p.pdf} target="_blank" rel="noopener noreferrer">阅读 PDF ↗</a>
+                    ) : p.url ? (
+                      <a class="lib-mini-btn is-primary" href={p.url} target="_blank" rel="noopener noreferrer">论文主页 ↗</a>
+                    ) : null}
+                    {p.url && p.pdf && (
+                      <a class="lib-mini-btn" href={p.url} target="_blank" rel="noopener noreferrer">主页</a>
+                    )}
+                    <button type="button" class="lib-mini-btn" data-lib-pick-title={p.t}>检索此篇</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <!-- 03 VENUE DOSSIERS -->
+          <section class="lib-section" id="dossier" aria-labelledby="lib-dossier-h">
+            <div class="lib-chap-head">
+              <div class="lib-chap-head__left">
+                <div class="lib-chap-no">III · DOSSIER CONGRESSUUM</div>
+                <h2 class="lib-chap-title" id="lib-dossier-h">十五会志 · 一册读懂每个会场</h2>
+                <p class="lib-chap-latin">Quindecim congressus, singula diligentia</p>
+              </div>
+              <p class="lib-chap-note">
+                每会只写最有用的四件事：它的位置、该看什么、标签的真实口径、以及 PDF 点开后会遇到什么。CCF 等级实时对照本站「论文历」的 {ccfEditionLabel}官方目录，不在文案里手写死。
+              </p>
+            </div>
+
+            <div class="lib-dossier-jump" aria-label="会议快速跳转">
+              {dossierMeta.map((d) => (
+                <a href={`#venue-${d.id}`}>{d.abbr}<span class={`lib-ccf-dot is-${d.ccf.ccf}`}>CCF-{d.ccf.ccf}</span></a>
+              ))}
+            </div>
+
+            {VENUE_GROUPS.map((g, gi) => (
+              <div class="lib-dgroup">
+                <div class="lib-dgroup-head">
+                  <h3><span class="lib-la-num">{['I', 'II', 'III', 'IV'][gi]}.</span> {g.label}</h3>
+                  <p>{dossierGroupNote[g.key]}</p>
+                </div>
+                <div class="lib-dossier-grid">
+                  {dossierMeta.filter((d) => (g.ids as readonly string[]).includes(d.id)).map((d) => (
+                    <article class="lib-venue-card" id={`venue-${d.id}`}>
+                      <div class="lib-vc-top">
+                        <span class="lib-vc-no">No. {d.no}</span>
+                        <span class={`lib-ccf-badge ${d.ccf.ccf === 'A' ? 'is-a' : ''}`}>
+                          CCF-{d.ccf.ccf}
+                          {d.isNew && <em>新晋</em>}
+                          {d.changed && <em>原 {d.ccf.rank22}→{d.ccf.ccf}</em>}
+                        </span>
+                      </div>
+                      <div class="lib-vc-title-row">
+                        <h4 class="lib-vc-abbr">{d.abbr}</h4>
+                        <span class="lib-vc-latin">{d.latin}</span>
+                      </div>
+                      <p class="lib-vc-motto">{d.motto}</p>
+
+                      <dl class="lib-vc-dl">
+                        <div><dt>定位</dt><dd>{d.position}</dd></div>
+                        <div><dt>看什么</dt><dd>{d.whatToRead}</dd></div>
+                        <div><dt>标签口径</dt><dd>{d.tagNote}</dd></div>
+                        <div><dt>PDF 提示</dt><dd>{d.pdfNote}</dd></div>
+                        {d.extraNote && <div><dt>覆盖补充</dt><dd>{d.extraNote}</dd></div>}
+                      </dl>
+
+                      <div class="lib-vc-stats">
+                        {d.st ? (
+                          <>
+                            <span><b>{d.st.yearRange?.[0]}–{d.st.yearRange?.[1]}</b> 收录年份</span>
+                            <span><b>{fmtInt(d.st.count)}</b> 篇（主轨道 {fmtInt(d.st.mainCount)}）</span>
+                            <span><b>{((d.st.pdfRate || 0) * 100).toFixed(0)}%</b> PDF 率</span>
+                            <span><b>{fmtInt(d.st.awardCount)}</b> 篇获奖标签</span>
+                          </>
+                        ) : (
+                          <span>统计待同步</span>
+                        )}
+                      </div>
+
+                      <div class="lib-vc-links">
+                        <button type="button" class="lib-mini-btn is-primary" data-lib-pick-venue={d.id}>检索 {d.abbr} →</button>
+                        <a class="lib-mini-btn" href={d.proceedingsUrl} target="_blank" rel="noopener noreferrer">{d.proceedingsLabel} ↗</a>
+                        {d.awardsUrl && d.awardsLabel && (
+                          <a class="lib-mini-btn" href={d.awardsUrl} target="_blank" rel="noopener noreferrer">{d.awardsLabel} ↗</a>
+                        )}
+                        <a class="lib-mini-btn" href={d.home} target="_blank" rel="noopener noreferrer">官网</a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+
+          <!-- 04 WORKBENCH -->
+          <section class="lib-section" id="repertorium" aria-labelledby="lib-rep-h">
+            <div class="lib-chap-head">
+              <div class="lib-chap-head__left">
+                <div class="lib-chap-no">IV · REPERTORIUM</div>
+                <h2 class="lib-chap-title" id="lib-rep-h">全库检索工作台</h2>
+                <p class="lib-chap-latin">Scrutinium in universo corpore operum</p>
+              </div>
+              <p class="lib-chap-note">
+                支持多词与检索（空格分隔全部命中）、双引号精确短语 <code>"vision transformer"</code>；快捷键 <code>/</code> 聚焦搜索框，<code>Esc</code> 清空。筛选条件实时写入网址，可直接收藏或分享。
+              </p>
+            </div>
+
+            <div class="lib-bench" id="lib-bench">
+              <div class="lib-bench-status">
+                <div class="lib-bench-status__text">
+                  <span class="lib-status-dot" id="lib-status-dot"></span>
+                  <span id="lib-load-status">正在准备索引…</span>
+                  <span class="lib-bench-status__pct" id="lib-load-pct">0 / {manifest.stats.shardCount} 分片</span>
+                </div>
+                <div class="lib-bench-status__bar" aria-hidden="true"><div id="lib-load-bar" style="width:0%"></div></div>
+                <div class="lib-bench-status__actions">
+                  <button type="button" class="lib-mini-btn" id="lib-load-focus">优先加载当前筛选</button>
+                  <button type="button" class="lib-mini-btn" id="lib-load-all">立即加载全部年份</button>
+                  <button type="button" class="lib-mini-btn" id="lib-retry-failed" hidden>重试失败分片</button>
+                </div>
+              </div>
+
+              <div class="lib-search-bar">
+                <label class="lib-sr-only" for="lib-q">搜索论文题名、作者或摘要关键词</label>
+                <div class="lib-search-input-wrap">
+                  <input
+                    type="search"
+                    id="lib-q"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder='输入关键词或作者，如 "neural radiance" OR 分开写两个词同时命中；用引号 "" 锁定短语'
+                  />
+                  <button type="button" class="lib-search-clear" id="lib-clear-q" aria-label="清空搜索词">×</button>
+                  <kbd class="lib-kbd">/</kbd>
+                </div>
+                <select id="lib-scope" aria-label="搜索范围">
+                  <option value="ta">题名 + 作者</option>
+                  <option value="t">仅题名</option>
+                  <option value="abs">题名 + 作者 + 已缓存摘要</option>
+                </select>
+              </div>
+
+              <div class="lib-filters">
+                <div class="lib-filter-block">
+                  <div class="lib-filter-label">
+                    <span>会议（可多选）· <span id="lib-venue-count">全部</span></span>
+                    <span class="lib-filter-inline-ctrl">
+                      <select id="lib-ccf" aria-label="按 CCF 等级筛选会议">
+                        <option value="all">全部 CCF 等级</option>
+                        <option value="A">仅 CCF-A</option>
+                        <option value="B">仅 CCF-B</option>
+                      </select>
+                      <button type="button" class="lib-link-btn" id="lib-venue-all">全选</button>
+                      <button type="button" class="lib-link-btn" id="lib-venue-none">清空</button>
+                    </span>
+                  </div>
+                  <div class="lib-pills-wrap" id="lib-venue-pills"></div>
+                </div>
+
+                <div class="lib-filter-row-2col">
+                  <div class="lib-filter-block">
+                    <div class="lib-filter-label">
+                      <span>年份（可多选）</span>
+                      <span class="lib-filter-inline-ctrl">
+                        <button type="button" class="lib-link-btn" id="lib-year-recent">近 3 年</button>
+                        <button type="button" class="lib-link-btn" id="lib-year-all">全部年份</button>
+                      </span>
+                    </div>
+                    <div class="lib-pills-wrap lib-pills-wrap--compact" id="lib-year-chips"></div>
+                  </div>
+
+                  <div class="lib-filter-block">
+                    <div class="lib-filter-label"><span>报告类型 p（可多选）</span></div>
+                    <div class="lib-pills-wrap lib-pills-wrap--compact" id="lib-pres-pills"></div>
+                  </div>
+                </div>
+
+                <div class="lib-filter-block">
+                  <div class="lib-filter-label">
+                    <span>学术奖项 aw（可多选，命中任一所选奖项即显示）</span>
+                    <span class="lib-filter-inline-ctrl">
+                      <button type="button" class="lib-link-btn" data-aw-preset="bestout">仅 Best / Outstanding</button>
+                      <button type="button" class="lib-link-btn" data-aw-preset="allhonor">全部奖项与荣誉</button>
+                      <button type="button" class="lib-link-btn" data-aw-preset="clear">清空奖项</button>
+                    </span>
+                  </div>
+                  <div class="lib-pills-wrap lib-pills-wrap--compact" id="lib-aw-pills">
+                    <span class="lib-muted-hint">加载分片后自动汇总各会场真实奖项名称与篇数。</span>
+                  </div>
+                  <div class="lib-aw-more-row" hidden>
+                    <button type="button" class="lib-link-btn" id="lib-aw-more" aria-expanded="false"></button>
+                  </div>
+                </div>
+
+                <div class="lib-filter-bottom">
+                  <div class="lib-track-group" role="radiogroup" aria-label="轨道范围">
+                    <label><input type="radio" name="lib-track" value="all" checked /> 全部轨道</label>
+                    <label><input type="radio" name="lib-track" value="main" /> 仅主轨道</label>
+                    <label><input type="radio" name="lib-track" value="special" /> 仅特殊轨道</label>
+                  </div>
+                  <label class="lib-check"><input type="checkbox" id="lib-only-pdf" /> 仅 PDF 直链</label>
+                  <label class="lib-check"><input type="checkbox" id="lib-only-star" /> 仅星标收藏 <span id="lib-star-count" class="lib-mono-badge">0</span></label>
+                  <select id="lib-sort" aria-label="排序方式">
+                    <option value="default">排序：奖项 → 报告等级 → 题名</option>
+                    <option value="year-desc">排序：年份新 → 旧</option>
+                    <option value="year-asc">排序：年份旧 → 新</option>
+                    <option value="title">排序：题名 A → Z</option>
+                  </select>
+                  <select id="lib-page-size" aria-label="每页篇数">
+                    <option value="30">每页 30 篇</option>
+                    <option value="50" selected>每页 50 篇</option>
+                    <option value="100">每页 100 篇</option>
+                  </select>
+                  <button type="button" class="lib-link-btn lib-reset-btn" id="lib-reset">重置全部筛选</button>
+                </div>
+              </div>
+
+              <div class="lib-bench-toolbar">
+                <div class="lib-result-summary" id="lib-result-summary" aria-live="polite">准备加载分片…</div>
+                <div class="lib-bench-tools">
+                  <button type="button" class="lib-mini-btn" id="lib-export-bib">导出筛选 BibTeX</button>
+                  <button type="button" class="lib-mini-btn" id="lib-export-page-bib">导出本页 BibTeX</button>
+                  <button type="button" class="lib-mini-btn" id="lib-star-export">导出星标 JSON</button>
+                  <button type="button" class="lib-mini-btn" id="lib-star-import">导入星标</button>
+                  <input type="file" id="lib-star-file" accept=".json,application/json" hidden />
+                </div>
+              </div>
+
+              <div class="lib-active-filters" id="lib-active-filters"></div>
+
+              <div class="lib-results" id="lib-results" aria-live="polite">
+                {ssrRows.map((p) => (
+                  <article class="lib-pcard">
+                    <div class="lib-pc-meta">
+                      <span class="lib-pc-venue">{p.abbr}</span>
+                      <span class="lib-pc-year">{p.y}</span>
+                    </div>
+                    <div class="lib-pc-body">
+                      <h3 class="lib-pc-title">
+                        {p.pdf ? <a href={p.pdf} target="_blank" rel="noopener noreferrer">{p.t}</a> : <a href={p.url || '#repertorium'} target="_blank" rel="noopener noreferrer">{p.t}</a>}
+                      </h3>
+                      {p.a && <p class="lib-pc-authors">{p.a.split(';').slice(0, 6).join(', ')}</p>}
+                      <div class="lib-tag-row">
+                        {p.aw.map((aw) => <span class="lib-tag lib-tag--aw">{aw}</span>)}
+                        <span class="lib-tag">{p.p}</span>
+                      </div>
+                      <div class="lib-pc-actions">
+                        {p.pdf && <a class="lib-mini-btn is-primary" href={p.pdf} target="_blank" rel="noopener noreferrer">阅读 PDF ↗</a>}
+                        {p.pdf && <a class="lib-mini-btn" href={p.pdf} download target="_blank" rel="noopener noreferrer">下载</a>}
+                        {p.url && <a class="lib-mini-btn" href={p.url} target="_blank" rel="noopener noreferrer">论文主页</a>}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <noscript>
+                <p class="lib-noscript-note">当前浏览器未启用 JavaScript：上方已展示部分获奖论文静态名录，完整全库检索与 BibTeX 导出需启用 JavaScript，或前往 <a href={source.repoUrl}>数据仓库</a> 直接下载每会完整 BibTeX / CSV 文件。</p>
+              </noscript>
+
+              <div class="lib-pagination" id="lib-pagination"></div>
+            </div>
+
+            <section class="lib-print-only" id="lib-print-list" aria-label="打印名录"></section>
+          </section>
+
+          <!-- 05 COVERAGE MATRIX -->
+          <section class="lib-section" id="tabula" aria-labelledby="lib-tabula-h">
+            <div class="lib-chap-head">
+              <div class="lib-chap-head__left">
+                <div class="lib-chap-no">V · TABULA OPERUM</div>
+                <h2 class="lib-chap-title" id="lib-tabula-h">覆盖矩阵 · 一格一年的底账</h2>
+                <p class="lib-chap-latin">Annus per annus, non fingimus</p>
+              </div>
+              <p class="lib-chap-note">
+                点击任意有数字的格子，即可把该「会议 + 年份」送进检索台直接翻看。ICCV 逢奇数年举办，NAACL 2023 未单独办会，未办会或尚未发布官方论文集的年份标 <code>—</code>。
+              </p>
+            </div>
+
+            <div class="lib-matrix-scroll">
+              <table class="lib-matrix">
+                <thead>
+                  <tr>
+                    <th scope="col">会场 / 年份</th>
+                    {allYears.map((y) => <th scope="col">{y}</th>)}
+                    <th scope="col">合计</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dossierMeta.map((d) => {
+                    const st = d.st
+                    return (
+                      <tr>
+                        <th scope="row"><span class="lib-mx-abbr">{d.abbr}</span><span class={`lib-ccf-mini is-${d.ccf.ccf}`}>{d.ccf.ccf}</span></th>
+                        {allYears.map((y) => {
+                          const ys = st?.years?.[String(y)]
+                          if (!ys || ys.n === 0) return <td class="is-na">—</td>
+                          const ratio = Math.min(1, ys.n / 3500)
+                          return (
+                            <td>
+                              <button
+                                type="button"
+                                class={`lib-mx-cell ${ys.status !== 'ok' ? 'is-stale' : ''}`}
+                                style={`background-color: rgba(183, 53, 25, ${(0.03 + ratio * 0.11).toFixed(3)})`}
+                                data-matrix-v={d.id}
+                                data-matrix-y={y}
+                                title={`${d.abbr} ${y}：${ys.n} 篇，主轨道 ${ys.mainN}，PDF ${ys.pdfN}，奖项 ${ys.awardN}${ys.status !== 'ok' ? '（沿用缓存分片）' : ''}；点击检索`}
+                              >
+                                <span class="lib-mx-n">{ys.n >= 1000 ? `${(ys.n / 1000).toFixed(1)}k` : ys.n}</span>
+                                {ys.awardN > 0 && <i class="lib-mx-dot" aria-hidden="true"></i>}
+                              </button>
+                            </td>
+                          )
+                        })}
+                        <td class="lib-mx-total">{st ? fmtInt(st.count) : '—'}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p class="lib-matrix-legend"><span class="lib-legend-swatch"></span> 底色深浅对应体量（0.03 级为淡纸排线感，朱砂色阶刻意压低）；右上角小圆点表示该年有奖项标签；虚线框表示沿用旧缓存分片。单元格精确篇数悬停可见。</p>
+
+            <div class="lib-honesty-grid">
+              <article class="lib-honesty-card">
+                <span class="lib-honesty-no">N.B. 01</span>
+                <h3>为什么 CVPR 的 Highlight 不在「奖项」里？</h3>
+                <p>Highlight 是 CVPR/ICCV 官方给录用论文划分的入选等级（约占一成上下），属于展示与报告层级，记入 <code>p=Highlight</code>。Best Paper、Best Student Paper、Honorable Mention 才是学术奖项，记入 <code>aw</code>。两者分开，才不会把一篇 Highlight 吹成「最佳论文奖」。</p>
+              </article>
+              <article class="lib-honesty-card">
+                <span class="lib-honesty-no">N.B. 02</span>
+                <h3>ICLR 的 Top 5% 与 Top 25% 怎么标？</h3>
+                <p>官方 Spotlight 对应 Notable Top 5%，我们并入 <code>p=Spotlight</code> 并保留原始备注；Top 25% 仍是 Poster（<code>p=Poster</code>），只在备注字段保留「Notable Top 25%」字样。社区列表中的 Workshop、Reject、Withdraw、Desk Reject 一律剔除。</p>
+              </article>
+              <article class="lib-honesty-card">
+                <span class="lib-honesty-no">N.B. 03</span>
+                <h3>为什么有些会议只收了近几年？</h3>
+                <p>KDD（2023 起）、WWW（2024 起）、ACM MM（2024 起）的早期轨道拆分在官方与社区来源中口径不一，我们宁可先收录可核验的年份、不拿混杂数据充数。ACL 系 Findings、KDD ADS、IJCAI 专题轨道都如实打 <code>tr</code> 标签，开「仅主轨道」即可排除。</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- 06 PROVENANCE & EXPORTS -->
+          <section class="lib-section" id="fons" aria-labelledby="lib-fons-h">
+            <div class="lib-chap-head">
+              <div class="lib-chap-head__left">
+                <div class="lib-chap-no">VI · FONS ET PROBITAS</div>
+                <h2 class="lib-chap-title" id="lib-fons-h">数据溯源与全集导出</h2>
+                <p class="lib-chap-latin">Quotidiana cura, probata priusquam publicata</p>
+              </div>
+              <p class="lib-chap-note">
+                论文元数据的著作权与版权归原出版方与作者所有；本库只收录公开书目元数据与官方 PDF 链接，不二次托管 PDF 文件。
+              </p>
+            </div>
+
+            <div class="lib-fons-grid">
+              <div class="lib-pipe-card">
+                <h3 class="lib-sub-title">每日自动更新的链路</h3>
+                <ol class="lib-pipe-list">
+                  <li><b>a. 定时检索</b><span>数据仓库 GitHub Actions 每天 <code>02:37 UTC</code> 运行，逐个官方源抓取最新录用论文、虚拟日程与获奖名单，Crossref 只按标题完全相等补 DOI。</span></li>
+                  <li><b>b. 守卫把关</b><span>离线解析测试先行；防崩塌守卫拒绝把异常缩水（低于去年 72% 或低于会议最低篇数）或链接率不足 85% 的结果写进分片，宁可沿用旧分片并标记 <code>stale_cache</code>。</span></li>
+                  <li><b>c. 原子提交</b><span>分片与摘要侧车分开存放，所有写盘均为临时文件原子替换；部分年份临时失败时，保留旧分片并把其余已更新会议照常发布。</span></li>
+                  <li><b>d. 站点同步</b><span>主站 <code>library.yml</code> 每天 <code>05:53 UTC</code> 拉取数据仓最新 commit SHA，固定版本写入轻量快照后自动部署；浏览器按同一 SHA 拉分片，版本永不串档。</span></li>
+                </ol>
+                <div class="lib-vc-links">
+                  <a class="lib-mini-btn is-primary" href={source.repoUrl} target="_blank" rel="noopener noreferrer">数据仓库 GitHub ↗</a>
+                  <a class="lib-mini-btn" href={source.actionsUrl} target="_blank" rel="noopener noreferrer">每日 Actions 运行记录 ↗</a>
+                  <a class="lib-mini-btn" href={repoCommitUrl} target="_blank" rel="noopener noreferrer">当前锁定 Commit ↗</a>
+                  <a class="lib-mini-btn" href="/papers/">论文历（截稿与 CCF 目录）</a>
+                </div>
+
+                <div class="lib-verbatim-note">
+                  <h4>关于「阅读 PDF」「下载」与验证页</h4>
+                  <p>「阅读 PDF」在新标签页打开出版方 PDF 地址（可正常浏览器内阅读时直接阅读）；「下载」同时尝试浏览器下载与新标签打开兜底。CVF、PMLR、NeurIPS Proceedings、ACL Anthology、IJCAI、ECVA 通常直开无门槛；OpenReview、AAAI OJS、ACM Digital Library 偶有 Cloudflare / 人机验证页，这是出版方自身的防护，完成一次浏览器验证即可正常打开与下载。少数无公开 PDF 的条目提供「arXiv 标题检索」帮你找作者预印本。</p>
+                </div>
+              </div>
+
+              <div class="lib-export-card">
+                <h3 class="lib-sub-title">按会议打包下载（BibTeX / CSV 全集）</h3>
+                <p class="lib-export-hint">以下直链锁定当前页面同一数据版本 <code>{shortCommit}</code>，包含该会收录全部年份（非 partial run 时同步更新）。</p>
+                <div class="lib-export-table-wrap">
+                  <table class="lib-export-table">
+                    <thead><tr><th>会场</th><th>BibTeX</th><th>CSV</th></tr></thead>
+                    <tbody>
+                      {dossierMeta.map((d) => (
+                        <tr>
+                          <td><b>{d.abbr}</b> <span class="lib-export-count">{d.st ? fmtInt(d.st.count) : ''}</span></td>
+                          <td><a href={`${rawBase}/exports/${d.id}.bib`} download={`${d.id}.bib`} target="_blank" rel="noopener noreferrer">.bib ↓</a></td>
+                          <td><a href={`${rawBase}/exports/${d.id}.csv`} download={`${d.id}.csv`} target="_blank" rel="noopener noreferrer">.csv ↓</a></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <footer class="lib-colophon">
+              <div class="lib-fleuron" aria-hidden="true">
+                <svg viewBox="0 0 140 22" width="140" height="22">
+                  <path d="M6 11 C 30 2, 48 20, 66 11 C 72 8, 68 4, 64 8 M74 11 C 92 2, 110 20, 134 11" fill="none" stroke="#2a241b" stroke-width="0.9" stroke-linecap="round"/>
+                  <path d="M70 7 L74 11 L70 15 L66 11 Z" fill="none" stroke="#b73519" stroke-width="0.9"/>
+                </svg>
+              </div>
+              <p class="lib-colophon-mono">COLOPHON · BIBLIOTHECA · PAGINA ULTIMA</p>
+              <p class="lib-colophon-body">
+                纯代码铜版排线图版（SVG 路径与排线，无 AI 位图）；纸墨朱砂活字排版，Noto Serif SC / Instrument Serif / Ma Shan Zheng / JetBrains Mono。数据来自各出版方公开目录与论文集，主站仅保存轻量清单与精选名录快照。
+              </p>
+              <div class="lib-colophon-sig">
+                <span>del. H. H. Xuan</span>
+                <span class="lib-seal">H</span>
+              </div>
+            </footer>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="lib-toast" id="lib-toast" role="status" aria-live="polite" hidden></div>
+    <div class="lib-bib-modal" id="lib-bib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="lib-bib-modal-title">
+      <div class="lib-bib-modal__panel">
+        <div class="lib-bib-modal__head">
+          <h3 id="lib-bib-modal-title">BibTeX 引用</h3>
+          <button type="button" class="lib-mini-btn" id="lib-bib-close">关闭</button>
+        </div>
+        <pre id="lib-bib-modal-pre"></pre>
+        <div class="lib-bib-modal__actions">
+          <button type="button" class="lib-mini-btn is-primary" id="lib-bib-copy">复制 BibTeX</button>
+          <button type="button" class="lib-mini-btn" id="lib-bib-download">下载 .bib 文件</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline set:html={`window.__LIB_MANIFEST__ = ${JSON.stringify({
+    stats: { shardCount: manifest.stats.shardCount },
+    venues: Object.fromEntries(Object.entries(manifest.venues).map(([k, v]) => [k, {
+      abbr: v.abbr,
+      full: v.full || v.abbr,
+      count: v.count,
+      years: v.years
+    }]))
+  }).replace(/</g, '\\u003c')};`}></script>
+  <script>
+    import '../../scripts/library'
+  </script>
+</BaseLayout>

@@ -40,6 +40,7 @@ const required = [
   'competitions/index.json',
   'og/competitions.png',
   'papers/index.html',
+  'library/index.html',
   'papers/deadlines.ics',
   'papers/fonts/fonts.css',
   'games/index.html',

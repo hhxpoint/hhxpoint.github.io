@@ -1,0 +1,11 @@
+{
+  "repo": "hhxpoint/ai-paper-library",
+  "commit": "e7d7e61c1762369e662ea2fe946a90f4a84a6aac",
+  "commitUrl": "https://github.com/hhxpoint/ai-paper-library/commit/e7d7e61c1762369e662ea2fe946a90f4a84a6aac",
+  "dataGeneratedAt": "2026-12-29T17:07:21Z",
+  "syncedAt": "2026-12-29T17:07:52.685Z",
+  "shardPathPattern": "https://raw.githubusercontent.com/hhxpoint/ai-paper-library/e7d7e61c1762369e662ea2fe946a90f4a84a6aac/data/shards/{v}/{y}.json",
+  "mirrorCdnPattern": "https://cdn.jsdelivr.net/gh/hhxpoint/ai-paper-library@e7d7e61c1762369e662ea2fe946a90f4a84a6aac/data/shards/{v}/{y}.json",
+  "repoUrl": "https://github.com/hhxpoint/ai-paper-library",
+  "actionsUrl": "https://github.com/hhxpoint/ai-paper-library/actions/workflows/daily.yml"
+}
