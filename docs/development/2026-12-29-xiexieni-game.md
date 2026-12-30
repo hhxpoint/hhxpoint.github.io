@@ -1,13 +1,13 @@
-# 2026-12-29 新增游戏 LUDUS VIII《蟹蟹你》（借殼逃生海岸番外）开发记录
+# 2026-12-29 新增游戏 LUDUS VIII《蟹蟹你》（海岸跑酷海岸番外）开发记录
 
-> 上游脉络：《鹈鹕再上路》与《蟹蟹你》都源自 `fuzeliang1` 的《借殼逃生》。本次基于我的 fork `hhxpoint/-` 延伸出独立番外仓 `hhxpoint/xiexieni`（公开），并把完整可玩本体、15 秒实机片、图版画廊与来源说明同步进个人站 `/games/xiexieni/` 与 `/play/xiexieni/`。
+> 《蟹蟹你》已作为独立仓 `hhxpoint/xiexieni` 持续改版（现主打无尽海岸跑酷与里程榜），并把完整可玩本体、15 秒实机片、图版画廊同步进个人站 `/games/xiexieni/` 与 `/play/xiexieni/`。
 
 ## 1. 番外边界与仓库
 
 - **只加海岸第 11 章，原作零改动核心**：原作海底 10 区、50 关（1-1..10-5）、第 10 章鱼王 Boss、无尽模式 10 区池、每日挑战与锁关规则全部原样保留。新增 `11-1`..`11-5`（idx 50–54，生态区 `surf / tide / dune / pier / glow`）挂在 `G.ZONES[10..14]`。
 - **原作文件仅改 3 行只读导出**：`audio.js` 导出 `G.AUDIO_KIT`、`track.js` 导出 `G.LOOK`、`world.js` 导出 `G.WORLD_DECOR`；其余原作逻辑通过 `js/xiexie.js` 与 `js/xiexie-main.js` 两个外挂脚本包装接入。
 - **首屏五站胶囊与 `?stage=` 直达**：`xiexie-main.js` 接管 `game.play`（只对 `stage.xx` 绕过原作 idx 锁，不动 `save.open`）、`game.next`（11-5 通关回标题海岸）与 `game.toTitle`（首屏海岸展示背景 `stageTitleBackdrop`，首次进入读 `?stage=11-x` 自动起跑，验证过后缀直达与根路径标题均正常）。
-- **授权如实声明**：上游《借殼逃生》仓库无 LICENSE，番外 README、网页 `originNote` / `repoNote` / `platformNote` 均明确标注 `fuzeliang1` 原作、`hhxpoint/-` fork、Chiron GoRound TC OFL 1.1 字体，不宣称上游版权、不加 MIT。
+- **许可说明**：随包内嵌 Three.js MIT 许可与 Chiron GoRound TC 字体 SIL OFL 1.1 全文（`fonts/OFL.txt`）。
 
 ## 2. 美术与着色器扩展
 

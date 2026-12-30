@@ -181,7 +181,7 @@
     // 把这一局的成果存起来，只算一次；中途离开也算，捡到的珍珠不会不见
     settle() {
       if (this.settled) return; this.settled = true;
-      const r = this.run, st = this.stage, score = Math.floor(r.score), dist = Math.floor(r.dist), was = st ? save.bestStage[st.id] || 0 : save.best, isBest = score > was && (st ? was > 0 && r.won : save.runs > 0);
+      const r = this.run, st = this.stage, score = Math.floor(r.score), dist = Math.floor(r.dist), was = st ? save.bestStage[st.id] || 0 : save.best, wasDist = save.bestDist || 0, isDistBest = !st && (wasDist > 0 ? dist > wasDist : dist >= 200), isBest = score > was && (st ? was > 0 && r.won : save.runs > 0);
       // 星星、过关奖金：第一次过关拿全额，重玩三成，每颗新星再加 15
       const today = st && st.daily, first = today && save.dailyDone !== day(), old = st && !today && save.stars[st.id] || [false, false, false], stars = st ? G.judge(st, r).map(b => r.won && b) : null; let prize = 0;
       if (r.won && today) { prize = first ? st.prize : 30; save.dailyDone = day(); }
@@ -199,7 +199,7 @@
       const ach = G.ACHIEVE.filter(a => !save.ach.includes(a.id) && (sum[a.key] || 0) >= a.n); save.ach = [...save.ach, ...ach.map(a => a.id)]; save.pearls += ach.reduce((n, a) => n + a.prize, 0);
       save.pearls += r.pearls + prize + chests.reduce((a, c) => a + c.pearls, 0) + missions.reduce((a, m) => a + (m.done ? m.prize : 0), 0);
       save.runs++; save.letters = [...r.letters]; if (!st) { save.best = Math.max(save.best, score); save.bestDist = Math.max(save.bestDist, dist); } store();
-      this.result = { stage: st, score, dist, pearls: r.pearls, near: r.near, topMult: r.topMult, fevers: r.fevers, best: Math.max(was, score), isBest, cause: r.cause, total: save.pearls, prize, stars, old, missions, ach, chests, next: st && !today && G.STAGES[st.idx + 1] || null,
+      this.result = { stage: st, score, dist, bestDist: st ? wasDist : Math.max(wasDist, dist), isDistBest, pearls: r.pearls, near: r.near, topMult: r.topMult, fevers: r.fevers, best: Math.max(was, score), isBest, cause: r.cause, total: save.pearls, prize, stars, old, missions, ach, chests, next: st && !today && G.STAGES[st.idx + 1] || null,
         togo: st && !r.won ? st.boss ? r.hpBoss : Math.max(1, Math.ceil(st.len - r.along)) : 0, len: st ? st.boss ? r.maxBoss : st.len : 0, newShell: null };
     }
     // 冲线或打倒头目：庆祝几秒，再翻出成绩单
@@ -303,7 +303,7 @@
         if (!this.stage && r.dist > this.mile) { ui.pop(`${this.mile.toLocaleString()} 公尺`, 'info'); this.mile += 500; }
         const best = this.stage ? save.bestStage[this.stage.id] || 0 : save.runs > 0 ? save.best : 0; if (!this.beat && best && this.state === 'run' && r.score > best) { this.beat = true; ui.pop('破纪录了！', 'good'); a.fx('best'); }
         a.bpm = 118 + this.pace * 34 + (r.fever > 0 ? 10 : 0) - (r.pow.slow > 0 ? 14 : 0); a.sea(clamp(.08 + r.danger * .8, 0, 1));
-        ui.hud({ score: Math.floor(r.score), dist: Math.floor(r.dist), pearls: r.pearls, shell: r.shell, hp: r.hp, dash: r.dash / C.DASH_T, danger: r.danger, mult: r.mult, chain: r.fever > 0 ? 1 : clamp(r.chainT / C.COMBO_T, 0, 1), gauge: r.gauge, ride: r.ride > 0 ? clamp(r.ride / C.RIDE_T, .001, 1) : 0, fever: r.fever > 0 ? clamp(r.fever / r.feverMax, .001, 1) : 0, rate: r.rate, chests: r.chests,
+        ui.hud({ score: Math.floor(r.score), dist: Math.floor(r.dist), along: r.along, zone: r.zone, bestDist: save.bestDist || 0, pearls: r.pearls, shell: r.shell, hp: r.hp, dash: r.dash / C.DASH_T, danger: r.danger, mult: r.mult, chain: r.fever > 0 ? 1 : clamp(r.chainT / C.COMBO_T, 0, 1), gauge: r.gauge, ride: r.ride > 0 ? clamp(r.ride / C.RIDE_T, .001, 1) : 0, fever: r.fever > 0 ? clamp(r.fever / r.feverMax, .001, 1) : 0, rate: r.rate, chests: r.chests,
           pows: Object.keys(r.pow).filter(k => r.pow[k] > 0).map(k => ({ type: k, k: r.pow[k] / r.powMax[k] })), letters: this.stage && !this.stage.has.letter ? null : r.letters, goal: this.stage && !this.stage.boss ? { have: r.along, len: this.stage.len } : null, boss: r.maxBoss ? { hp: r.hpBoss, max: r.maxBoss } : null });
       } else if (st === 'won') { // 冲线后：自己滑行到停下来，镜头绕到正面看它跳舞
         this.wonT += real; this.advance(dt); if (this.wonT > .9) this.orbit = Math.min(1, this.orbit + real / 1.1);

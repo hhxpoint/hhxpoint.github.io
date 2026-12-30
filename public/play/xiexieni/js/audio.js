@@ -443,7 +443,7 @@
     // 泡泡盾：「啵」一声破掉，留下玻璃般的余音
     shield: [0.75, (a, t) => { a.duck(.6, .5); a.wet(.2); a.tone(t, 380, { to: 1500, bend: .06, dur: .1, vol: .55 }); a.hiss(t, { f: 3000, q: 1, dur: .08, vol: .6 }); a.tone(t, 160, { to: 80, dur: .12, vol: .4 }); a.riff('ice', 'D6 A5 F6', t + .04, .05, .24, .6); for (let i = 0; i < 4; i++) a.tone(t + .1 + random() * .25, 900 + random() * 900, { to: 1700 + random() * 900, dur: .05, vol: .07 }); }],
     letter: [0.6, (a, t, gap, i) => { i = upto(3, i); const n = ['D5', 'F5', 'A5', 'C6'], up = ['A5', 'C6', 'D6', 'F6'][i], v = .38 + .027 * i; a.wet(.12); a.ring('mar', n[i], t, v); a.ring('lute', n[i], t, v * .6); a.ring('bell', up, t + .08, v * .85); a.ring('ice', up, t + .16, v * .4, .5); a.hiss(t, { f: 2200, to: 6000, dur: .2, vol: .1 + i * .03, at: .08 }); }],
-    // 集满借壳逃生：四个字的音再念一次，接号角和珍珠雨
+    // 集满蟹蟹有你：四个字的音再念一次，接号角和珍珠雨
     word: [0.49, (a, t) => { a.duck(.22, 1.6, 1.3); a.wet(.2); a.riff('mar', 'D5 F5 A5 C6', t, .065, .36, .2); a.riff('ice', 'D6 F6 A6 C7', t, .065, .16, .2); a.fanfare(t + .28, .3, .26); a.tone(t + .8, 130, { to: 41, dur: .5, vol: .5 }); a.glitter(t + 1, 16, .07, .16); }],
     chest: [0.7, (a, t) => { a.knock('wood', t, .7, .5); a.knock('wood', t + .07, .5, .62); a.tone(t, 180, { to: 85, dur: .12, vol: .4 }); a.riff('ice', 'A5 D6 C6 F6', t + .1, .055, .24, .4); a.knock('jing', t + .1, .22, 1); a.knock('jing', t + .2, .16, 1.15); a.knock('ding', t + .27, .05, 1); }],
     // 海胆砲弹：「咚」地打出去，咻—— 飞到它脸上大约 .45 秒
