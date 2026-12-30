@@ -16,6 +16,10 @@ const shardPidMaps = new Map()
 const ctxCache = new Map()
 const cmCache = new Map()
 let vecPromise = null
+let cardOffU32 = null
+let cardOffPromise = null
+let rangeState = 0
+let firstLocalSearchDone = false
 let blogsPromise = null
 let blogsObj = null
 
@@ -180,7 +184,7 @@ function ensureVecLoaded() {
         if (bundle) bundle._vecRaw[idx] = { start: v.start, count: v.count, buf }
       }
     }
-    await Promise.all(Array.from({ length: Math.min(3, total) }, () => loadOne()))
+    await Promise.all(Array.from({ length: Math.min(2, total) }, () => loadOne()))
     const rawParts = (bundle && bundle._vecRaw) ? bundle._vecRaw : []
     if (!rawParts.every(Boolean)) throw new Error('vec parts incomplete')
     const vec = new VecIndex(rawParts, manifest.dims)
@@ -246,8 +250,8 @@ async function ensureBundle() {
     seenArr = new Uint32Array(meta.N)
     bundle = { manifest, lex, meta, tags, coarse, vec: null, _vecRaw: new Array(f.vec.length).fill(null) }
     post({ type: 'progress', phase: 'ready', loaded: totalParts, total: totalParts, count: manifest.count, vecReady: false })
-    // Stage 2: background vector parts (18 MB) upgrade local search to BM25 + vector fusion.
-    setTimeout(() => { ensureVecLoaded() }, 800)
+    // Stage 2: background vector parts (18 MB) start after first local search so they never starve it.
+    setTimeout(() => { if (!firstLocalSearchDone) ensureVecLoaded() }, 20000)
     return bundle
   })().catch((e) => {
     bundlePromise = null
@@ -271,14 +275,86 @@ function docLeafIds(d) {
   return out
 }
 
+function ensureCardOffsets() {
+  if (cardOffU32) return Promise.resolve(cardOffU32)
+  if (cardOffPromise) return cardOffPromise
+  cardOffPromise = (async () => {
+    const buf = await fetchBuf('card-offsets.bin.gz', cfg.indexBases.slice(0, 1), 30000)
+    const raw = await gunzipIfNeeded(buf)
+    cardOffU32 = new Uint32Array(raw)
+    return cardOffU32
+  })().catch((e) => { cardOffPromise = null; throw e })
+  return cardOffPromise
+}
+
+async function fetchCardRangeBytes(start, endExclusive) {
+  const base = cfg.indexBases[0]
+  const url = `${String(base).replace(/\/$/, '')}/cards.dat`
+  const res = await fetch(url, {
+    headers: { Range: `bytes=${start}-${endExclusive - 1}` },
+    signal: AbortSignal.timeout(15000),
+    credentials: 'omit',
+  })
+  if (res.status !== 206) {
+    try { res.body?.cancel() } catch {}
+    return null
+  }
+  return await res.arrayBuffer()
+}
+
+async function hydrateByRange(d, s, si, row, kind, manifest, meta) {
+  if (rangeState === -1) return null
+  await ensureCardOffsets()
+  const start = cardOffU32[d]
+  const end = cardOffU32[d + 1]
+  if (!(end > start && end - start < 20000)) { rangeState = -1; return null }
+  const buf = await fetchCardRangeBytes(start, end)
+  if (!buf) { rangeState = -1; return null }
+  rangeState = 1
+  const parts = new TextDecoder().decode(buf).split('\t')
+  if (parts.length < 11) return null
+  const sh = manifest.shards[si] || { v: '', y: 0 }
+  const f = bundle ? docLeafIds(d) : []
+  const citRaw = meta ? meta.cit[d] : 0xffffffff
+  const cit = citRaw !== 0xffffffff ? citRaw : null
+  const yr = (meta && meta.year[d]) || sh.y || 0
+
+  if (kind === 0) {
+    const vInfo = (cfg.venuesMeta && cfg.venuesMeta[sh.v]) || {}
+    const aw = parts[3] ? parts[3].split(String.fromCharCode(1)).filter(Boolean) : []
+    return {
+      docIdx: d, shardIdx: si, row, kind: 0,
+      i: parts[10] || '', t: parts[0], a: parts[1], y: sh.y || yr, year: sh.y || yr, v: sh.v,
+      abbr: vInfo.abbr || String(sh.v || '').toUpperCase(), ccf: vInfo.ccf || '',
+      p: parts[2], tr: parts[7], aw, pdf: parts[4], url: parts[5],
+      ax: parts[6] || null, c: cit, f, s, abSnippet: parts[9] || '', lab: '',
+      date: String(sh.y || yr || ''),
+    }
+  }
+  return {
+    docIdx: d, shardIdx: si, row, kind: kind === 2 ? 2 : 1,
+    i: parts[10] || parts[5] || '', t: parts[0], a: '', y: yr, year: yr, v: '',
+    abbr: parts[8] || 'Blog', ccf: '', p: kind === 2 ? '技术报告' : '技术博客', tr: parts[7] || '',
+    aw: [], pdf: '', url: parts[5], ax: parts[6] || null, c: null, f, s,
+    abSnippet: parts[9] || '', lab: parts[8] || '', date: String(yr || ''),
+  }
+}
+
 async function hydrateOne(d, s, hint) {
   const useHint = !!(hint && Number.isInteger(hint.si) && Number.isInteger(hint.row) && hint.row >= 0)
   if (!useHint && !bundle) await ensureBundle()
-  const manifest = manifestMeta || (await getManifestMeta())
+  const manifest = bundle ? bundle.manifest : (manifestMeta || (await getManifestMeta()))
   const meta = bundle ? bundle.meta : null
   const si = useHint ? hint.si : meta.sidx[d]
   const row = useHint ? hint.row : meta.row[d]
   const kind = useHint ? (hint.kind || 0) : meta.kind[d]
+
+  if (rangeState !== -1) {
+    try {
+      const rc = await hydrateByRange(d, s, si, row, kind, manifest, meta)
+      if (rc) return rc
+    } catch { /* fall back to cm / shard below */ }
+  }
   const sh = manifest.shards[si] || { v: '', y: 0 }
   const rawCit = useHint ? hint.cit : (meta.cit[d] === 0xffffffff ? null : meta.cit[d])
   const cit = typeof rawCit === 'number' && rawCit >= 0 ? rawCit : null
@@ -523,6 +599,10 @@ async function handleSearch(msg) {
     digest,
     digestRefs,
   })
+  if (!firstLocalSearchDone) {
+    firstLocalSearchDone = true
+    setTimeout(() => { ensureVecLoaded() }, 1500)
+  }
 }
 
 async function handleDigestOnly(msg) {

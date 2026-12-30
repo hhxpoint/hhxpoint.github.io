@@ -965,7 +965,6 @@ function ensureWorker(): Worker | null {
         SOURCE.indexBaseRaw || '',
       ].filter(Boolean),
       shardBases: [
-        `${siteOrigin}/library-shards`,
         apiBase ? `${apiBase}/shard` : '',
         SOURCE.shardBaseCdn || '',
         (SOURCE.shardBaseCdn || '').replace('cdn.jsdelivr.net', 'fastly.jsdelivr.net'),

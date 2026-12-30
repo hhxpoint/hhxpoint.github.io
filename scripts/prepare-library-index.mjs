@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
+import { MetaArrays } from '../src/scripts/lib/hybrid-core.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
@@ -66,21 +67,19 @@ async function main() {
   if (f.concepts?.file) indexFiles.add(f.concepts.file)
   for (let i = 0; i < (idxMan.shards || []).length; i++) indexFiles.add(`ctx/${i}.json`)
 
-  const shardFiles = []
   const cmTasks = new Map()
   for (let si = 0; si < (idxMan.shards || []).length; si++) {
     const sh = idxMan.shards[si]
     if (!sh || !sh.v || sh.v === 'blogs') continue
-    const rel = `shards/${sh.v}/${sh.y}.json`
-    shardFiles.push(rel)
     cmTasks.set(`library-index/cm/${si}.json.gz`, { si, sh, dataRel: `shards/${sh.v}/${sh.y}.json` })
   }
 
   const expected = {}
   for (const rel of indexFiles) expected[`library-index/${rel}`] = true
-  for (const rel of shardFiles) expected[`library-shards/${rel.slice('shards/'.length)}`] = true
   for (const k of cmTasks.keys()) expected[k] = true
   expected['library-index/blogs.json'] = true
+  expected['library-index/cards.dat'] = true
+  expected['library-index/card-offsets.bin.gz'] = true
 
   const markerPath = path.join(root, 'public/library-index/.files.json')
   if (fs.existsSync(markerPath)) {
@@ -117,6 +116,84 @@ async function main() {
     }
     return bufCache.get(dataRel)
   }
+
+  let cardsBundlePromise = null
+  const buildCardsBundle = () => {
+    if (cardsBundlePromise) return cardsBundlePromise
+    cardsBundlePromise = (async () => {
+      const clean = (s) => String(s == null ? '' : s).replace(/[\x00-\x1f]+/g, ' ').trim()
+      const metaU8 = zlib.gunzipSync(await readData(`index/${f.meta.file}`))
+      const meta = new MetaArrays(metaU8.buffer.slice(metaU8.byteOffset, metaU8.byteOffset + metaU8.byteLength))
+      const N = meta.N
+      const rowToD = []
+      for (let d = 0; d < N; d++) {
+        const si = meta.sidx[d]
+        if (!rowToD[si]) rowToD[si] = new Map()
+        rowToD[si].set(meta.row[d], d)
+      }
+      const lines = new Array(N).fill('')
+      for (const [key, info] of cmTasks) {
+        const { si: shardIdx, sh, dataRel } = info
+        const [shardBuf, ctxBuf] = await Promise.all([
+          readData(dataRel),
+          readData(`index/ctx/${shardIdx}.json`).catch(() => null),
+        ])
+        const papers = JSON.parse(shardBuf.toString('utf8')).papers || []
+        const ctxArr = ctxBuf ? JSON.parse(ctxBuf.toString('utf8')) : null
+        const r2d = rowToD[shardIdx]
+        for (let r = 0; r < papers.length; r++) {
+          const d = r2d ? r2d.get(r) : undefined
+          if (d === undefined) continue
+          const p = papers[r]
+          const ctx = ctxArr && ctxArr[r] ? ctxArr[r] : null
+          lines[d] = [
+            clean(p.t || (ctx && ctx[0])),
+            clean(p.a),
+            clean(p.p),
+            (Array.isArray(p.aw) ? p.aw : []).map(clean).filter(Boolean).join(String.fromCharCode(1)),
+            clean(p.pdf),
+            clean(p.url),
+            clean(p.ax || (ctx && ctx[4])),
+            clean(p.tr),
+            '',
+            clean((ctx && ctx[2]) || ''),
+            clean(p.i || (ctx && ctx[3])),
+          ].join('\t')
+        }
+      }
+      const blogSi = (idxMan.shards || []).findIndex((s) => s && s.v === 'blogs')
+      const r2b = blogSi >= 0 ? rowToD[blogSi] : null
+      if (r2b) {
+        const bo = JSON.parse((await readData('blogs.json')).toString('utf8'))
+        const blogsArr = (bo && bo.blogs) || []
+        for (let r = 0; r < blogsArr.length; r++) {
+          const d = r2b.get(r)
+          if (d === undefined) continue
+          const b = blogsArr[r]
+          lines[d] = [
+            clean(b.t), '', '', '', '', clean(b.url), clean(b.ax), clean(b.src),
+            clean(b.lab || b.src), clean(String(b.ab || '').slice(0, 180)), clean(b.i || b.url),
+          ].join('\t')
+        }
+      }
+      const offsets = new Uint32Array(N + 1)
+      const parts = []
+      let pos = 0
+      for (let d = 0; d < N; d++) {
+        const b = Buffer.from(lines[d], 'utf8')
+        offsets[d] = pos
+        parts.push(b)
+        pos += b.length
+      }
+      offsets[N] = pos
+      return {
+        dat: Buffer.concat(parts),
+        offGz: zlib.gzipSync(Buffer.from(offsets.buffer), { level: 6 }),
+      }
+    })()
+    return cardsBundlePromise
+  }
+
   let done = 0
   let cursor = 0
 
@@ -128,7 +205,10 @@ async function main() {
         : path.join(shardOut, key.slice('library-shards/'.length))
       fs.mkdirSync(path.dirname(outPath), { recursive: true })
       let buf = null
-      if (cmTasks.has(key)) {
+      if (key === 'library-index/cards.dat' || key === 'library-index/card-offsets.bin.gz') {
+        const cb = await buildCardsBundle()
+        buf = key.endsWith('cards.dat') ? cb.dat : cb.offGz
+      } else if (cmTasks.has(key)) {
         const { si: shardIdx, sh, dataRel } = cmTasks.get(key)
         const [shardBuf, ctxBuf] = await Promise.all([
           readData(dataRel),
