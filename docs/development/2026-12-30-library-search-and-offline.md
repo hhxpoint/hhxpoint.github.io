@@ -64,3 +64,19 @@
   - 正常带宽（代理）：31.1s 核心就绪、37.3s 首批结果、50.9s 向量全部补完自动升级混合检索，0 pageerror。
 - 桌面 1440 与手机 390/360 横向溢出均为 0；A4 打印 PDF 19 页纯矢量约 2.63MB；`gh api repos/hhxpoint/library/pages` 保持 404（无同名仓库 Pages 抢 `/library/` 路由）。
 - 已知小现象：Playwright 在全页刚加载完时截 `page.screenshot()` 偶发截到纯纸色（滚动位置/入场过渡时序），DOM 断言全过、延时截图正常，不是页面空白 bug。
+
+## 8. 域名到期风险与永久免费备用域名（2026-12-30 实操记录）
+
+背景：`biblio-api.hhxpoint.me` 是付费域名 `hhxpoint.me` 的子域名，主域名到期不续费会导致 Worker 自定义域解析失效（页面 `hhxpoint.github.io/library/` 与本地离线检索本身不受影响，只是失去云端 bge-m3 和 Llama 综述）。用户担心以后续费预算不稳定，要求加一个不依赖续费的永久免费备用入口。
+
+### 已完成（2026-12-30）
+
+- **Cloudflare 预建 $0 Free Zone**：`biblio-hhxpoint.cn.eu.org`（Zone ID `a0306de4276783e1c70af95db0f3c643`，状态 `pending`，DNSSEC `disabled`）。注意 Cloudflare 的 NS **按 Zone 分配**：这个 Zone 分到 `bart.ns.cloudflare.com` 和 `rosa.ns.cloudflare.com`，与账号下其他 Zone 不同，必须按 Zone 自己的 `name_servers` 填。
+- **EU.org 域名申请已提交入库**：联系人 Handle 验证通过后（注意 EU.org 官方明确警告不要用 Gmail，QQ/Outlook 等非 Gmail 邮箱可用），在 `/arf/en/domain/new/` 提交 `biblio-hhxpoint.cn.eu.org`，`level=3`（推荐档：查 NS 名 + SOA + NS 应答），`f1/f2` 填上述两个 NS，`i1/i2`（glue IP）留空。官方 12 个 NS 节点（IPv4/IPv6）SOA serial 一致、NS 查询全 `ok`，返回请求号 `20261230134618-arf-46196`，当前等待人工审核（几天到 1–4 周），永久 0 元无年度续期。
+- **域名选型经验**：EU.org 直申根域 `xxx.eu.org` 受 `top-policy.html` 非扩张条款约束（国家子域能满足就会拒根下申请），所以国内项目选 `xxx.cn.eu.org` 更稳。备选 DigitalPlat `dpdns.org`（新版后台在 `dashboard.digitalplat.org`）注册快但需每 365 天在到期前 180 天内手动免费续期，可作为第二备胎。详细渠道对比与字段说明见数据仓文档 [search-and-cloud-architecture.md 第 6 节](https://github.com/hhxpoint/ai-paper-library/blob/main/docs/search-and-cloud-architecture.md#6-域名依赖关系与域名到期怎么办)。
+
+### 待域名审核通过后上线的前端改动（尚未实施，勿当作已上线）
+
+- Worker `wrangler.toml` 的 `routes` 同时保留 `biblio-api.hhxpoint.me` 并加挂 `biblio-hhxpoint.cn.eu.org`（两条 `custom_domain = true`）；Worker 代码无需改（CORS 看 Origin `https://hhxpoint.github.io`，内部缓存键固定）。
+- `src/scripts/library.ts` 把单一 `API_BASE` 改为 `API_BASES` 列表（主域名优先，备用域名其次）：健康检查或 `/search` / `/ask` 遇到 DNS/连接失败、超时、5xx 时，先切下一个远端 base 重试，全部失败才进入本地离线兜底；当前优选地址缓存在 `sessionStorage`。
+- 验收标准：Playwright 拦截并掐断 `biblio-api.hhxpoint.me`（模拟 `hhxpoint.me` 到期）而不拦备用域名时，云端徽标仍为云端可用、`/search` 和 `/ask` 正常返回结果，且 0 pageerror。
