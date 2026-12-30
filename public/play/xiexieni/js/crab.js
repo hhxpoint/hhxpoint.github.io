@@ -32,7 +32,7 @@
       // 眼睛：长眼柄＋红眼皮。平常从背后看到的是眼皮，转过来才看到眼白
       const stalk = new Build().add(sweep([[0, 0, 0], [.02, .42, .01], [.06, .86, 0]], t => .078 - .024 * t, 6, 8, false), { c: v => v.y > .5 && v.y < .68 ? CREAM : mix(DEEP, RED, v.y * 1.4), gloss: .3 }).done();
       const ball = new Build().add(sph(.2, 18, 12), { c: '#ffffff', gloss: 1 }).done();
-      // 黑眼珠是贴著眼球的圆帽，边缘才会平滑；害怕时换小的
+      // 黑眼珠是贴着眼球的圆帽，边缘才会平滑；害怕时换小的
       const iris = k => new Build().add(new T.SphereGeometry(.211, 22, 4, 0, TAU, 0, .7 * k), { r: [-Math.PI / 2, 0, 0], s: [.9, 1, 1], c: INK, gloss: 1 }).add(sph(.046 * k, 10, 7), { p: [.052 * k, .066 * k, -.197], c: '#ffffff', glow: 1 }).add(sph(.022 * k, 7, 5), { p: [-.045 * k, -.055 * k, -.204], c: '#ffffff', glow: 1 }).done(), pupil = iris(1), tiny = iris(.62);
       const cross = new Build().add(new T.BoxGeometry(.29, .075, .05), { p: [0, 0, -.185], r: [0, 0, .78], c: INK }).add(new T.BoxGeometry(.29, .075, .05), { p: [0, 0, -.185], r: [0, 0, -.78], c: INK }).done();
       const lid = r => new Build().add(new T.SphereGeometry(r, 16, 7, 0, TAU, 0, Math.PI * .55), { r: [1.02, 0, 0], c: v => mix(DEEP, RED, .35 + v.y * 3.2), gloss: .35 }).done(), lidA = lid(.218), lidB = lid(.211);
@@ -42,7 +42,7 @@
         const p = mk(pupil, e, false), q = mk(tiny, e, false), x = mk(cross, e, false), lb = mk(lidB, e, false); return { st, sk, e, p, q, x, lb, s };
       });
 
-      // 触角：往外弯、不挡眼睛，尖端挂著小黄灯
+      // 触角：往外弯、不挡眼睛，尖端挂着小黄灯
       const ant = new Build().add(sweep([[0, 0, 0], [.13, .25, -.05], [.32, .62, -.06], [.44, 1.0, 0], [.48, 1.28, .14]], t => .021 * (1 - t * .55), 12, 5), { c: v => mix(DEEP, RED, v.y) }).add(sph(.062, 9, 6), { p: [.485, 1.32, .16], c: '#ffd21f', glow: 3 }).done();
       this.ants = [-1, 1].map(s => { const g = this.group(this.body, s * .29, .18, -.22); g.scale.x = s; mk(ant, g, false); return g; });
 
@@ -159,7 +159,7 @@
       }
       this.mouth.scale.set(1 - look * .25, 1 + look * .7 + (dead ? .5 : 0), 1);
       this.tail.rotation.set(Math.sin(ph * 2) * .1 * run, Math.sin(ph) * .34 * run, 0);
-      if (dead) { // 往后翻倒、手脚瘫开，叉叉眼正好对著后面的镜头
+      if (dead) { // 往后翻倒、手脚瘫开，叉叉眼正好对着后面的镜头
         this.tumble += dt; const k = Math.min(1, this.tumble / .36), e = k * k * (3 - 2 * k);
         tl.rotation.set(1.15 * e, 0, Math.sin(this.tumble * 2.2) * .22 * e); tl.position.y = Math.sin(k * Math.PI) * .7 + (this.type ? .5 : .2) * e;
         for (const q of this.eyes) q.e.rotation.set(1.0 * e + Math.sin(this.tumble * 3 + q.s) * .1, q.s * -.1, 0);

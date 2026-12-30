@@ -29,7 +29,7 @@
     chest: svg(64, 56, '<path d="M8 26C8 13 16 6 32 6s24 7 24 20z" fill="#b8692c"/><path d="M8 26h48v22a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#8f4a1c"/><path d="M8 26C8 13 16 6 32 6s24 7 24 20" fill="none" stroke="#5a2a10" stroke-width="3"/><path d="M8 26v22a4 4 0 0 0 4 4h40a4 4 0 0 0 4-4V26" fill="none" stroke="#5a2a10" stroke-width="3"/><path d="M18 8.5V52M46 8.5V52M7 27h50" stroke="#ffc23a" stroke-width="5"/><path d="M24 25c0-6 16-6 16 0 0 7-4 13-8 13s-8-6-8-13z" fill="#fff1dc" stroke="#5a2a10" stroke-width="2.5"/><path d="M28.5 25.5 31 34M35.5 25.5 33 34" stroke="#ff8f7a" stroke-width="2" stroke-linecap="round"/>'),
     chestopen: svg(64, 56, '<path d="M9 17C10 6 18 2 32 2s22 4 23 15l-4 9H13z" fill="#7a3c16" stroke="#5a2a10" stroke-width="3"/><path d="M16 26 20 4M48 26 44 4" stroke="#ffc23a" stroke-width="5"/><g fill="#ffc65a" stroke="#c97a1c" stroke-width="1.6"><circle cx="18" cy="24" r="7"/><circle cx="46" cy="24" r="7"/><circle cx="27" cy="18" r="8"/><circle cx="38" cy="19" r="8"/><circle cx="32" cy="25" r="7"/></g><g fill="#fff6dc"><circle cx="24.5" cy="15.5" r="2.2"/><circle cx="35.5" cy="16.5" r="2.2"/><circle cx="16" cy="22" r="1.8"/><circle cx="44" cy="22" r="1.8"/></g><path d="M8 29h48v19a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#8f4a1c" stroke="#5a2a10" stroke-width="3"/><path d="M18 29v23M46 29v23M7 30h50" stroke="#ffc23a" stroke-width="5"/>'),
   };
-  // 章鱼王：地图上的头目关、血条、开场卡都用牠；打倒过的头目眼睛打叉
+  // 章鱼王：地图上的头目关、血条、开场卡都用它；打倒过的头目眼睛打叉
   const OCTO = beat => svg(64, 60, `<path d="M16 38c-2 9-12 9-13 1M24 42c0 11-10 15-15 10M40 42c0 11 10 15 15 10M48 38c2 9 12 9 13 1M32 42v13" fill="none" stroke="#7a35c4" stroke-width="7.5" stroke-linecap="round"/><path d="M11 32c0-15 8-22 21-22s21 7 21 22c0 9-6 14-21 14S11 41 11 32z" fill="#9b52e6"/><path d="M16 27c1-7 5-11 11-13" fill="none" stroke="#c793ff" stroke-width="4" stroke-linecap="round"/><path d="m20 13-2-11 7 4 7-6 7 6 7-4-2 11z" fill="#ffc23a" stroke="#a65f0c" stroke-width="1.8" stroke-linejoin="round"/>${beat
     ? '<path d="m20 26 7 7m0-7-7 7M37 26l7 7m0-7-7 7" stroke="#2a0f4d" stroke-width="3.6" stroke-linecap="round"/><path d="M28 41c2-3 6-3 8 0" fill="none" stroke="#2a0f4d" stroke-width="2.8" stroke-linecap="round"/>'
     : '<circle cx="23" cy="29" r="6.5" fill="#fff"/><circle cx="41" cy="29" r="6.5" fill="#fff"/><circle cx="24.5" cy="30.5" r="3.2" fill="#1a1420"/><circle cx="39.5" cy="30.5" r="3.2" fill="#1a1420"/><path d="m15 21 12 5M49 21l-12 5" stroke="#5a2aa0" stroke-width="4" stroke-linecap="round"/><path d="M27 40c3 3 7 3 10 0" fill="none" stroke="#2a0f4d" stroke-width="2.8" stroke-linecap="round"/>'}<circle cx="16" cy="37" r="2.8" fill="#ff8fd0"/><circle cx="48" cy="37" r="2.8" fill="#ff8fd0"/>`);
@@ -128,7 +128,7 @@
   };
 
   const CAUSE = {
-    J: '脚没抬高，绊了一大跤', R: '忘了缩头，撞个正著', X: '一头撞上去，眼冒金星', L: '跟船底硬碰硬，船底赢了',
+    J: '脚没抬高，绊了一大跤', R: '忘了缩头，撞个正着', X: '一头撞上去，眼冒金星', L: '跟船底硬碰硬，船底赢了',
     gap: '一脚踩空，掉进海沟', wall: '忘了转弯，一路冲回海里', bump: '左摇右晃，被大浪追上',
   };
 
@@ -176,7 +176,7 @@
       this.save = { pearls: 0, owned: ['teapot'], sel: 'teapot', muted: false, stars: {}, bestStage: {}, missions: [], up: {}, gift: null, next: G.STAGES[0].id, open: 0 };
       this.app = $('app');
       const call = this.call = (k, ...a) => { if (this.on[k]) this.on[k](...a); };
-      // 只有按钮所在的画面正开著才算数，避免跟键盘操作重复触发
+      // 只有按钮所在的画面正开着才算数，避免跟键盘操作重复触发
       // 结算刚跳出来的那一瞬间不收点击，免得还在拚命滑就按到
       const bind = (id, scr, fn) => $(id).addEventListener('click', () => { if (this.name !== scr || performance.now() < this.armed) return; call('click'); fn(); });
       bind('b-start', 'title', () => call('start')); bind('b-shop', 'title', () => call('shop')); bind('b-map', 'title', () => call('map')); bind('b-quest', 'title', () => call('quest')); bind('b-endless', 'title', () => call('endless'));
@@ -203,7 +203,7 @@
       // 结算画面点空白处：快转到底
       for (const n of ['win', 'over']) $('s-' + n).addEventListener('click', e => { if (this.name === n && performance.now() > this.armed && !e.target.closest('button')) this.act.skip(); });
 
-      // 说明文字跟著玩家实际用的装置走
+      // 说明文字跟着玩家实际用的装置走
       addEventListener('pointerdown', e => { this.keys = false; this.app.dataset.input = e.pointerType === 'mouse' ? 'key' : 'touch'; }, true);
       addEventListener('keydown', e => { this.keys = true; this.app.dataset.input = 'key'; this.key(e); }, true);
       this.setMuted(false); this.setSave(this.save); this.show('load');
@@ -295,7 +295,7 @@
       for (const kind of ['pet', 'hat']) for (const [k, { li, btn, s }] of Object.entries(this.extra[kind])) {
         const own = this.owns(kind, k), sel = v[kind] === k, no = !own && (s.stars ? true : v.pearls < s.price); li.className = sel ? 'sel' : no ? 'lock' : '';
         if (own) this.wear(btn, sel); else if (s.stars) { btn.className = 'btn poor'; btn.innerHTML = ICON.star; btn.append(s.stars); } else this.price(btn, s.price);
-        btn.setAttribute('aria-disabled', no); btn.setAttribute('aria-label', `${s.name}，${s.desc || ''}${own ? sel ? '正带著，再按一次收起来' : '换上' : s.stars ? `要 ${s.stars} 颗星` : `要 ${s.price} 颗珍珠`}`);
+        btn.setAttribute('aria-disabled', no); btn.setAttribute('aria-label', `${s.name}，${s.desc || ''}${own ? sel ? '正带着，再按一次收起来' : '换上' : s.stars ? `要 ${s.stars} 颗星` : `要 ${s.price} 颗珍珠`}`);
       }
     }
     // 价钱按钮：买得起是橘色，买不起是暗的。拥有的像单选钮：空圈可以换，打勾是正在用
@@ -437,7 +437,7 @@
         c.li.className = sel ? 'sel' : !own && short > 0 ? 'lock' : '';
         if (own) this.wear(c.btn, sel); else this.price(c.btn, info.price);
         c.btn.setAttribute('aria-disabled', sel || (!own && short > 0));
-        c.btn.setAttribute('aria-label', `${info.name}，${info.desc}${sel ? '正背著' : own ? '换上' : `要 ${info.price} 颗珍珠`}`);
+        c.btn.setAttribute('aria-label', `${info.name}，${info.desc}${sel ? '正背着' : own ? '换上' : `要 ${info.price} 颗珍珠`}`);
       }
       // 小黄点：有买得起的东西
       $('b-shop').classList.toggle('dot', [[G.SHELLS, v.owned], [G.PETS, v.pets], [G.HATS, v.hats]].some(([src, own]) => Object.entries(src).some(([t, i]) => i.price && !own.includes(t) && i.price <= v.pearls)));

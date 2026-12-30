@@ -50,7 +50,7 @@
   /* ───────── 模型 ───────── */
   FX.models = () => {
     const m = {}, GOLD = '#ffc21a', DK = C('#e06a00'), LG = C('#ffb81c');
-    // 吸珠贝：粉红扇贝夹著珍珠，外缘一圈白，像磁铁的两极
+    // 吸珠贝：粉红扇贝夹着珍珠，外缘一圈白，像磁铁的两极
     m.magnet = kit(b => {
       scallop(b, { p: [0, .10, -.1], r: [-.12, 0, 0], s: .95, c: '#ff1f68', c2: '#ff8fb0', glow: .5 });
       b.add(sph(.29, 18, 12), { p: [0, -.16, .36], c: ['#ffd9a0', '#fffdf4'], gloss: 1, glow: .7 });
@@ -93,7 +93,7 @@
       b.add(box(1.36, .1, .98), { p: [0, -.47, 0], c: '#d99410', gloss: .6 }).add(box(1.36, .09, .98), { p: [0, .1, 0], c: GOLD, gloss: .6 }).add(sph(1, 16, 10), { p: [0, .06, .48], s: [.19, .21, .09], c: '#ffd84a', gloss: .7, glow: .6 }).add(sph(1, 8, 6), { p: [0, .07, .565], s: [.05, .075, .03], c: '#4a2408' });
       for (const [x, y, z, r] of [[-.3, .25, .34, .11], [.1, .26, .38, .13], [.36, .24, .32, .1]]) b.add(sph(r, 12, 8), { p: [x, y, z], c: '#ffe9b8', gloss: .9, glow: 1.4 });
     });
-    // 海胆砲弹：亮橘色、黄尖刺、头上一截点著的引线，跟路上深紫色的海胆完全不同
+    // 海胆砲弹：亮橘色、黄尖刺、头上一截点着的引线，跟路上深紫色的海胆完全不同
     m.ammo = kit(b => {
       const n = 26; b.add(sph(.52, 20, 14), { c: ['#d81e00', '#ff7a1c'], gloss: .7, glow: .6 });
       for (let i = 0; i < n; i++) { const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), a = i * 2.4, d = V(Math.cos(a) * r, y, Math.sin(a) * r); if (y < .86) b.add(new T.ConeGeometry(.1, .42, 7), { m: stick(d.clone().multiplyScalar(.66), d), c: ['#ff9a1c', '#fff2a0'], glow: .8 }); }
@@ -179,10 +179,10 @@
       }
       for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; b.add(sph(.3, 10, 7), { p: [Math.cos(a) * .62, -.86, Math.sin(a) * .58], c: ['#520a2c', '#9c1a4e'], gloss: .4 }); }   // 触手根部的皱褶
     });
-    // 眼珠：金色虹膜、大黑瞳，会跟著玩家转
+    // 眼珠：金色虹膜、大黑瞳，会跟着玩家转
     const cap = (r, a) => new T.SphereGeometry(r, 26, 5, 0, TAU, 0, a);
     m.iris = one(b => b.add(cap(ER * 1.012, .80), { r: [Math.PI / 2, 0, 0], c: '#ffb400', gloss: .9, glow: .5 }).add(cap(ER * 1.04, .50), { r: [Math.PI / 2, 0, 0], c: '#1b0713', gloss: 1 }).add(sph(.085, 10, 7), { p: [-.085, .12, ER * .965], c: '#ffffff', glow: 2.2 }).add(sph(.042, 8, 5), { p: [.085, -.09, ER * .985], c: '#ffffff', glow: 1.6 }));
-    // 上眼皮连著粗眉毛，往中间压下来就是凶
+    // 上眼皮连着粗眉毛，往中间压下来就是凶
     m.lid = one(b => b.add(new T.SphereGeometry(ER * 1.07, 22, 9, 0, TAU, 0, Math.PI * .56), { c: ['#a21c52', '#7a113d'], gloss: .5, glow: .1 }).add(sweep([[-.42, .30, .14], [-.16, .30, .31], [.12, .20, .385], [.37, .04, .33]], t => .05 + .055 * Math.sin(Math.min(1, t * 1.15) * 2.6), 12, 8, 'end'), { c: '#3a0620', gloss: .4 }));
     m.ouch = one(b => { for (const s of [1, -1]) b.add(box(.38, .09, .06), { p: [0, s * .085, ER * .98], r: [0, 0, s * -.5], c: dark }); });                                                             // 「＞」被打到
     m.dizzy = one(b => { const p = []; for (let i = 0; i <= 30; i++) { const a = i / 30 * TAU * 2.4, r = .03 + i / 30 * .24; p.push([Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(Math.max(.01, ER * ER * 1.06 - r * r))]); } b.add(sweep(p, .034, 46, 5), { c: dark }); });
@@ -340,7 +340,7 @@
         gl_FragColor=vec4(c*a, a*cov);
         ${OUT}
       }`);
-    /* 震波环。aP＝(位置, 开始时间) aC＝(颜色, 半径) aV＝(跟著飘的速度 x, z, 0 贴地 1 面向镜头, 寿命) */
+    /* 震波环。aP＝(位置, 开始时间) aC＝(颜色, 半径) aV＝(跟着飘的速度 x, z, 0 贴地 1 面向镜头, 寿命) */
     m.wave = glow(/* glsl */`
       attribute vec4 aP, aC, aV; varying vec2 vU; varying vec3 vC; varying float vA, vF;
       void main(){ float t=uTime-aP.w, k=t/aV.w; vU=uv*2.-1.; vC=aC.rgb; vA=1.-k; vF=aV.z; if(t<0.||k>1.){ gl_Position=vec4(2.,2.,2.,1.); return; }
@@ -438,7 +438,7 @@
         g.rotation.set(this.pitch + Math.sin(tm * 2.4) * .035 - end * .12, o.yaw + clamp(-this.lat * .018, -.25, .25), this.roll + (end ? Math.sin(tm * 26) * .03 * end : 0));       // 快结束时抖一抖提醒
         for (let i = (this.low ? 26 : 60) * dt; i > R(); i--) { const a = (R() - .5) * 1.8, b = 2.9 + R() * .4; w.drop(o.x + rx * a - w.fx.x * b, g.position.y - .1 + R() * .4, o.z + rz * a - w.fx.z * b, v.x * .55 + rx * a, 1.5 + R() * 2, v.z * .55 + rz * a, .07 + R() * .11, .9, w.foamC(), .9, 13); }     // 尾巴洒水
         if (R() < dt * 16) w.spark(1, o.x + rx * (R() - .5) * 5, g.position.y - 1 + R() * 2, o.z + rz * (R() - .5) * 5, v.x * .4, .5, v.z * .4, .4 + R() * .4, .6, AQUA, 0, .5);
-      } else { // 侧翻，甩著尾巴钻进旁边的水墙（沙滩就飞回海里）
+      } else { // 侧翻，甩着尾巴钻进旁边的水墙（沙滩就飞回海里）
         const k = v.v * 1.06, s = 7 + t * 24; g.position.x += (v.dx * k + this.rx * this.side * s) * dt; g.position.z += (v.dz * k + this.rz * this.side * s) * dt; g.position.y = this.p0 + t * .6 - t * t * 8.5; this.roll = damp(this.roll, -this.side * .8, 6, dt); this.pitch = damp(this.pitch, -.5, 4, dt);
         g.rotation.set(this.pitch, o.yaw - this.side * Math.min(1.1, t * 1.9), this.roll); if (t > .72 && !this.wet) { this.wet = true; this.splash(g.position.x, g.position.y, g.position.z, .7); } if (t > 1.15) return this.gone();
       }

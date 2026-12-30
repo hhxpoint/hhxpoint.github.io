@@ -71,7 +71,7 @@
     const g = {}, R = G.rng(4321);
 
     /* 冰晶峡 */
-    g.iceblock = [0, 1].map(k => one(b => { // 矮胖的冰砖，里面冻著一条吓一跳的鱼
+    g.iceblock = [0, 1].map(k => one(b => { // 矮胖的冰砖，里面冻着一条吓一跳的鱼
       mound(b, SNOW, 1.04, .15, .62); const s = k ? -1 : 1;
       for (const [x, z, w, h, r] of [[-.47 * s, 0, .92, .78, .1 * s], [.5 * s, .03, .82, .68, -.16 * s]]) { b.add(rbox(w, h, .82, .09), { p: [x, h / 2, z], r: [0, r, 0], c: ice(h), gloss: .75 }); mound(b, CAP, w * .44, .14, .36, [x, h - .02, z], 12); }
       b.add(rbox(.34, .32, .34, .05), { p: [.06 * s, .16, .52], r: [0, .5, 0], c: ice(.32), gloss: .75 });
@@ -86,7 +86,7 @@
       star(b, [.44 * s, .42, .72], [1.0, .2 * s, 0], .28, '#ff5a3c');
       for (let i = 0; i < 3; i++) growCoral(b, R, V((-.75 + i * .17) * s, .16, .6 + i * .04), V(-.25 * s, 1, .3).normalize(), .2, .06, 2, 2, C('#d13a12'), C('#ffb27a'));
     }));
-    g.icebar = [one(b => { // 冰柱撑著一根大冰梁，底下一排冰柱
+    g.icebar = [one(b => { // 冰柱撑着一根大冰梁，底下一排冰柱
       for (const s of [-1, 1]) { for (const [y, w, r] of [[.48, 1.0, .1], [1.42, .86, -.14], [2.3, .92, .12]]) b.add(rbox(w, .96, w, .1), { p: [s * 4.55, y, 0], r: [0, r * s, 0], c: ice(.96, .5), gloss: .75 }); mound(b, SNOW, .85, .3, .8, [s * 4.55, 0, .1]); mound(b, SNOW, .56, .26, .52, [s * 4.55, 2.98, 0]); star(b, [s * 4.4, 2.2, .5], [1.57, 0, .3], .26, '#ff5a3c'); }
       b.add(rbox(8.7, .62, .62, .1), { p: [0, 2.62, 0], c: ice(.62), gloss: .75 }); for (let i = 0; i < 6; i++) mound(b, CAP, .62 + R() * .3, .2, .34, [-3.6 + i * 1.44, 2.88, 0], 12);
       for (let i = 0; i < 21; i++) { const x = -4 + i * .4, h = .5 + ((i * 7) % 5) * .12; b.add(new T.ConeGeometry(.17, h, 5), { p: [x, 2.34 - h / 2, (i & 1 ? .1 : -.1)], r: [Math.PI, 0, 0], flat: true, c: v => mix(K.iceM, K.frost, v.y / h + .55), gloss: .7 }); }
@@ -149,7 +149,7 @@
       for (let i = 0; i < 4; i++) { const a = .5 + i / 3 * 2.14; b.add(sph(.26, 6, 4), { p: [Math.cos(a) * .44, 2.06 + Math.sin(a) * .5, -.2], c: mane, gloss: .4 }); }
       b.add(tor(.46, .06, 4, 14), { p: [0, 1.52, .16], r: [1.35, 0, 0], c: '#e23c1c', gloss: .4 }).add(sph(.13, 10, 7), { p: [0, 1.42, .6], c: '#f2a818', gloss: .6, glow: .3 });
     }));
-    g.archway = [one(b => { // 矮矮的牌楼，挂著一排红金小旗
+    g.archway = [one(b => { // 矮矮的牌楼，挂着一排红金小旗
       const RED = ['#7a120c', '#d02a12'];
       for (const s of [-1, 1]) {
         b.add(cyl(.24, .26, 3.0, 14, true), { p: [s * 4.35, 1.5, 0], c: RED, gloss: .5 }).add(rbox(.86, .42, .86, .07), { p: [s * 4.35, .2, 0], c: STONE }).add(cyl(.32, .4, .16, 14), { p: [s * 4.35, .48, 0], c: '#f2a818', gloss: .5 });
@@ -202,7 +202,7 @@
       };
       g.puffer = [one(body)]; g.pufferFin = [one(b => b.add(blade([[0, 0, 0], [.16, .03, -.02], [.3, .05, -.06]], t => .1 + .1 * t, () => .03, [0, 1, 0], [0, 0, 1], 4, 6), { c: v => mix(C('#ff7a1c'), C('#ffe05c'), v.x * 3) }))];
     }
-    // 滑冰块：一大块方冰，里面冻著一条瞪大眼睛的胖鱼
+    // 滑冰块：一大块方冰，里面冻着一条瞪大眼睛的胖鱼
     g.slider = [one(b => {
       const H = 2.3, w = 1.86, d = 1.42, e = .075;
       for (const x of [-1, 1]) for (const z of [-1, 1]) b.add(box(e * 2, H - .1, e * 2), { p: [x * (w / 2 - e), .08 + H / 2, z * (d / 2 - e)], c: ['#0f57ac', '#8fd0ee'], gloss: .6 });                 // 结霜的棱线：远远就看得出是一块方的
@@ -246,7 +246,7 @@
       }
     } };
   }
-  // 地上的警示：深色影子＋一圈虚线，触手举著的时候一闪一闪。滑冰块的水痕也用同一种材质
+  // 地上的警示：深色影子＋一圈虚线，触手举着的时候一闪一闪。滑冰块的水痕也用同一种材质
   let decals = null;
   const decalMats = () => {
     if (decals) return decals;
@@ -266,7 +266,7 @@
   const UPA = [[1, 4.4], [.74, 6.2], [.5, 7.6], [.3, 8.8], [.12, 9.7], [-.35, 10.2, 1], [-1.0, 9.9, 1], [-1.15, 9.2, 1], [-.7, 8.8, 1]];
   const strike = (view, o, g, x, s, low, w) => {
     const f = o.from || 1, land = G.ZONES[view.seg.zone].land, tn = makeTent(view, w.models.tentacle[0], w.mats.matte, g), P = tn.pts, half = (o.x1 - o.x0) / 2, D = f * (land ? 5.6 : 6.9) - x, D0 = land ? D : f * 8.8 - x, far = Math.abs(D) > 5.5 && !low;         // 根部要深到水墙里面，切口才不会露出来
-    // 落定的姿势：直立的绕过隔壁车道的上空再插下来，尾端卷一圈；横扫的贴著地
+    // 落定的姿势：直立的绕过隔壁车道的上空再插下来，尾端卷一圈；横扫的贴着地
     const top = far ? 7.3 : 5.5, h0 = land ? -.7 : low ? 1.3 : 4.4;
     const down = low ? [[D0, land ? -.6 : 1.7], [D * .84, land ? .9 : 1.0], [f * half * .92, .5], [f * half * .55, .44], [f * half * .15, .45], [-f * half * .3, .44], [-f * half * .68, .43], [-f * (half - .02), .52], [-f * (half - .22), .94]]
       : [[D0, h0], [D * .8, land ? top * .55 : top - .5], [D * .42 + f * .1, top], [f * .42, top - 1.3], [0, 3.1], [-f * .12, 1.75], [0, .84], [f * .44, .52], [f * .7, .9], [f * .4, 1.3]];
@@ -342,7 +342,7 @@
       mound(b, SNOW, .45, .13, .42, [0, 0, 0], 9);
     });
     d.icecoral = one(b => { for (let i = 0; i < 5; i++) { const q = i * 2.4 + R() * .6, k = i ? .7 : .15; growCoral(b, R, V(Math.cos(q) * .1 * k, 0, Math.sin(q) * .1 * k), V(Math.cos(q) * k, 1, Math.sin(q) * k).normalize(), .42 * (.85 + R() * .3), .09, 2, 2, C('#e8421a'), C('#ffc49a')); } mound(b, SNOW, .42, .14, .4, [0, 0, 0], 10); });
-    d.snowman = one(b => { // 戴著贝壳帽的雪人，珊瑚橘围巾
+    d.snowman = one(b => { // 戴着贝壳帽的雪人，珊瑚橘围巾
       b.add(sph(.46, 12, 8), { p: [0, .38, 0], c: ['#6fb0d0', '#dcebf1'] }).add(sph(.31, 12, 8), { p: [0, 1.0, 0], c: ['#9cc9de', '#e2eff4'] }).add(tor(.26, .075, 5, 14), { p: [0, .76, 0], r: [1.57, 0, 0], c: '#ff5a2c' }).add(box(.14, .34, .06), { p: [.16, .62, .34], r: [-.2, 0, .15], c: '#ff5a2c' });
       for (const s of [-1, 1]) b.add(sph(.042, 6, 4), { p: [s * .11, 1.06, .28], c: '#1b1226' }).add(sweep([[s * .36, .5, 0], [s * .62, .74, .04], [s * .78, .72, .04]], .03, 3, 4), { c: '#c4401a' }); b.add(new T.ConeGeometry(.055, .28, 6), { p: [0, .98, .4], r: [1.57, 0, 0], c: '#ff7a1c' });
       b.add(lathe([[.34, 0], [.3, .08], [.16, .22], [0, .34]], 10), { p: [0, 1.22, 0], r: [-.12, 0, .16], face: true, c: (v, n, uv) => (uv[0] * 10 | 0) & 1 ? C('#ff8f5a') : K.cream }).add(sph(.05, 6, 4), { p: [-.05, 1.56, -.04], c: '#ffffff' });
@@ -359,7 +359,7 @@
 
     /* 火山灶 */
     d.basalt = one(b => { b.add(dome(1, 10, 2), { p: [0, -.02, 0], s: [.66, .12, .56], c: ['#ff4e0e', '#ffb02e'], glow: 1.6 }); for (const [x, z, r, h] of [[0, 0, .26, 1.5], [.4, .06, .22, 1.0], [-.38, .1, .23, 1.15], [.18, .36, .2, .62], [-.2, .4, .18, .42], [.2, -.34, .22, 1.2], [-.24, -.3, .2, .8], [.62, .28, .15, .36]]) basalt(b, x, z, r, h, { a: .5 + x }); });
-    d.smoker = one(b => { // 小烟囱：顶端亮著，烟是一团团往上叠的灰泡泡
+    d.smoker = one(b => { // 小烟囱：顶端亮着，烟是一团团往上叠的灰泡泡
       b.add(lathe([[.42, 0], [.3, .3], [.24, .8], [.2, 1.2], [.26, 1.34], [.2, 1.38]], 9), { warp: v => { const k = 1 + .16 * lump(v.x * 5, v.y * 3, v.z * 5); v.x *= k; v.z *= k; }, c: v => mix(mix(K.ob, K.obM, .3 + v.y * .5), K.lava, step(1.15, 1.36, v.y)), glow: v => step(1.2, 1.36, v.y) * 1.8 }).add(disc(.22, 9), { p: [0, 1.32, 0], r: [-1.57, 0, 0], c: '#ffc23a', glow: 2.6 });
       b.add(lathe([[.24, 0], [.17, .4], [.14, .66], [.17, .74], [.12, .76]], 7), { p: [.4, 0, .18], c: v => mix(K.obM, K.lava, step(.6, .76, v.y)), glow: v => step(.62, .76, v.y) * 1.8 });
       for (const [x, y, z, r] of [[.02, 1.52, 0, .17], [-.05, 1.78, .05, .25], [.1, 2.02, -.04, .29], [-.1, 2.26, .06, .33], [.2, 2.4, .02, .3], [-.02, 2.66, 0, .4], [.3, 2.72, .03, .25]]) b.add(sph(r, 7, 5), { p: [x, y, z], c: ['#6b5566', y > 2.2 ? '#d6cdd8' : '#a898ac'], sway: .02 + y * .03 });
@@ -445,7 +445,7 @@
     { // 太鼓：鼓面朝后，跑起来一直看得到三巴纹
       const face = canvas(256, 256, (g, S) => {
         const r = g.createRadialGradient(S / 2, S / 2, S * .1, S / 2, S / 2, S * .5); r.addColorStop(0, '#fffaf0'); r.addColorStop(1, '#f0dcb4'); g.fillStyle = r; g.fillRect(0, 0, S, S); g.translate(S / 2, S / 2); g.strokeStyle = '#d8301a'; g.lineWidth = S * .035; g.beginPath(); g.arc(0, 0, S * .4, 0, TAU); g.stroke(); g.fillStyle = '#1b2a6b';
-        for (let i = 0; i < 3; i++) { const a = i * TAU / 3 - 1.2, q = (t, r) => [Math.cos(a + t) * r * S, Math.sin(a + t) * r * S]; g.beginPath(); g.arc(...q(0, .175), S * .115, 0, TAU); g.fill(); g.beginPath(); for (let k = 0; k <= 20; k++) g.lineTo(...q(k / 20 * 2.05, .29 + .015 * k / 20)); for (let k = 20; k >= 0; k--) g.lineTo(...q(k / 20 * 2.05, .29 - .2 * Math.pow(1 - k / 20, 1.3))); g.fill(); }   // 三巴纹：圆头加一条绕著外圈的尾巴
+        for (let i = 0; i < 3; i++) { const a = i * TAU / 3 - 1.2, q = (t, r) => [Math.cos(a + t) * r * S, Math.sin(a + t) * r * S]; g.beginPath(); g.arc(...q(0, .175), S * .115, 0, TAU); g.fill(); g.beginPath(); for (let k = 0; k <= 20; k++) g.lineTo(...q(k / 20 * 2.05, .29 + .015 * k / 20)); for (let k = 20; k >= 0; k--) g.lineTo(...q(k / 20 * 2.05, .29 - .2 * Math.pow(1 - k / 20, 1.3))); g.fill(); }   // 三巴纹：圆头加一条绕着外圈的尾巴
       });
       const b = new Build(), H = .43, R1 = C('#8c120c'), R2 = C('#f0402a'), wood = (v, n, uv) => mix(R1, R2, .45 + n.y * .0 + ((uv[0] * 14 | 0) & 1 ? .32 : .12) + (1 - Math.abs(v.y) / H) * .3);
       b.add(vessel([[.5, -H], [.585, -H * .5], [.615, 0], [.585, H * .5], [.5, H]], 28, 10), { r: [Math.PI / 2, 0, 0], face: true, c: wood, gloss: .75 });
@@ -453,7 +453,7 @@
       b.add(disc(.5, 24), { p: [0, 0, -H - .01], r: [0, Math.PI, 0], c: '#fbeccb' });
       out.drum = group([b.done(), mats.glaze], [one(q => q.add(disc(.49, 32), { p: [0, 0, H + .025], c: '#ffffff', gloss: .2 })), uber({ map: face, roughness: .55 }, { cau: .5 })]);
     }
-    { // 纸灯笼：一圈圈竹骨，正后方写著「壳」
+    { // 纸灯笼：一圈圈竹骨，正后方写着「壳」
       const paper = canvas(512, 256, (g, W, H) => {
         const r = g.createLinearGradient(0, 0, 0, H); r.addColorStop(0, '#d83a10'); r.addColorStop(.3, '#ff9230'); r.addColorStop(.55, '#ffbe58'); r.addColorStop(.8, '#ff8a28'); r.addColorStop(1, '#cc3410'); g.fillStyle = r; g.fillRect(0, 0, W, H);
         for (let i = 1; i < 11; i++) { g.fillStyle = 'rgba(150,50,10,.34)'; g.fillRect(0, i * H / 11, W, 3); g.fillStyle = 'rgba(255,246,210,.4)'; g.fillRect(0, i * H / 11 + 3, W, 3); }
@@ -488,7 +488,7 @@
   M.pets = mats => {
     const out = {}, pet = (body, parts = {}, mat = mats.glaze) => { const g = new T.Group(), mk = (geo, p, name) => { const m = new T.Mesh(geo, mat); m.castShadow = true; m.name = name; if (p) m.position.set(...p); g.add(m); }; mk(one(body), null, 'body'); for (const k in parts) mk(one(parts[k][1]), parts[k][0], k); return g; };
     const pair = (p, f) => ({ finL: [[-p[0], p[1], p[2]], b => f(b, -1)], finR: [p, b => f(b, 1)] });
-    { // 小海马：大头、长嘴、卷尾巴，头上一排珊瑚色的冠。身子斜斜站著，从后面也看得到 S 形
+    { // 小海马：大头、长嘴、卷尾巴，头上一排珊瑚色的冠。身子斜斜站着，从后面也看得到 S 形
       const Y = C('#ffb914'), YD = C('#e0660a'), W = C('#fff0c4'), PK = '#ff3f62', a = 1.0, ry = new T.Matrix4().makeRotationY(a), E = [.135, .135, .15], at = [0, .165, -.045];
       const body = [[0, .13, -.02], [0, .04, .05], [0, -.07, .045], [0, -.17, 0], [0, -.255, .0], [0, -.3, -.06], [0, -.275, -.125], [0, -.225, -.115], [0, -.225, -.07]], rad = t => t < .42 ? .075 + .045 * Math.sin(t / .42 * Math.PI) : lerp(.076, .022, (t - .42) / .58);
       const turn = f => { const q = new Build(); f(q); return q.done(); };
@@ -514,7 +514,7 @@
       }, { ...pair([.17, -.025, -.1], (b, s) => b.add(blade([[0, 0, 0], [s * .11, .012, -.02], [s * .2, .0, .04], [s * .255, -.012, .12]], t => .062 * Math.sqrt(1 - t * t * .86), t => .022 * (1 - t * .6), [0, 0, 1], [0, 1, 0], 7, 8), { c: (v, n) => mix(skinC(v, n), L, step(.4, .8, Math.sin(v.x * 60) * Math.sin(v.z * 60 + 1))), gloss: .3 })),
         tail: [[0, -.03, .265], b => b.add(new T.ConeGeometry(.032, .09, 7), { p: [0, 0, .035], r: [Math.PI / 2, 0, 0], c: skinC })] });
     }
-    { // 小水母：发亮的圆伞、荷叶边，下面飘著卷卷的触手
+    { // 小水母：发亮的圆伞、荷叶边，下面飘着卷卷的触手
       const A = C('#6a2ee0'), B = C('#c06aff'), P = C('#ff8ae0'), E = [.235, .215, .235], at = [0, .06, 0];
       out.jelly = pet(b => {
         const prof = [[.0, .215], [.09, .2], [.17, .148], [.219, .065], [.235, -.02], [.228, -.065], [.19, -.06], [.12, -.03], [0, -.01]];
@@ -557,7 +557,7 @@
   M.hats = mats => {
     const out = {}, hat = (f, mat = mats.glaze) => { const g = new T.Group(), m = new T.Mesh(one(f), mat); m.castShadow = true; g.add(m); return g; };
     const ring = (n, r, f, a0 = 0) => { for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU; f(Math.sin(a) * r, Math.cos(a) * r, a, i); } };
-    { // 草帽：宽帽簷、红缎带，帽簷一圈圈编纹
+    { // 草帽：宽帽檐、红缎带，帽檐一圈圈编纹
       const A = C('#c98a28'), B = C('#f7d36a'), straw = (k, m) => (v, n, uv) => mix(A, B, .5 + n.y * .12 + (((uv[1] * k | 0) + (uv[0] * m | 0)) & 1 ? .3 : -.12));
       out.straw = hat(b => {
         b.add(vessel([[.12, .034], [.2, .03], [.27, .012], [.315, .02], [.318, .034], [.27, .034], [.2, .055], [.15, .065]], 40, 12), { face: true, c: straw(12, 40), gloss: .1 }).add(vessel([[.17, .04], [.168, .12], [.15, .19], [.1, .225], [0, .232]], 32, 9), { face: true, c: straw(9, 32), gloss: .1 }).add(disc(.17, 20), { p: [0, .03, 0], r: [Math.PI / 2, 0, 0], c: '#8a5a1a' });
@@ -611,7 +611,7 @@
       out.pirate = hat(b => {
         b.add(vessel([[.17, .02], [.175, .1], [.14, .185], [0, .21]], 28, 8), { c: (v, n) => mix(K1, K2, n.y), gloss: .2 });
         const rim = (x, k) => .13 + .13 * Math.pow(Math.cos(clamp(x / .33, -1, 1) * Math.PI / 2), 1.3) * k + Math.pow(Math.abs(x) / .33, 3) * .03;
-        for (const s of [-1, 1]) { // 前后两片翻起来的帽簷，左右收尖
+        for (const s of [-1, 1]) { // 前后两片翻起来的帽檐，左右收尖
           const fn = (u, v) => { const x = (u - .5) * .66, bow = Math.sqrt(Math.max(0, 1 - (x / .335) ** 2)); return V(x, lerp(.0, rim(x, 1), v), s * (bow * (.19 + v * .045) + .004)); };
           const g = skin((u, v) => fn(u, v), 18, 4); b.add(g, { c: (v, n) => mix(K1, K2, .25 + v.y * 1.6), two: true, gloss: .2 }).add(sweep(Array.from({ length: 17 }, (_, i) => fn(i / 16, 1)), .014, 20, 5), { c: '#ffb010', gloss: .7, glow: .25 });
           const z = s * .243, W = '#fff6e0'; b.add(sph(1, 14, 9), { p: [0, .145, z], s: [.056, .05, .026], c: W, gloss: .2, glow: .15 }).add(rbox(.056, .04, .034, .01), { p: [0, .1, z], c: W, glow: .15 });

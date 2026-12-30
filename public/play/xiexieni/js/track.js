@@ -134,7 +134,7 @@
       // 哪些玩法会出现：关卡自己有一张表；无尽模式全开；教学段什么都不加
       this.has = this.stage ? { ...this.stage.has, boss: this.stage.boss } : { spring: 1, whale: 1, power: 1, letter: 1, puffer: 1, surge: 1, chest: 1, slider: 1 };
       this.mods = this.stage ? this.stage.mods : []; this.focus = this.stage ? this.stage.focus : [];   // focus：这一关的主角，要多出现
-      if (o.letters) this.got = [...o.letters];                             // 上一局收集到一半的字接著集
+      if (o.letters) this.got = [...o.letters];                             // 上一局收集到一半的字接着集
       this.first = this.make({ h: 0, ox: 0, oz: 0, d0: 0, inDir: 0, turns: [],
         shellAt: o.tutorial ? 330 : 240,         // 下一个壳大约出现在几公尺
         lastShell: o.shell || 'teapot' });
@@ -186,7 +186,7 @@
       return seg;
     }
 
-    /* 从头到尾排障碍。lane 是一条「一定过得去」的示范路线，珍珠也沿著它摆。 */
+    /* 从头到尾排障碍。lane 是一条「一定过得去」的示范路线，珍珠也沿着它摆。 */
     fill(seg) {
       const R = this.R, { v, hard } = seg;
       const base = C.ROW0 + (C.ROW1 - C.ROW0) * hard;                    // 每排间隔（秒）
@@ -301,7 +301,7 @@
       }
     }
 
-    // 沿著示范路线放珍珠与壳
+    // 沿着示范路线放珍珠与壳
     treasure(seg, rows, v) {
       const R = this.R, P = seg.pearls, gap = 1.75 * Math.sqrt(v / 13);
       const g = G.gravity, T = C.JUMP_T;
@@ -355,7 +355,7 @@
         }
       }
       if (seg.id === 0 && this.tutorial) return;
-      // 道具、集字、宝箱、砲弹：各挑一个还空著的位置
+      // 道具、集字、宝箱、砲弹：各挑一个还空着的位置
       const spot = () => { const q = seg.slots.filter(q => !q.used && q.s > (seg.id ? 4 : 40)); return q.length > 1 ? q[R() * q.length | 0] : null; };
       const give = (kind, type) => { const q = spot(); if (q) this.putItem(seg, q, kind, type); return !!q; }, has = this.has;
       if (has.boss) for (let n = 0; n < 2; n++) give('ammo', 'ammo');
@@ -396,7 +396,7 @@
     }
 
     /* 没壳的时候定时呼叫：确保前方不远处有壳，没有就补在最近的空位；
-       如果中间隔著岔路，两边都补。 */
+       如果中间隔着岔路，两边都补。 */
     rescueShell(seg, s, v) {
       const go = (g, off) => {                                               // off：这段起点离螃蟹多远
         if (g.items.some(i => i.kind === 'shell' && !i.got && off + i.s > 1 && off + i.s < v * (C.RESCUE + 3))) return;

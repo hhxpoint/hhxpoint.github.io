@@ -74,7 +74,7 @@
     size(w, h) { this.main.setSize(w, h); let a = w, b = h; for (const c of this.chain) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); c.setSize(a, b); } this.u.asp.value = w / h; }
     pass(mat, src, dst, clear = true) { const u = mat.uniforms; if (src) { u.t.value = src.texture; u.px.value.set(1 / src.width, 1 / src.height); } this.quad.material = mat; this.r.setRenderTarget(dst); this.r.autoClear = clear; this.r.render(this.scene, this.cam); }
     render(scene, cam) {
-      const r = this.r; r.autoClear = true; r.setRenderTarget(this.main); if (!this.hot) { this.hot = true; r.compile(scene, cam); } r.render(scene, cam);   // 第一格先把著色器一次全部送去编译
+      const r = this.r; r.autoClear = true; r.setRenderTarget(this.main); if (!this.hot) { this.hot = true; r.compile(scene, cam); } r.render(scene, cam);   // 第一格先把着色器一次全部送去编译
       const sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
       let s = this.main; this.chain.forEach((c, i) => { this.down.uniforms.th.value = i ? 0 : .95; this.pass(this.down, s, c); s = c; });
       for (let i = this.levels - 1; i > 0; i--) this.pass(this.up, this.chain[i], this.chain[i - 1], false);

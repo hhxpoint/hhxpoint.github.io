@@ -62,14 +62,14 @@
       this.post = this.low ? null : new G.Post(r, { phone: this.phone });
       ui.load(.75); await nextFrame();
       this.resize(); this.warm(); ui.load(.9); await nextFrame();
-      if (G.models.icons) ui.setIcons(G.models.icons(r, w.shells, w.envs[0]));   // 要在 warm 之后，著色器才不用编译两次
+      if (G.models.icons) ui.setIcons(G.models.icons(r, w.shells, w.envs[0]));   // 要在 warm 之后，着色器才不用编译两次
       ui.load(.97); await nextFrame();
       w.onLeap = () => this.audio.fx('whale'); w.onSplash = () => { this.audio.fx('splash'); this.jolt(.25); };
       this.listen(); this.toTitle(); ui.load(1);
       this.last = performance.now(); requestAnimationFrame(t => this.frame(t));
     }
 
-    // 先把每种东西都画一次，让显示卡编译好著色器，跑的时候才不会顿
+    // 先把每种东西都画一次，让显示卡编译好着色器，跑的时候才不会顿
     warm() {
       const z = new G.Run({ seed: 3 }), s = z.seg, w = this.world; let at = 14;
       s.obs = Object.entries(G.OB_TYPES).map(([type, t]) => { at += 5; return { type, k: t.k, a: 1, b: 1, r: .3, from: 1, x0: -1, x1: 1, s0: at, s1: at + t.d, y0: t.y0, y1: t.y1 }; });
@@ -305,7 +305,7 @@
         a.bpm = 118 + this.pace * 34 + (r.fever > 0 ? 10 : 0) - (r.pow.slow > 0 ? 14 : 0); a.sea(clamp(.08 + r.danger * .8, 0, 1));
         ui.hud({ score: Math.floor(r.score), dist: Math.floor(r.dist), pearls: r.pearls, shell: r.shell, hp: r.hp, dash: r.dash / C.DASH_T, danger: r.danger, mult: r.mult, chain: r.fever > 0 ? 1 : clamp(r.chainT / C.COMBO_T, 0, 1), gauge: r.gauge, ride: r.ride > 0 ? clamp(r.ride / C.RIDE_T, .001, 1) : 0, fever: r.fever > 0 ? clamp(r.fever / r.feverMax, .001, 1) : 0, rate: r.rate, chests: r.chests,
           pows: Object.keys(r.pow).filter(k => r.pow[k] > 0).map(k => ({ type: k, k: r.pow[k] / r.powMax[k] })), letters: this.stage && !this.stage.has.letter ? null : r.letters, goal: this.stage && !this.stage.boss ? { have: r.along, len: this.stage.len } : null, boss: r.maxBoss ? { hp: r.hpBoss, max: r.maxBoss } : null });
-      } else if (st === 'won') { // 冲线后：自己滑行到停下来，镜头绕到正面看牠跳舞
+      } else if (st === 'won') { // 冲线后：自己滑行到停下来，镜头绕到正面看它跳舞
         this.wonT += real; this.advance(dt); if (this.wonT > .9) this.orbit = Math.min(1, this.orbit + real / 1.1);
         if (this.cheers < 3 && this.wonT > .15 + this.cheers * .6) { this.cheers++; const c = crabAt(this); w.fountain(c.x + (Math.random() - .5) * 5, .2, c.z + (Math.random() - .5) * 5); }
         if (this.wonT > 2.3) this.finishWin();
@@ -331,7 +331,7 @@
       }
       crab.root.position.set(p.x - B.x, y, p.z - B.z); crab.root.rotation.y = this.crabYaw + ease(this.orbit) * G.POSE.body;
       const side = dt > 0 && r.laneClock < .5 ? clamp((r.x - this.lastX) / dt, -17, 17) : 0; this.lastX = r.x;
-      // 壳碎后的无敌时间会闪烁；刚碎的那一下先不闪，让人看清楚牠光著身子
+      // 壳碎后的无敌时间会闪烁；刚碎的那一下先不闪，让人看清楚它光着身子
       this.clock += real; crab.root.visible = !(r.inv > 0 && r.inv < C.INV_T - .4 && !r.shell && !r.dead && this.clock * 9 % 1 < .3);
       crab.update(dt, { v: r.v, ground: r.ground, vy: r.vy, rolling: r.rolling, dash: (r.dash > 0 || r.surge > 0) && st === 'run', danger: r.danger, dead: r.dead, side, idle: st === 'title' || st === 'win' || PANEL[st] && !r.dead });
       crab.big = r.fever > 0 && st === 'run' ? 1 : 0; crab.cheer = r.won && this.wonT > .7 ? 1 : 0;
@@ -372,7 +372,7 @@
       const { run: r, cam, pose: p, tall: k, world: w } = this, st = this.state, B = w.base, sg = r.seg, e = ease(this.orbit);
       this.yaw = dampAngle(this.yaw, p.yaw, 9.5, dt);
       const keep = r.dead ? 0 : .36; this.off.x = damp(this.off.x, sg.rx * r.x * keep, 7, dt); this.off.z = damp(this.off.z, sg.rz * r.x * keep, 7, dt);
-      this.camY = damp(this.camY, Math.max(0, y) * .34, 8, dt); this.lift = damp(this.lift || 0, r.ride > 0 && st === 'run' ? 1 - k * .55 : 0, 3, dt); const up = this.lift;   // up：骑鲸鱼时退后抬高，螃蟹才不会贴著画面上缘
+      this.camY = damp(this.camY, Math.max(0, y) * .34, 8, dt); this.lift = damp(this.lift || 0, r.ride > 0 && st === 'run' ? 1 - k * .55 : 0, 3, dt); const up = this.lift;   // up：骑鲸鱼时退后抬高，螃蟹才不会贴着画面上缘
       const fast = st === 'run' ? this.pace : 0, dash = r.dash > 0 && st === 'run' ? 1 : 0;
       const dist = lerp(lerp(6.6, 8.4, k) + fast * .5, lerp(6.4, 7.6, k), e) + up * 1.5 + (r.won ? 1.2 * k * e : 0), high = lerp(lerp(4.2, 5.2, k) + fast * .9, lerp(.95, 1.1, k), e) + this.camY + up * 1.1;   // 越快抬得越高，看得越远
       const goal = lerp(lerp(62, 74, k) + (calm ? 0 : fast * 8 + dash * 9), lerp(60, 70, k), e); this.fov = damp(this.fov, goal, e > .01 ? 20 : 5, real);

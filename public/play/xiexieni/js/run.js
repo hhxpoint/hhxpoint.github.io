@@ -5,7 +5,7 @@
   const C = G.CFG;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const HW = .48, HL = .42;                        // 螃蟹的半宽、半长
-  const H_RUN = 1.38, H_ROLL = .72;                // 站著、缩壳的高度
+  const H_RUN = 1.38, H_ROLL = .72;                // 站着、缩壳的高度
   const ARC = 3.4;                                 // 转角弧线的半径
   const DOUBLE_TAP = .26;                          // 转弯或侧撞后，这段时间内连点同一个方向只算一次
 
@@ -50,7 +50,7 @@
     get height() { return this.rolling ? H_ROLL : H_RUN; }
     get baseV() { return this.track.speedAt(this.dist); }
     get mighty() { return this.fever > 0 || this.surge > 0 || this.won; }   // 一路撞碎、不怕断路、自动转弯
-    get along() { return this.seg.d0 + this.s; }                          // 沿著路线走到第几公尺（进度条用；dist 会因为抄内弯而短一点）
+    get along() { return this.seg.d0 + this.s; }                          // 沿着路线走到第几公尺（进度条用；dist 会因为抄内弯而短一点）
     get comboT() { return C.COMBO_T * (this.pet === 'jelly' ? 1.6 : 1); }
     get feverMax() { return G.UPGRADES.fever.at(this.up.fever || 0) * (this.shell === 'lamp' ? 1.25 : 1); }
     get rate() { return this.mult * (this.fever > 0 ? 2 : 1) * (this.pow.double > 0 ? 2 : 1); }   // 目前分数乘几倍
@@ -150,7 +150,7 @@
       this.collect(dt); this.pads(ps);
       if (this.seg.goal && !this.won && this.s >= this.seg.goal) this.win('goal');
 
-      // 光著身子时，随时确认前方几秒内有壳可捡
+      // 光着身子时，随时确认前方几秒内有壳可捡
       if (!this.shell && this.bare > .5 && (this.rescueT -= dt) <= 0) {
         this.rescueT = .4;
         this.track.rescueShell(this.seg, this.s, this.v);
@@ -343,7 +343,7 @@
           if (!this.ghost) { this.stomps++; this.reward('stomp', 8, 50); this.emit('stomp', { o }); } continue;
         }
         if (this.y > o.y1 - .08 || this.y + h < o.y0) continue;
-        // 已经跟障碍并排时横著撞上去：弹回原车道，不算正面撞击
+        // 已经跟障碍并排时横着撞上去：弹回原车道，不算正面撞击
         const beside = ps + HL > o.s0 + .5 && (px + HW <= x0 + .02 || px - HW >= x1 - .02);
         if (beside && this.dash <= 0 && this.inv <= 0 && !this.mighty) this.sideBump(o, x0, x1);
         else this.hit(o.k, o);

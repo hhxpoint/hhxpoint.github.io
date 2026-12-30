@@ -1,11 +1,11 @@
 'use strict';
-/* 美术基础：著色器共用变数、杂讯贴图、共用材质。所有素材都是程式现场画出来的。 */
+/* 美术基础：着色器共用变数、杂讯贴图、共用材质。所有素材都是程式现场画出来的。 */
 (() => {
   const T = THREE;
   const TAU = Math.PI * 2;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
-  /* 全部著色器共用的变数：换海域时只要改这里 */
+  /* 全部着色器共用的变数：换海域时只要改这里 */
   const U = G.U = {
     uTime: { value: 0 }, uNoise: { value: null },
     uDeep: { value: new T.Color() }, uMid: { value: new T.Color() }, uTop: { value: new T.Color() },
@@ -65,7 +65,7 @@
   /* ───────── 共用材质：three 的标准材质，再加上光网、边缘光、发光与摆动 ─────────
      顶点属性 fx = (自发光, 光泽, 摆动) */
   function patch(m, o = {}) {
-    const uMat = { value: new T.Vector2(o.cau ?? 1.1, o.rim ?? .55) };                 // 光网、边缘光的强度用变数传，不同材质就能共用同一支著色器
+    const uMat = { value: new T.Vector2(o.cau ?? 1.1, o.rim ?? .55) };                 // 光网、边缘光的强度用变数传，不同材质就能共用同一支着色器
     m.onBeforeCompile = sh => {
       sh.uniforms.uMat = uMat;
       for (const k of ['uTime', 'uNoise', 'uCau', 'uGlow', 'uSun', 'uTop', 'uLit']) sh.uniforms[k] = U[k];

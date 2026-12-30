@@ -1,6 +1,6 @@
 'use strict';
 /* 上岸之后的两个区：金沙滩、夕阳码头。
-   做法：天空、海平面跟著镜头走（世界方向固定）；沙地则是每段路各铺一大块，
+   做法：天空、海平面跟着镜头走（世界方向固定）；沙地则是每段路各铺一大块，
    高低用世界座标算，前后两段互相叠到也只看得到比较高的那一块，不会闪也不会露洞。 */
 (() => {
   const { T, TAU, clamp, canvas, uber } = G.paint, P = G.paint, M = G.models, U = G.U, C = G.CFG, W = C.W, L_ = G.LAND = {};
@@ -14,7 +14,7 @@
   const X = L_.uniforms = { uLand: { value: 0 }, uDusk: { value: 0 }, uSunV: { value: V(.32, .5, -.8).normalize() }, uPx: { value: 800 }, uParty: { value: 0 }, uFlock: { value: V(0, -1, 9) } };   // uParty：狂潮、骑鲸鱼、过关时烟火放得更多；uFlock：上岸那一刻飞过头顶的海鸥（前进方向 x、z，进度）
   const SUN = { sea: V(.32, .86, .4).normalize(), beach: V(-.42, .84, -.34).normalize(), dusk: V(.36, .46, -.81).normalize() }, VIS = { beach: V(-.42, .46, -.78).normalize(), dusk: V(.30, .105, -.95).normalize() };
 
-  /* ───────── 著色器 ───────── */
+  /* ───────── 着色器 ───────── */
   const HEAD = /* glsl */`
     uniform float uTime, uFogD, uGlow, uStars, uLand, uDusk; uniform sampler2D uNoise;
     uniform vec3 uDeep, uMid, uTop, uSkyA, uSkyB, uSun, uSunDir, uSunV, uFogC;
@@ -98,7 +98,7 @@
             diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.80,.62,.36), far*.75);           // 远处不要看到重复的沙纹
             diffuseColor.rgb*=mix(vec3(.98,.95,.90), vec3(1.16,1.13,1.08), a.r)*(.92+.17*b.g);
             diffuseColor.rgb*=.86+.14*vS.w;
-            gE=vS.x + sin(uTime*.85+a.g*19.+p.x*.02)*.75 + (b.r-.5)*2.4;                  // 浪一来一回，岸线跟著进退
+            gE=vS.x + sin(uTime*.85+a.g*19.+p.x*.02)*.75 + (b.r-.5)*2.4;                  // 浪一来一回，岸线跟着进退
             gWet=smoothstep(3.6,.3,gE)*step(-1.,-vS.x+90.);
             diffuseColor.rgb=mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.60,.55,.52), gWet*.85); }`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.24,gWet);')
@@ -108,7 +108,7 @@
               vec4 n1=texture2D(uNoise, p*.0253+t*vec2(.002,.003)), n2=texture2D(uNoise, p*.143-t*vec2(.012,.009));
               float sh=exp(-dd*.105)*smoothstep(24.,13.,dd); vec3 sea=seaCol(vWP,cameraPosition,sh);
               sea=mix(outgoingLight*mix(vec3(1.),uTop,.55)*1.12, sea, smoothstep(-.1,3.4,dd)*.78+.20);      // 岸边透得到底下的沙
-              // 一道道往岸上推的白浪：前缘利落，后面拖著碎沫
+              // 一道道往岸上推的白浪：前缘利落，后面拖着碎沫
               float ph=dd/6.2+t*.155+n1.g*1.9, f=fract(ph), on=smoothstep(.4,1.8,dd)*smoothstep(19.,8.,dd)*smoothstep(.20,.42,n1.r+.10);
               float cr=smoothstep(.0,.03,f)*exp(-f*3.6), lace=smoothstep(.34,.66,n2.b*.62+n2.r*.45);
               sea+=uTop*.16*smoothstep(.74,.99,f)*on;
@@ -230,7 +230,7 @@
     }
     for (let j = 0; j < ns - 1; j++) for (let i = 0; i < nx - 1; i++) {
       const x = (xs[i] + xs[i + 1]) / 2, s = (ss[j] + ss[j + 1]) / 2, ax = Math.abs(x), k = j * nx + i, q = k + nx; let list = idx;
-      if (Math.max(D[k], D[k + 1], D[q], D[q + 1]) < -23) continue;                      // 够深了，交给跟著镜头的海平面
+      if (Math.max(D[k], D[k + 1], D[q], D[q + 1]) < -23) continue;                      // 够深了，交给跟着镜头的海平面
       if (ax < 3.95 && s > view.s0 && s < L - W) continue;                               // 路面
       if (pits.some(g => ax < 6.7 && s > g.s0 && s < g.s1)) continue;                      // 潮沟
       if (Math.abs(s - L) < W && t.dirs.some(d => x * d > W)) continue;                    // 下一段路
@@ -264,7 +264,7 @@
     if (L_.scatter) L_.scatter(view, t);
   };
 
-  /* ───────── 跟著镜头的背景 ───────── */
+  /* ───────── 跟着镜头的背景 ───────── */
   // 大浪：岸上看得到两边，要做宽一点，往外慢慢矮下去
   function wideWave() {
     const nx = 104, ny = 90, w = 46, pos = [], aP = [], aN = [], idx = [], pts = G.sea.WAVE.pts(ny);
@@ -504,7 +504,7 @@
   };
 
   /* ───────── 路边的小配角：加油的小螃蟹、海狮、放风筝的、喷水玩具 ─────────
-     一段路合成一张网格，只多一个 draw call；挥钳、跳、喷水都在著色器里算，每格不花 CPU。
+     一段路合成一张网格，只多一个 draw call；挥钳、跳、喷水都在着色器里算，每格不花 CPU。
      aI 是站的位置和面向，aA 是 (动作, 权重, 大小, 节拍) */
   function friends(low) {
     const f = {}, col = (a, b) => (v, n) => mix(C3(a), C3(b), n.y * .5 + .5);
@@ -516,7 +516,7 @@
       [1, b => { for (const s of [-1, 1]) { b.add(cyl(.035, .045, .26, 5, true), { p: [s * .37, .42, .08], r: [0, 0, s * -.35], c: B }).add(sph(1, 7, 5), { p: [s * .43, .60, .08], s: [.115, .10, .08], c: col(A, B) }).add(cone(.05, .20, 5), { p: [s * .39, .73, .08], r: [0, 0, s * .25], c: B }).add(cone(.05, .20, 5), { p: [s * .50, .72, .08], r: [0, 0, s * -.35], c: B }); }
         if (hold === 'flag') b.add(cyl(.012, .012, .55, 3, true), { p: [.44, .98, .08], c: '#fff3dc' }).add(box(.34, .22, .012), { p: [.61, 1.14, .08], c: '#ffc21a' }); if (hold === 'glow') for (const s of [-1, 1]) b.add(cyl(.03, .03, .42, 5), { p: [s * .44, .92, .08], c: () => C3(s > 0 ? '#ffe27a' : '#7affe0').multiplyScalar(2.2) }); }]]);
     f.crab = [crab('#d8301c', '#ff7a4a'), crab('#1c7fc0', '#5fd0f0', 'flag'), crab('#e08a1a', '#ffd24a')]; f.night = [crab('#d8301c', '#ff8a5a', 'glow'), crab('#7a4ac0', '#c08af0', 'glow'), crab('#e08a1a', '#ffd24a', 'glow')];
-    // 海狮：趴著晒太阳，不时抬头、拍拍前鳍；戴一副墨镜
+    // 海狮：趴着晒太阳，不时抬头、拍拍前鳍；戴一副墨镜
     const up = (x, y, z) => smooth(-.25, .75, z);
     f.seal = kind([shade(.75), [3, b => { b.add(sweep([[0, .14, -1.15], [0, .22, -.6], [0, .33, 0], [0, .52, .48], [0, .86, .66], [0, 1.02, .82]], t => .33 * Math.sin(Math.PI * (.10 + t * .80)) ** .7 * (1 - .36 * t) + .02, 12, 9), { c: (v, n) => mix(C3('#4a3a3a'), C3('#a88a74'), n.y * .4 + .35 + (v.z > .4 && n.z > .3 ? .35 : 0)) }).add(sph(1, 9, 6), { p: [0, 1.04, .88], s: [.19, .17, .22], c: '#7d6558' }).add(sph(1, 7, 4), { p: [0, .98, 1.06], s: [.12, .085, .09], c: '#d8c0a8' }).add(sph(.04, 5, 4), { p: [0, 1.03, 1.145], c: '#1c1420' }); for (const s of [-1, 1]) b.add(sph(1, 7, 4), { p: [s * .085, 1.10, 1.03], s: [.08, .058, .035], c: '#141018' }).add(sph(1, 6, 4), { p: [s * .20, .07, -1.28], s: [.20, .04, .16], r: [0, s * -.5, 0], c: '#4a3a3a' }); }, up],
       [8, b => { for (const s of [-1, 1]) b.add(sph(1, 7, 4), { p: [s * .46, .16, .36], r: [0, s * -.4, s * -.35], s: [.28, .045, .13], c: '#5a4744' }); }]]);
@@ -579,7 +579,7 @@
     [[-.28, .8, '#ffffff'], [.14, .6, '#ff8a5a'], [.36, .95, '#ffffff'], [-1.2, .8, '#ffd84a'], [1.3, .75, '#ffffff'], [2.5, .8, '#ff8a5a'], [-2.8, .7, '#ffffff'], [-1.62, .6, '#8fe0e8']].forEach(q => boat(...q));
     L_.far = add(b.done(), L_.mat.far, -8);
 
-    // 海鸥：一小群绕著飞，翅膀由著色器拍
+    // 海鸥：一小群绕着飞，翅膀由着色器拍
     const gb = one(q => { q.add(sph(1, 7, 5), { s: [.10, .10, .34], c: '#ffffff' }).add(sph(.09, 6, 4), { p: [0, .06, -.34], c: '#ffffff' }).add(cone(.035, .13, 5), { p: [0, .05, -.47], r: [-Math.PI / 2, 0, 0], c: '#ff9a2e' }); for (const s of [-1, 1]) { const p = [[0, .03, -.14], [.45, .05, -.20], [.02, .03, .12], [.45, .05, -.20], [.42, .05, .06], [.02, .03, .12], [.45, .05, -.20], [1.0, .02, .04], [.42, .05, .06]].map(([x, y, z]) => [x * s, y, z]), g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p.flat(), 3)); g.computeVertexNormals(); q.add(g, { two: true, c: v => mix(C3('#f4f8fa'), C3('#5a6672'), smooth(.55, .95, Math.abs(v.x))) }); } });
     const n = 9, fl = low ? 8 : 16, ig = new T.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'color']) ig.setAttribute(k, gb.attributes[k]); const A = new Float32Array((n + fl) * 4); for (let i = 0; i < n; i++) A.set([R() * TAU, 13 + R() * 26, 8 + R() * 8, .8 + R() * .5], i * 4);
     for (let i = 0; i < fl; i++) A.set([R() * TAU, -1 - R() * 14, (R() - .5) * 2, 1 + R() * .5], (n + i) * 4);     // y 是负的：上岸时从背后飞过头顶的那一群
@@ -591,7 +591,7 @@
         vec3 w=modelMatrix[3].xyz+c+(r*b.x+vec3(0.,1.,0.)*b.y-f*p.z)*aA.w*1.15; vC=color*(.62+.45*clamp(normal.y,0.,1.))*(uSun*.5+uSkyB*.45); vec4 mv=viewMatrix*vec4(w,1.); vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
       `varying vec3 vC; varying float vD; void main(){ gl_FragColor=vec4(mix(vC,uFogC,fogL(vD)),1.); ${OUT} }`, { side: T.DoubleSide }), .6);
 
-    // 烟火：八发轮流升空、炸开、往下坠，全部在著色器里算
+    // 烟火：八发轮流升空、炸开、往下坠，全部在着色器里算
     const N0 = low ? 5 : 8, N = N0 + (low ? 5 : 12), K_ = low ? 46 : 84, pos = new Float32Array(N * K_ * 3), aF = new Float32Array(N * K_ * 4);
     for (let i = 0; i < N; i++) for (let k = 0; k < K_; k++) { const kind = i % 3, j = i * K_ + k, u = 1 - 2 * (k + .5) / K_, a = k * 2.39996, r = Math.sqrt(1 - u * u), v = kind === 1 ? .62 + .38 * (k & 1) : .92 + .16 * R(); pos.set(kind === 2 ? [Math.cos(a) * v, u * .18, Math.sin(a) * v] : [r * Math.cos(a) * v, u * v, r * Math.sin(a) * v], j * 3); aF.set([i, R(), i * .413 % 1, k / K_], j * 4); }
     const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.BufferAttribute(pos, 3)); fg.setAttribute('aF', new T.BufferAttribute(aF, 4));
@@ -605,7 +605,7 @@
     fire.frustumCulled = false; fire.renderOrder = -7; fire.visible = false; w.scene.add(fire);
   };
   L_.live = (w, dt, run, cam) => {
-    // 狂潮、骑鲸鱼、过关：烟火多放一倍以上；上岸时一群海鸥从背后飞过头顶，用跑的距离推进，暂停时牠们也跟著停
+    // 狂潮、骑鲸鱼、过关：烟火多放一倍以上；上岸时一群海鸥从背后飞过头顶，用跑的距离推进，暂停时它们也跟着停
     const party = run && !(G.fx && G.fx.calm) && (run.fever > 0 || run.ride > 0 || run.won) ? 1 : 0, F_ = X.uFlock.value; X.uParty.value += (party - X.uParty.value) * (1 - Math.exp(-dt * (party ? 3 : 1)));
     const sg = run && run.seg, vw = sg && w.views.get(sg); if (vw && vw.first && vw.land_ && vw.land_.from > 10) F_.set(sg.wx(0, 1) - sg.wx(0, 0), sg.wz(0, 1) - sg.wz(0, 0), run.s / 72); else F_.z = 9;
     const v = X.uLand.value > 0 || !!L_.force; L_.far.visible = v; L_.gulls.visible = !!L_.force || v && X.uDusk.value < .6; L_.gulls.position.set(cam.position.x, 0, cam.position.z); L_.fire.visible = !!L_.force || v && X.uDusk.value > .3; X.uPx.value = w.renderer.domElement.height;

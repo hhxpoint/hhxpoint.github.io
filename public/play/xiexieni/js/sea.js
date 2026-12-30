@@ -1,5 +1,5 @@
 'use strict';
-/* 海水与天空的著色器：水墙、墙后的深海、追来的大浪、海沟、喷射水柱、鱼群、光束 */
+/* 海水与天空的着色器：水墙、墙后的深海、追来的大浪、海沟、喷射水柱、鱼群、光束 */
 (() => {
   const { T } = G.paint, U = G.U, C = G.CFG;
 
@@ -214,7 +214,7 @@
       varying vec2 vQ; varying vec3 vW, vN; varying float vD, vV, vL;
       void main(){
         float v=vV, t=uTime, f=(v-WR0)/(WC-WR0), g=(v-WC)/(1.-WC); vec2 q=vQ; vec3 V=normalize(cameraPosition-vW), N=normalize(vN); bool inner=gl_FrontFacing; if(!inner) N=-N;
-        // 水沿著浪壁往上卷、翻过浪顶再落下，条纹都跟著流
+        // 水沿着浪壁往上卷、翻过浪顶再落下，条纹都跟着流
         float wx=q.x + .8*sin(q.y*.22+q.x*.25+t*.25);
         float s1=texture2D(uNoise, vec2(wx*.085, q.y*.010-t*.035)).r, s2=texture2D(uNoise, vec2(wx*.24+.3, q.y*.020-t*.075)).g, s3=texture2D(uNoise, vec2(wx*.55+.7, q.y*.036-t*.12)).r;
         float bb=texture2D(uNoise, vec2(q.x*.20, q.y*.17-t*.14)).b, b2=texture2D(uNoise, vec2(q.x*.47+.2, q.y*.36-t*.26)).b, line=s1*.42+s2*.36+s3*.22;
@@ -431,7 +431,7 @@
         ${OUT}
       }`, { transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending });
 
-    /* ── 空气中的水雾与浮游光点（跟著镜头绕回来） ── */
+    /* ── 空气中的水雾与浮游光点（跟着镜头绕回来） ── */
     m.motes = mat(/* glsl */`
       attribute float aR; varying float vA; uniform float uPx;
       void main(){ vec3 b=vec3(26.,11.,34.), c=cameraPosition; vec3 p=position*b+vec3(sin(uTime*.4+aR*40.)*.6, -uTime*(.25+aR*.5), cos(uTime*.3+aR*70.)*.6);

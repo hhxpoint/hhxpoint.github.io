@@ -189,9 +189,9 @@
       const G4 = this.glit, k = G4.next(U.uTime.value + wait + life), [p, v, c, q] = G4.arr; p[k] = x; p[k + 1] = y; p[k + 2] = z; p[k + 3] = U.uTime.value + wait; v[k] = vx; v[k + 1] = vy; v[k + 2] = vz; v[k + 3] = life;
       c[k] = col.r; c[k + 1] = col.g; c[k + 2] = col.b; c[k + 3] = size; q[k] = kind; q[k + 1] = 2 + Math.random() * 7; q[k + 2] = grav; q[k + 3] = drag;
     }
-    // 贴地扩散的震波环；螃蟹在跑，环也跟著往前飘一点才不会一下就被甩到镜头后面。face：面向镜头
+    // 贴地扩散的震波环；螃蟹在跑，环也跟着往前飘一点才不会一下就被甩到镜头后面。face：面向镜头
     ring(x, y, z, col, r = 3, face = 0, life = .55) { const c = _c.set(col).multiplyScalar(this.run && (this.run.fever > 0 || this.run.ride > 0) ? .5 : 1), v = this.vel, t = U.uTime.value, k = this.waves.next(t + life), [p, q, e] = this.waves.arr; p[k] = x; p[k + 1] = y; p[k + 2] = z; p[k + 3] = t; q[k] = c.r; q[k + 1] = c.g; q[k + 2] = c.b; q[k + 3] = r; e[k] = v.x * .72; e[k + 1] = v.z * .72; e[k + 2] = face; e[k + 3] = life; }
-    // 捡到东西：光环、星芒和彩色光点一起炸开，跟著螃蟹往前
+    // 捡到东西：光环、星芒和彩色光点一起炸开，跟着螃蟹往前
     pickup(kind, type, x, y, z, col) {
       if (type === 'bubble' && this.run && !(this.run.pow.bubble > 0)) return this.popShield(x, y, z);
       const c = C3(col || (G.POWERS[type] ? G.POWERS[type].color : '#ffd257')), white = C3('#fff6d8'), big = kind === 'pearl' ? .7 : kind === 'chest' ? 1.25 : 1, v = this.vel, R = Math.random, n = Math.round((this.opt.low ? 9 : 17) * big);
@@ -211,7 +211,7 @@
     }
     // 珍珠大喷发：打倒章鱼王时从水墙喷回路上
     jackpot(x, y, z, n, dx, dz) { const c = C3('#ffc65a'), v = this.vel, R = Math.random; for (let i = 0; i < n; i++) this.spark(2, x + (R() - .5) * 2, y + R() * 3, z + (R() - .5) * 2, dx * (3 + R() * 7) + (R() - .5) * 5 + v.x * .5, 5 + R() * 9, dz * (3 + R() * 7) + (R() - .5) * 5 + v.z * .5, .3 + R() * .16, 1.8 + R() * .6, c, 16, .4, R() * .3); }
-    // 庆祝喷泉：两侧各一道彩纸＋珍珠，分几次喷。先算好螃蟹跑到哪里，彩纸才会在牠身边落下
+    // 庆祝喷泉：两侧各一道彩纸＋珍珠，分几次喷。先算好螃蟹跑到哪里，彩纸才会在它身边落下
     fountain(x, y, z) {
       const COL = ['#ff3d72', '#ffc21a', '#12b5a6', '#2f7bff', '#ff8a1c', '#fffaf0', '#b48bff'].map(C3), gold = C3('#ffd257'), pearl = C3('#ffc65a'), v = this.vel, R = Math.random, k = 1 / Math.max(1, v.v), dx = v.x * k, dz = v.z * k, N = this.opt.low ? 40 : 84;
       this.ring(x, .08, z, '#ffd257', 7, 0, .7);
@@ -221,7 +221,7 @@
         if (i % 4 === 0) this.spark(2, X, y, Z, vx, up * .85, vz, .3, 1.5, pearl, 17, .2, wait); if (i % 4 === 1) this.spark(1, X, y + 1 + R() * 3, Z, vx, up * .5, vz, .5 + R() * .5, .7, gold, 3, 1, wait);
       }
     }
-    // 每格由主程式呼叫：螃蟹的位置和身上的各种状态。鲸鱼和伙伴也跟著这个位置走
+    // 每格由主程式呼叫：螃蟹的位置和身上的各种状态。鲸鱼和伙伴也跟着这个位置走
     aura(st) { const dt = this.dt; this.fx.x = -Math.sin(st.yaw); this.fx.z = -Math.cos(st.yaw); this.glow.set(st, dt); this.whale.step(st, dt); this.pet.step(st, dt, this.whale.lat); }
     setPet(type) { this.pet.set(type); }
     petPop(o) { for (const v of this.views.values()) if (v.obs.has(o)) { const [x, y, z] = v.at((o.x0 + o.x1) / 2, .9, o.s0); this.pet.poke(x, y, z); this.ring(x, y, z, '#ffd257', 2.4, 1, .4); } }
@@ -230,7 +230,7 @@
     boss(on) { this.king.show(on); }
     bossHit(k) { const q = this.king; if (!q.state) return; q.hit(k); const p = q.aim(_v), c = C3('#ff8a1c'), w = C3('#fff2b0'), R = Math.random; this.ring(p.x, p.y, p.z, '#ffb030', 8 * q.k, 1, .5); this.ring(p.x, p.y, p.z, '#ffffff', 5 * q.k, 1, .32); for (let i = 0; i < (this.opt.low ? 14 : 30); i++) { const a = R() * TAU, s = 6 + R() * 10; this.spark(i & 1 ? 1 : 3, p.x, p.y, p.z + 0, Math.cos(a) * s + this.vel.x, Math.sin(a) * s, (R() - .5) * 6 + this.vel.z, .9 + R() * .9, .5 + R() * .4, i % 3 ? c : w, 4, 2); } this.burst(p.x, p.y, p.z, { n: 22, v: 9, up: 6, size: .45, life: .8, spread: 2, vx: this.vel.x, vz: this.vel.z, col: '#5a1238' }); }
     bossDown() { const q = this.king; if (!q.state) return; this.bossHit(0); q.down(); }
-    // 海胆砲弹：从螃蟹抛向章鱼王，尾巴拖著火花；没有头目就直接算命中
+    // 海胆砲弹：从螃蟹抛向章鱼王，尾巴拖着火花；没有头目就直接算命中
     shoot(x, y, z, done) {
       const q = this.shots.find(s => !s.on); if (!this.king.alive || !q) { done && done(); return; }
       q.on = true; q.t = 0; q.done = done; q.from.set(x, y, z); q.m.position.copy(q.from); q.m.visible = true; this.ring(x, y, z, '#ff8a1c', 1.8, 1, .3);
@@ -265,7 +265,7 @@
       this.glit.shift(dx, dz); this.waves.shift(dx, dz); this.glow.shift(dx, dz); this.whale.shift(dx, dz); this.pet.shift(dx, dz); for (const q of this.shots) { q.from.x -= dx; q.from.z -= dz; }
       return { dx, dz };
     }
-    // 开场前把头目、光环、碎光全部亮一次，让显示卡先编好著色器；道具、弹床、终点由假路段负责
+    // 开场前把头目、光环、碎光全部亮一次，让显示卡先编好着色器；道具、弹床、终点由假路段负责
     warmFx() {
       this.hold = true; this.glow.all = this.king.warm = this.whale.warm = this.pet.warm = true; this.aura({ x: 0, y: 0, z: -14, yaw: 0, mult: 8 }); this.king.show(true); this.pickup('power', 'magnet', 0, 1, -14); this.fountain(0, 0, -20); for (const q of this.shots) { q.m.visible = true; q.m.position.set(0, 3, -16); }
       this.fork = new T.Group(); this.fork.add(new T.Mesh(this.geo.bubble, this.sea.bubble), new T.Mesh(this.geo.pearl, this.mats.pearl)); this.fork.position.set(0, 3, -12); this.scene.add(this.fork);      // 岔路预告用的泡泡和单颗珍珠
@@ -275,12 +275,12 @@
       const kept = new Set(); for (const v of this.views.values()) v.own = v.own.filter(m => !m.isShaderMaterial || kept.has(m.fragmentShader) || !kept.add(m.fragmentShader));     // 鱼群、水柱这些每段路各一份的材质留一份不收，程式才不会被显示卡丢掉又重编
       if (this.fork) { this.scene.remove(this.fork); this.fork = null; }
       this.hold = this.glow.all = this.king.warm = this.whale.warm = this.pet.warm = false; this.pet.set(this.pet.type); this.calmDown(); if (this.land.warm) this.land.warm(this, false); }
-    calmDown(keep) { this.glow.clear(); this.whale.gone(); if (keep) this.king.snap = true; else this.king.gone();      // 清路段时头目留著，由 boss(false) 决定牠何时走
+    calmDown(keep) { this.glow.clear(); this.whale.gone(); if (keep) this.king.snap = true; else this.king.gone();      // 清路段时头目留着，由 boss(false) 决定它何时走
       this.glit.clear(); this.waves.clear(); for (const q of this.shots) { q.on = q.m.visible = false; q.done = null; } }
     clear() { for (const v of this.views.values()) v.dispose(); this.views.clear(); this.prev = null; this.base = { x: 0, z: 0 }; this.calmDown(true); }
 
     update(dt, run, cam, focus) {
-      if (this.opt.low && !this.hot) { this.hot = true; this.renderer.compile(this.scene, cam); }   // 著色器一次全部送出去编译，比边画边编快
+      if (this.opt.low && !this.hot) { this.hot = true; this.renderer.compile(this.scene, cam); }   // 着色器一次全部送出去编译，比边画边编快
       U.uTime.value += dt; this.dt = dt; const V = this.vel; V.v = run.v || 0; V.x = focus.dx * V.v; V.z = focus.dz * V.v; V.dx = focus.dx; V.dz = focus.dz; this.run = run; this.pet.x = run.x || 0; { const e = cam.matrixWorld.elements; this.pet.front = -(e[8] * focus.dx + e[10] * focus.dz) < -.2 ? 1 : 0; this.pet.sx = e[0]; this.pet.sz = e[2]; } this.seaside = !!(run.seg && G.ZONES[run.seg.zone].land); if (!run.won) { this.camH = cam.position.y; this.camBack = clamp(Math.hypot(cam.position.x - focus.x, cam.position.z - focus.z), 5, 9.5); } this.kingScale = 1 + .12 * clamp((1.25 - cam.aspect) / .75, 0, 1);      // 直式画面视野高，头目放大一点
       const c = this.cur, g = this.goal, k = 1 - Math.exp(-dt * .9);
       for (const n of ['skyA', 'skyB', 'sun', 'fog', 'deep', 'mid', 'top', 'sand', 'road']) c[n].lerp(g[n], k);
@@ -288,7 +288,7 @@
       if (this.envI !== this.goalI && Math.abs(c.sunI - g.sunI) + c.sun.r - g.sun.r < .9) { this.scene.environment = this.envs[this.goalI]; this.envI = this.goalI; }
       this.applyZone(); if (this.opt.low) this.plainMood(run);
       this.sky.position.set(0, 0, 0);
-      // 影子跟著主角，对齐像素避免闪烁
+      // 影子跟着主角，对齐像素避免闪烁
       const q = 34 / this.sun.shadow.mapSize.x * 4, fx = Math.round((focus.x + focus.dx * 9) / q) * q, fz = Math.round((focus.z + focus.dz * 9) / q) * q;
       this.sun.target.position.set(fx, 0, fz); this.sun.position.set(fx, 0, fz).addScaledVector(U.uSunDir.value, 45);
       for (const v of this.views.values()) v.update(dt, run, cam);
@@ -541,7 +541,7 @@
           const f = this.mesh(w.geo.floor, own(w.sea.jetfloor), { p: [0, .03, 0], r: [0, face, 0], s: [1, 1, low ? 2.7 : 1.7], to: g, order: 1.2 });
           let on = 0, seen = 0; g.tick = (t, dt, run) => {
             const d = run.seg === this.seg ? s - run.s : 99, tm = d / Math.max(8, run.v);
-            on = tm < 1.9 ? Math.min(1.1, on + dt * 2.6) : 0; uOn.value = on; j.visible = on > .01 || seen++ < 2; if (low) f.visible = j.visible;    // 刚建好先画两格，让显示卡把著色器编好
+            on = tm < 1.9 ? Math.min(1.1, on + dt * 2.6) : 0; uOn.value = on; j.visible = on > .01 || seen++ < 2; if (low) f.visible = j.visible;    // 刚建好先画两格，让显示卡把着色器编好
             if (on > .1 && d > -3 && Math.random() < dt * (low ? 60 : 26)) { const [X, Y, Z] = this.at(x + (Math.random() - .5) * 8 * Math.min(1, on), low ? .5 : 1.3, s + (Math.random() - .5) * .9); w.burst(X, Y, Z, low ? { n: 3, v: 1.5, up: 3.4, size: .2, life: .5, spread: .3 } : { n: 2, v: .5, up: -.3, size: .11, life: .5, spread: .2 }); }
           }; break;
         }

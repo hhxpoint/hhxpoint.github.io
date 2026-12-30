@@ -123,7 +123,7 @@
     const N = 512, U = G.U, uni = ['uCau', 'uGlow', 'uLit', 'uSun', 'uTop'].filter(k => U[k]), was = uni.map(k => { const v = U[k].value; return v && v.clone ? v.clone() : v; });
     const keep = { size: r.getSize(new T.Vector2()), ratio: r.getPixelRatio(), color: r.getClearColor(new T.Color()), alpha: r.getClearAlpha(), target: r.getRenderTarget(), auto: r.autoClear, tone: r.toneMapping, expo: r.toneMappingExposure };
     const sc = new T.Scene(), key = new T.DirectionalLight('#fff3dc', 3.2), cam = new T.PerspectiveCamera(24, 1, .1, 20), s = key.shadow;
-    sc.environment = env; sc.fog = new T.FogExp2(0xffffff, 0);                        // 灯光种类跟游戏场景一样，编好的著色器可以共用
+    sc.environment = env; sc.fog = new T.FogExp2(0xffffff, 0);                        // 灯光种类跟游戏场景一样，编好的着色器可以共用
     key.position.set(-2.4, 4.2, 3.4); key.castShadow = r.shadowMap.enabled; s.mapSize.set(512, 512); s.normalBias = .03; Object.assign(s.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 1, far: 12 });
     sc.add(key, key.target, new T.HemisphereLight('#e8fbff', '#86b7b0', 1.1)); cam.position.z = 5.2;
     const rt = new T.WebGLRenderTarget(N, N, { type: T.HalfFloatType, samples: 4 }), flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), qs = new T.Scene();
@@ -195,7 +195,7 @@
       for (let i = 0; i < 12; i++) { const a = -.6 + R() * 1.2 + Math.PI / 2, y = .6 + R() * 1.7; barnacle(b, V(Math.cos(a) * .16, y, Math.sin(a) * .16), V(Math.cos(a), 0, Math.sin(a)), .05 + R() * .05); }
       growCoral(b, R, V(-.42, .26, .25), V(-.2, 1, .2).normalize(), .3, .085, 3, 3, C(PAL[1][0]), C(PAL[1][1]));
     })];
-    { // 蕈状岩：脚下被浪掏空、头重脚轻，顶端长著珊瑚
+    { // 蕈状岩：脚下被浪掏空、头重脚轻，顶端长着珊瑚
       const prof = table([[0, .98], [.07, .86], [.15, .74], [.26, .71], [.38, .82], [.52, .94], [.68, .97], [.81, .9], [.91, .72], [.97, .42], [1, .02]]);
       g.rock = [0, 1, 2].map(k => one(b => {
         const o = k * 3.7, fn = (u, v) => { const a = u * TAU, y = v * 2.66 + Math.sin(a * 2 + o) * .08 * v, cx = Math.cos(a), cz = Math.sin(a), q = prof(v)[0] * (.95 + .2 * lump(cx * 1.5 + o, y * 1.1, cz * 1.5) + .1 * lump(cx * 4 + o, y * 2.6, cz * 4) + .07 * (ledge(y * 2.1 + o + cx * .3) - .5)); return V(clamp(cx * q + Math.sin(v * 4 + o) * .09 * v, -.99, .99), y - .06, clamp(cz * q + Math.cos(v * 3 + o) * .08 * v, -.95, .95)); };
@@ -207,14 +207,14 @@
         for (let i = 0; i < 9; i++) { const q = on(.08 + R() * .34, .2 + R() * .35); barnacle(b, q.p, q.n, .05 + R() * .05); }
       }));
     }
-    g.bones = [one(b => { // 大鱼头骨：张著嘴、下巴埋在沙里，正对跑过来的人
+    g.bones = [one(b => { // 大鱼头骨：张着嘴、下巴埋在沙里，正对跑过来的人
       const head = v => { if (v.y < 0) v.x *= 1 + v.y * .2; if (v.z > 0) v.z += .3 * Math.exp(-Math.pow((v.y + .42) / .34, 2)) * (1 - v.x * v.x); v.set(v.x * .95, v.y * .88 + 1.42, v.z * .8 - .12); };
       b.add(sph(1, 26, 18), { warp: head, c: bone }).add(sph(1, 14, 9), { p: [0, .46, .06], s: [.74, .36, .7], c: '#2c1222' });
       const jaw = (w, y, z, k) => [[-w, y + k, -.45], [-w * .92, y + k * .5, .2], [-w * .52, y, z - .12], [0, y - .02, z], [w * .52, y, z - .12], [w * .92, y + k * .5, .2], [w, y + k, -.45]].map(p => V(...p)), top = new T.CatmullRomCurve3(jaw(.8, .8, .92, .1)), low = new T.CatmullRomCurve3(jaw(.9, .14, .9, .12)), tooth = spike(1, 1, 6);
       b.add(sweep(jaw(.8, .8, .92, .1), .1, 16, 8), { c: bone }).add(sweep(jaw(.9, .14, .9, .12), .13, 16, 8), { c: bone });
       for (let i = 0; i < 9; i++) { const p = top.getPointAt(.14 + i * .09); b.add(tooth, { p: [p.x, p.y - .06, p.z], r: [Math.PI, 0, 0], s: [.075, .27 + (i & 1) * .09, .075], c: ['#fffaf0', '#fff3d2'] }); }
       for (let i = 0; i < 8; i++) { const p = low.getPointAt(.18 + i * .0915); b.add(tooth, { p: [p.x, p.y + .08, p.z], s: [.07, .2 + (i & 1) * .07, .07], c: ['#fff3d2', '#fffaf0'] }); }
-      for (const s of [-1, 1]) { // 眼窝里亮著一点光
+      for (const s of [-1, 1]) { // 眼窝里亮着一点光
         const n = V(s * .5, .16, .82).normalize(), p = V(s * .43, 1.5, .52), at = (d, x, y, z) => stick(p.clone().addScaledVector(n, d), n).scale(V(x, y, z));
         b.add(sph(1, 16, 7), { m: at(.05, .29, .07, .31), c: '#2c1222' }).add(tor(1, .2, 6, 20), { m: at(.06, .31, .31, .33).multiply(new T.Matrix4().makeRotationX(Math.PI / 2)), c: bone }).add(sph(.07, 8, 6), { m: at(.12, 1, 1, 1), c: '#8dfff0', glow: 2.2 });
         b.add(sph(1, 7, 5), { p: [s * .12, 1.06, .86], r: [0, 0, s * .4], s: [.045, .09, .05], c: '#2c1222' });
@@ -224,7 +224,7 @@
       b.add(dome(1, 16, 3), { s: [1.03, .3, .98], c: SAND }); growCoral(b, R, V(-.62, 2.0, -.1), V(-.5, 1, .1).normalize(), .2, .07, 2, 2, C(PAL[2][0]), C(PAL[2][1])); star(b, stick(V(.5, 2.04, .28), V(.5, .72, .48).normalize(), .22, .4), 0, 0, '#ff4f6a');
     })];
 
-    /* 翻过来的舢舨：底朝天，跳上去可以踩著跑 */
+    /* 翻过来的舢舨：底朝天，跳上去可以踩着跑 */
     g.hull = [one(b => {
       const L = 4.55, nv = 20, tone = ['#a8652f', '#c4803f', '#935224', '#b87238'].map(C);
       const fn = (u, v) => { const a = clamp(u, 0, 1) * Math.PI, q = v * 2 - 1, e = Math.pow(Math.abs(q), 3.2), w = .98 * Math.sqrt(Math.max(.03, 1 - e * .92)), h = 1.72 * (1 - .4 * Math.pow(Math.abs(q), 7)); return V(-Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), .62) * w, Math.pow(Math.sin(a), .72) * h, q * L); };
@@ -310,7 +310,7 @@
       brain(b, [-5.3, .25, 2.1], .85, '#c77a00', '#ffe05c', 12, 5); brain(b, [5.3, .2, 1.7], .65, '#0b6f70', '#5fe0c4', 12, 5);
       for (const [u, t] of [[.46, .36], [.5, .45], [.47, .56], [.52, .65]]) { const s = on(u, t); b.add(ribbon(1.1 + R() * .8, .26, 1 + R() * 3, 6), { p: s.p.toArray(), r: [Math.PI, R() * 6, 0], c: ['#0d4430', '#8fcf3a'], sway: v => v.y * .09, two: true }); }
     });
-    d.wreck = one(b => { // 沉船肋骨，挂著破掉的橘色帆布
+    d.wreck = one(b => { // 沉船肋骨，挂着破掉的橘色帆布
       const w = v => mix(K.woodD, K.wood, .5 + .6 * lump(v.x * 2, v.y * 2, v.z * 6));
       for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { if (i === 2 && s > 0) continue; const h = 7.6 - i * .7; b.add(sweep([[s * 5.0, -.4, i * 1.9], [s * 6.1, h * .4, i * 1.9], [s * 5.7, h * .8, i * 1.9], [s * 4.4, h * 1.06, i * 1.9]], t => .26 - .1 * t, 9, 6, 'tip'), { c: w }); }
       for (const [y, x] of [[1.1, 5.7], [3.0, 6.05], [4.8, 6.0]]) for (const s of [-1, 1]) b.add(box(.12, .34, 6.6), { p: [s * x, y, 2.9], r: [.03 * s, 0, 0], c: ['#5a2f14', '#a8652f'] });
@@ -335,7 +335,7 @@
   /* 转角箭头牌的柱子（牌面由场景另外贴） */
   M.signPost = () => one0(b => b.add(cyl(.075, .095, 2.2, 8, true), { p: [0, 1.1, -.08], c: ['#5a2f14', '#c98345'] }).add(dome(1, 12, 3), { s: [.5, .2, .5], c: SAND }).add(sph(.11, 10, 7), { p: [0, 2.74, -.05], c: '#ffc21a', glow: 2 }));
 
-  /* ───────── 鱼与大型生物：头朝 -Z，摆动由场景的著色器处理 ───────── */
+  /* ───────── 鱼与大型生物：头朝 -Z，摆动由场景的着色器处理 ───────── */
   // 沿 z 轴放样的身体。rows：[t, 半宽, 上半高, 下半高, 中心高]
   const bodyLoft = (rows, z0, len, n, m, pow = 1) => { const f = table(rows); return loft(Array.from({ length: n + 1 }, (_, i) => { const t = Math.pow(i / n, pow), [w, a, d, y] = f(t); return { p: [0, y, z0 + t * len], u: [w, 0, 0], v: [0, a, 0], w: [0, d, 0] }; }), m); };
   // 薄片（尾鳍、背鳍）：座标三个一组

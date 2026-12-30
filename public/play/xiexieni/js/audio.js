@@ -364,7 +364,7 @@
   }
 
   /* ───────── 音效 ───────── */
-  // 连续捡珍珠沿著这个音阶往上爬
+  // 连续捡珍珠沿着这个音阶往上爬
   const SCALE = ['D5', 'F5', 'G5', 'A5', 'C6', 'D6', 'F6', 'G6'].map(midi), CLIMB = [...SCALE, ...['A6', 'C7', 'D7'].map(midi)];
   const upto = (n, v = 0) => min(n, max(0, v | 0));
   // 名称: [音量, 做法, 最短间隔, 密到多少开始变小声]。音量是量过响度之后校准的
@@ -446,7 +446,7 @@
     // 集满借壳逃生：四个字的音再念一次，接号角和珍珠雨
     word: [0.49, (a, t) => { a.duck(.22, 1.6, 1.3); a.wet(.2); a.riff('mar', 'D5 F5 A5 C6', t, .065, .36, .2); a.riff('ice', 'D6 F6 A6 C7', t, .065, .16, .2); a.fanfare(t + .28, .3, .26); a.tone(t + .8, 130, { to: 41, dur: .5, vol: .5 }); a.glitter(t + 1, 16, .07, .16); }],
     chest: [0.7, (a, t) => { a.knock('wood', t, .7, .5); a.knock('wood', t + .07, .5, .62); a.tone(t, 180, { to: 85, dur: .12, vol: .4 }); a.riff('ice', 'A5 D6 C6 F6', t + .1, .055, .24, .4); a.knock('jing', t + .1, .22, 1); a.knock('jing', t + .2, .16, 1.15); a.knock('ding', t + .27, .05, 1); }],
-    // 海胆砲弹：「咚」地打出去，咻—— 飞到牠脸上大约 .45 秒
+    // 海胆砲弹：「咚」地打出去，咻—— 飞到它脸上大约 .45 秒
     ammo: [0.75, (a, t) => { a.tone(t, 110, { to: 430, bend: .08, dur: .15, vol: .6 }); a.knock('tom', t, .4, 1.3); a.riff('mar', 'D5 A5', t, .05, .28, .15); a.hiss(t + .03, { f: 700, to: 3400, q: 1, dur: .4, vol: .32, at: .12 }); a.tone(t + .04, 480, { to: 1250, bend: .38, dur: .38, vol: .06, at: .1 }); }],
     bosshit: [0.82, (a, t) => { a.duck(.5, .5); a.tone(t, 220, { to: 52, dur: .3, vol: .75 }); a.hiss(t, { f: 1700, to: 380, q: .5, dur: .2, vol: .7 }); a.knock('tek', t, .5, .8); for (const r of [1, 1.51]) a.tone(t + .06, 460 * r, { to: 280 * r, bend: .2, dur: .28, vol: .16 / r, type: 'triangle', at: .02 }); a.ring('bell', 'A5', t + .02, .24, .3); a.ring('bell', 'D6', t + .09, .26, .5); }],
     // 打倒头目：一拳、晕头转向往下沉、噗通、号角
@@ -471,13 +471,13 @@
     mission: [0.62, (a, t) => { a.knock('wood', t, .4, 1.1); a.riff('mar', 'C5 F5 A5', t, .07, .36, .4); a.ring('bell', 'C6', t + .21, .3); a.knock('ding', t + .21, .05, 1); }],
     // 成就：比任务隆重，像颁奖，四个音走上去停在一个大和弦
     ach: [0.6, (a, t) => { a.duck(.45, .9, .5); a.wet(.18); a.knock('tom', t, .3, 1.2); a.riff('mar', 'C5 F5 A5 C6', t, .085, .34, .3); a.riff('lute', 'C4 F4 A4 C5', t, .085, .26, .3); const T = t + .34; a.knock('kick', T, .4, 1); a.knock('crash', T, .26, 1.1); a.riff('mar', 'F4 A4 C5 F5', T, 0, .22); a.riff('bell', 'A5 C6 F6', T, .02, .22); a.glitter(T + .14, 8, .06, .14); a.knock('ding', T, .06, 1); }],
-    // 骑鲸鱼：牠先长长叫一声，水声把螃蟹顶上天，琶音一路爬到最高点
+    // 骑鲸鱼：它先长长叫一声，水声把螃蟹顶上天，琶音一路爬到最高点
     ride: [0.74, (a, t) => {
       a.duck(.35, 1.2, .7); a.wet(.2); for (const [h, v] of [[1, .3], [2, .22], [3, .1]]) a.tone(t, 146.8 * a.tune * h, { to: 293.7 * a.tune * h, bend: .6, dur: 1.5, vol: v, at: .12, rev: .5 });
       a.tone(t, 120, { to: 42, dur: .4, vol: .6 }); a.hiss(t, { f: 360, to: 3600, q: .4, dur: .85, vol: .75, at: .3 }); a.hiss(t + .5, { type: 'lowpass', f: 2600, to: 500, dur: .9, vol: .3, at: .05 });
       a.riff('syn', 'D4 A4 D5 F5 A5 D6', t + .12, .085, .22, .5); a.riff('bell', 'D6 F6 A6', t + .63, .03, .2); a.knock('crash', t + .63, .35, .95); a.glitter(t + .8, 8, .065, .12);
     }],
-    // 跳下来：咻地往下滑，著地的那一声交给震波
+    // 跳下来：咻地往下滑，着地的那一声交给震波
     rideend: [0.72, (a, t) => { a.riff('syn', 'D6 A5 F5 D5 A4', t, .07, .24, .2); a.tone(t, 587.3 * a.tune, { to: 146.8 * a.tune, bend: .5, dur: .55, vol: .22, type: 'triangle', at: .02 }); a.hiss(t, { f: 3600, to: 600, q: .6, dur: .55, vol: .38, at: .08 }); }],
     // 小河豚帮忙：小小一声「啵」
     petpop: [0.85, (a, t) => { a.tone(t, 330, { to: 1050, bend: .05, dur: .085, vol: .42 }); a.hiss(t + .03, { f: 2600, q: 1.2, dur: .045, vol: .35 }); a.ring('mar', 'D6', t + .045, .22, .15); }],
