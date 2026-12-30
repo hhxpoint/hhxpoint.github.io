@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T17:07:21Z",
+  "generatedAt": "2026-12-30T04:20:55Z",
   "ccfEdition": {
     "edition": "第七版",
     "released": "2026-03-31（2026-04-09 勘误更新）",
@@ -8,8 +8,8 @@
     "note": "CCF 等级读取自主站论文历 papers.json（与第七版一致）；IJCAI 由第六版 A 调整为第七版 B，ICLR 第七版直接入选 A。"
   },
   "stats": {
-    "totalPapers": 171130,
-    "mainPapers": 151875,
+    "totalPapers": 171100,
+    "mainPapers": 151845,
     "venueCount": 15,
     "yearMin": 2017,
     "yearMax": 2026,
@@ -18,8 +18,10 @@
     "oralPapers": 3866,
     "spotlightPapers": 6965,
     "highlightPapers": 1756,
-    "pdfCount": 170587,
+    "pdfCount": 170553,
     "pdfRate": 0.9968,
+    "arxivCount": 121079,
+    "arxivRate": 0.7077,
     "shardCount": 95
   },
   "venues": {
@@ -31,6 +33,7 @@
       "count": 30988,
       "mainCount": 30988,
       "pdfCount": 30879,
+      "arxivCount": 22155,
       "awardCount": 55,
       "bestOutstandingCount": 40,
       "oralCount": 563,
@@ -41,6 +44,7 @@
           "n": 1009,
           "mainN": 1009,
           "pdfN": 1009,
+          "arxivN": 748,
           "awardN": 4,
           "status": "ok"
         },
@@ -48,6 +52,7 @@
           "n": 1428,
           "mainN": 1428,
           "pdfN": 1428,
+          "arxivN": 1103,
           "awardN": 6,
           "status": "ok"
         },
@@ -55,6 +60,7 @@
           "n": 1898,
           "mainN": 1898,
           "pdfN": 1898,
+          "arxivN": 1540,
           "awardN": 3,
           "status": "ok"
         },
@@ -62,6 +68,7 @@
           "n": 2334,
           "mainN": 2334,
           "pdfN": 2334,
+          "arxivN": 1815,
           "awardN": 6,
           "status": "ok"
         },
@@ -69,6 +76,7 @@
           "n": 2671,
           "mainN": 2671,
           "pdfN": 2671,
+          "arxivN": 2108,
           "awardN": 13,
           "status": "ok"
         },
@@ -76,6 +84,7 @@
           "n": 3218,
           "mainN": 3218,
           "pdfN": 3218,
+          "arxivN": 2527,
           "awardN": 4,
           "status": "ok"
         },
@@ -83,6 +92,7 @@
           "n": 4034,
           "mainN": 4034,
           "pdfN": 4034,
+          "arxivN": 3209,
           "awardN": 4,
           "status": "ok"
         },
@@ -90,6 +100,7 @@
           "n": 5286,
           "mainN": 5286,
           "pdfN": 5286,
+          "arxivN": 4099,
           "awardN": 6,
           "status": "ok"
         },
@@ -97,6 +108,7 @@
           "n": 9110,
           "mainN": 9110,
           "pdfN": 9001,
+          "arxivN": 5006,
           "awardN": 9,
           "status": "ok"
         }
@@ -106,7 +118,8 @@
         2018,
         2026
       ],
-      "pdfRate": 0.9965
+      "pdfRate": 0.9965,
+      "arxivRate": 0.715
     },
     "icml": {
       "id": "icml",
@@ -116,6 +129,7 @@
       "count": 19648,
       "mainCount": 19648,
       "pdfCount": 19648,
+      "arxivCount": 15101,
       "awardCount": 61,
       "bestOutstandingCount": 45,
       "oralCount": 868,
@@ -126,6 +140,7 @@
           "n": 434,
           "mainN": 434,
           "pdfN": 434,
+          "arxivN": 301,
           "awardN": 1,
           "status": "ok"
         },
@@ -133,6 +148,7 @@
           "n": 621,
           "mainN": 621,
           "pdfN": 621,
+          "arxivN": 484,
           "awardN": 2,
           "status": "ok"
         },
@@ -140,6 +156,7 @@
           "n": 773,
           "mainN": 773,
           "pdfN": 773,
+          "arxivN": 590,
           "awardN": 2,
           "status": "ok"
         },
@@ -147,6 +164,7 @@
           "n": 1084,
           "mainN": 1084,
           "pdfN": 1084,
+          "arxivN": 894,
           "awardN": 4,
           "status": "ok"
         },
@@ -154,6 +172,7 @@
           "n": 1183,
           "mainN": 1183,
           "pdfN": 1183,
+          "arxivN": 945,
           "awardN": 5,
           "status": "ok"
         },
@@ -161,6 +180,7 @@
           "n": 1233,
           "mainN": 1233,
           "pdfN": 1233,
+          "arxivN": 984,
           "awardN": 15,
           "status": "ok"
         },
@@ -168,6 +188,7 @@
           "n": 1828,
           "mainN": 1828,
           "pdfN": 1828,
+          "arxivN": 1497,
           "awardN": 6,
           "status": "ok"
         },
@@ -175,6 +196,7 @@
           "n": 2610,
           "mainN": 2610,
           "pdfN": 2610,
+          "arxivN": 2043,
           "awardN": 10,
           "status": "ok"
         },
@@ -182,6 +204,7 @@
           "n": 3330,
           "mainN": 3330,
           "pdfN": 3330,
+          "arxivN": 2541,
           "awardN": 8,
           "status": "ok"
         },
@@ -189,6 +212,7 @@
           "n": 6552,
           "mainN": 6552,
           "pdfN": 6552,
+          "arxivN": 4822,
           "awardN": 8,
           "status": "ok"
         }
@@ -198,7 +222,8 @@
         2017,
         2026
       ],
-      "pdfRate": 1
+      "pdfRate": 1,
+      "arxivRate": 0.7686
     },
     "iclr": {
       "id": "iclr",
@@ -207,7 +232,8 @@
       "full": "International Conference on Learning Representations",
       "count": 16700,
       "mainCount": 16700,
-      "pdfCount": 16576,
+      "pdfCount": 16572,
+      "arxivCount": 13371,
       "awardCount": 45,
       "bestOutstandingCount": 22,
       "oralCount": 746,
@@ -218,6 +244,7 @@
           "n": 198,
           "mainN": 198,
           "pdfN": 198,
+          "arxivN": 170,
           "awardN": 0,
           "status": "ok"
         },
@@ -225,6 +252,7 @@
           "n": 337,
           "mainN": 337,
           "pdfN": 337,
+          "arxivN": 289,
           "awardN": 0,
           "status": "ok"
         },
@@ -232,6 +260,7 @@
           "n": 502,
           "mainN": 502,
           "pdfN": 502,
+          "arxivN": 414,
           "awardN": 0,
           "status": "ok"
         },
@@ -239,6 +268,7 @@
           "n": 691,
           "mainN": 691,
           "pdfN": 687,
+          "arxivN": 558,
           "awardN": 0,
           "status": "ok"
         },
@@ -246,6 +276,7 @@
           "n": 860,
           "mainN": 860,
           "pdfN": 860,
+          "arxivN": 726,
           "awardN": 0,
           "status": "ok"
         },
@@ -253,6 +284,7 @@
           "n": 1096,
           "mainN": 1096,
           "pdfN": 1095,
+          "arxivN": 838,
           "awardN": 10,
           "status": "ok"
         },
@@ -260,6 +292,7 @@
           "n": 1585,
           "mainN": 1585,
           "pdfN": 1575,
+          "arxivN": 1238,
           "awardN": 9,
           "status": "ok"
         },
@@ -267,20 +300,23 @@
           "n": 2296,
           "mainN": 2296,
           "pdfN": 2260,
+          "arxivN": 1890,
           "awardN": 16,
           "status": "ok"
         },
         "2025": {
           "n": 3781,
           "mainN": 3781,
-          "pdfN": 3708,
+          "pdfN": 3705,
+          "arxivN": 3048,
           "awardN": 7,
           "status": "ok"
         },
         "2026": {
           "n": 5354,
           "mainN": 5354,
-          "pdfN": 5354,
+          "pdfN": 5353,
+          "arxivN": 4200,
           "awardN": 3,
           "status": "ok"
         }
@@ -290,7 +326,8 @@
         2017,
         2026
       ],
-      "pdfRate": 0.9926
+      "pdfRate": 0.9923,
+      "arxivRate": 0.8007
     },
     "cvpr": {
       "id": "cvpr",
@@ -300,6 +337,7 @@
       "count": 19426,
       "mainCount": 19426,
       "pdfCount": 19426,
+      "arxivCount": 14862,
       "awardCount": 32,
       "bestOutstandingCount": 11,
       "oralCount": 534,
@@ -310,6 +348,7 @@
           "n": 979,
           "mainN": 979,
           "pdfN": 979,
+          "arxivN": 675,
           "awardN": 1,
           "status": "ok"
         },
@@ -317,6 +356,7 @@
           "n": 1293,
           "mainN": 1293,
           "pdfN": 1293,
+          "arxivN": 942,
           "awardN": 1,
           "status": "ok"
         },
@@ -324,6 +364,7 @@
           "n": 1461,
           "mainN": 1461,
           "pdfN": 1461,
+          "arxivN": 1100,
           "awardN": 1,
           "status": "ok"
         },
@@ -331,6 +372,7 @@
           "n": 1655,
           "mainN": 1655,
           "pdfN": 1655,
+          "arxivN": 1319,
           "awardN": 1,
           "status": "ok"
         },
@@ -338,6 +380,7 @@
           "n": 2071,
           "mainN": 2071,
           "pdfN": 2071,
+          "arxivN": 1653,
           "awardN": 1,
           "status": "ok"
         },
@@ -345,6 +388,7 @@
           "n": 2352,
           "mainN": 2352,
           "pdfN": 2352,
+          "arxivN": 1765,
           "awardN": 5,
           "status": "ok"
         },
@@ -352,6 +396,7 @@
           "n": 2713,
           "mainN": 2713,
           "pdfN": 2713,
+          "arxivN": 2179,
           "awardN": 10,
           "status": "ok"
         },
@@ -359,6 +404,7 @@
           "n": 2866,
           "mainN": 2866,
           "pdfN": 2866,
+          "arxivN": 2277,
           "awardN": 7,
           "status": "ok"
         },
@@ -366,6 +412,7 @@
           "n": 4036,
           "mainN": 4036,
           "pdfN": 4036,
+          "arxivN": 2952,
           "awardN": 5,
           "status": "ok"
         }
@@ -375,7 +422,8 @@
         2018,
         2026
       ],
-      "pdfRate": 1
+      "pdfRate": 1,
+      "arxivRate": 0.7651
     },
     "iccv": {
       "id": "iccv",
@@ -385,6 +433,7 @@
       "count": 7528,
       "mainCount": 7528,
       "pdfCount": 7528,
+      "arxivCount": 5732,
       "awardCount": 5,
       "bestOutstandingCount": 5,
       "oralCount": 409,
@@ -395,6 +444,7 @@
           "n": 1073,
           "mainN": 1073,
           "pdfN": 1073,
+          "arxivN": 785,
           "awardN": 1,
           "status": "ok"
         },
@@ -402,6 +452,7 @@
           "n": 1610,
           "mainN": 1610,
           "pdfN": 1610,
+          "arxivN": 1198,
           "awardN": 1,
           "status": "ok"
         },
@@ -409,6 +460,7 @@
           "n": 2151,
           "mainN": 2151,
           "pdfN": 2151,
+          "arxivN": 1653,
           "awardN": 2,
           "status": "ok"
         },
@@ -416,6 +468,7 @@
           "n": 2694,
           "mainN": 2694,
           "pdfN": 2694,
+          "arxivN": 2096,
           "awardN": 1,
           "status": "ok"
         }
@@ -425,7 +478,8 @@
         2019,
         2025
       ],
-      "pdfRate": 1
+      "pdfRate": 1,
+      "arxivRate": 0.7614
     },
     "eccv": {
       "id": "eccv",
@@ -435,6 +489,7 @@
       "count": 9000,
       "mainCount": 9000,
       "pdfCount": 9000,
+      "arxivCount": 6799,
       "awardCount": 18,
       "bestOutstandingCount": 2,
       "oralCount": 228,
@@ -445,6 +500,7 @@
           "n": 776,
           "mainN": 776,
           "pdfN": 776,
+          "arxivN": 503,
           "awardN": 0,
           "status": "ok"
         },
@@ -452,6 +508,7 @@
           "n": 1358,
           "mainN": 1358,
           "pdfN": 1358,
+          "arxivN": 1034,
           "awardN": 0,
           "status": "ok"
         },
@@ -459,6 +516,7 @@
           "n": 1645,
           "mainN": 1645,
           "pdfN": 1645,
+          "arxivN": 1334,
           "awardN": 0,
           "status": "ok"
         },
@@ -466,6 +524,7 @@
           "n": 2387,
           "mainN": 2387,
           "pdfN": 2387,
+          "arxivN": 1946,
           "awardN": 15,
           "status": "ok"
         },
@@ -473,6 +532,7 @@
           "n": 2834,
           "mainN": 2834,
           "pdfN": 2834,
+          "arxivN": 1982,
           "awardN": 3,
           "status": "ok"
         }
@@ -482,7 +542,8 @@
         2018,
         2026
       ],
-      "pdfRate": 1
+      "pdfRate": 1,
+      "arxivRate": 0.7554
     },
     "acl": {
       "id": "acl",
@@ -492,6 +553,7 @@
       "count": 15109,
       "mainCount": 8198,
       "pdfCount": 15109,
+      "arxivCount": 10858,
       "awardCount": 275,
       "bestOutstandingCount": 154,
       "oralCount": 0,
@@ -502,6 +564,7 @@
           "n": 821,
           "mainN": 778,
           "pdfN": 821,
+          "arxivN": 563,
           "awardN": 8,
           "status": "ok"
         },
@@ -509,6 +572,7 @@
           "n": 1210,
           "mainN": 710,
           "pdfN": 1210,
+          "arxivN": 815,
           "awardN": 10,
           "status": "ok"
         },
@@ -516,6 +580,7 @@
           "n": 1058,
           "mainN": 700,
           "pdfN": 1058,
+          "arxivN": 765,
           "awardN": 12,
           "status": "ok"
         },
@@ -523,6 +588,7 @@
           "n": 2110,
           "mainN": 1075,
           "pdfN": 2110,
+          "arxivN": 1433,
           "awardN": 59,
           "status": "ok"
         },
@@ -530,6 +596,7 @@
           "n": 1953,
           "mainN": 940,
           "pdfN": 1953,
+          "arxivN": 1564,
           "awardN": 60,
           "status": "ok"
         },
@@ -537,6 +604,7 @@
           "n": 3259,
           "mainN": 1699,
           "pdfN": 3259,
+          "arxivN": 2433,
           "awardN": 39,
           "status": "ok"
         },
@@ -544,6 +612,7 @@
           "n": 4698,
           "mainN": 2296,
           "pdfN": 4698,
+          "arxivN": 3285,
           "awardN": 87,
           "status": "ok"
         }
@@ -553,7 +622,8 @@
         2020,
         2026
       ],
-      "pdfRate": 1
+      "pdfRate": 1,
+      "arxivRate": 0.7186
     },
     "emnlp": {
       "id": "emnlp",
@@ -563,6 +633,7 @@
       "count": 17719,
       "mainCount": 9254,
       "pdfCount": 17719,
+      "arxivCount": 12646,
       "awardCount": 137,
       "bestOutstandingCount": 59,
       "oralCount": 0,
@@ -573,6 +644,7 @@
           "n": 1227,
           "mainN": 751,
           "pdfN": 1227,
+          "arxivN": 894,
           "awardN": 6,
           "status": "ok"
         },
@@ -580,6 +652,7 @@
           "n": 1312,
           "mainN": 847,
           "pdfN": 1312,
+          "arxivN": 881,
           "awardN": 0,
           "status": "ok"
         },
@@ -587,6 +660,7 @@
           "n": 1483,
           "mainN": 828,
           "pdfN": 1483,
+          "arxivN": 1094,
           "awardN": 0,
           "status": "ok"
         },
@@ -594,6 +668,7 @@
           "n": 2235,
           "mainN": 1047,
           "pdfN": 2235,
+          "arxivN": 1585,
           "awardN": 0,
           "status": "ok"
         },
@@ -601,6 +676,7 @@
           "n": 2444,
           "mainN": 1268,
           "pdfN": 2444,
+          "arxivN": 1857,
           "awardN": 33,
           "status": "ok"
         },
@@ -608,6 +684,7 @@
           "n": 3484,
           "mainN": 1809,
           "pdfN": 3484,
+          "arxivN": 2491,
           "awardN": 47,
           "status": "ok"
         },
@@ -615,6 +692,7 @@
           "n": 5534,
           "mainN": 2704,
           "pdfN": 5534,
+          "arxivN": 3844,
           "awardN": 51,
           "status": "ok"
         }
@@ -624,7 +702,8 @@
         2020,
         2026
       ],
-      "pdfRate": 1
+      "pdfRate": 1,
+      "arxivRate": 0.7137
     },
     "naacl": {
       "id": "naacl",
@@ -634,6 +713,7 @@
       "count": 3477,
       "mainCount": 2199,
       "pdfCount": 3477,
+      "arxivCount": 2598,
       "awardCount": 15,
       "bestOutstandingCount": 4,
       "oralCount": 0,
@@ -644,6 +724,7 @@
           "n": 533,
           "mainN": 477,
           "pdfN": 533,
+          "arxivN": 369,
           "awardN": 8,
           "status": "ok"
         },
@@ -651,6 +732,7 @@
           "n": 705,
           "mainN": 442,
           "pdfN": 705,
+          "arxivN": 504,
           "awardN": 7,
           "status": "ok"
         },
@@ -658,6 +740,7 @@
           "n": 922,
           "mainN": 562,
           "pdfN": 922,
+          "arxivN": 708,
           "awardN": 0,
           "status": "ok"
         },
@@ -665,6 +748,7 @@
           "n": 1317,
           "mainN": 718,
           "pdfN": 1317,
+          "arxivN": 1017,
           "awardN": 0,
           "status": "ok"
         }
@@ -674,16 +758,18 @@
         2021,
         2025
       ],
-      "pdfRate": 1
+      "pdfRate": 1,
+      "arxivRate": 0.7472
     },
     "aaai": {
       "id": "aaai",
       "abbr": "AAAI",
       "ccf": "A",
       "full": "AAAI Conference on Artificial Intelligence",
-      "count": 16878,
-      "mainCount": 16878,
-      "pdfCount": 16878,
+      "count": 16848,
+      "mainCount": 16848,
+      "pdfCount": 16848,
+      "arxivCount": 10090,
       "awardCount": 15,
       "bestOutstandingCount": 15,
       "oralCount": 0,
@@ -694,6 +780,7 @@
           "n": 1961,
           "mainN": 1961,
           "pdfN": 1961,
+          "arxivN": 1139,
           "awardN": 2,
           "status": "ok"
         },
@@ -701,6 +788,7 @@
           "n": 1624,
           "mainN": 1624,
           "pdfN": 1624,
+          "arxivN": 964,
           "awardN": 1,
           "status": "ok"
         },
@@ -708,6 +796,7 @@
           "n": 2022,
           "mainN": 2022,
           "pdfN": 2022,
+          "arxivN": 1193,
           "awardN": 1,
           "status": "ok"
         },
@@ -715,6 +804,7 @@
           "n": 2865,
           "mainN": 2865,
           "pdfN": 2865,
+          "arxivN": 1702,
           "awardN": 3,
           "status": "ok"
         },
@@ -722,13 +812,15 @@
           "n": 3486,
           "mainN": 3486,
           "pdfN": 3486,
+          "arxivN": 2141,
           "awardN": 3,
           "status": "ok"
         },
         "2026": {
-          "n": 4920,
-          "mainN": 4920,
-          "pdfN": 4920,
+          "n": 4890,
+          "mainN": 4890,
+          "pdfN": 4890,
+          "arxivN": 2951,
           "awardN": 5,
           "status": "ok"
         }
@@ -738,7 +830,8 @@
         2021,
         2026
       ],
-      "pdfRate": 1
+      "pdfRate": 1,
+      "arxivRate": 0.5989
     },
     "ijcai": {
       "id": "ijcai",
@@ -748,6 +841,7 @@
       "count": 7715,
       "mainCount": 6290,
       "pdfCount": 7715,
+      "arxivCount": 3304,
       "awardCount": 28,
       "bestOutstandingCount": 28,
       "oralCount": 0,
@@ -758,6 +852,7 @@
           "n": 764,
           "mainN": 709,
           "pdfN": 764,
+          "arxivN": 193,
           "awardN": 7,
           "status": "ok"
         },
@@ -765,6 +860,7 @@
           "n": 893,
           "mainN": 604,
           "pdfN": 893,
+          "arxivN": 330,
           "awardN": 1,
           "status": "ok"
         },
@@ -772,6 +868,7 @@
           "n": 704,
           "mainN": 591,
           "pdfN": 704,
+          "arxivN": 243,
           "awardN": 2,
           "status": "ok"
         },
@@ -779,6 +876,7 @@
           "n": 656,
           "mainN": 586,
           "pdfN": 656,
+          "arxivN": 321,
           "awardN": 3,
           "status": "ok"
         },
@@ -786,6 +884,7 @@
           "n": 784,
           "mainN": 678,
           "pdfN": 784,
+          "arxivN": 408,
           "awardN": 3,
           "status": "ok"
         },
@@ -793,6 +892,7 @@
           "n": 769,
           "mainN": 639,
           "pdfN": 769,
+          "arxivN": 421,
           "awardN": 3,
           "status": "ok"
         },
@@ -800,6 +900,7 @@
           "n": 985,
           "mainN": 790,
           "pdfN": 985,
+          "arxivN": 490,
           "awardN": 3,
           "status": "ok"
         },
@@ -807,6 +908,7 @@
           "n": 1237,
           "mainN": 1014,
           "pdfN": 1237,
+          "arxivN": 554,
           "awardN": 3,
           "status": "ok"
         },
@@ -814,6 +916,7 @@
           "n": 923,
           "mainN": 679,
           "pdfN": 923,
+          "arxivN": 344,
           "awardN": 3,
           "status": "ok"
         }
@@ -823,7 +926,8 @@
         2018,
         2026
       ],
-      "pdfRate": 1
+      "pdfRate": 1,
+      "arxivRate": 0.4283
     },
     "kdd": {
       "id": "kdd",
@@ -833,6 +937,7 @@
       "count": 3237,
       "mainCount": 2061,
       "pdfCount": 3212,
+      "arxivCount": 1903,
       "awardCount": 4,
       "bestOutstandingCount": 4,
       "oralCount": 0,
@@ -843,6 +948,7 @@
           "n": 496,
           "mainN": 313,
           "pdfN": 480,
+          "arxivN": 266,
           "awardN": 1,
           "status": "ok"
         },
@@ -850,6 +956,7 @@
           "n": 562,
           "mainN": 411,
           "pdfN": 553,
+          "arxivN": 372,
           "awardN": 1,
           "status": "ok"
         },
@@ -857,6 +964,7 @@
           "n": 771,
           "mainN": 552,
           "pdfN": 771,
+          "arxivN": 474,
           "awardN": 1,
           "status": "ok"
         },
@@ -864,6 +972,7 @@
           "n": 1408,
           "mainN": 785,
           "pdfN": 1408,
+          "arxivN": 791,
           "awardN": 1,
           "status": "ok"
         }
@@ -873,7 +982,8 @@
         2023,
         2026
       ],
-      "pdfRate": 0.9923
+      "pdfRate": 0.9923,
+      "arxivRate": 0.5879
     },
     "www": {
       "id": "www",
@@ -883,6 +993,7 @@
       "count": 814,
       "mainCount": 814,
       "pdfCount": 814,
+      "arxivCount": 411,
       "awardCount": 2,
       "bestOutstandingCount": 2,
       "oralCount": 344,
@@ -893,6 +1004,7 @@
           "n": 405,
           "mainN": 405,
           "pdfN": 405,
+          "arxivN": 204,
           "awardN": 1,
           "status": "ok"
         },
@@ -900,6 +1012,7 @@
           "n": 409,
           "mainN": 409,
           "pdfN": 409,
+          "arxivN": 207,
           "awardN": 1,
           "status": "ok"
         }
@@ -909,7 +1022,8 @@
         2024,
         2025
       ],
-      "pdfRate": 1
+      "pdfRate": 1,
+      "arxivRate": 0.5049
     },
     "acmmm": {
       "id": "acmmm",
@@ -919,6 +1033,7 @@
       "count": 1148,
       "mainCount": 1148,
       "pdfCount": 962,
+      "arxivCount": 475,
       "awardCount": 0,
       "bestOutstandingCount": 0,
       "oralCount": 174,
@@ -929,6 +1044,7 @@
           "n": 1148,
           "mainN": 1148,
           "pdfN": 962,
+          "arxivN": 475,
           "awardN": 0,
           "status": "ok"
         }
@@ -938,7 +1054,8 @@
         2024,
         2024
       ],
-      "pdfRate": 0.838
+      "pdfRate": 0.838,
+      "arxivRate": 0.4138
     },
     "siggraph": {
       "id": "siggraph",
@@ -948,6 +1065,7 @@
       "count": 1743,
       "mainCount": 1743,
       "pdfCount": 1644,
+      "arxivCount": 774,
       "awardCount": 20,
       "bestOutstandingCount": 20,
       "oralCount": 0,
@@ -958,6 +1076,7 @@
           "n": 167,
           "mainN": 167,
           "pdfN": 160,
+          "arxivN": 47,
           "awardN": 0,
           "status": "ok"
         },
@@ -965,6 +1084,7 @@
           "n": 142,
           "mainN": 142,
           "pdfN": 136,
+          "arxivN": 37,
           "awardN": 0,
           "status": "ok"
         },
@@ -972,6 +1092,7 @@
           "n": 163,
           "mainN": 163,
           "pdfN": 156,
+          "arxivN": 56,
           "awardN": 0,
           "status": "ok"
         },
@@ -979,6 +1100,7 @@
           "n": 176,
           "mainN": 176,
           "pdfN": 173,
+          "arxivN": 58,
           "awardN": 0,
           "status": "ok"
         },
@@ -986,6 +1108,7 @@
           "n": 247,
           "mainN": 247,
           "pdfN": 230,
+          "arxivN": 117,
           "awardN": 5,
           "status": "ok"
         },
@@ -993,6 +1116,7 @@
           "n": 239,
           "mainN": 239,
           "pdfN": 231,
+          "arxivN": 108,
           "awardN": 5,
           "status": "ok"
         },
@@ -1000,6 +1124,7 @@
           "n": 279,
           "mainN": 279,
           "pdfN": 277,
+          "arxivN": 161,
           "awardN": 5,
           "status": "ok"
         },
@@ -1007,6 +1132,7 @@
           "n": 330,
           "mainN": 330,
           "pdfN": 281,
+          "arxivN": 190,
           "awardN": 5,
           "status": "ok"
         }
@@ -1016,13 +1142,14 @@
         2018,
         2025
       ],
-      "pdfRate": 0.9432
+      "pdfRate": 0.9432,
+      "arxivRate": 0.4441
     }
   },
   "failedShards": [],
   "buildInfo": {
-    "partialRun": true,
-    "elapsedSec": 277.7,
+    "partialRun": false,
+    "elapsedSec": 1795.7,
     "githubRunId": null
   }
 }
