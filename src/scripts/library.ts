@@ -1117,14 +1117,30 @@ async function fetchCloudSearchForGen(gen: number, q: string, filters: SearchFil
     const res = await timeoutFetch(`${API_BASE}/search`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ q, filters, topK: Math.min(300, offset + limit + 1) }),
-    }, 16000)
+      body: JSON.stringify({ q, filters, topK: Math.min(300, offset + limit + 1), hydrateCount: Math.min(24, offset + limit) }),
+    }, 18000)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const j = await res.json()
     if (gen !== bench.gen) return
     if (!j || !Array.isArray(j.hits) || j.mode === 'error') throw new Error('bad payload')
     bench.cloudState = 'up'
     updateCloudBadge()
+    if (Array.isArray(j.cards) && j.cards.length >= offset + limit) {
+      const rawPage = j.cards.slice(offset, offset + limit).filter(Boolean) as Card[]
+      if (rawPage.length) {
+        const pageCards: Card[] = rawPage.map((c) => {
+          const vMeta = (VENUES_META as Record<string, { abbr?: string; ccf?: string }>)[c.v] || {}
+          return { ...c, abbr: vMeta.abbr || c.abbr || String(c.v || '').toUpperCase(), ccf: c.ccf || vMeta.ccf || '' }
+        })
+        bench.cloudRenderedGen = gen
+        bench.currentCards = pageCards
+        bench.renderedMode = 'cloud'
+        bench.hasRenderedOnce = true
+        bench.currentHasMore = j.hits.length > offset + limit
+        renderSearchResults(pageCards, 'cloud', j.tookMs, j.intent || {}, { embedMs: j.embedMs, cached: j.cached })
+        return
+      }
+    }
     const sliceHits = j.hits.slice(offset, offset + limit)
     if (!sliceHits.length) return
     const hydId = bench.nextHydReq++
