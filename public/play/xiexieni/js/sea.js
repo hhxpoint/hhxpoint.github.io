@@ -18,8 +18,13 @@
     #include <colorspace_fragment>
   `;
   const mat = (vs, fs, o = {}) => {
-    const { uniforms, ...rest } = o;
-    return new T.ShaderMaterial({ uniforms: { ...U, ...uniforms }, vertexShader: COMMON + vs, fragmentShader: COMMON + fs, ...rest });
+    const { uniforms, extensions, ...rest } = o;
+    const needsDeriv = /\b(fwidth|dFdx|dFdy)\b/.test(fs);
+    return new T.ShaderMaterial({
+      uniforms: { ...U, ...uniforms }, vertexShader: COMMON + vs, fragmentShader: COMMON + fs,
+      ...(needsDeriv || extensions ? { extensions: { ...(needsDeriv ? { derivatives: true } : {}), ...(extensions || {}) } } : {}),
+      ...rest,
+    });
   };
 
   const S = G.sea = { mat, OUT };                          // mat、OUT 也给 fx.js 做特效材质用
@@ -128,8 +133,9 @@
     /* ── 水墙后面的深海背景 ── */
     m.deep = mat(/* glsl */`
       attribute vec4 aP; varying vec2 vP; varying float vD;
+      mat3 xxTranspose(mat3 m){ return mat3(m[0].x,m[1].x,m[2].x, m[0].y,m[1].y,m[2].y, m[0].z,m[1].z,m[2].z); }
       void main(){
-        vec3 p = position; vec3 c = transpose(mat3(modelMatrix))*(cameraPosition - modelMatrix[3].xyz);
+        vec3 p = position; vec3 c = xxTranspose(mat3(modelMatrix))*(cameraPosition - modelMatrix[3].xyz);
         // 上缘刚好躲在浪顶后面，远看才不会从浪顶上方露出一块
         float gap = ${C.W.toFixed(1)} - .7 - sign(p.x)*c.x, top = 12.6;
         if(aP.y > .5) p.y = gap > .3 ? clamp(c.y + (top-c.y)*(1. + (abs(p.x)-${C.W.toFixed(1)}+.7)/gap), top, 60.) : top;
