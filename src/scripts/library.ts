@@ -9,6 +9,7 @@ interface Paper {
   area?: string
   aw?: string[]
   pdf?: string
+  ax?: string
   url?: string
   doi?: string
   prj?: string
@@ -23,6 +24,7 @@ interface YearStat {
   n: number
   mainN: number
   pdfN: number
+  arxivN?: number
   awardN: number
   status: string
 }
@@ -30,6 +32,7 @@ interface VenueStat {
   abbr: string
   full?: string
   count: number
+  arxivCount?: number
   years: Record<string, YearStat>
 }
 interface ManifestData {
@@ -110,6 +113,24 @@ function bibtexKey(p: Paper): string {
   return `${last}${p.y}${firstWord}`
 }
 
+function arxivPdfUrl(p: { ax?: string }): string | undefined {
+  const ax = (p.ax || '').trim()
+  return ax ? `https://arxiv.org/pdf/${ax}` : undefined
+}
+
+function arxivAbsUrl(ax?: string): string | undefined {
+  const v = (ax || '').trim()
+  return v ? `https://arxiv.org/abs/${v}` : undefined
+}
+
+function arxivSearchUrl(title: string): string {
+  return `https://arxiv.org/search/?query=${encodeURIComponent(title)}&searchtype=title`
+}
+
+function primaryReadUrl(p: { ax?: string; pdf?: string }): string | undefined {
+  return arxivPdfUrl(p) || (p.pdf ? String(p.pdf) : undefined)
+}
+
 function toBibtex(p: Paper, booktitle: string): string {
   const key = bibtexKey(p)
   const lines = [`@inproceedings{${key},`, `  title = {{${bibEscape(p.t)}}},`]
@@ -118,7 +139,7 @@ function toBibtex(p: Paper, booktitle: string): string {
   lines.push(`  booktitle = {${bibEscape(booktitle || p.abbr)}},`)
   lines.push(`  year = {${p.y}},`)
   if (p.doi) lines.push(`  doi = {${p.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '')}},`)
-  const url = p.url || p.pdf
+  const url = arxivAbsUrl(p.ax) || p.url || p.pdf
   if (url) lines.push(`  url = {${url}},`)
   lines.push('}')
   return lines.join('\n')
@@ -234,7 +255,7 @@ function initLibrary(root: HTMLElement) {
   }
 
   let allYearsList: number[] = []
-  let starred: Record<string, { t?: string; v?: string; y?: number; pdf?: string; url?: string; doi?: string }> = {}
+  let starred: Record<string, { t?: string; v?: string; y?: number; pdf?: string; ax?: string; url?: string; doi?: string }> = {}
   try {
     const raw = localStorage.getItem(STAR_KEY)
     if (raw) {
@@ -339,6 +360,7 @@ function initLibrary(root: HTMLElement) {
             area: r.area ? String(r.area) : undefined,
             aw: Array.isArray(r.aw) ? r.aw.map(String) : undefined,
             pdf: r.pdf ? String(r.pdf) : undefined,
+            ax: r.ax ? String(r.ax) : undefined,
             url: r.url ? String(r.url) : undefined,
             doi: r.doi ? String(r.doi) : undefined,
             prj: r.prj ? String(r.prj) : undefined,
@@ -532,7 +554,7 @@ function initLibrary(root: HTMLElement) {
     }
     if (state.track === 'main' && p.tr) return false
     if (state.track === 'special' && !p.tr) return false
-    if (state.onlyPdf && !p.pdf) return false
+    if (state.onlyPdf && !(p.ax || p.pdf)) return false
     if (state.onlyStar && !starred[p.i]) return false
     if (filter.groups.length) {
       let hay: string
@@ -821,7 +843,7 @@ function initLibrary(root: HTMLElement) {
       body.className = 'lib-pc-body'
       const h3 = document.createElement('h3')
       h3.className = 'lib-pc-title'
-      const targetUrl = safeHttp(p.pdf) || safeHttp(p.url)
+      const targetUrl = safeHttp(primaryReadUrl(p)) || safeHttp(p.url)
       if (targetUrl) {
         const a = makeBtnLink(p.t, targetUrl, false)
         a.className = ''
@@ -873,19 +895,22 @@ function initLibrary(root: HTMLElement) {
 
       const actions = document.createElement('div')
       actions.className = 'lib-pc-actions'
-      const pdfUrl = safeHttp(p.pdf)
+      const axPdf = arxivPdfUrl(p)
+      const pdfUrl = safeHttp(axPdf || p.pdf)
       const pageUrl = safeHttp(p.url)
+      const absUrl = safeHttp(arxivAbsUrl(p.ax))
       if (pdfUrl) {
-        actions.appendChild(makeBtnLink('阅读 PDF ↗', pdfUrl, true))
+        const readBtn = makeBtnLink('阅读 PDF ↗', pdfUrl, true)
+        if (axPdf) readBtn.title = 'arXiv 直读 PDF（已精确核对标题与年份，免验证直接打开）'
+        actions.appendChild(readBtn)
         actions.appendChild(makeBtnLink('下载 PDF', pdfUrl, false, true))
       } else {
-        const noPdf = document.createElement('span')
-        noPdf.className = 'lib-muted-hint'
-        noPdf.style.fontSize = '11.5px'
-        noPdf.textContent = '无直链 PDF'
-        actions.appendChild(noPdf)
+        actions.appendChild(makeBtnLink('arXiv 检索预印本 ↗', arxivSearchUrl(p.t), true))
       }
-      if (pageUrl) actions.appendChild(makeBtnLink('论文主页', pageUrl))
+      if (absUrl) actions.appendChild(makeBtnLink('arXiv', absUrl))
+      if (pageUrl && pageUrl !== pdfUrl) {
+        actions.appendChild(makeBtnLink(pageUrl === p.pdf ? '出版方 PDF' : '论文主页', pageUrl))
+      }
       if (p.doi) {
         const cleanDoi = p.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '')
         actions.appendChild(makeBtnLink('DOI', `https://doi.org/${cleanDoi}`))
@@ -894,9 +919,8 @@ function initLibrary(root: HTMLElement) {
       if (orUrl && orUrl !== pageUrl) actions.appendChild(makeBtnLink('OpenReview', orUrl))
       const prjUrl = safeHttp(p.prj)
       if (prjUrl) actions.appendChild(makeBtnLink('项目页', prjUrl))
-      if (!pdfUrl) {
-        const arxivUrl = `https://arxiv.org/search/?query=${encodeURIComponent(p.t)}&searchtype=title`
-        actions.appendChild(makeBtnLink('arXiv 检索预印本', arxivUrl))
+      if (!p.ax) {
+        actions.appendChild(makeBtnLink('arXiv 检索', arxivSearchUrl(p.t)))
       }
 
       const absBtn = document.createElement('button')
@@ -1148,7 +1172,7 @@ function initLibrary(root: HTMLElement) {
     if (starred[p.i]) {
       delete starred[p.i]
     } else {
-      starred[p.i] = { t: p.t, v: p.v, y: p.y, pdf: p.pdf, url: p.url, doi: p.doi }
+      starred[p.i] = { t: p.t, v: p.v, y: p.y, pdf: p.pdf, ax: p.ax, url: p.url, doi: p.doi }
     }
     saveStars()
     renderResults()
@@ -1538,6 +1562,7 @@ function initLibrary(root: HTMLElement) {
           v: it.v as string | undefined,
           y: it.y as number | undefined,
           pdf: it.pdf as string | undefined,
+          ax: it.ax as string | undefined,
           url: it.url as string | undefined,
           doi: it.doi as string | undefined
         }

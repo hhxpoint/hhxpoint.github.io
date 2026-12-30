@@ -10,6 +10,7 @@ interface YearStat {
   n: number
   mainN: number
   pdfN: number
+  arxivN?: number
   awardN: number
   status: string
 }
@@ -21,6 +22,7 @@ interface VenueStat {
   count: number
   mainCount: number
   pdfCount: number
+  arxivCount?: number
   awardCount: number
   bestOutstandingCount: number
   oralCount: number
@@ -30,6 +32,7 @@ interface VenueStat {
   status: string
   yearRange?: [number, number]
   pdfRate?: number
+  arxivRate?: number
 }
 interface ManifestShape {
   generatedAt: string
@@ -47,6 +50,8 @@ interface ManifestShape {
     highlightPapers: number
     pdfCount: number
     pdfRate: number
+    arxivCount?: number
+    arxivRate?: number
     shardCount: number
   }
   venues: Record<string, VenueStat>
@@ -61,6 +66,7 @@ interface FeaturedRec {
   p: string
   aw: string[]
   pdf?: string
+  ax?: string
   url?: string
   tr?: string
 }
@@ -86,6 +92,12 @@ const shortCommit = String(source.commit || '').slice(0, 10)
 const isFullSha = /^[0-9a-f]{40}$/.test(String(source.commit || ''))
 const rawBase = `https://raw.githubusercontent.com/${source.repo}/${source.commit}/data`
 const repoCommitUrl = isFullSha ? `https://github.com/${source.repo}/commit/${source.commit}` : source.repoUrl
+const arxivPdfOf = (ax?: string) => (ax && ax.trim() ? `https://arxiv.org/pdf/${ax.trim()}` : undefined)
+const arxivAbsOf = (ax?: string) => (ax && ax.trim() ? `https://arxiv.org/abs/${ax.trim()}` : undefined)
+const readHrefOf = (p: { ax?: string; pdf?: string; url?: string }) => arxivPdfOf(p.ax) || p.pdf || p.url
+const arxivSearchOf = (t: string) => `https://arxiv.org/search/?query=${encodeURIComponent(t)}&searchtype=title`
+const arxivCount = manifest.stats.arxivCount ?? 0
+const arxivRate = manifest.stats.arxivRate ?? 0
 
 const dossierOrder = VENUE_GROUPS.flatMap((g) => g.ids as readonly string[])
 const orderedDossiers = dossierOrder
@@ -173,13 +185,13 @@ const jsonLd = {
                   <span class="lib-dropcap">这</span>里收录 <strong>{fmtInt(manifest.stats.totalPapers)}</strong> 篇正式录用论文（主轨道 {fmtInt(manifest.stats.mainPapers)} 篇），横跨机器学习、视觉、自然语言处理、数据挖掘与图形学十五个会场。我们只把从<strong>官方论文集、OpenReview、CVF Open Access、PMLR、ACL Anthology 与官方目录</strong>核验到的论文编进卡片柜：Best、Outstanding、Oral、Spotlight 有官方出处才写，未录用、撤稿与 Workshop 一律不收。
                 </p>
                 <p class="lib-lead">
-                  想找哪一篇，直接在下方检索台按关键词、年份、会议或奖项组合筛选；有官方 PDF 的给出<strong>直读与下载</strong>，没有公开直链的如实给出论文主页与 arXiv 预印本检索。数据仓库由 GitHub Actions 每天定时巡检更新。
+                  想找哪一篇，直接在下方检索台按关键词、年份、会议或奖项组合筛选；阅读与下载<strong>统一优先走 arXiv 官方 PDF</strong>（已按标题完全相等与年份消歧逐篇核验），打开快、无 Cloudflare 人机验证；暂未匹配到 arXiv 的如实给出出版方官方 PDF / 论文主页与 arXiv 检索。数据仓库由 GitHub Actions 每天定时巡检更新。
                 </p>
 
                 <div class="lib-hero-pills">
                   <span class="lib-pill is-red"><b>{fmtInt(manifest.stats.totalPapers)}</b>正式录用篇数</span>
                   <span class="lib-pill"><b>{fmtInt(manifest.stats.awardPapers)}</b>带奖项/荣誉标签</span>
-                  <span class="lib-pill"><b>{fmtInt(manifest.stats.pdfCount)}</b>附官方 PDF 链接</span>
+                  <span class="lib-pill"><b>{fmtInt(arxivCount)}</b>已核验 arXiv 直读</span>
                   <span class="lib-pill"><b>{manifest.stats.yearMin}–{manifest.stats.yearMax}</b>覆盖年份</span>
                 </div>
 
@@ -221,10 +233,10 @@ const jsonLd = {
                 <div class="lib-ledger-n">Oral / Spotlight 优先取自官方虚拟日程；CVPR/ICCV 的 Highlight 单独归为报告等级，绝不冒充 Best Paper。</div>
               </div>
               <div class="lib-ledger-cell">
-                <div class="lib-ledger-k">IV · Codex PDF · 原页可达</div>
-                <div class="lib-ledger-v">{(manifest.stats.pdfRate * 100).toFixed(1)}<small>%</small></div>
-                <div class="lib-ledger-t">{fmtInt(manifest.stats.pdfCount)} 篇附官方/出版方 PDF</div>
-                <div class="lib-ledger-n">PDF 链接指向出版方官方域（proceedings、CVF、PMLR/mlresearch、Anthology、IJCAI、ACM DL、AAAI OJS、OpenReview 等），浏览器直接打开。</div>
+                <div class="lib-ledger-k">IV · Codex PDF · arXiv 直读</div>
+                <div class="lib-ledger-v">{(arxivRate * 100).toFixed(1)}<small>%</small></div>
+                <div class="lib-ledger-t">{fmtInt(arxivCount)} 篇已核验 arXiv PDF 直链</div>
+                <div class="lib-ledger-n">「阅读 PDF」「下载 PDF」优先指向 arxiv.org/pdf，直连无拦截；未匹配 arXiv 的保留 {fmtInt(manifest.stats.pdfCount)} 篇出版方官方 PDF（整体链接率 {(manifest.stats.pdfRate * 100).toFixed(1)}%）。</div>
               </div>
             </div>
 
@@ -253,17 +265,19 @@ const jsonLd = {
             </div>
 
             <div class="lib-featured-grid">
-              {selectedFeatured.map((p, idx) => (
+              {selectedFeatured.map((p, idx) => {
+                const readHref = readHrefOf(p)
+                const pdfHref = arxivPdfOf(p.ax) || p.pdf
+                const absHref = arxivAbsOf(p.ax)
+                return (
                 <article class="lib-feat-card">
                   <div class="lib-feat-top">
                     <span class="lib-feat-no">No. {String(idx + 1).padStart(2, '0')}</span>
                     <span class="lib-feat-venue"><b>{p.abbr}</b> <i>{p.y}</i></span>
                   </div>
                   <h3 class="lib-feat-title">
-                    {p.pdf ? (
-                      <a href={p.pdf} target="_blank" rel="noopener noreferrer">{p.t}</a>
-                    ) : p.url ? (
-                      <a href={p.url} target="_blank" rel="noopener noreferrer">{p.t}</a>
+                    {readHref ? (
+                      <a href={readHref} target="_blank" rel="noopener noreferrer">{p.t}</a>
                     ) : (
                       p.t
                     )}
@@ -275,18 +289,25 @@ const jsonLd = {
                     {p.tr && <span class="lib-tag lib-tag--tr">{p.tr}</span>}
                   </div>
                   <div class="lib-feat-foot">
-                    {p.pdf ? (
-                      <a class="lib-mini-btn is-primary" href={p.pdf} target="_blank" rel="noopener noreferrer">阅读 PDF ↗</a>
-                    ) : p.url ? (
-                      <a class="lib-mini-btn is-primary" href={p.url} target="_blank" rel="noopener noreferrer">论文主页 ↗</a>
-                    ) : null}
-                    {p.url && p.pdf && (
+                    {readHref ? (
+                      <a class="lib-mini-btn is-primary" href={readHref} target="_blank" rel="noopener noreferrer">{pdfHref ? '阅读 PDF ↗' : '论文主页 ↗'}</a>
+                    ) : (
+                      <a class="lib-mini-btn is-primary" href={arxivSearchOf(p.t)} target="_blank" rel="noopener noreferrer">arXiv 检索 ↗</a>
+                    )}
+                    {absHref && (
+                      <a class="lib-mini-btn" href={absHref} target="_blank" rel="noopener noreferrer" title="arXiv 摘要与版本页">arXiv</a>
+                    )}
+                    {p.url && p.url !== readHref && (
                       <a class="lib-mini-btn" href={p.url} target="_blank" rel="noopener noreferrer">主页</a>
+                    )}
+                    {!p.ax && (
+                      <a class="lib-mini-btn" href={arxivSearchOf(p.t)} target="_blank" rel="noopener noreferrer">arXiv 检索</a>
                     )}
                     <button type="button" class="lib-mini-btn" data-lib-pick-title={p.t}>检索此篇</button>
                   </div>
                 </article>
-              ))}
+                )
+              })}
             </div>
           </section>
 
@@ -345,7 +366,8 @@ const jsonLd = {
                           <>
                             <span><b>{d.st.yearRange?.[0]}–{d.st.yearRange?.[1]}</b> 收录年份</span>
                             <span><b>{fmtInt(d.st.count)}</b> 篇（主轨道 {fmtInt(d.st.mainCount)}）</span>
-                            <span><b>{((d.st.pdfRate || 0) * 100).toFixed(0)}%</b> PDF 率</span>
+                            <span><b>{((d.st.arxivRate || 0) * 100).toFixed(0)}%</b> arXiv 直读</span>
+                            <span><b>{((d.st.pdfRate || 0) * 100).toFixed(0)}%</b> 官方 PDF</span>
                             <span><b>{fmtInt(d.st.awardCount)}</b> 篇获奖标签</span>
                           </>
                         ) : (
@@ -505,7 +527,11 @@ const jsonLd = {
               <div class="lib-active-filters" id="lib-active-filters"></div>
 
               <div class="lib-results" id="lib-results" aria-live="polite">
-                {ssrRows.map((p) => (
+                {ssrRows.map((p) => {
+                  const readHref = readHrefOf(p)
+                  const pdfHref = arxivPdfOf(p.ax) || p.pdf
+                  const absHref = arxivAbsOf(p.ax)
+                  return (
                   <article class="lib-pcard">
                     <div class="lib-pc-meta">
                       <span class="lib-pc-venue">{p.abbr}</span>
@@ -513,7 +539,7 @@ const jsonLd = {
                     </div>
                     <div class="lib-pc-body">
                       <h3 class="lib-pc-title">
-                        {p.pdf ? <a href={p.pdf} target="_blank" rel="noopener noreferrer">{p.t}</a> : <a href={p.url || '#repertorium'} target="_blank" rel="noopener noreferrer">{p.t}</a>}
+                        {readHref ? <a href={readHref} target="_blank" rel="noopener noreferrer">{p.t}</a> : p.t}
                       </h3>
                       {p.a && <p class="lib-pc-authors">{p.a.split(';').slice(0, 6).join(', ')}</p>}
                       <div class="lib-tag-row">
@@ -521,13 +547,21 @@ const jsonLd = {
                         <span class="lib-tag">{p.p}</span>
                       </div>
                       <div class="lib-pc-actions">
-                        {p.pdf && <a class="lib-mini-btn is-primary" href={p.pdf} target="_blank" rel="noopener noreferrer">阅读 PDF ↗</a>}
-                        {p.pdf && <a class="lib-mini-btn" href={p.pdf} download target="_blank" rel="noopener noreferrer">下载</a>}
-                        {p.url && <a class="lib-mini-btn" href={p.url} target="_blank" rel="noopener noreferrer">论文主页</a>}
+                        {pdfHref ? (
+                          <>
+                            <a class="lib-mini-btn is-primary" href={pdfHref} target="_blank" rel="noopener noreferrer">阅读 PDF ↗</a>
+                            <a class="lib-mini-btn" href={pdfHref} download target="_blank" rel="noopener noreferrer">下载</a>
+                          </>
+                        ) : (
+                          <a class="lib-mini-btn is-primary" href={arxivSearchOf(p.t)} target="_blank" rel="noopener noreferrer">arXiv 检索 ↗</a>
+                        )}
+                        {absHref && <a class="lib-mini-btn" href={absHref} target="_blank" rel="noopener noreferrer">arXiv</a>}
+                        {p.url && p.url !== readHref && <a class="lib-mini-btn" href={p.url} target="_blank" rel="noopener noreferrer">论文主页</a>}
                       </div>
                     </div>
                   </article>
-                ))}
+                  )
+                })}
               </div>
 
               <noscript>
@@ -580,7 +614,7 @@ const jsonLd = {
                                 style={`background-color: rgba(183, 53, 25, ${(0.03 + ratio * 0.11).toFixed(3)})`}
                                 data-matrix-v={d.id}
                                 data-matrix-y={y}
-                                title={`${d.abbr} ${y}：${ys.n} 篇，主轨道 ${ys.mainN}，PDF ${ys.pdfN}，奖项 ${ys.awardN}${ys.status !== 'ok' ? '（沿用缓存分片）' : ''}；点击检索`}
+                                title={`${d.abbr} ${y}：${ys.n} 篇，主轨道 ${ys.mainN}，arXiv 直读 ${ys.arxivN ?? 0}，官方 PDF ${ys.pdfN}，奖项 ${ys.awardN}${ys.status !== 'ok' ? '（沿用缓存分片）' : ''}；点击检索`}
                               >
                                 <span class="lib-mx-n">{ys.n >= 1000 ? `${(ys.n / 1000).toFixed(1)}k` : ys.n}</span>
                                 {ys.awardN > 0 && <i class="lib-mx-dot" aria-hidden="true"></i>}
@@ -633,7 +667,7 @@ const jsonLd = {
               <div class="lib-pipe-card">
                 <h3 class="lib-sub-title">每日自动更新的链路</h3>
                 <ol class="lib-pipe-list">
-                  <li><b>a. 定时检索</b><span>数据仓库 GitHub Actions 每天 <code>02:37 UTC</code> 运行，逐个官方源抓取最新录用论文、虚拟日程与获奖名单，Crossref 只按标题完全相等补 DOI。</span></li>
+                  <li><b>a. 定时检索</b><span>数据仓库 GitHub Actions 每天 <code>02:37 UTC</code> 运行，逐个官方源抓取最新录用论文、虚拟日程与获奖名单，Crossref 按标题完全相等补 DOI，OpenAlex 批量核验 arXiv ID 并持久化到 <code>cache/arxiv_map.json</code>。</span></li>
                   <li><b>b. 守卫把关</b><span>离线解析测试先行；防崩塌守卫拒绝把异常缩水（低于去年 72% 或低于会议最低篇数）或链接率不足 85% 的结果写进分片，宁可沿用旧分片并标记 <code>stale_cache</code>。</span></li>
                   <li><b>c. 原子提交</b><span>分片与摘要侧车分开存放，所有写盘均为临时文件原子替换；部分年份临时失败时，保留旧分片并把其余已更新会议照常发布。</span></li>
                   <li><b>d. 站点同步</b><span>主站 <code>library.yml</code> 每天 <code>05:53 UTC</code> 拉取数据仓最新 commit SHA，固定版本写入轻量快照后自动部署；浏览器按同一 SHA 拉分片，版本永不串档。</span></li>
@@ -646,8 +680,9 @@ const jsonLd = {
                 </div>
 
                 <div class="lib-verbatim-note">
-                  <h4>关于「阅读 PDF」「下载」与验证页</h4>
-                  <p>「阅读 PDF」在新标签页打开出版方 PDF 地址（可正常浏览器内阅读时直接阅读）；「下载」同时尝试浏览器下载与新标签打开兜底。CVF、PMLR、NeurIPS Proceedings、ACL Anthology、IJCAI、ECVA 通常直开无门槛；OpenReview、AAAI OJS、ACM Digital Library 偶有 Cloudflare / 人机验证页，这是出版方自身的防护，完成一次浏览器验证即可正常打开与下载。少数无公开 PDF 的条目提供「arXiv 标题检索」帮你找作者预印本。</p>
+                  <h4>关于「阅读 PDF」「下载」与 arXiv 映射</h4>
+                  <p>「阅读 PDF」与「下载 PDF」统一优先指向 <code>arxiv.org/pdf/…</code>：arXiv 直连稳定、无 Cloudflare 拦截，点开即读、下载即存。映射由数据仓库通过 OpenAlex 反查 arXiv 记录，逐条要求<strong>标题完全相等</strong>（保留希腊字母等数学字符），同名多篇时按发表年份消歧、无法唯一确定宁可不配，绝不拼接猜测 arXiv ID；结果持久化在数据仓 <code>cache/arxiv_map.json</code> 供每日增量核验。有 <code>ax</code> 的卡片另附「arXiv」按钮直达摘要/版本页，「主页」「DOI」「OpenReview」仍指向出版方原始入口备查。</p>
+                  <p>部分会议论文（尤其 ACM / KDD / SIGGRAPH 工业与系统方向、部分 JMLR 长文）作者未上传 arXiv 或 OpenAlex 暂未收录：这类条目不伪造 arXiv 链接，提供出版方官方 PDF（若有）与「论文主页」，并给出「arXiv 检索」按精确标题一键查找作者自存档预印本。OpenReview、AAAI OJS、ACM DL 官方链接偶有 Cloudflare / 人机验证页，属出版方自身防护。</p>
                 </div>
               </div>
 
