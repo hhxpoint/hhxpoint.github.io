@@ -1139,7 +1139,15 @@ async function fetchCloudSearchForGen(gen: number, q: string, filters: SearchFil
       type: 'hydrateHits',
       reqId: hydId,
       builtAt: j.builtAt || '',
-      hits: sliceHits.map((h: { i: number; s?: number }) => ({ i: h.i, s: h.s ?? 1 })),
+      hits: sliceHits.map((h: { i: number; shardIdx?: number; row?: number; kind?: number; cit?: number | null; year?: number; s?: number }) => ({
+        i: h.i,
+        si: typeof h.shardIdx === 'number' ? h.shardIdx : undefined,
+        row: typeof h.row === 'number' ? h.row : undefined,
+        kind: h.kind,
+        cit: h.cit ?? null,
+        year: h.year,
+        s: h.s ?? 1,
+      })),
     })
   } catch {
     if (gen !== bench.gen) return

@@ -3,6 +3,8 @@ import { LexIndex, MetaArrays, VecIndex, CoarseIndex, hybridSearch } from './hyb
 let cfg = null
 let bundlePromise = null
 let bundle = null
+let manifestMeta = null
+let manifestMetaPromise = null
 let conceptsObj = null
 let cvecI8 = null
 let scoreBuf = null
@@ -68,9 +70,26 @@ function lruSet(map, key, val, maxSize) {
   }
 }
 
+function getManifestMeta() {
+  if (manifestMeta) return Promise.resolve(manifestMeta)
+  if (!manifestMetaPromise) {
+    manifestMetaPromise = fetchBuf('manifest.json', cfg.indexBases, 30000)
+      .then((buf) => {
+        manifestMeta = JSON.parse(new TextDecoder().decode(buf))
+        return manifestMeta
+      })
+      .catch((e) => {
+        manifestMetaPromise = null
+        throw e
+      })
+  }
+  return manifestMetaPromise
+}
+
 async function getShardJson(si) {
   if (shardCache.has(si)) return shardCache.get(si)
-  const sh = bundle.manifest.shards[si]
+  if (!manifestMeta) await getManifestMeta()
+  const sh = manifestMeta.shards[si]
   if (!sh || sh.v === 'blogs') return null
   const p = fetchJsonMulti(cfg.shardBases, `${sh.v}/${sh.y}.json`)
   lruSet(shardCache, si, p, 26)
@@ -126,8 +145,7 @@ async function ensureBundle() {
   bundlePromise = (async () => {
     const idxBases = cfg.indexBases
     post({ type: 'progress', phase: 'manifest', loaded: 0, total: 1, text: '正在读取离线索引清单…' })
-    const mBuf = await fetchBuf('manifest.json', idxBases)
-    const manifest = JSON.parse(new TextDecoder().decode(mBuf))
+    const manifest = await getManifestMeta()
     const f = manifest.files
     const vecCount = f.vec.length
     // Total logical parts for progress reporting.
@@ -201,15 +219,19 @@ function docLeafIds(d) {
   return out
 }
 
-async function hydrateOne(d, s) {
-  const { meta, manifest } = bundle
-  const si = meta.sidx[d]
-  const row = meta.row[d]
-  const kind = meta.kind[d]
+async function hydrateOne(d, s, hint) {
+  const useHint = !!(hint && Number.isInteger(hint.si) && Number.isInteger(hint.row) && hint.row >= 0)
+  if (!useHint && !bundle) await ensureBundle()
+  const manifest = manifestMeta || (await getManifestMeta())
+  const meta = bundle ? bundle.meta : null
+  const si = useHint ? hint.si : meta.sidx[d]
+  const row = useHint ? hint.row : meta.row[d]
+  const kind = useHint ? (hint.kind || 0) : meta.kind[d]
   const sh = manifest.shards[si] || { v: '', y: 0 }
-  const rawCit = meta.cit[d]
-  const cit = rawCit === 0xffffffff ? null : rawCit
-  const f = docLeafIds(d)
+  const rawCit = useHint ? hint.cit : (meta.cit[d] === 0xffffffff ? null : meta.cit[d])
+  const cit = typeof rawCit === 'number' && rawCit >= 0 ? rawCit : null
+  const f = !useHint ? docLeafIds(d) : []
+  const yr = (useHint && hint.year) || (meta ? meta.year[d] : 0) || sh.y || 0
 
   if (kind === 0) {
     const ctxArr = await getCtx(si)
@@ -232,8 +254,8 @@ async function hydrateOne(d, s) {
       i: pid,
       t,
       a: (p && p.a) || '',
-      y: sh.y || meta.year[d],
-      year: sh.y || meta.year[d],
+      y: sh.y || yr,
+      year: sh.y || yr,
       v: sh.v,
       abbr: vInfo.abbr || String(sh.v || '').toUpperCase(),
       ccf: vInfo.ccf || '',
@@ -248,7 +270,7 @@ async function hydrateOne(d, s) {
       s,
       abSnippet: (ctxRec && ctxRec[2]) || '',
       lab: '',
-      date: String(sh.y || meta.year[d] || ''),
+      date: String(sh.y || yr || ''),
     }
   }
 
@@ -258,7 +280,6 @@ async function hydrateOne(d, s) {
     b = bo && bo.blogs ? bo.blogs[row] : null
   } catch { b = null }
   if (!b) return null
-  const yr = meta.year[d] || 0
   return {
     docIdx: d, shardIdx: si, row, kind: kind === 2 ? 2 : 1,
     i: b.i,
@@ -498,13 +519,15 @@ self.onmessage = (ev) => {
     const reqId = msg.reqId
     ;(async () => {
       try {
-        if (!bundle) await ensureBundle()
-        if (msg.builtAt && bundle.manifest.builtAt && msg.builtAt !== bundle.manifest.builtAt) {
+        const list = Array.isArray(msg.hits) ? msg.hits : []
+        const needFull = list.some((h) => !h || !Number.isInteger(h.si) || !Number.isInteger(h.row))
+        if (needFull && !bundle) await ensureBundle()
+        const man = await getManifestMeta()
+        if (msg.builtAt && man.builtAt && msg.builtAt !== man.builtAt) {
           post({ type: 'hydrated', reqId, hits: [], staleIndex: true })
           return
         }
-        const list = Array.isArray(msg.hits) ? msg.hits : []
-        const out = (await Promise.all(list.map((h) => hydrateOne(h.i, h.s)))).filter(Boolean)
+        const out = (await Promise.all(list.map((h) => hydrateOne(h.i, h.s, h)))).filter(Boolean)
         // Preserve cloud rank order regardless of cache timing.
         const byIdx = new Map(out.map((c) => [c.docIdx, c]))
         const ordered = list.map((h) => byIdx.get(h.i)).filter(Boolean)
