@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -66,14 +67,19 @@ async function main() {
   for (let i = 0; i < (idxMan.shards || []).length; i++) indexFiles.add(`ctx/${i}.json`)
 
   const shardFiles = []
-  for (const sh of idxMan.shards || []) {
+  const cmTasks = new Map()
+  for (let si = 0; si < (idxMan.shards || []).length; si++) {
+    const sh = idxMan.shards[si]
     if (!sh || !sh.v || sh.v === 'blogs') continue
-    shardFiles.push(`shards/${sh.v}/${sh.y}.json`)
+    const rel = `shards/${sh.v}/${sh.y}.json`
+    shardFiles.push(rel)
+    cmTasks.set(`library-index/cm/${si}.json.gz`, { si, sh, dataRel: `shards/${sh.v}/${sh.y}.json` })
   }
 
   const expected = {}
   for (const rel of indexFiles) expected[`library-index/${rel}`] = true
   for (const rel of shardFiles) expected[`library-shards/${rel.slice('shards/'.length)}`] = true
+  for (const k of cmTasks.keys()) expected[k] = true
   expected['library-index/blogs.json'] = true
 
   const markerPath = path.join(root, 'public/library-index/.files.json')
@@ -99,6 +105,18 @@ async function main() {
 
   const tasks = Object.keys(expected)
   const sizes = {}
+  const bufCache = new Map()
+  const readData = (dataRel) => {
+    if (!bufCache.has(dataRel)) {
+      bufCache.set(dataRel, (async () => {
+        if (localDataRoot && fs.existsSync(path.join(localDataRoot, dataRel))) {
+          return fs.readFileSync(path.join(localDataRoot, dataRel))
+        }
+        return fetchRemoteBytes(dataRel)
+      })())
+    }
+    return bufCache.get(dataRel)
+  }
   let done = 0
   let cursor = 0
 
@@ -109,16 +127,41 @@ async function main() {
         ? path.join(idxOut, key.slice('library-index/'.length))
         : path.join(shardOut, key.slice('library-shards/'.length))
       fs.mkdirSync(path.dirname(outPath), { recursive: true })
-      const dataRel = key === 'library-index/blogs.json'
-        ? 'blogs.json'
-        : key.startsWith('library-index/')
-          ? `index/${key.slice('library-index/'.length)}`
-          : key.slice('library-shards/'.length).replace(/^/, 'shards/')
       let buf = null
-      if (localDataRoot && fs.existsSync(path.join(localDataRoot, dataRel))) {
-        buf = fs.readFileSync(path.join(localDataRoot, dataRel))
+      if (cmTasks.has(key)) {
+        const { si: shardIdx, sh, dataRel } = cmTasks.get(key)
+        const [shardBuf, ctxBuf] = await Promise.all([
+          readData(dataRel),
+          readData(`index/ctx/${shardIdx}.json`).catch(() => null),
+        ])
+        const papers = (JSON.parse(shardBuf.toString('utf8')).papers || [])
+        const ctxArr = ctxBuf ? JSON.parse(ctxBuf.toString('utf8')) : null
+        const rows = papers.map((p, r) => {
+          const ctx = ctxArr && ctxArr[r] ? ctxArr[r] : null
+          return [
+            p.t || (ctx && ctx[0]) || '',
+            p.a || '',
+            p.p || '',
+            Array.isArray(p.aw) ? p.aw : [],
+            p.pdf || '',
+            p.url || '',
+            p.ax || (ctx && ctx[4]) || null,
+            typeof p.c === 'number' ? p.c : null,
+            Array.isArray(p.f) ? p.f : [],
+            sh.y,
+            p.tr || '',
+            p.i || (ctx && ctx[3]) || '',
+            (ctx && ctx[2]) || '',
+          ]
+        })
+        buf = zlib.gzipSync(Buffer.from(JSON.stringify(rows), 'utf8'), { level: 6 })
       } else {
-        buf = await fetchRemoteBytes(dataRel)
+        const dataRel = key === 'library-index/blogs.json'
+          ? 'blogs.json'
+          : key.startsWith('library-index/')
+            ? `index/${key.slice('library-index/'.length)}`
+            : `shards/${key.slice('library-shards/'.length)}`
+        buf = await readData(dataRel)
       }
       const tmp = `${outPath}.${process.pid}.tmp`
       fs.writeFileSync(tmp, buf)

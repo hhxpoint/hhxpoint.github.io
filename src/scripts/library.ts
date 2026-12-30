@@ -432,6 +432,7 @@ const state = {
 const bench = {
   worker: null as Worker | null,
   localReady: false,
+  vecReady: false,
   bundleFailed: false,
   cloudState: 'checking' as 'checking' | 'up' | 'down',
   gen: 0,
@@ -1000,8 +1001,33 @@ function onWorkerMessage(ev: MessageEvent) {
       bench.localReady = true
       bench.bundleFailed = false
       const cnt = Number(msg.count) || MANIFEST.stats.totalPapers || 0
-      setLoadStatus('done', `本地离线索引已就绪 · ${fmtInt(cnt)} 条文献（论文 + 前沿博客/报告）· 断网/云端宕机均可检索`, '就绪', 100)
+      const vecNote = msg.vecReady === false ? '（BM25/筛选即时可用，向量精排后台补载中）' : '（BM25 + 向量混合检索）'
+      if (msg.vecReady !== false) bench.vecReady = true
+      setLoadStatus('done', `本地离线索引已就绪 · ${fmtInt(cnt)} 条文献${vecNote} · 断网/云端宕机均可检索`, msg.vecReady === false ? 'BM25 就绪' : '就绪', 100)
       if (!bench.hasRenderedOnce && !state.onlyStar) runSearch()
+    } else if (msg.phase === 'vec-progress') {
+      if (!bench.vecReady) {
+        const total = Math.max(1, Number(msg.total) || 1)
+        const loaded = Number(msg.loaded) || 0
+        setLoadStatus('done', `本地离线索引已就绪 · BM25/筛选可用 · 向量精排后台补载中（${loaded}/${total}）`, `${loaded}/${total} 向量包`, 100)
+      }
+    } else if (msg.phase === 'vec-ready') {
+      bench.vecReady = true
+      const cnt = Number(msg.count) || MANIFEST.stats.totalPapers || 0
+      setLoadStatus('done', `本地离线索引已就绪 · ${fmtInt(cnt)} 条文献（BM25 + 向量混合检索全部就绪）· 断网/云端宕机均可检索`, '就绪', 100)
+      if (bench.renderedMode === 'local' && !state.onlyStar && bench.hasRenderedOnce && bench.worker) {
+        const gen = bench.gen
+        pendingLocalSearch.set(gen, { gen })
+        bench.worker.postMessage({
+          type: 'search',
+          reqId: gen,
+          q: state.q,
+          filters: buildFilters(),
+          offset: (state.page - 1) * state.pageSize,
+          limit: state.pageSize,
+          includeDigest: false,
+        })
+      }
     } else if (msg.phase === 'error') {
       bench.bundleFailed = true
       setLoadStatus('error', `本地离线索引拉取失败：${msg.error || '网络受限'}（更改查询会自动重试）`, '失败', 100)
@@ -1088,7 +1114,7 @@ function renderSearchResults(
       parts.push(`云端 bge-m3 实时向量混合检索 · 本页 ${cards.length} 条`)
       if (typeof tookMs === 'number') parts.push(`云端检索 ${Math.round(tookMs)} ms${extra?.embedMs != null ? `（编码 ${Math.round(extra.embedMs)} ms）` : ''}${extra?.cached ? ' · 命中缓存' : ''}`)
     } else {
-      parts.push(`${bench.localReady ? '本地离线混合检索' : '本地检索'} · 本页 ${cards.length} 条`)
+      parts.push(`${bench.vecReady ? '本地离线混合检索' : bench.localReady ? '本地离线检索（BM25 · 向量补载中）' : '本地检索'} · 本页 ${cards.length} 条`)
       if (typeof tookMs === 'number') parts.push(`耗时 ${tookMs} ms`)
       if (meta && typeof meta.bm25Candidates === 'number') {
         parts.push(`BM25 候选 ${meta.bm25Candidates} / 向量候选 ${Number(meta.vecCandidates) || 0}`)

@@ -692,7 +692,7 @@ export function hybridSearch(bundle, rawQuery, filters = {}, opts = {}) {
     candidateK: candidateK,
     kRRF: opts.kRRF || 60,
     bmWeight: hasBm ? 1.0 : 0,
-    vecWeight: qVec ? 1.0 : 0,
+    vecWeight: (qVec && vec) ? 1.0 : 0,
   });
 
   // Explicit leaf intent boost / soft focus when query named specific subfields.
@@ -711,7 +711,7 @@ export function hybridSearch(bundle, rawQuery, filters = {}, opts = {}) {
   }
 
   // Pure filter browsing (no topical text at all): compute exact ranking over whole filtered set.
-  const pureBrowse = !hasBm && !qVec && hasFilter;
+  const pureBrowse = !hasBm && !(qVec && vec) && hasFilter;
   if (pureBrowse) {
     fused = [];
     for (let i = 0; i < meta.N; i++) {

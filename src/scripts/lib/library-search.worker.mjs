@@ -14,6 +14,8 @@ let latestSearchReq = 0
 const shardCache = new Map()
 const shardPidMaps = new Map()
 const ctxCache = new Map()
+const cmCache = new Map()
+let vecPromise = null
 let blogsPromise = null
 let blogsObj = null
 
@@ -110,6 +112,23 @@ function getShardPidMap(si, sobj) {
   return m
 }
 
+function getCmRow(si, row) {
+  if (!cmCache.has(si)) {
+    const p = (async () => {
+      try {
+        const buf = await fetchBuf(`cm/${si}.json.gz`, cfg.indexBases.slice(0, 1), 20000)
+        const raw = await gunzipIfNeeded(buf)
+        return JSON.parse(new TextDecoder().decode(raw))
+      } catch {
+        return null
+      }
+    })()
+    lruSet(cmCache, si, p, 14)
+  }
+  const arrP = cmCache.get(si)
+  return arrP.then((arr) => (arr && Array.isArray(arr[row]) ? arr[row] : null))
+}
+
 async function getCtx(si) {
   if (ctxCache.has(si)) return ctxCache.get(si)
   const p = (async () => {
@@ -139,6 +158,45 @@ function ensureBlogs() {
   return blogsPromise
 }
 
+function ensureVecLoaded() {
+  if (bundle && bundle.vec) return Promise.resolve(true)
+  if (vecPromise) return vecPromise
+  vecPromise = (async () => {
+    const manifest = manifestMeta || (await getManifestMeta())
+    const f = manifest.files
+    const total = f.vec.length
+    let done = 0
+    let bytes = 0
+    const cursor = { i: 0 }
+    const loadOne = async () => {
+      while (cursor.i < total) {
+        const idx = cursor.i++
+        const v = f.vec[idx]
+        const raw = await fetchBuf(v.file, cfg.indexBases, 120000)
+        const buf = await gunzipIfNeeded(raw)
+        bytes += raw.byteLength
+        done += 1
+        post({ type: 'progress', phase: 'vec-progress', loaded: done, total, bytes })
+        if (bundle) bundle._vecRaw[idx] = { start: v.start, count: v.count, buf }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(3, total) }, () => loadOne()))
+    const rawParts = (bundle && bundle._vecRaw) ? bundle._vecRaw : []
+    if (!rawParts.every(Boolean)) throw new Error('vec parts incomplete')
+    const vec = new VecIndex(rawParts, manifest.dims)
+    if (bundle) {
+      bundle.vec = vec
+      bundle._vecRaw = null
+    }
+    post({ type: 'progress', phase: 'vec-ready', count: manifest.count })
+    return true
+  })().catch(() => {
+    vecPromise = null
+    return false
+  })
+  return vecPromise
+}
+
 async function ensureBundle() {
   if (bundle) return bundle
   if (bundlePromise) return bundlePromise
@@ -147,9 +205,8 @@ async function ensureBundle() {
     post({ type: 'progress', phase: 'manifest', loaded: 0, total: 1, text: '正在读取离线索引清单…' })
     const manifest = await getManifestMeta()
     const f = manifest.files
-    const vecCount = f.vec.length
-    // Total logical parts for progress reporting.
-    const totalParts = 4 + vecCount + 2
+    // Stage 1: non-vector core (~5 MB gz) so BM25 / exact filters work immediately.
+    const totalParts = 4 + 2
     let doneParts = 0
     let doneBytes = 0
     const bump = (bytes) => {
@@ -159,7 +216,6 @@ async function ensureBundle() {
     }
     const fetchRaw = (file, gzBytes) => fetchBuf(file, idxBases).then((b) => { bump(gzBytes || b.byteLength); return b })
 
-    const vecPromises = f.vec.map((v) => fetchRaw(v.file, v.gzBytes).then((b) => gunzipIfNeeded(b)))
     const [lexRaw, metaRaw, tagsRaw, coarseRaw, cvecRaw, conceptsBuf] = await Promise.all([
       Promise.all(f.lex.map((x) => fetchRaw(x.file, x.gzBytes))),
       fetchRaw(f.meta.file, f.meta.gzBytes).then((b) => gunzipIfNeeded(b)),
@@ -168,12 +224,8 @@ async function ensureBundle() {
       fetchRaw(f.cvec[0].file, f.cvec[0].rawBytes || 0).then((b) => gunzipIfNeeded(b)),
       fetchRaw(f.concepts.file, f.concepts.bytes || 0),
     ])
-    const vecPartsRaw = await Promise.all(vecPromises)
-    const lexParts = []
-    for (const lb of lexRaw) lexParts.push(gunzipIfNeeded(lb))
-    // Concatenate multi-part lex if ever present (currently single file).
+    const lexResolved = await Promise.all(lexRaw.map((b) => gunzipIfNeeded(b)))
     let lexBuf
-    const lexResolved = await Promise.all(lexParts)
     if (lexResolved.length === 1) lexBuf = lexResolved[0]
     else {
       const tot = lexResolved.reduce((s, x) => s + x.byteLength, 0)
@@ -189,13 +241,13 @@ async function ensureBundle() {
     const meta = new MetaArrays(metaRaw)
     const tags = new Uint8Array(tagsRaw)
     const coarse = coarseRaw ? new CoarseIndex(coarseRaw) : null
-    const vecParts = vecPartsRaw.map((buf, i) => ({ start: f.vec[i].start, count: f.vec[i].count, buf }))
-    const vec = new VecIndex(vecParts, manifest.dims)
 
     scoreBuf = new Float32Array(meta.N)
     seenArr = new Uint32Array(meta.N)
-    bundle = { manifest, lex, meta, tags, coarse, vec }
-    post({ type: 'progress', phase: 'ready', loaded: totalParts, total: totalParts, count: manifest.count })
+    bundle = { manifest, lex, meta, tags, coarse, vec: null, _vecRaw: new Array(f.vec.length).fill(null) }
+    post({ type: 'progress', phase: 'ready', loaded: totalParts, total: totalParts, count: manifest.count, vecReady: false })
+    // Stage 2: background vector parts (18 MB) upgrade local search to BM25 + vector fusion.
+    setTimeout(() => { ensureVecLoaded() }, 800)
     return bundle
   })().catch((e) => {
     bundlePromise = null
@@ -234,6 +286,33 @@ async function hydrateOne(d, s, hint) {
   const yr = (useHint && hint.year) || (meta ? meta.year[d] : 0) || sh.y || 0
 
   if (kind === 0) {
+    const cm = await getCmRow(si, row).catch(() => null)
+    if (cm && cm[0]) {
+      const vInfoCm = (cfg.venuesMeta && cfg.venuesMeta[sh.v]) || {}
+      return {
+        docIdx: d, shardIdx: si, row, kind: 0,
+        i: cm[11] || `${sh.v}-${sh.y}-${row}`,
+        t: cm[0] || '',
+        a: cm[1] || '',
+        y: sh.y || yr,
+        year: sh.y || yr,
+        v: sh.v,
+        abbr: vInfoCm.abbr || String(sh.v || '').toUpperCase(),
+        ccf: vInfoCm.ccf || '',
+        p: cm[2] || '',
+        tr: cm[10] || '',
+        aw: Array.isArray(cm[3]) ? cm[3] : [],
+        pdf: cm[4] || '',
+        url: cm[5] || '',
+        ax: cm[6] || null,
+        c: cit !== null ? cit : (typeof cm[7] === 'number' ? cm[7] : null),
+        f: f.length ? f : (Array.isArray(cm[8]) ? cm[8] : []),
+        s,
+        abSnippet: cm[12] || '',
+        lab: '',
+        date: String(sh.y || yr || ''),
+      }
+    }
     const ctxArr = await getCtx(si)
     const ctxRec = ctxArr && ctxArr[row] ? ctxArr[row] : null
     const pidFromIdx = ctxRec && ctxRec[3] ? ctxRec[3] : null
