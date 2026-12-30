@@ -411,7 +411,47 @@ const timelineLetters = ['a', 'b', 'c', 'd']
         </div>
       </section>
 
-      <!-- 04 工具谱与落款 -->
+      <!-- 04 围炉 -->
+      <section class="home-chapter" aria-labelledby="ch-weilu">
+        <header class="chapter-head">
+          <div class="chapter-head__title">
+            <span class="chapter-num">04</span>
+            <div>
+              <p class="chapter-latin">Hearth &amp; Books · 文学书架</p>
+              <h2 id="ch-weilu">围炉：把经典名著放到炉火边</h2>
+            </div>
+          </div>
+          <div class="chapter-head__aside">
+            <p>二十四部中外公版经典，铅笔素描与朱砂红线的动态壁炉，可翻页的真书纸感、炉火白噪音和长卷阅读。</p>
+            <div class="chapter-links">
+              <a class="work-link" href="/reading/">进围炉书房挑一本 <Icon name="arrow-up-right" size={12} /></a>
+            </div>
+          </div>
+        </header>
+
+        <div class="home-weilu-card">
+          <div class="home-weilu-books" aria-hidden="true">
+            <span style="--c:#384d43;--h:112px">呐喊</span>
+            <span style="--c:#7a342c;--h:122px">骆驼祥子</span>
+            <span style="--c:#2f4058;--h:118px">红楼梦</span>
+            <span style="--c:#5b4636;--h:106px">唐诗三百首</span>
+            <span style="--c:#6d2d28;--h:124px">哈姆雷特</span>
+          </div>
+          <div class="home-weilu-copy">
+            <p class="home-weilu-kicker">24 部公版书 · 纯代码铅笔淡彩壁炉</p>
+            <p class="home-weilu-text">鲁迅与老舍挨着唐诗、红楼，朱生豪译莎剧挨着狄更斯和奥斯汀。点开一本，书页会在炉子上方翻过去。</p>
+            <div class="home-weilu-links">
+              <a href="/reading/nahan/">《呐喊》</a>
+              <a href="/reading/hongloumeng/">《红楼梦》</a>
+              <a href="/reading/tangshi-sanbaishou/">《唐诗三百首》</a>
+              <a href="/reading/hamlet/">《哈姆雷特》</a>
+              <a href="/reading/christmas-carol/">A Christmas Carol</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 工具谱与落款 -->
       <section class="home-colophon" aria-label="工具谱与落款">
         <div class="colophon-sig">
           <span class="colophon-tag">INSTRUMENTA · 工具谱</span>
@@ -441,3 +481,70 @@ const timelineLetters = ['a', 'b', 'c', 'd']
     </div>
   </div>
 </BaseLayout>
+
+<style>
+  .home-weilu-card {
+    margin-top: 26px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 32px;
+    align-items: center;
+    padding: 26px 28px 20px;
+    border: 1px solid rgba(90, 72, 46, 0.2);
+    background:
+      radial-gradient(ellipse 45% 80% at 14% 60%, rgba(196, 98, 48, 0.09), transparent 70%),
+      rgba(247, 241, 227, 0.72);
+    border-radius: 3px;
+  }
+  .home-weilu-books {
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+    padding: 0 10px 8px;
+    border-bottom: 5px solid #846343;
+    box-shadow: 0 9px 12px -8px rgba(40, 26, 12, 0.45);
+  }
+  .home-weilu-books span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: var(--h);
+    background: var(--c);
+    color: #f1e6cf;
+    writing-mode: vertical-rl;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    font-family: 'Noto Serif SC', serif;
+    border-radius: 2px 2px 0 0;
+    box-shadow: 2px 3px 5px rgba(30, 20, 10, 0.22);
+  }
+  .home-weilu-kicker {
+    margin: 0 0 6px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: #c4432f;
+  }
+  .home-weilu-text {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.95;
+    color: #4c4234;
+  }
+  .home-weilu-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .home-weilu-links a {
+    font-size: 12.5px;
+    color: #3a3024;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(196, 67, 47, 0.32);
+    padding-bottom: 2px;
+  }
+  .home-weilu-links a:hover { color: #c4432f; }
+  @media (max-width: 760px) {
+    .home-weilu-card { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+  }
+</style>

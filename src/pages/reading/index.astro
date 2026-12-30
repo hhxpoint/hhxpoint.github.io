@@ -1,0 +1,244 @@
+---
+import fs from 'node:fs'
+import path from 'node:path'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import '../../styles/reading.css'
+import type { BookMeta } from '../../types/reading'
+
+const raw = fs.readFileSync(path.resolve(process.cwd(), 'public/reading-data/catalog.json'), 'utf-8')
+const catalog = JSON.parse(raw) as { books: BookMeta[] }
+const books = catalog.books
+
+const groups = [
+  { key: 'zh-modern', title: '中国现代文学', en: 'Modern Chinese Literature', note: '鲁迅、老舍、朱自清、郁达夫、徐志摩 · 公版原文精校' },
+  { key: 'zh-trans', title: '莎剧朱生豪译本', en: 'Shakespeare in Zhu’s Chinese', note: '《哈姆雷特》《罗密欧与朱丽叶》《威尼斯商人》' },
+  { key: 'zh-classic', title: '诗 · 词 · 红楼', en: 'Poetry & Classical Novel', note: '《唐诗三百首》《宋词三百首》（二百八十阕通行选本）《红楼梦》全一百二十回' },
+  { key: 'en-classic', title: '英文原版经典', en: 'English Originals', note: '狄更斯、奥斯汀、勃朗特姐妹、王尔德、菲茨杰拉德 · Project Gutenberg 底本' },
+]
+
+const featured = books.find(b => b.slug === 'christmas-carol') || books[0]
+const tocLabels: Record<string, string[]> = {}
+for (const b of books) tocLabels[b.slug] = b.toc.map(t => t.label)
+
+const totalWords = books.reduce((acc, b) => acc + b.wordCount, 0)
+const fmtSize = (b: BookMeta) => b.lang === 'zh' ? `${(b.wordCount / 10000).toFixed(1)} 万字` : `${(b.wordCount / 1000).toFixed(1)}k 词`
+
+function spineHeight(b: BookMeta): number {
+  const h = 198 + Math.round((b.spineFactor - 0.6) * 95)
+  return Math.max(192, Math.min(256, h))
+}
+function spineWidth(b: BookMeta): number {
+  const w = 40 + Math.round(b.spineFactor * 26)
+  return Math.max(40, Math.min(66, w))
+}
+const giltColors: Record<number, string> = {
+  0: 'rgba(222,198,142,0.65)',
+  1: 'rgba(196,67,47,0.78)',
+  2: 'rgba(222,198,142,0.65)',
+  3: 'rgba(126,160,176,0.6)',
+  4: 'rgba(222,198,142,0.65)',
+  5: 'rgba(196,67,47,0.72)',
+}
+---
+
+<BaseLayout
+  title="围炉 — 在炉火边读经典名著"
+  description="围炉：24 部中外公版经典名著在线阅读。可翻页的纸感书页、铅笔素描与朱砂红线的动态壁炉、炉火白噪音与长卷模式。"
+  bodyClass="rd-hall-body"
+  themeColor="#ece5d6"
+>
+  <div data-hall-root>
+    <section class="rd-hall-hero">
+      <div class="rd-hall-hero-inner">
+        <div>
+          <p class="rd-hall-kicker">HEARTH &amp; BOOKS · 围炉</p>
+          <h1 class="rd-hall-title">围炉</h1>
+          <p class="rd-hall-sub">
+            天冷的时候，挑一本旧书，坐到壁炉边。<br />
+            这里收着二十四部已过著作权保护期的中外经典：原文公版，不做删改导读的替身。书页可以像真书一样翻过去，炉膛里的铅笔火线会慢慢烧，想安静就读字，想听火就打开炉火声。
+          </p>
+          <div class="rd-hall-stats">
+            <span><strong>24</strong>部公版书</span>
+            <span><strong>{(totalWords / 10000).toFixed(0)} 万</strong>字词</span>
+            <span><strong>0</strong>张 AI 图片 · 纯代码素描</span>
+          </div>
+        </div>
+
+        <svg class="rd-hall-sketch" viewBox="0 0 440 300" fill="none" aria-hidden="true">
+          <!-- 淡蓝铅笔底影 -->
+          <ellipse cx="225" cy="248" rx="165" ry="22" fill="rgba(76,99,115,0.10)" />
+          <g filter="url(#ink-wobble)" stroke="#3b352c" stroke-linecap="round" stroke-linejoin="round">
+            <!-- 桌面与炉边光晕排线 -->
+            <path d="M34 252 C 150 246, 300 247, 412 254" stroke-width="1.1" opacity="0.55" />
+            <path d="M52 259 C 170 254, 290 255, 392 261" stroke-width="0.8" opacity="0.35" />
+            <!-- 摊开的书：封面与书页 -->
+            <path d="M64 192 C 116 176, 168 178, 218 200 C 270 177, 326 174, 378 190 L 388 214 C 330 200, 272 202, 220 224 C 168 202, 110 200, 54 214 Z" fill="rgba(247,241,227,0.95)" stroke-width="1.7" />
+            <path d="M68 184 C 120 168, 170 171, 218 192 C 268 170, 322 167, 374 182 L 378 205 C 324 191, 268 193, 219 215 C 170 193, 116 191, 62 205 Z" fill="#f8f3e7" stroke-width="1.3" />
+            <path d="M74 178 C 122 164, 170 166, 218 186 C 266 165, 318 163, 368 176" stroke-width="1.2" />
+            <!-- 页上铅笔字线（速写） -->
+            <g stroke-width="0.85" opacity="0.45">
+              <path d="M90 182 L 178 198" /><path d="M88 188 L 186 205" /><path d="M86 194 L 170 209" /><path d="M96 176 L 164 189" />
+              <path d="M250 193 L 350 178" /><path d="M246 200 L 354 185" /><path d="M250 206 L 336 194" /><path d="M264 186 L 342 174" />
+            </g>
+            <!-- 书页下密集阴影排线 -->
+            <g stroke-width="0.7" opacity="0.38">
+              <path d="M60 216 L 70 222" /><path d="M76 214 L 88 222" /><path d="M94 212 L 106 221" /><path d="M112 211 L 126 220" />
+              <path d="M132 211 L 144 220" /><path d="M152 212 L 164 221" /><path d="M174 214 L 186 223" /><path d="M240 222 L 252 214" />
+              <path d="M262 218 L 274 210" /><path d="M286 214 L 298 207" /><path d="M310 210 L 322 204" /><path d="M334 207 L 346 201" />
+            </g>
+            <!-- 右侧斜靠书立与红铅笔 -->
+            <path d="M372 132 L 398 236" stroke-width="1.6" />
+            <path d="M366 134 L 392 238" stroke-width="1" opacity="0.6" />
+            <path d="M350 250 L 414 226" stroke="#c4432f" stroke-width="2.2" opacity="0.85" />
+            <path d="M348 253 L 412 229" stroke="#3b352c" stroke-width="0.8" opacity="0.45" />
+          </g>
+          <!-- 朱砂红丝线与分叉红线（呼应参考 P4） -->
+          <g filter="url(#line-wobble)" stroke="#c4432f" fill="none" stroke-linecap="round">
+            <path d="M218 188 C 216 152, 232 128, 222 98 C 214 72, 196 58, 172 44" stroke-width="2.1" />
+            <path d="M222 98 C 238 78, 268 70, 292 50" stroke-width="1.9" />
+            <path d="M172 44 L 160 42 M172 44 L 169 33" stroke-width="1.8" />
+            <path d="M292 50 L 302 38 M292 50 L 279 42" stroke-width="1.6" />
+            <circle cx="218" cy="190" r="2.6" fill="#c4432f" stroke="none" />
+          </g>
+          <!-- 小火苗素描 -->
+          <g transform="translate(62,78)" filter="url(#ink-wobble)">
+            <path d="M20 54 C 4 44, 2 26, 14 12 C 14 24, 22 24, 22 8 C 22 -2, 30 -8, 32 -14 C 38 0, 46 12, 44 28 C 50 24, 52 18, 52 16 C 58 32, 52 50, 36 55" stroke="#3b352c" stroke-width="1.3" fill="rgba(247,241,227,0.8)" />
+            <g stroke="#3b352c" stroke-width="0.65" opacity="0.6">
+              <path d="M14 44 L 30 12" /><path d="M20 50 L 36 8" /><path d="M28 52 L 42 22" /><path d="M10 36 L 22 22" /><path d="M34 50 L 48 32" />
+            </g>
+            <path d="M22 46 C 20 36, 28 30, 30 24 C 36 32, 38 40, 32 47" stroke="#c4432f" stroke-width="1.6" fill="none" />
+            <path d="M12 56 L 48 56 M18 60 L 42 60" stroke="#4c6373" stroke-width="1.2" stroke-linecap="round" />
+          </g>
+          <text x="300" y="112" fill="#7a6c58" font-size="11" letter-spacing="4" font-family="serif">火在炉中 · 书在膝上</text>
+        </svg>
+      </div>
+    </section>
+
+    <div class="rd-hall-main">
+      <div class="rd-hall-controls">
+        <div class="rd-cat-chips" role="tablist" aria-label="书架分类">
+          <button class="rd-cat-chip is-on" type="button" data-cat-chip="all">全部 <em>24</em></button>
+          {groups.map(g => (
+            <button class="rd-cat-chip" type="button" data-cat-chip={g.key}>{g.title} <em>{books.filter(b => b.category === g.key).length}</em></button>
+          ))}
+        </div>
+        <input class="rd-hall-search" type="search" data-hall-search placeholder="搜书名、作者、篇名、诗题…" aria-label="搜索书架" />
+      </div>
+
+      <section class="rd-featured" aria-label="炉边第一本">
+        <div style={`width:132px;height:198px;border-radius:3px 6px 6px 3px;background:${featured.color};position:relative;box-shadow:0 14px 28px -10px rgba(40,26,12,0.42), inset 4px 0 0 rgba(0,0,0,0.22), inset 6px 0 0 rgba(255,255,255,0.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;box-sizing:border-box;`}>
+          <span style="font-family:'Noto Serif SC',serif;color:#f3e8cf;font-size:14px;letter-spacing:0.22em;text-align:center;line-height:1.7;font-weight:600;">圣诞<br />颂歌</span>
+          <span style="width:30px;height:1px;background:rgba(226,196,130,0.7);"></span>
+          <span style="font-size:9px;color:rgba(243,232,207,0.78);letter-spacing:0.14em;">A CHRISTMAS CAROL</span>
+        </div>
+        <div>
+          <div class="rd-featured-tag">炉边第一本 · 冬夜正合适 · A CHRISTMAS CAROL (1843)</div>
+          <h3>{featured.subtitle ? `${featured.subtitle} · ` : ''}{featured.title}</h3>
+          <div class="rd-featured-author">查尔斯·狄更斯 Charles Dickens · 英文原版 · 五个炉边章节（Staves I–V）</div>
+          <p class="rd-featured-intro">{featured.intro}</p>
+          <div class="rd-featured-actions">
+            <a class="rd-primary-link" href={`/reading/${featured.slug}/`} data-continue-link>翻开第一页，坐到炉边 →</a>
+            <span class="rd-progress-note" data-progress-for={featured.slug}></span>
+          </div>
+        </div>
+      </section>
+
+      {groups.map((g) => {
+        const groupBooks = books.filter(b => b.category === g.key)
+        return (
+          <section class="rd-shelf-section" data-shelf-section={g.key} aria-label={g.title}>
+            <div class="rd-shelf-head">
+              <h2>{g.title}</h2>
+              <p>{g.en} · {g.note}</p>
+            </div>
+            <div class="rd-shelf-row">
+              <ul class="rd-shelf-books">
+                {groupBooks.map(b => {
+                  const searchText = [
+                    b.title, b.originalTitle || '', b.author, b.translator || '', b.subtitle || '',
+                    ...b.toc.flatMap(t => [t.label, t.sub || '', ...(t.children || []).slice(0, 60).map(c => c.label)]),
+                  ].join(' ').toLowerCase()
+                  return (
+                    <li>
+                      <a
+                        class="rd-spine"
+                        href={`/reading/${b.slug}/`}
+                        data-slug={b.slug}
+                        data-cat={b.category}
+                        data-pattern={String(b.pattern % 6)}
+                        data-search={searchText}
+                        data-color={b.color}
+                        data-title={b.title}
+                        data-author={b.author}
+                        data-year={b.yearLabel}
+                        data-translator={b.translator || ''}
+                        data-intro={b.intro}
+                        data-words={fmtSize(b)}
+                        data-minutes={String(Math.max(5, Math.round(b.readMinutes)))}
+                        data-chapters={String(b.chapterCount)}
+                        style={`--spine-color:${b.color};--spine-h:${spineHeight(b)}px;--spine-w:${spineWidth(b)}px;`}
+                      >
+                        <span class="rd-spine-band" style={`margin-top:-10px;background:linear-gradient(180deg,${giltColors[b.pattern % 6]} 0 1px,transparent 1px 3px,${giltColors[b.pattern % 6]} 3px 4px);`}></span>
+                        <span class="rd-spine-title">{b.title}</span>
+                        <span class="rd-spine-band" style={`background:linear-gradient(180deg,${giltColors[b.pattern % 6]} 0 1px,transparent 1px 3px,${giltColors[b.pattern % 6]} 3px 4px);`}></span>
+                        <span class="rd-spine-author">{b.author.split(' ')[0].split('·').pop()}</span>
+                      </a>
+                    </li>
+                  )
+                })}
+                {groupBooks.length <= 3 && (
+                  <li aria-hidden="true" style="margin-left:14px;opacity:0.85;">
+                    <svg width="54" height="112" viewBox="0 0 54 112" fill="none">
+                      <path d="M8 106 L 44 106 L 40 112 L 8 112 Z" stroke="#5b5042" stroke-width="1.1" fill="rgba(255,250,240,0.5)" />
+                      <path d="M12 104 L 14 42 C 22 38, 32 38, 38 42 L 40 104" stroke="#5b5042" stroke-width="1.2" fill="rgba(236,226,204,0.55)" />
+                      <path d="M14 46 C 20 43, 32 43, 38 46" stroke="#c4432f" stroke-width="1.3" />
+                      <path d="M18 52 L 18 100 M24 50 L 24 100 M31 50 L 31 100" stroke="#5b5042" stroke-width="0.6" opacity="0.4" />
+                    </svg>
+                  </li>
+                )}
+              </ul>
+              <div class="rd-plank"></div>
+            </div>
+          </section>
+        )
+      })}
+
+      <p class="rd-hall-empty" data-hall-empty hidden>这一格暂时没有匹配的书。换个作者、书名或诗题试试。</p>
+
+      <div class="rd-hall-foot">
+        <p>
+          版本与版权说明：本栏目只收录已进入公有领域的中文原著、朱生豪先生译本与 Project Gutenberg 英文公版底本（含 1925 年出版、已进入美国公有领域的《了不起的盖茨比》）。不收录当代仍在保护期内的译本与文集编者注。各书正文页底注有具体底本来源。鼠标停在书脊上可看书介，点开即读；阅读进度、字号、纸色与书签保存在你自己的浏览器里。
+        </p>
+      </div>
+    </div>
+
+    <div class="rd-book-pop" data-book-pop hidden>
+      <h4 data-pop-title></h4>
+      <div class="rd-pop-meta" data-pop-meta></div>
+      <p class="rd-pop-intro" data-pop-intro></p>
+      <div class="rd-pop-stats" data-pop-stats></div>
+      <div class="rd-pop-progress" data-pop-progress></div>
+      <a class="rd-primary-link" data-pop-link href="/reading/">翻开这本书 →</a>
+    </div>
+
+    <script type="application/json" id="hall-toc-labels" set:html={JSON.stringify(tocLabels).replace(/</g, '\\u003c')} />
+  </div>
+
+  <script>
+    import { initHall } from '../../scripts/reading/hall'
+    let cleanup: (() => void) | null = null
+    let booted = false
+    const start = () => {
+      if (booted || !document.querySelector('[data-hall-root]')) return
+      booted = true
+      if (cleanup) cleanup()
+      cleanup = initHall()
+    }
+    document.addEventListener('astro:page-load', start)
+    document.addEventListener('astro:before-swap', () => {
+      booted = false
+      if (cleanup) { cleanup(); cleanup = null }
+    })
+    if (document.readyState !== 'loading') start()
+  </script>
+</BaseLayout>

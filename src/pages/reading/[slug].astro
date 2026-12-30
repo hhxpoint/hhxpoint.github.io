@@ -1,0 +1,182 @@
+---
+import fs from 'node:fs'
+import path from 'node:path'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import '../../styles/reading.css'
+import type { BookMeta } from '../../types/reading'
+
+export function getStaticPaths() {
+  const raw = fs.readFileSync(path.resolve(process.cwd(), 'public/reading-data/catalog.json'), 'utf-8')
+  const catalog = JSON.parse(raw) as { books: BookMeta[] }
+  return catalog.books.map((book) => ({
+    params: { slug: book.slug },
+    props: { book },
+  }))
+}
+
+const { book } = Astro.props as { book: BookMeta }
+const metaJson = JSON.stringify(book).replace(/</g, '\\u003c')
+---
+
+<BaseLayout
+  title={`${book.title} · ${book.author} — 围炉`}
+  description={`在壁炉边读《${book.title}》。${book.intro.slice(0, 90)}`}
+  bare={true}
+  bodyClass="rd-reader-body"
+  themeColor="#ece5d6"
+>
+  <script type="application/json" id="rd-book-meta" set:html={metaJson} />
+
+  <div class="rd-room" data-reader-root data-theme="warm" data-mode="book" data-lang={book.lang} style={`--book-color:${book.color}`}>
+    <header class="rd-topbar">
+      <div class="rd-topbar-left">
+        <a class="rd-back" href="/reading/" data-astro-reload>← 围炉书房</a>
+        <div class="rd-book-id">
+          <strong>{book.title}</strong>
+          <small>{book.author}{book.translator ? ` · ${book.translator}` : ''}</small>
+        </div>
+      </div>
+      <div class="rd-top-actions">
+        <button class="rd-btn" type="button" data-rd-toc-toggle aria-label="打开目录与书签">目录</button>
+        <button class="rd-btn" type="button" data-rd-bookmark aria-label="夹入或取下红丝带书签">书签</button>
+        <button class="rd-btn" type="button" data-rd-sound aria-pressed="false"><span>炉火声 · 关</span></button>
+        <button class="rd-btn" type="button" data-rd-settings-toggle aria-label="阅读设置">字号与纸色</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="rd-stage" data-rd-stage>
+        <div class="rd-book-area">
+          <button class="rd-side-turn rd-prev-btn" type="button" data-rd-prev aria-label="向前翻一页">‹</button>
+          <button class="rd-side-turn rd-next-btn" type="button" data-rd-next aria-label="向后翻一页">›</button>
+
+          <div class="rd-book-shell">
+            <div class="rd-edge-left rd-book-pages-edge"></div>
+            <div class="rd-edge-right rd-book-pages-edge"></div>
+            <div class="rd-edge-bottom rd-book-pages-edge"></div>
+
+            <div class="rd-spread" data-rd-spread>
+              <section class="rd-page rd-page--left" data-rd-left-page aria-label="左页">
+                <div class="rd-running-head" data-rd-left-head>{book.title}</div>
+                <div class="rd-page-content rd-page-inner" data-rd-left-content></div>
+                <div class="rd-running-foot" data-rd-left-pnum>1</div>
+              </section>
+              <section class="rd-page rd-page--right" data-rd-right-page aria-label="右页">
+                <div class="rd-running-head" data-rd-right-head>{book.title}</div>
+                <div class="rd-page-content rd-page-inner" data-rd-right-content></div>
+                <div class="rd-running-foot" data-rd-right-pnum>2</div>
+              </section>
+
+              <div class="rd-leaf" data-rd-leaf aria-hidden="true">
+                <div class="rd-leaf-face rd-leaf-front" data-rd-leaf-front></div>
+                <div class="rd-leaf-face rd-leaf-back" data-rd-leaf-back></div>
+                <div class="rd-leaf-shade" data-rd-leaf-shade></div>
+              </div>
+
+              <div class="rd-ribbon" data-rd-ribbon></div>
+              <div class="rd-corner rd-corner--prev" data-rd-corner-prev title="上一页"></div>
+              <div class="rd-corner rd-corner--next" data-rd-corner-next title="下一页"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rd-mobile-turns">
+          <button type="button" data-rd-m-prev aria-label="向前翻一页">‹ 上一页</button>
+          <button type="button" data-rd-m-next aria-label="向后翻一页">下一页 ›</button>
+        </div>
+
+        <div class="rd-hearth-wrap">
+          <canvas class="rd-hearth" data-rd-hearth width="1560" height="540" aria-label="铅笔与水彩质感的动态壁炉火"></canvas>
+          <p class="rd-hearth-caption">铅笔与淡彩 · 炉火实时手绘 · 书在架上，火在炉中</p>
+        </div>
+
+        <div class="rd-bottombar">
+          <div class="rd-cur-ch" data-rd-cur-ch>{book.title}</div>
+          <div class="rd-percent" data-rd-percent>0%</div>
+          <div class="rd-progress-row">
+            <span class="rd-progress-label" data-rd-progress-label>第 1 / {book.chapterCount} 章</span>
+            <input type="range" min="0" max="1000" value="0" data-rd-progress aria-label="全书进度" />
+          </div>
+          <div class="rd-shortcuts">← / → 或左右轻扫翻页 · B 夹书签 · T 目录 · +/- 调字号 · 支持「长卷」无页模式</div>
+        </div>
+      </div>
+
+      <div class="rd-scroll-wrap" data-rd-scroll hidden>
+        <div class="rd-scroll-col" data-rd-scroll-col></div>
+      </div>
+    </main>
+
+    <aside class="rd-toc-drawer" data-rd-toc hidden aria-label="目录与书签">
+      <div class="rd-toc-head">
+        <strong>目录 · 书签</strong>
+        <button class="rd-toc-close" type="button" data-rd-toc-close aria-label="关闭">×</button>
+      </div>
+      <div class="rd-toc-tabs">
+        <button type="button" class="is-on" data-toc-tab="toc">目录</button>
+        <button type="button" data-toc-tab="marks">红丝带书签 <em data-rd-mark-count>0</em></button>
+      </div>
+      <div class="rd-toc-filter-wrap">
+        <input class="rd-toc-filter" type="search" placeholder="找章节、篇名、诗题…" data-rd-toc-filter />
+      </div>
+      <ul class="rd-toc-list" data-rd-toc-list></ul>
+      <ul class="rd-marks-list" data-rd-marks-list hidden></ul>
+    </aside>
+
+    <div class="rd-settings" data-rd-settings hidden aria-label="阅读设置">
+      <div class="rd-set-head">
+        <strong>纸色与排版</strong>
+        <button class="rd-toc-close" type="button" data-rd-settings-close aria-label="关闭设置">×</button>
+      </div>
+      <div class="rd-set-row">
+        <label>正文字号</label>
+        <div class="rd-set-btns">
+          <button type="button" data-rd-font-btn="-1">小</button>
+          <span class="rd-font-val" data-rd-font-label>17</span>
+          <button type="button" data-rd-font-btn="1">大</button>
+        </div>
+      </div>
+      <div class="rd-set-row">
+        <label>纸色</label>
+        <div class="rd-set-btns">
+          <button type="button" data-rd-theme-btn="warm" class="is-on">陈年米色</button>
+          <button type="button" data-rd-theme-btn="white">宣白</button>
+          <button type="button" data-rd-theme-btn="candle">烛照</button>
+        </div>
+      </div>
+      <div class="rd-set-row">
+        <label>翻页方式</label>
+        <div class="rd-set-btns">
+          <button type="button" data-rd-mode-btn="book" class="is-on">翻书</button>
+          <button type="button" data-rd-mode-btn="scroll">长卷</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rd-toast" data-rd-toast role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    import { initReader } from '../../scripts/reading/reader'
+
+    let cleanup: (() => void) | null = null
+    let booted = false
+    const start = () => {
+      if (booted || !document.querySelector('[data-reader-root]')) return
+      booted = true
+      if (cleanup) {
+        cleanup()
+        cleanup = null
+      }
+      cleanup = initReader()
+    }
+    document.addEventListener('astro:page-load', start)
+    document.addEventListener('astro:before-swap', () => {
+      booted = false
+      if (cleanup) {
+        cleanup()
+        cleanup = null
+      }
+    })
+    if (document.readyState !== 'loading') start()
+  </script>
+</BaseLayout>
