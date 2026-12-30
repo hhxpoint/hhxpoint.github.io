@@ -43,6 +43,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Prepare same-origin library offline index
+        run: node scripts/prepare-library-index.mjs
+
       - name: Astro type check
         run: npm run check
 

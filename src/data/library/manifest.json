@@ -22,7 +22,15 @@
     "pdfRate": 0.9968,
     "arxivCount": 121079,
     "arxivRate": 0.7077,
-    "shardCount": 95
+    "shardCount": 95,
+    "topicTaggedCount": 171100,
+    "citedPaperCount": 145043,
+    "citationRate": 0.8477,
+    "absCount": 141124,
+    "absRate": 0.8248,
+    "citationDate": "2026-12-30",
+    "taxonomyGroupCount": 12,
+    "taxonomyLeafCount": 74
   },
   "venues": {
     "neurips": {
@@ -119,7 +127,8 @@
         2026
       ],
       "pdfRate": 0.9965,
-      "arxivRate": 0.715
+      "arxivRate": 0.715,
+      "citedN": 21776
     },
     "icml": {
       "id": "icml",
@@ -223,7 +232,8 @@
         2026
       ],
       "pdfRate": 1,
-      "arxivRate": 0.7686
+      "arxivRate": 0.7686,
+      "citedN": 14581
     },
     "iclr": {
       "id": "iclr",
@@ -327,7 +337,8 @@
         2026
       ],
       "pdfRate": 0.9923,
-      "arxivRate": 0.8007
+      "arxivRate": 0.8007,
+      "citedN": 13341
     },
     "cvpr": {
       "id": "cvpr",
@@ -423,7 +434,8 @@
         2026
       ],
       "pdfRate": 1,
-      "arxivRate": 0.7651
+      "arxivRate": 0.7651,
+      "citedN": 14419
     },
     "iccv": {
       "id": "iccv",
@@ -479,7 +491,8 @@
         2025
       ],
       "pdfRate": 1,
-      "arxivRate": 0.7614
+      "arxivRate": 0.7614,
+      "citedN": 5727
     },
     "eccv": {
       "id": "eccv",
@@ -543,7 +556,8 @@
         2026
       ],
       "pdfRate": 1,
-      "arxivRate": 0.7554
+      "arxivRate": 0.7554,
+      "citedN": 7841
     },
     "acl": {
       "id": "acl",
@@ -623,7 +637,8 @@
         2026
       ],
       "pdfRate": 1,
-      "arxivRate": 0.7186
+      "arxivRate": 0.7186,
+      "citedN": 15108
     },
     "emnlp": {
       "id": "emnlp",
@@ -703,7 +718,8 @@
         2026
       ],
       "pdfRate": 1,
-      "arxivRate": 0.7137
+      "arxivRate": 0.7137,
+      "citedN": 17620
     },
     "naacl": {
       "id": "naacl",
@@ -759,7 +775,8 @@
         2025
       ],
       "pdfRate": 1,
-      "arxivRate": 0.7472
+      "arxivRate": 0.7472,
+      "citedN": 3477
     },
     "aaai": {
       "id": "aaai",
@@ -831,7 +848,8 @@
         2026
       ],
       "pdfRate": 1,
-      "arxivRate": 0.5989
+      "arxivRate": 0.5989,
+      "citedN": 16841
     },
     "ijcai": {
       "id": "ijcai",
@@ -927,7 +945,8 @@
         2026
       ],
       "pdfRate": 1,
-      "arxivRate": 0.4283
+      "arxivRate": 0.4283,
+      "citedN": 7687
     },
     "kdd": {
       "id": "kdd",
@@ -983,7 +1002,8 @@
         2026
       ],
       "pdfRate": 0.9923,
-      "arxivRate": 0.5879
+      "arxivRate": 0.5879,
+      "citedN": 3216
     },
     "www": {
       "id": "www",
@@ -1023,7 +1043,8 @@
         2025
       ],
       "pdfRate": 1,
-      "arxivRate": 0.5049
+      "arxivRate": 0.5049,
+      "citedN": 716
     },
     "acmmm": {
       "id": "acmmm",
@@ -1055,7 +1076,8 @@
         2024
       ],
       "pdfRate": 0.838,
-      "arxivRate": 0.4138
+      "arxivRate": 0.4138,
+      "citedN": 1027
     },
     "siggraph": {
       "id": "siggraph",
@@ -1143,8 +1165,726 @@
         2025
       ],
       "pdfRate": 0.9432,
-      "arxivRate": 0.4441
+      "arxivRate": 0.4441,
+      "citedN": 1666
     }
+  },
+  "taxonomy": {
+    "groups": [
+      {
+        "id": "llm",
+        "zh": "大语言模型",
+        "en": "Large Language Models",
+        "latin": "De Linguis Artificialibus",
+        "desc": "从基座预训练、后训练对齐、推理范式到评测、安全与推理系统的全链条研究。",
+        "subs": [
+          {
+            "id": "llm-arch",
+            "zh": "架构与基座设计",
+            "en": "Architecture & Base Design",
+            "desc": "Transformer 变体、MoE 混合专家、状态空间模型（Mamba/SSM）、线性注意力与位置编码等基座结构设计。",
+            "n": 4625,
+            "primaryN": 3044
+          },
+          {
+            "id": "llm-pretrain",
+            "zh": "预训练与缩放律",
+            "en": "Pre-training & Scaling Laws",
+            "desc": "大规模预训练语料清洗配比、Scaling Laws、Chinchilla 计算最优、持续预训练与预训练动力学。",
+            "n": 5111,
+            "primaryN": 3108
+          },
+          {
+            "id": "llm-sft",
+            "zh": "指令微调与蒸馏",
+            "en": "SFT, Distillation & Merging",
+            "desc": "监督微调（SFT）、合成指令数据、知识蒸馏到小模型、模型融合（Model Merging）与参数高效微调算法。",
+            "n": 8019,
+            "primaryN": 3597
+          },
+          {
+            "id": "llm-rl",
+            "zh": "强化学习后训练",
+            "en": "RL Post-training & Alignment",
+            "desc": "RLHF/RLAIF、PPO、DPO、GRPO 等偏好优化与强化学习微调算法、奖励模型与可验证奖励训练。",
+            "n": 7996,
+            "primaryN": 4420
+          },
+          {
+            "id": "llm-reason",
+            "zh": "推理与思维链",
+            "en": "Reasoning & Test-time Compute",
+            "desc": "思维链（CoT）、测试时计算扩展（Test-time Scaling）、自我反思/验证、过程奖励模型与数学逻辑推理。",
+            "n": 8864,
+            "primaryN": 4548
+          },
+          {
+            "id": "llm-eval",
+            "zh": "评测与基准 Bench",
+            "en": "Evaluation & Benchmarks",
+            "desc": "评测基准 Benchmark、LLM-as-a-Judge 评估方法、数据污染检测、幻觉事实性度量与排行榜构建。",
+            "n": 15622,
+            "primaryN": 10048
+          },
+          {
+            "id": "llm-safety",
+            "zh": "对齐、安全与幻觉",
+            "en": "Alignment, Safety & Hallucination",
+            "desc": "越狱攻防、红队测试、护栏 Guardrail、幻觉抑制与事实性、LLM 可解释性及机器遗忘。",
+            "n": 4873,
+            "primaryN": 2811
+          },
+          {
+            "id": "llm-eff",
+            "zh": "训练与推理效率",
+            "en": "Training & Inference Efficiency",
+            "desc": "量化、剪枝、投机解码、KV Cache 压缩、FlashAttention、LoRA/PEFT、推理框架与服务调度。",
+            "n": 5112,
+            "primaryN": 3289
+          },
+          {
+            "id": "llm-agent",
+            "zh": "智能体与工具使用",
+            "en": "LLM Agents & Tool Use",
+            "desc": "工具调用（Function Calling）、任务规划、多智能体协作、GUI/Computer Use 智能体与智能体记忆演化。",
+            "n": 7069,
+            "primaryN": 4655
+          },
+          {
+            "id": "llm-rag",
+            "zh": "RAG 与长上下文",
+            "en": "RAG & Long Context",
+            "desc": "检索增强生成（RAG）、向量检索融合、GraphRAG、长上下文窗口扩展与上下文压缩/记忆管理。",
+            "n": 7622,
+            "primaryN": 3523
+          },
+          {
+            "id": "llm-code",
+            "zh": "代码智能",
+            "en": "Code Intelligence",
+            "desc": "代码大模型、程序合成、软件工程智能体、仓库级代码生成、代码修复与测试生成。",
+            "n": 2313,
+            "primaryN": 1324
+          },
+          {
+            "id": "llm-multiling",
+            "zh": "多语言与低资源",
+            "en": "Multilingual & Low-Resource",
+            "desc": "多语言大模型、跨语言迁移、低资源语言适配、文化价值对齐与非英语能力评估。",
+            "n": 4178,
+            "primaryN": 2649
+          }
+        ],
+        "n": 47016
+      },
+      {
+        "id": "embodied",
+        "zh": "具身智能与机器人",
+        "en": "Embodied AI & Robotics",
+        "latin": "De Corpore et Moto",
+        "desc": "让模型在物理世界感知与行动：VLA 模型、操作抓取、空间导航、人形控制与仿真迁移。",
+        "subs": [
+          {
+            "id": "emb-vla",
+            "zh": "VLA 视觉-语言-动作",
+            "en": "Vision-Language-Action Models",
+            "desc": "端到端视觉-语言-动作基础模型（RT-2、OpenVLA、π0 类）、扩散策略 Diffusion Policy 与机器人动作 token 化。",
+            "n": 1033,
+            "primaryN": 445
+          },
+          {
+            "id": "emb-manip",
+            "zh": "操作与灵巧抓取",
+            "en": "Manipulation & Dexterous Grasping",
+            "desc": "机械臂操作、抓取与放置、灵巧手操作、双手协同、可变形物体操作与接触富集控制。",
+            "n": 1004,
+            "primaryN": 548
+          },
+          {
+            "id": "emb-nav",
+            "zh": "导航与空间智能",
+            "en": "Navigation & Spatial Intelligence",
+            "desc": "视觉语言导航（VLN）、具身探索、开放词汇室内导航、三维场景语义记忆与空间智能。",
+            "n": 3319,
+            "primaryN": 1139
+          },
+          {
+            "id": "emb-sim",
+            "zh": "仿真、世界模型与 Sim2Real",
+            "en": "Simulation, World Models & Sim2Real",
+            "desc": "机器人仿真基准（Isaac Sim、ManiSkill、MuJoCo、Habitat）、域随机化、Sim2Real 迁移与具身世界模型。",
+            "n": 1610,
+            "primaryN": 781
+          },
+          {
+            "id": "emb-loco",
+            "zh": "足式人形与运动控制",
+            "en": "Humanoid & Legged Locomotion",
+            "desc": "人形机器人全身控制（WBC）、四足/双足行走、动作重定向与跟踪、触觉传感和动态运动技能。",
+            "n": 743,
+            "primaryN": 293
+          },
+          {
+            "id": "emb-hri",
+            "zh": "示教学习与人机协作",
+            "en": "Imitation Learning & Human-Robot Teaming",
+            "desc": "机器人模仿学习、遥操作数据采集（ALOHA 类）、从人类视频学习、人机协作与安全交互。",
+            "n": 1919,
+            "primaryN": 707
+          },
+          {
+            "id": "emb-drive",
+            "zh": "自动驾驶与移动智能体",
+            "en": "Autonomous Driving & Mobile Agents",
+            "desc": "自动驾驶感知-预测-规划端到端模型、BEV 鸟瞰表征、闭环仿真评估与开放道路场景生成。",
+            "n": 2212,
+            "primaryN": 1419
+          }
+        ],
+        "n": 5332
+      },
+      {
+        "id": "mm",
+        "zh": "多模态理解",
+        "en": "Multimodal Understanding",
+        "latin": "De Sensus Pluribus",
+        "desc": "打通视觉、文本、音频与界面的联合感知、问答、定位与全模态理解。",
+        "subs": [
+          {
+            "id": "mm-vlm",
+            "zh": "视觉语言大模型",
+            "en": "Vision-Language Models",
+            "desc": "VLM 架构与视觉编码器（CLIP/SigLIP）、视觉指令微调、多图像/高分辨率理解与跨模态对齐。",
+            "n": 7331,
+            "primaryN": 4427
+          },
+          {
+            "id": "mm-vqa",
+            "zh": "视觉问答与文档图表",
+            "en": "VQA, Document & Chart Understanding",
+            "desc": "视觉问答 VQA、OCR 密集型文档理解、图表 ChartQA/科学图表解析、GUI 界面理解与多图推理。",
+            "n": 2596,
+            "primaryN": 1108
+          },
+          {
+            "id": "mm-ground",
+            "zh": "视觉定位与指代表达",
+            "en": "Visual Grounding & Referring",
+            "desc": "视觉定位、指代表达理解（REC）、区域级理解、视觉提示（Pointing）、开放词汇检测分割与空间定位。",
+            "n": 1271,
+            "primaryN": 538
+          },
+          {
+            "id": "mm-omni",
+            "zh": "全模态与跨模态统一",
+            "en": "Omni-modal & Unified Modeling",
+            "desc": "Any-to-Any 全模态模型、视听语言联合理解、统一多模态理解与生成架构、跨模态检索与对齐。",
+            "n": 3231,
+            "primaryN": 1283
+          }
+        ],
+        "n": 7356
+      },
+      {
+        "id": "gen",
+        "zh": "生成模型与三维视觉",
+        "en": "Generative Models & 3D Vision",
+        "latin": "De Generatione Imaginum",
+        "desc": "图像与视频扩散生成、可控编辑、数字人以及 NeRF/3DGS 驱动的三维生成与重建。",
+        "subs": [
+          {
+            "id": "gen-image",
+            "zh": "图像生成与扩散",
+            "en": "Image Generation & Diffusion",
+            "desc": "文生图扩散模型（DDPM/DDIM/DiT/Flow Matching）、潜空间扩散、GAN、自回归图像生成与采样加速。",
+            "n": 11494,
+            "primaryN": 7921
+          },
+          {
+            "id": "gen-video",
+            "zh": "视频生成与世界模拟",
+            "en": "Video Generation & World Simulation",
+            "desc": "文生视频（T2V）、图生视频（I2V）、视频扩散模型、长视频一致性生成与物理世界模拟器。",
+            "n": 2955,
+            "primaryN": 1588
+          },
+          {
+            "id": "gen-edit",
+            "zh": "编辑、定制与可控生成",
+            "en": "Editing, Customization & Control",
+            "desc": "图像/视频局部与全局编辑、ControlNet 结构控制、DreamBooth/LoRA 个性化定制、风格迁移与重打光。",
+            "n": 5027,
+            "primaryN": 2100
+          },
+          {
+            "id": "gen-3d",
+            "zh": "3D/4D 生成与重建",
+            "en": "3D/4D Generation & Reconstruction",
+            "desc": "3D 高斯泼溅（3DGS）、NeRF 神经辐射场、文本/图像转 3D、网格生成、人体与物体三维重建。",
+            "n": 4988,
+            "primaryN": 3321
+          },
+          {
+            "id": "gen-avatar",
+            "zh": "数字人与肖像驱动",
+            "en": "Digital Humans & Portrait Animation",
+            "desc": "音频驱动说话人脸（Talking Head）、数字人全身动作驱动、唇形同步、肖像表情迁移与风格化人像。",
+            "n": 1379,
+            "primaryN": 789
+          },
+          {
+            "id": "gen-eval",
+            "zh": "生成评测与奖励对齐",
+            "en": "Generation Evaluation & Reward",
+            "desc": "图像/视频生成质量评估指标、人类偏好评测、Reward Model 打分、扩散模型微调对齐与美学度量。",
+            "n": 1240,
+            "primaryN": 424
+          }
+        ],
+        "n": 16143
+      },
+      {
+        "id": "speech",
+        "zh": "语音与音频智能",
+        "en": "Speech & Audio Intelligence",
+        "latin": "De Voce et Sono",
+        "desc": "语音识别、语音合成与音色克隆、音乐与环境声生成以及神经音频编解码。",
+        "subs": [
+          {
+            "id": "sp-asr",
+            "zh": "语音识别与口语理解",
+            "en": "ASR & Spoken Language Understanding",
+            "desc": "自动语音识别（ASR）、语音大模型理解、语音翻译、说话人分离/识别与端到端语音交互。",
+            "n": 3945,
+            "primaryN": 1346
+          },
+          {
+            "id": "sp-tts",
+            "zh": "语音合成与克隆",
+            "en": "TTS & Voice Cloning",
+            "desc": "文本转语音（TTS）、零样本音色克隆、韵律与情感控制、语音离散 Token 语言模型合成与语音修复。",
+            "n": 655,
+            "primaryN": 313
+          },
+          {
+            "id": "sp-audio",
+            "zh": "音频与音乐智能",
+            "en": "Music, Sound & Audio Codecs",
+            "desc": "音乐生成、音效与环境声合成、神经音频编解码器（SoundStream/Encodec/DAC）、音频分类与声学增强。",
+            "n": 1051,
+            "primaryN": 500
+          }
+        ],
+        "n": 2159
+      },
+      {
+        "id": "cv",
+        "zh": "视觉感知与模式识别",
+        "en": "Visual Perception & Recognition",
+        "latin": "De Visione",
+        "desc": "检测分割、自监督视觉表征、三维几何感知、视频动作理解、底层复原与医学遥感。",
+        "subs": [
+          {
+            "id": "cv-detect",
+            "zh": "检测、分割与跟踪",
+            "en": "Detection, Segmentation & Tracking",
+            "desc": "通用目标检测（YOLO/DETR）、实例/语义/全景分割、SAM 可提示分割与多目标视频跟踪 MOT。",
+            "n": 9965,
+            "primaryN": 5995
+          },
+          {
+            "id": "cv-rep",
+            "zh": "视觉表征与预训练",
+            "en": "Visual Representation & Pretraining",
+            "desc": "视觉自监督（MAE、DINO、对比学习）、视觉基础大模型、多模态预训练表征迁移与视觉特征泛化。",
+            "n": 4562,
+            "primaryN": 1582
+          },
+          {
+            "id": "cv-3d",
+            "zh": "三维几何与位姿感知",
+            "en": "3D Geometry, Depth & Pose",
+            "desc": "单目/双目深度估计、三维点云处理、相机位姿与 SfM/SLAM、人体/手部 3D 姿态估计与多视图几何。",
+            "n": 5776,
+            "primaryN": 3842
+          },
+          {
+            "id": "cv-video",
+            "zh": "视频理解与动作识别",
+            "en": "Video Understanding & Action",
+            "desc": "视频动作识别、时空动作定位、视频分类与片段检索、第一视角视频理解（Ego4D 类）。",
+            "n": 4173,
+            "primaryN": 2320
+          },
+          {
+            "id": "cv-low",
+            "zh": "图像复原与底层视觉",
+            "en": "Low-level Vision & Restoration",
+            "desc": "超分辨率重建、去噪、去模糊、去雨雾雪、低光照增强、HDR 重建、图像压缩与质量评价 IQA。",
+            "n": 4499,
+            "primaryN": 2850
+          },
+          {
+            "id": "cv-med",
+            "zh": "医学影像与遥感感知",
+            "en": "Medical Imaging & Remote Sensing",
+            "desc": "CT/MRI/X 光病理影像分割与诊断、医学视觉基础模型、显微镜图像分析、卫星与遥感地物解译。",
+            "n": 2695,
+            "primaryN": 1516
+          },
+          {
+            "id": "cv-ocr",
+            "zh": "文字识别与文档视觉",
+            "en": "OCR & Scene Text Recognition",
+            "desc": "场景文字检测识别（STR）、手写体识别、古籍/公式/表格识别与版面结构分析。",
+            "n": 1752,
+            "primaryN": 638
+          }
+        ],
+        "n": 18743
+      },
+      {
+        "id": "nlp",
+        "zh": "自然语言处理与知识",
+        "en": "Natural Language & Knowledge",
+        "latin": "De Sermone Humano",
+        "desc": "信息抽取与知识图谱、问答检索、机器翻译、文本摘要与语言语义学基础。",
+        "subs": [
+          {
+            "id": "nlp-ie",
+            "zh": "信息抽取与知识图谱",
+            "en": "Information Extraction & Knowledge Graphs",
+            "desc": "命名实体识别 NER、关系/事件抽取、实体链接、知识图谱嵌入与推理补全、Schema 结构化抽取。",
+            "n": 3223,
+            "primaryN": 1909
+          },
+          {
+            "id": "nlp-qa",
+            "zh": "问答与文本检索",
+            "en": "Question Answering & Text Retrieval",
+            "desc": "阅读理解与非 LLM 问答、稠密/稀疏段落检索（DPR/ColBERT/SPLADE）、重排序模型与检索评测。",
+            "n": 3184,
+            "primaryN": 1938
+          },
+          {
+            "id": "nlp-mt",
+            "zh": "机器翻译",
+            "en": "Machine Translation",
+            "desc": "神经机器翻译架构与训练、同声传译、翻译质量估计（QE）、术语约束翻译与翻译后编辑。",
+            "n": 2691,
+            "primaryN": 1470
+          },
+          {
+            "id": "nlp-sum",
+            "zh": "文本摘要与文本生成",
+            "en": "Summarization & Text Generation",
+            "desc": "抽取式与生成式文本摘要、长文档摘要、文本简化、释义改写与可控属性文本生成。",
+            "n": 2494,
+            "primaryN": 1501
+          },
+          {
+            "id": "nlp-nlu",
+            "zh": "语义理解与语言学",
+            "en": "NLU, Syntax & Linguistics",
+            "desc": "句法依存分析、语义角色标注、共指消解、自然语言推理 NLI、情感分析、语用与计算语言学理论。",
+            "n": 4912,
+            "primaryN": 2036
+          }
+        ],
+        "n": 8854
+      },
+      {
+        "id": "ml",
+        "zh": "机器学习理论与方法",
+        "en": "Machine Learning Theory & Methods",
+        "latin": "De Arithmetica Doctrina",
+        "desc": "泛化理论、优化动力学、自监督与元学习、图学习、贝叶斯因果、强化学习与 ML 系统。",
+        "subs": [
+          {
+            "id": "ml-theory",
+            "zh": "学习理论与泛化",
+            "en": "Learning Theory & Generalization",
+            "desc": "泛化误差界、PAC-Bayes、神经切线核 NTK、隐式正则化与隐式偏置、过参数化、VC 维与样本复杂度理论。",
+            "n": 3165,
+            "primaryN": 2004
+          },
+          {
+            "id": "ml-opt",
+            "zh": "优化算法与动力学",
+            "en": "Optimization & Training Dynamics",
+            "desc": "优化器设计（Adam 变体、二阶/拟牛顿、Muon 类）、学习率调度、μP 超参迁移、损失地形与梯度裁剪。",
+            "n": 5977,
+            "primaryN": 3055
+          },
+          {
+            "id": "ml-ssl",
+            "zh": "自监督与对比学习",
+            "en": "Self-supervised & Contrastive",
+            "desc": "通用自监督表示学习、对比学习损失与数据增强、掩码预测、聚类表征与非视觉对比预训练。",
+            "n": 6841,
+            "primaryN": 3540
+          },
+          {
+            "id": "ml-trans",
+            "zh": "迁移、域适应与持续学习",
+            "en": "Transfer, Domain Adaptation & Continual",
+            "desc": "领域自适应、域泛化、跨任务迁移、持续/终身学习（克服灾难性遗忘）与测试时自适应（TTA）。",
+            "n": 7339,
+            "primaryN": 4157
+          },
+          {
+            "id": "ml-meta",
+            "zh": "元学习与小样本",
+            "en": "Meta-Learning & Few-shot",
+            "desc": "元学习（MAML 类）、小样本分类、超网络与自动网络架构搜索（NAS）、超参优化与上下文学习机理。",
+            "n": 9454,
+            "primaryN": 4561
+          },
+          {
+            "id": "ml-graph",
+            "zh": "图机器学习",
+            "en": "Graph ML & Geometric Deep Learning",
+            "desc": "图神经网络 GNN、图 Transformer、图对比与自监督、节点/链路/图预测、异构图/超图与几何等变网络。",
+            "n": 7075,
+            "primaryN": 5040
+          },
+          {
+            "id": "ml-bayes",
+            "zh": "贝叶斯与不确定性",
+            "en": "Bayesian & Uncertainty Quantification",
+            "desc": "贝叶斯深度学习、高斯过程、不确定性量化与校准（Calibration）、变分推断、共形预测（Conformal Prediction）。",
+            "n": 6999,
+            "primaryN": 4499
+          },
+          {
+            "id": "ml-causal",
+            "zh": "因果推断",
+            "en": "Causal Inference & Discovery",
+            "desc": "因果发现、因果效应估计（ATE/CATE）、反事实推断、工具变量、结构因果模型与因果表征学习。",
+            "n": 3382,
+            "primaryN": 2104
+          },
+          {
+            "id": "ml-rl",
+            "zh": "强化学习与决策算法",
+            "en": "Reinforcement Learning Algorithms",
+            "desc": "非 LLM/非机器人专属的深度强化学习算法：离线 RL、基于模型的 RL、多智能体博弈与纳什均衡、多臂老虎机与探索。",
+            "n": 8097,
+            "primaryN": 5889
+          },
+          {
+            "id": "ml-sys",
+            "zh": "ML 系统与分布式训练",
+            "en": "ML Systems & Distributed Training",
+            "desc": "3D/5D 并行（张量/流水/序列并行）、FSDP/ZeRO、CUDA/Triton 算子内核、编译器 XLA/TVM、集群调度与硬件加速器。",
+            "n": 4817,
+            "primaryN": 2210
+          }
+        ],
+        "n": 37059
+      },
+      {
+        "id": "data",
+        "zh": "数据挖掘与数据库系统",
+        "en": "Data Mining & Database Systems",
+        "latin": "De Data et Tabulis",
+        "desc": "推荐系统、时间序列与异常检测、向量数据库与查询优化、社交网络与信息传播。",
+        "subs": [
+          {
+            "id": "dm-rec",
+            "zh": "推荐系统与用户建模",
+            "en": "Recommender Systems",
+            "desc": "协同过滤、序列推荐、点击率 CTR 预估、多任务多目标推荐、图推荐、会话推荐与推荐去偏。",
+            "n": 3102,
+            "primaryN": 1503
+          },
+          {
+            "id": "dm-ts",
+            "zh": "时序预测与异常检测",
+            "en": "Time Series, Forecasting & Anomaly",
+            "desc": "时间序列预测（Informer/Autoformer/PatchTST/iTransformer）、时序异常检测、时空预测与多变量时序分类。",
+            "n": 3115,
+            "primaryN": 2040
+          },
+          {
+            "id": "db-sys",
+            "zh": "数据库、向量索引与查询",
+            "en": "Databases, Vector Search & Query",
+            "desc": "近似最近邻检索 ANN（HNSW/DiskANN）、向量数据库、学习型索引、SQL 查询优化、基数估计、OLAP/OLTP 与数据清洗。",
+            "n": 2341,
+            "primaryN": 863
+          },
+          {
+            "id": "web-soc",
+            "zh": "社交网络与信息传播",
+            "en": "Web & Social Computing",
+            "desc": "社交网络分析、虚假信息与谣言检测、社区发现、影响力最大化、网络用户行为建模与计算社会科学。",
+            "n": 2061,
+            "primaryN": 1340
+          }
+        ],
+        "n": 5746
+      },
+      {
+        "id": "sci",
+        "zh": "AI for Science 科学智能",
+        "en": "AI for Science",
+        "latin": "De Scientia Naturali",
+        "desc": "蛋白质与基因组、药物与材料发现、物理偏微分方程求解、气象建模与自动定理证明。",
+        "subs": [
+          {
+            "id": "sci-protein",
+            "zh": "蛋白质与生物序列",
+            "en": "Protein Structure & Bio-sequences",
+            "desc": "蛋白质三维结构预测（AlphaFold 类）、蛋白质设计与逆折叠、蛋白质语言模型、基因组 DNA/RNA 建模与单细胞分析。",
+            "n": 783,
+            "primaryN": 487
+          },
+          {
+            "id": "sci-drug",
+            "zh": "药物发现与分子生成",
+            "en": "Drug Discovery & Molecular ML",
+            "desc": "小分子性质预测、分子图生成、虚拟筛选与对接、药物相互作用预测、先导化合物优化与逆合成路线。",
+            "n": 1108,
+            "primaryN": 630
+          },
+          {
+            "id": "sci-mat",
+            "zh": "材料与化学发现",
+            "en": "Materials & Chemistry Discovery",
+            "desc": "晶体材料结构生成、催化剂活性与反应路径预测、机器学习势函数（MLP）、化学文献大模型与有机合成规划。",
+            "n": 691,
+            "primaryN": 228
+          },
+          {
+            "id": "sci-pde",
+            "zh": "物理仿真、神经算子与气象",
+            "en": "Scientific Computing, PDE & Climate",
+            "desc": "偏微分方程神经求解（PINN/FNO/DeepONet）、流体力学与多物理场代理模型、天气与气候预测大模型、湍流建模。",
+            "n": 4064,
+            "primaryN": 1525
+          },
+          {
+            "id": "sci-math",
+            "zh": "自动定理证明与形式化数学",
+            "en": "Automated Theorem Proving & Formal Math",
+            "desc": "Lean/Isabelle/Coq 形式化证明、自动定理证明 ATP、交互式定理证明代理、形式化验证与符号逻辑推理。",
+            "n": 2247,
+            "primaryN": 561
+          },
+          {
+            "id": "sci-quantum",
+            "zh": "量子机器学习与计算",
+            "en": "Quantum ML & Computing",
+            "desc": "量子神经网络、变分量子本征求解器（VQE）、量子线路学习、量子纠错解码与量子化学模拟。",
+            "n": 404,
+            "primaryN": 273
+          }
+        ],
+        "n": 3704
+      },
+      {
+        "id": "trust",
+        "zh": "可信 AI 与伦理治理",
+        "en": "Trustworthy & Responsible AI",
+        "latin": "De Fide Machinarum",
+        "desc": "对抗鲁棒与分布偏移、算法公平、隐私保护、可解释性以及系统与模型安全攻防。",
+        "subs": [
+          {
+            "id": "tr-robust",
+            "zh": "对抗鲁棒与分布偏移",
+            "en": "Robustness & Distribution Shift",
+            "desc": "对抗样本攻击与防御、对抗训练、分布外 OOD 检测与泛化、输入分布偏移鲁棒性、认证防御。",
+            "n": 7509,
+            "primaryN": 4099
+          },
+          {
+            "id": "tr-fair",
+            "zh": "公平、偏见与伦理",
+            "en": "Fairness, Bias & AI Ethics",
+            "desc": "算法公平性度量与消偏、群体/个体公平、社会偏见测量、算法问责、伦理审计与负责任 AI 治理。",
+            "n": 2281,
+            "primaryN": 1642
+          },
+          {
+            "id": "tr-priv",
+            "zh": "隐私保护与安全计算",
+            "en": "Privacy, Federated & Unlearning",
+            "desc": "差分隐私（DP-SGD）、联邦学习与安全聚合、成员推理攻击、数据投毒防护与训练数据遗忘/删除权。",
+            "n": 3813,
+            "primaryN": 2774
+          },
+          {
+            "id": "tr-xai",
+            "zh": "可解释性与归因",
+            "en": "Interpretability & Attribution",
+            "desc": "模型可解释性 XAI、特征归因（积分梯度/SHAP）、显著性图、概念瓶颈模型、稀疏自编码器与神经元级机理。",
+            "n": 7360,
+            "primaryN": 4193
+          },
+          {
+            "id": "tr-sec",
+            "zh": "AI 安全与系统攻防",
+            "en": "AI Security & Adversarial Systems",
+            "desc": "AI 系统供应链与模型后门攻击/检测、对抗性恶意软件与网络入侵检测、模型窃取防护、水印与溯源。",
+            "n": 1835,
+            "primaryN": 1128
+          }
+        ],
+        "n": 13836
+      },
+      {
+        "id": "gfx",
+        "zh": "图形学、多媒体与人机交互",
+        "en": "Graphics, Multimedia & HCI",
+        "latin": "De Artificio Graphico",
+        "desc": "物理渲染与材质、几何处理与动画仿真、多媒体内容计算、可视化交互与神经解码。",
+        "subs": [
+          {
+            "id": "gx-render",
+            "zh": "渲染、材质与光传输",
+            "en": "Rendering, Shading & Materials",
+            "desc": "蒙特卡洛路径追踪、可微渲染、基于物理的渲染 PBR、BRDF/SVBRDF 材质估计、实时渲染与全局光照。",
+            "n": 4682,
+            "primaryN": 1444
+          },
+          {
+            "id": "gx-sim",
+            "zh": "几何处理与物理动画",
+            "en": "Geometry Processing & Simulation",
+            "desc": "网格处理与参数化、有限元与物理模拟（流体、布料、刚体、软体）、角色骨骼动画、形变与蒙皮。",
+            "n": 2796,
+            "primaryN": 1025
+          },
+          {
+            "id": "gx-mm",
+            "zh": "多媒体内容计算",
+            "en": "Multimedia Computing & Retrieval",
+            "desc": "跨模态视频-文本检索、多媒体事件检测与摘要、音乐信息检索 MIR、3D/VR/AR 内容分析与压缩。",
+            "n": 2848,
+            "primaryN": 740
+          },
+          {
+            "id": "hci-int",
+            "zh": "人机交互与可视化",
+            "en": "HCI, Visualization & Creativity",
+            "desc": "人机交互界面与交互式机器学习、数据可视化（Vis）、混合主动系统、创意辅助工具与手势/眼动交互。",
+            "n": 3586,
+            "primaryN": 1141
+          },
+          {
+            "id": "hci-cog",
+            "zh": "认知计算与脑科学解码",
+            "en": "Computational Neuroscience & BCI",
+            "desc": "脑电 EEG/fMRI 神经信号解码、脑机接口 BCI、视觉刺激神经反应建模、认知建模与行为科学交叉。",
+            "n": 1770,
+            "primaryN": 802
+          }
+        ],
+        "n": 5152
+      }
+    ],
+    "mode": "multi-label (f[0] primary; g.n counts primary papers)"
   },
   "failedShards": [],
   "buildInfo": {

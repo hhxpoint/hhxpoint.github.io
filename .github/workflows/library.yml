@@ -53,7 +53,7 @@ jobs:
           if git diff --quiet -- src/data/library; then
             echo "snapshot unchanged"
           else
-            git add src/data/library/manifest.json src/data/library/featured.json src/data/library/source.json
+            git add src/data/library/manifest.json src/data/library/featured.json src/data/library/source.json src/data/library/blogs-summary.json
             git commit -m "chore(library): refresh bibliotheca snapshot [skip ci]"
             git push origin HEAD:main
           fi

@@ -1,0 +1,142 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const root = path.resolve(__dirname, '..')
+const srcDir = path.join(root, 'src/data/library')
+const sourceMeta = JSON.parse(fs.readFileSync(path.join(srcDir, 'source.json'), 'utf8'))
+const REPO = sourceMeta.repo || 'hhxpoint/ai-paper-library'
+
+function argValue(flag) {
+  const i = process.argv.indexOf(flag)
+  return i >= 0 ? process.argv[i + 1] : undefined
+}
+
+const sha = argValue('--sha') || sourceMeta.commit || ''
+if (!/^[0-9a-f]{40}$/.test(sha)) {
+  throw new Error(`Invalid pinned library commit in source.json: ${sha}`)
+}
+
+const idxOut = path.join(root, 'public/library-index')
+const shardOut = path.join(root, 'public/library-shards')
+const localArg = argValue('--local')
+const sibling = path.resolve(root, '../ai-paper-library')
+const localDataRoot = localArg
+  ? path.resolve(localArg, 'data')
+  : fs.existsSync(path.join(sibling, 'data/index/manifest.json'))
+    ? path.join(sibling, 'data')
+    : ''
+
+const bases = [
+  `https://raw.githubusercontent.com/${REPO}/${sha}/data`,
+  `https://cdn.jsdelivr.net/gh/${REPO}@${sha}/data`,
+  `https://fastly.jsdelivr.net/gh/${REPO}@${sha}/data`,
+]
+
+
+async function fetchRemoteBytes(rel) {
+  let lastErr = null
+  for (const base of bases) {
+    const url = `${base}/${rel}`
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(90000) })
+      if (!res.ok) { lastErr = new Error(`HTTP ${res.status} ${url}`); continue }
+      const buf = Buffer.from(await res.arrayBuffer())
+      if (buf.byteLength === 0) { lastErr = new Error(`empty ${url}`); continue }
+      return buf
+    } catch (e) {
+      lastErr = e
+    }
+  }
+  throw lastErr || new Error(`failed to download ${rel}`)
+}
+
+async function main() {
+  const idxMan = localDataRoot
+    ? JSON.parse(fs.readFileSync(path.join(localDataRoot, 'index/manifest.json'), 'utf8'))
+    : JSON.parse((await fetchRemoteBytes('index/manifest.json')).toString('utf8'))
+  const indexFiles = new Set(['manifest.json', 'blogs.json'])
+  const f = idxMan.files || {}
+  for (const k of ['meta', 'tags', 'coarse']) if (f[k]?.file) indexFiles.add(f[k].file)
+  for (const group of ['lex', 'vec', 'cvec']) {
+    for (const item of f[group] || []) if (item?.file) indexFiles.add(item.file)
+  }
+  if (f.concepts?.file) indexFiles.add(f.concepts.file)
+  for (let i = 0; i < (idxMan.shards || []).length; i++) indexFiles.add(`ctx/${i}.json`)
+
+  const shardFiles = []
+  for (const sh of idxMan.shards || []) {
+    if (!sh || !sh.v || sh.v === 'blogs') continue
+    shardFiles.push(`shards/${sh.v}/${sh.y}.json`)
+  }
+
+  const expected = {}
+  for (const rel of indexFiles) expected[`library-index/${rel}`] = true
+  for (const rel of shardFiles) expected[`library-shards/${rel.slice('shards/'.length)}`] = true
+  expected['library-index/blogs.json'] = true
+
+  const markerPath = path.join(root, 'public/library-index/.files.json')
+  if (fs.existsSync(markerPath)) {
+    try {
+      const marker = JSON.parse(fs.readFileSync(markerPath, 'utf8'))
+      const entries = Object.entries(marker.sizes || {})
+      const ok = marker.sha === sha && entries.length === Object.keys(expected).length &&
+        entries.every(([p, sz]) => {
+          const fp = path.join(root, 'public', p)
+          return fs.existsSync(fp) && fs.statSync(fp).size === sz
+        })
+      if (ok) {
+        console.log(`[prepare-library-index] up to date sha=${sha.slice(0, 8)} files=${entries.length}`)
+        return
+      }
+    } catch { /* rebuild below */ }
+  }
+
+  for (const d of [idxOut, shardOut]) fs.rmSync(d, { recursive: true, force: true })
+  fs.mkdirSync(idxOut, { recursive: true })
+  fs.mkdirSync(shardOut, { recursive: true })
+
+  const tasks = Object.keys(expected)
+  const sizes = {}
+  let done = 0
+  let cursor = 0
+
+  async function worker() {
+    while (cursor < tasks.length) {
+      const key = tasks[cursor++]
+      const outPath = key.startsWith('library-index/')
+        ? path.join(idxOut, key.slice('library-index/'.length))
+        : path.join(shardOut, key.slice('library-shards/'.length))
+      fs.mkdirSync(path.dirname(outPath), { recursive: true })
+      const dataRel = key === 'library-index/blogs.json'
+        ? 'blogs.json'
+        : key.startsWith('library-index/')
+          ? `index/${key.slice('library-index/'.length)}`
+          : key.slice('library-shards/'.length).replace(/^/, 'shards/')
+      let buf = null
+      if (localDataRoot && fs.existsSync(path.join(localDataRoot, dataRel))) {
+        buf = fs.readFileSync(path.join(localDataRoot, dataRel))
+      } else {
+        buf = await fetchRemoteBytes(dataRel)
+      }
+      const tmp = `${outPath}.${process.pid}.tmp`
+      fs.writeFileSync(tmp, buf)
+      fs.renameSync(tmp, outPath)
+      sizes[key] = buf.byteLength
+      done += 1
+      if (done % 40 === 0 || done === tasks.length) {
+        console.log(`[prepare-library-index] ${done}/${tasks.length} (${localDataRoot ? 'local-copy' : 'download'})`)
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: 8 }, () => worker()))
+  fs.writeFileSync(markerPath, JSON.stringify({ sha, sizes }), 'utf8')
+  console.log(`[prepare-library-index] ready sha=${sha.slice(0, 8)} files=${tasks.length}`)
+}
+
+main().catch((err) => {
+  console.error('[prepare-library-index] failed:', err?.message || err)
+  process.exit(1)
+})

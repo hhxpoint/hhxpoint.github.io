@@ -9,3 +9,5 @@ Thumbs.db
 docs/preview/
 public/resume/
 *.tsbuildinfo
+public/library-index/
+public/library-shards/

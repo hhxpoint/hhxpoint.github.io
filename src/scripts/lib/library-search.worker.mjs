@@ -1,0 +1,532 @@
+import { LexIndex, MetaArrays, VecIndex, CoarseIndex, hybridSearch } from './hybrid-core.mjs'
+
+let cfg = null
+let bundlePromise = null
+let bundle = null
+let conceptsObj = null
+let cvecI8 = null
+let scoreBuf = null
+let seenArr = null
+let latestSearchReq = 0
+
+const shardCache = new Map()
+const shardPidMaps = new Map()
+const ctxCache = new Map()
+let blogsPromise = null
+let blogsObj = null
+
+function post(msg, transfer) {
+  self.postMessage(msg, transfer || [])
+}
+
+async function gunzipIfNeeded(buf) {
+  const u8 = new Uint8Array(buf)
+  if (u8.length >= 2 && u8[0] === 0x1f && u8[1] === 0x8b) {
+    const ds = new DecompressionStream('gzip')
+    const stream = new Response(buf).body.pipeThrough(ds)
+    return await new Response(stream).arrayBuffer()
+  }
+  return buf
+}
+
+async function fetchBuf(rel, bases, timeoutMs = 60000) {
+  let lastErr = null
+  for (const base of bases) {
+    const url = `${String(base).replace(/\/$/, '')}/${rel}`
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), credentials: 'omit' })
+      if (!res.ok) { lastErr = new Error(`HTTP ${res.status} ${url}`); continue }
+      return await res.arrayBuffer()
+    } catch (e) {
+      lastErr = e
+    }
+  }
+  throw lastErr || new Error(`fetch failed: ${rel}`)
+}
+
+async function fetchJsonMulti(urlsOrBases, rel) {
+  let lastErr = null
+  for (const u of urlsOrBases) {
+    const url = rel ? `${String(u).replace(/\/$/, '')}/${rel}` : u
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(45000), credentials: 'omit' })
+      if (!res.ok) { lastErr = new Error(`HTTP ${res.status} ${url}`); continue }
+      return await res.json()
+    } catch (e) {
+      lastErr = e
+    }
+  }
+  throw lastErr || new Error('json fetch failed')
+}
+
+function lruSet(map, key, val, maxSize) {
+  if (map.has(key)) map.delete(key)
+  map.set(key, val)
+  while (map.size > maxSize) {
+    const k = map.keys().next().value
+    map.delete(k)
+  }
+}
+
+async function getShardJson(si) {
+  if (shardCache.has(si)) return shardCache.get(si)
+  const sh = bundle.manifest.shards[si]
+  if (!sh || sh.v === 'blogs') return null
+  const p = fetchJsonMulti(cfg.shardBases, `${sh.v}/${sh.y}.json`)
+  lruSet(shardCache, si, p, 26)
+  try {
+    return await p
+  } catch (e) {
+    shardCache.delete(si)
+    shardPidMaps.delete(si)
+    throw e
+  }
+}
+
+function getShardPidMap(si, sobj) {
+  if (shardPidMaps.has(si)) return shardPidMaps.get(si)
+  const m = new Map()
+  for (const p of sobj.papers || []) if (p && p.i) m.set(p.i, p)
+  lruSet(shardPidMaps, si, m, 26)
+  return m
+}
+
+async function getCtx(si) {
+  if (ctxCache.has(si)) return ctxCache.get(si)
+  const p = (async () => {
+    try {
+      const buf = await fetchBuf(`ctx/${si}.json`, cfg.indexBases, 30000)
+      return JSON.parse(new TextDecoder().decode(buf))
+    } catch {
+      return null
+    }
+  })()
+  lruSet(ctxCache, si, p, 40)
+  return p
+}
+
+function ensureBlogs() {
+  if (!blogsPromise) {
+    blogsPromise = fetchJsonMulti(cfg.blogsUrls)
+      .then((obj) => {
+        blogsObj = obj
+        return obj
+      })
+      .catch((e) => {
+        blogsPromise = null
+        throw e
+      })
+  }
+  return blogsPromise
+}
+
+async function ensureBundle() {
+  if (bundle) return bundle
+  if (bundlePromise) return bundlePromise
+  bundlePromise = (async () => {
+    const idxBases = cfg.indexBases
+    post({ type: 'progress', phase: 'manifest', loaded: 0, total: 1, text: '正在读取离线索引清单…' })
+    const mBuf = await fetchBuf('manifest.json', idxBases)
+    const manifest = JSON.parse(new TextDecoder().decode(mBuf))
+    const f = manifest.files
+    const vecCount = f.vec.length
+    // Total logical parts for progress reporting.
+    const totalParts = 4 + vecCount + 2
+    let doneParts = 0
+    let doneBytes = 0
+    const bump = (bytes) => {
+      doneParts += 1
+      doneBytes += bytes || 0
+      post({ type: 'progress', phase: 'core', loaded: doneParts, total: totalParts, bytes: doneBytes })
+    }
+    const fetchRaw = (file, gzBytes) => fetchBuf(file, idxBases).then((b) => { bump(gzBytes || b.byteLength); return b })
+
+    const vecPromises = f.vec.map((v) => fetchRaw(v.file, v.gzBytes).then((b) => gunzipIfNeeded(b)))
+    const [lexRaw, metaRaw, tagsRaw, coarseRaw, cvecRaw, conceptsBuf] = await Promise.all([
+      Promise.all(f.lex.map((x) => fetchRaw(x.file, x.gzBytes))),
+      fetchRaw(f.meta.file, f.meta.gzBytes).then((b) => gunzipIfNeeded(b)),
+      fetchRaw(f.tags.file, f.tags.gzBytes).then((b) => gunzipIfNeeded(b)),
+      f.coarse ? fetchRaw(f.coarse.file, f.coarse.gzBytes).then((b) => gunzipIfNeeded(b)) : Promise.resolve(null),
+      fetchRaw(f.cvec[0].file, f.cvec[0].rawBytes || 0).then((b) => gunzipIfNeeded(b)),
+      fetchRaw(f.concepts.file, f.concepts.bytes || 0),
+    ])
+    const vecPartsRaw = await Promise.all(vecPromises)
+    const lexParts = []
+    for (const lb of lexRaw) lexParts.push(gunzipIfNeeded(lb))
+    // Concatenate multi-part lex if ever present (currently single file).
+    let lexBuf
+    const lexResolved = await Promise.all(lexParts)
+    if (lexResolved.length === 1) lexBuf = lexResolved[0]
+    else {
+      const tot = lexResolved.reduce((s, x) => s + x.byteLength, 0)
+      lexBuf = new Uint8Array(tot)
+      let o = 0
+      for (const u of lexResolved) { lexBuf.set(new Uint8Array(u), o); o += u.byteLength }
+      lexBuf = lexBuf.buffer
+    }
+
+    conceptsObj = JSON.parse(new TextDecoder().decode(conceptsBuf))
+    cvecI8 = new Int8Array(cvecRaw)
+    const lex = new LexIndex(lexBuf)
+    const meta = new MetaArrays(metaRaw)
+    const tags = new Uint8Array(tagsRaw)
+    const coarse = coarseRaw ? new CoarseIndex(coarseRaw) : null
+    const vecParts = vecPartsRaw.map((buf, i) => ({ start: f.vec[i].start, count: f.vec[i].count, buf }))
+    const vec = new VecIndex(vecParts, manifest.dims)
+
+    scoreBuf = new Float32Array(meta.N)
+    seenArr = new Uint32Array(meta.N)
+    bundle = { manifest, lex, meta, tags, coarse, vec }
+    post({ type: 'progress', phase: 'ready', loaded: totalParts, total: totalParts, count: manifest.count })
+    return bundle
+  })().catch((e) => {
+    bundlePromise = null
+    post({ type: 'progress', phase: 'error', error: String(e && e.message || e).slice(0, 200) })
+    throw e
+  })
+  return bundlePromise
+}
+
+function docLeafIds(d) {
+  const { tags, manifest } = bundle
+  const out = []
+  const base = d * 4
+  for (let k = 0; k < 4; k++) {
+    const t = tags[base + k]
+    if (t !== 255 && manifest.leaves[t]) {
+      const id = manifest.leaves[t].id
+      if (!out.includes(id)) out.push(id)
+    }
+  }
+  return out
+}
+
+async function hydrateOne(d, s) {
+  const { meta, manifest } = bundle
+  const si = meta.sidx[d]
+  const row = meta.row[d]
+  const kind = meta.kind[d]
+  const sh = manifest.shards[si] || { v: '', y: 0 }
+  const rawCit = meta.cit[d]
+  const cit = rawCit === 0xffffffff ? null : rawCit
+  const f = docLeafIds(d)
+
+  if (kind === 0) {
+    const ctxArr = await getCtx(si)
+    const ctxRec = ctxArr && ctxArr[row] ? ctxArr[row] : null
+    const pidFromIdx = ctxRec && ctxRec[3] ? ctxRec[3] : null
+    let p = null
+    try {
+      const sobj = await getShardJson(si)
+      if (sobj && sobj.papers) {
+        if (pidFromIdx) p = getShardPidMap(si, sobj).get(pidFromIdx) || null
+        if (!p && (!ctxRec || !ctxRec[3]) && sobj.papers[row] && (!sobj.papers[row].t || sobj.papers[row].t === ctxRec?.[0])) p = sobj.papers[row]
+      }
+    } catch { p = null }
+    if (!p && !ctxRec) return null
+    const t = (p && p.t) || (ctxRec && ctxRec[0]) || ''
+    const pid = (p && p.i) || (ctxRec && ctxRec[3]) || `${sh.v}-${sh.y}-${row}`
+    const vInfo = (cfg.venuesMeta && cfg.venuesMeta[sh.v]) || {}
+    return {
+      docIdx: d, shardIdx: si, row, kind: 0,
+      i: pid,
+      t,
+      a: (p && p.a) || '',
+      y: sh.y || meta.year[d],
+      year: sh.y || meta.year[d],
+      v: sh.v,
+      abbr: vInfo.abbr || String(sh.v || '').toUpperCase(),
+      ccf: vInfo.ccf || '',
+      p: (p && p.p) || '',
+      tr: (p && p.tr) || '',
+      aw: (p && Array.isArray(p.aw)) ? p.aw : [],
+      pdf: (p && p.pdf) || '',
+      url: (p && p.url) || '',
+      ax: (p && p.ax) || (ctxRec && ctxRec[4]) || null,
+      c: cit !== null ? cit : (p && typeof p.c === 'number' ? p.c : null),
+      f: f.length ? f : ((p && p.f) || []),
+      s,
+      abSnippet: (ctxRec && ctxRec[2]) || '',
+      lab: '',
+      date: String(sh.y || meta.year[d] || ''),
+    }
+  }
+
+  let b = null
+  try {
+    const bo = await ensureBlogs()
+    b = bo && bo.blogs ? bo.blogs[row] : null
+  } catch { b = null }
+  if (!b) return null
+  const yr = meta.year[d] || 0
+  return {
+    docIdx: d, shardIdx: si, row, kind: kind === 2 ? 2 : 1,
+    i: b.i,
+    t: b.t || '',
+    a: '',
+    y: yr,
+    year: yr,
+    v: '',
+    abbr: b.lab || b.src || 'Blog',
+    ccf: '',
+    p: kind === 2 ? '技术报告' : '技术博客',
+    tr: '',
+    aw: [],
+    pdf: '',
+    url: b.url || '',
+    ax: b.ax || null,
+    c: null,
+    f: f.length ? f : (Array.isArray(b.f) ? b.f : []),
+    s,
+    abSnippet: String(b.ab || '').slice(0, 220),
+    lab: b.lab || b.src || '',
+    date: b.d || '',
+  }
+}
+
+function computeLocalDigest(rawHits) {
+  const { meta, manifest, tags } = bundle
+  const n = Math.min(80, rawHits.length)
+  const leafCounts = new Map()
+  const venueCounts = new Map()
+  const yearSet = []
+  let citSum = 0
+  let citN = 0
+  for (let k = 0; k < n; k++) {
+    const i = rawHits[k].i
+    const base = i * 4
+    for (let s = 0; s < 4; s++) {
+      const t = tags[base + s]
+      if (t !== 255) leafCounts.set(t, (leafCounts.get(t) || 0) + (s === 0 ? 1.5 : 1))
+    }
+    const kind = meta.kind[i]
+    let vLabel = ''
+    if (kind === 0) {
+      const vv = manifest.shards[meta.sidx[i]]?.v || ''
+      vLabel = (cfg.venuesMeta && cfg.venuesMeta[vv]?.abbr) || vv.toUpperCase()
+    } else {
+      vLabel = kind === 2 ? '技术报告' : '技术博客'
+    }
+    venueCounts.set(vLabel, (venueCounts.get(vLabel) || 0) + 1)
+    if (meta.year[i]) yearSet.push(meta.year[i])
+    const c = meta.cit[i]
+    if (c !== 0xffffffff) { citSum += c; citN += 1 }
+  }
+  const leafTop = [...leafCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
+    .map(([li, n]) => ({ id: manifest.leaves[li]?.id, zh: manifest.leaves[li]?.zh || '', n: Math.round(n) }))
+  const venueTop = [...venueCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5)
+    .map(([v, n]) => ({ v, n }))
+  yearSet.sort((a, b) => a - b)
+  return {
+    sampleN: n,
+    leafTop,
+    venueTop,
+    yearMin: yearSet.length ? yearSet[0] : 0,
+    yearMax: yearSet.length ? yearSet[yearSet.length - 1] : 0,
+    avgCit: citN ? Math.round(citSum / citN) : null,
+    citCoverage: n ? Math.round((citN / n) * 100) : 0,
+  }
+}
+
+async function handleSearch(msg) {
+  const reqId = msg.reqId
+  if (reqId < latestSearchReq) return
+  try {
+    await ensureBundle()
+  } catch (e) {
+    if (reqId >= latestSearchReq) {
+      post({ type: 'error', reqId, scope: 'search', error: String(e && e.message || e).slice(0, 200) })
+    }
+    return
+  }
+  if (reqId < latestSearchReq) return
+
+  const t0 = performance.now()
+  const { meta, manifest } = bundle
+  const q = typeof msg.q === 'string' ? msg.q : ''
+  const filters = { ...(msg.filters || {}) }
+  const offset = Math.max(0, Number(msg.offset) || 0)
+  const limit = Math.min(60, Math.max(5, Number(msg.limit) || 20))
+  const sort = filters.sort || 'rel'
+
+  // Force exact full-set pureBrowse when neither text nor effective filter is present.
+  const hasAnyFilter = !!(
+    (filters.venues && filters.venues.length) ||
+    (filters.years && filters.years.length) ||
+    (filters.yearMin || filters.yearMax) ||
+    (filters.awardMask) ||
+    (filters.leaves && filters.leaves.length) ||
+    (filters.leafIds && filters.leafIds.length) ||
+    (filters.groups && filters.groups.length) ||
+    (filters.groupIds && filters.groupIds.length) ||
+    (filters.kind && filters.kind !== 'all') ||
+    filters.mainOnly || filters.requireAx || filters.hasCit
+  )
+  if (!q.trim() && !hasAnyFilter) filters.yearMin = 1900
+
+  const topK = Math.min(meta.N, offset + limit + 1)
+  const raw = hybridSearch(bundle, q, filters, {
+    concepts: conceptsObj,
+    cvec: cvecI8,
+    topK,
+    candidateK: sort === 'rel' ? Math.min(4000, Math.max(1600, topK * 3)) : Math.min(8000, meta.N),
+    rerankPool: sort === 'rel' ? Math.min(4000, Math.max(1600, topK * 3)) : Math.min(8000, meta.N),
+    useCoarse: false,
+    scoreBuf,
+    seenArr,
+  })
+
+  if (reqId < latestSearchReq) return
+
+  let ordered = raw.hits
+  if (sort === 'date') {
+    ordered = [...ordered].sort((a, b) => (b.year - a.year) || (b.cit || -1) - (a.cit || -1) || (b.s - a.s))
+  }
+  const pageRaw = ordered.slice(offset, offset + limit)
+  const hasMore = ordered.length > offset + limit
+
+  const hydrated = (await Promise.all(pageRaw.map((h) => hydrateOne(h.i, h.s)))).filter(Boolean)
+
+  let digest = null
+  let digestRefs = []
+  if (msg.includeDigest && ordered.length) {
+    digest = computeLocalDigest(ordered)
+    const refHits = ordered.slice(0, 12)
+    const refCards = (await Promise.all(refHits.map((h) => hydrateOne(h.i, h.s)))).filter(Boolean)
+    digestRefs = refCards.map((c, idx) => ({
+      ref: idx + 1,
+      i: c.docIdx,
+      docIdx: c.docIdx,
+      id: c.i,
+      title: c.t,
+      year: c.year,
+      venue: c.kind === 0 ? c.abbr : (c.lab || c.abbr),
+      kind: c.kind,
+      ax: c.ax || null,
+      url: c.url || null,
+      cit: c.c,
+      snippet: c.abSnippet,
+      shardIdx: c.shardIdx,
+      row: c.row,
+    }))
+  }
+
+  post({
+    type: 'result',
+    reqId,
+    hits: hydrated,
+    hasMore,
+    returnedTo: offset + hydrated.length,
+    tookMs: Math.round(performance.now() - t0),
+    meta: raw.meta,
+    countApprox: hasMore ? null : offset + hydrated.length,
+    digest,
+    digestRefs,
+  })
+}
+
+async function handleDigestOnly(msg) {
+  const reqId = msg.reqId
+  try {
+    await ensureBundle()
+    const filters = { ...(msg.filters || {}) }
+    const q = typeof msg.q === 'string' ? msg.q : ''
+    const hasAnyFilter = !!(
+      (filters.venues && filters.venues.length) ||
+      (filters.years && filters.years.length) ||
+      (filters.yearMin || filters.yearMax) ||
+      (filters.awardMask) ||
+      (filters.leafIds && filters.leafIds.length) ||
+      (filters.leaves && filters.leaves.length) ||
+      (filters.groupIds && filters.groupIds.length) ||
+      (filters.groups && filters.groups.length) ||
+      (filters.kind && filters.kind !== 'all') ||
+      filters.mainOnly || filters.requireAx || filters.hasCit
+    )
+    if (!q.trim() && !hasAnyFilter) filters.yearMin = 1900
+    const raw = hybridSearch(bundle, q, filters, {
+      concepts: conceptsObj,
+      cvec: cvecI8,
+      topK: 80,
+      candidateK: 1600,
+      rerankPool: 1600,
+      useCoarse: false,
+      scoreBuf,
+      seenArr,
+    })
+    const digest = computeLocalDigest(raw.hits)
+    const refHits = raw.hits.slice(0, 12)
+    const refCards = (await Promise.all(refHits.map((h) => hydrateOne(h.i, h.s)))).filter(Boolean)
+    const digestRefs = refCards.map((c, idx) => ({
+      ref: idx + 1,
+      i: c.docIdx,
+      docIdx: c.docIdx,
+      id: c.i,
+      title: c.t,
+      year: c.year,
+      venue: c.kind === 0 ? c.abbr : (c.lab || c.abbr),
+      kind: c.kind,
+      ax: c.ax || null,
+      url: c.url || null,
+      cit: c.c,
+      snippet: c.abSnippet,
+      shardIdx: c.shardIdx,
+      row: c.row,
+    }))
+    post({ type: 'digest', reqId, digest, digestRefs })
+  } catch (e) {
+    post({ type: 'digest', reqId, digest: null, digestRefs: [], error: String(e && e.message || e).slice(0, 160) })
+  }
+}
+
+self.onmessage = (ev) => {
+  const msg = ev.data || {}
+  if (msg.type === 'init') {
+    cfg = {
+      indexBases: msg.indexBases || [],
+      shardBases: msg.shardBases || [],
+      blogsUrls: msg.blogsUrls || [],
+      venuesMeta: msg.venuesMeta || {},
+    }
+    ensureBundle().catch(() => { /* reported via progress */ })
+  } else if (msg.type === 'search') {
+    if (msg.reqId > latestSearchReq) latestSearchReq = msg.reqId
+    handleSearch(msg)
+  } else if (msg.type === 'digestOnly') {
+    handleDigestOnly(msg)
+  } else if (msg.type === 'hydrateHits') {
+    const reqId = msg.reqId
+    ;(async () => {
+      try {
+        if (!bundle) await ensureBundle()
+        if (msg.builtAt && bundle.manifest.builtAt && msg.builtAt !== bundle.manifest.builtAt) {
+          post({ type: 'hydrated', reqId, hits: [], staleIndex: true })
+          return
+        }
+        const list = Array.isArray(msg.hits) ? msg.hits : []
+        const out = (await Promise.all(list.map((h) => hydrateOne(h.i, h.s)))).filter(Boolean)
+        // Preserve cloud rank order regardless of cache timing.
+        const byIdx = new Map(out.map((c) => [c.docIdx, c]))
+        const ordered = list.map((h) => byIdx.get(h.i)).filter(Boolean)
+        post({ type: 'hydrated', reqId, hits: ordered, tookMs: 0 })
+      } catch (e) {
+        post({ type: 'hydrated', reqId, hits: [], error: String(e && e.message || e).slice(0, 160) })
+      }
+    })()
+  } else if (msg.type === 'abstract') {
+    const reqId = msg.reqId
+    ;(async () => {
+      try {
+        if (!bundle) await ensureBundle()
+        const sh = bundle.manifest.shards[msg.si]
+        const buf = await fetchBuf(`${sh.v}/${sh.y}.abs.json`, cfg.shardBases, 45000)
+        const side = JSON.parse(new TextDecoder().decode(buf))
+        const entry = side && side[msg.pid]
+        const ab = entry && typeof entry === 'object' ? (entry.ab || '') : (typeof entry === 'string' ? entry : '')
+        post({ type: 'abstract', reqId, ab })
+      } catch (e) {
+        post({ type: 'abstract', reqId, ab: '', error: String(e && e.message || e).slice(0, 120) })
+      }
+    })()
+  }
+}

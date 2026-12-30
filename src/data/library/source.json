@@ -1,11 +1,18 @@
 {
   "repo": "hhxpoint/ai-paper-library",
-  "commit": "31a55250bdbca9519e433193982ba0993499d7cd",
-  "commitUrl": "https://github.com/hhxpoint/ai-paper-library/commit/31a55250bdbca9519e433193982ba0993499d7cd",
+  "commit": "0041ac4c9c5cc86da4d197ac8acf15bd79a07a7b",
+  "commitUrl": "https://github.com/hhxpoint/ai-paper-library/commit/0041ac4c9c5cc86da4d197ac8acf15bd79a07a7b",
   "dataGeneratedAt": "2026-12-30T04:20:55Z",
-  "syncedAt": "2026-12-30T04:26:56.460Z",
-  "shardPathPattern": "https://raw.githubusercontent.com/hhxpoint/ai-paper-library/31a55250bdbca9519e433193982ba0993499d7cd/data/shards/{v}/{y}.json",
-  "mirrorCdnPattern": "https://cdn.jsdelivr.net/gh/hhxpoint/ai-paper-library@31a55250bdbca9519e433193982ba0993499d7cd/data/shards/{v}/{y}.json",
+  "syncedAt": "2026-12-30T07:40:49.663Z",
+  "shardPathPattern": "https://raw.githubusercontent.com/hhxpoint/ai-paper-library/0041ac4c9c5cc86da4d197ac8acf15bd79a07a7b/data/shards/{v}/{y}.json",
+  "mirrorCdnPattern": "https://cdn.jsdelivr.net/gh/hhxpoint/ai-paper-library@0041ac4c9c5cc86da4d197ac8acf15bd79a07a7b/data/shards/{v}/{y}.json",
+  "shardBaseCdn": "https://cdn.jsdelivr.net/gh/hhxpoint/ai-paper-library@0041ac4c9c5cc86da4d197ac8acf15bd79a07a7b/data/shards",
+  "shardBaseRaw": "https://raw.githubusercontent.com/hhxpoint/ai-paper-library/0041ac4c9c5cc86da4d197ac8acf15bd79a07a7b/data/shards",
+  "indexBaseCdn": "https://cdn.jsdelivr.net/gh/hhxpoint/ai-paper-library@0041ac4c9c5cc86da4d197ac8acf15bd79a07a7b/data/index",
+  "indexBaseRaw": "https://raw.githubusercontent.com/hhxpoint/ai-paper-library/0041ac4c9c5cc86da4d197ac8acf15bd79a07a7b/data/index",
+  "blogsCdn": "https://cdn.jsdelivr.net/gh/hhxpoint/ai-paper-library@0041ac4c9c5cc86da4d197ac8acf15bd79a07a7b/data/blogs.json",
+  "blogsRaw": "https://raw.githubusercontent.com/hhxpoint/ai-paper-library/0041ac4c9c5cc86da4d197ac8acf15bd79a07a7b/data/blogs.json",
+  "apiBase": "https://biblio-api.hhxpoint.me",
   "repoUrl": "https://github.com/hhxpoint/ai-paper-library",
   "actionsUrl": "https://github.com/hhxpoint/ai-paper-library/actions/workflows/daily.yml"
 }

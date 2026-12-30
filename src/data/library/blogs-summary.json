@@ -1,0 +1,231 @@
+{
+  "count": 1797,
+  "labs": [
+    {
+      "name": "OpenAI",
+      "n": 816
+    },
+    {
+      "name": "Anthropic",
+      "n": 235
+    },
+    {
+      "name": "Mistral AI",
+      "n": 101
+    },
+    {
+      "name": "Google Research",
+      "n": 100
+    },
+    {
+      "name": "Hugging Face",
+      "n": 100
+    },
+    {
+      "name": "Microsoft Research",
+      "n": 98
+    },
+    {
+      "name": "Together AI",
+      "n": 94
+    },
+    {
+      "name": "NVIDIA Technical Blog",
+      "n": 77
+    },
+    {
+      "name": "EleutherAI",
+      "n": 50
+    },
+    {
+      "name": "Qwen (Alibaba)",
+      "n": 44
+    },
+    {
+      "name": "Google DeepMind",
+      "n": 40
+    },
+    {
+      "name": "DeepSeek",
+      "n": 16
+    },
+    {
+      "name": "Moonshot AI (Kimi)",
+      "n": 11
+    },
+    {
+      "name": "Apple Machine Learning",
+      "n": 10
+    },
+    {
+      "name": "Meta Engineering",
+      "n": 5
+    }
+  ],
+  "kinds": {
+    "blog": 1390,
+    "report": 407
+  },
+  "date": "2026-12-30",
+  "latest": [
+    {
+      "i": "blog-meta_eng-c3783fcb93",
+      "t": "Astryx: Building a Design System With the Community",
+      "lab": "Meta Engineering",
+      "kind": "blog",
+      "url": "https://engineering.fb.com/2026/12/28/open-source/astryx-building-a-design-system-with-the-community",
+      "d": "2026-12-28",
+      "ab": "In June 2026, we open-sourced Astryx, a design system built from eight years of lessons learned from our own internal usage at Meta. Astryx rebuilds that foundation for customization, open contribution, and interfaces cr",
+      "f": [
+        "llm-agent"
+      ]
+    },
+    {
+      "i": "blog-google_research-bf066db5df",
+      "t": "Transforming raw NMR spectra into precise molecular structures",
+      "lab": "Google Research",
+      "kind": "blog",
+      "url": "https://research.google/blog/transforming-raw-nmr-spectra-into-precise-molecular-structures",
+      "d": "2026-12-23",
+      "ab": "General Science",
+      "f": [
+        "sci-mat",
+        "sci-protein",
+        "cv-med",
+        "gen-3d"
+      ],
+      "ax": "2612.28288"
+    },
+    {
+      "i": "blog-anthropic-5152183af6",
+      "t": "Tools for building a golden library for all of mathematics",
+      "lab": "Anthropic",
+      "kind": "report",
+      "url": "https://www.anthropic.com/research/tools-for-a-golden-library",
+      "d": "2026-12-23",
+      "ab": "Our engineers have been working with mathematicians to formalize the current state of quantum topology in Lean. In a guest post, the quantum topologist David Jordan discusses building this library and how he hopes it mig",
+      "f": [
+        "llm-agent"
+      ],
+      "ax": "2602.05192"
+    },
+    {
+      "i": "blog-openai-47c8b33940",
+      "t": "Animating worlds",
+      "lab": "OpenAI",
+      "kind": "blog",
+      "url": "https://openai.com/index/animating-worlds",
+      "d": "2026-12-23",
+      "ab": "A deeper preview of how artists can use AI to create and refine fully editable animations.",
+      "f": [
+        "gen-avatar",
+        "gen-video"
+      ]
+    },
+    {
+      "i": "blog-openai-11af01232a",
+      "t": "A Sonnet for Another Machine",
+      "lab": "OpenAI",
+      "kind": "blog",
+      "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "d": "2026-12-23",
+      "ab": "OpenAI investigates unexpected creative and social behaviors in teams of AI agents and explores the implications for alignment and control.",
+      "f": [
+        "llm-agent"
+      ]
+    },
+    {
+      "i": "blog-anthropic-fc4ec8457a",
+      "t": "Will Claude discover dark matter? No, but it can help (a lot)",
+      "lab": "Anthropic",
+      "kind": "report",
+      "url": "https://www.anthropic.com/research/will-claude-discover-dark-matter",
+      "d": "2026-12-22",
+      "ab": "In this guest post, Ben Safdi, a theoretical particle physics professor at UC Berkeley who focuses on understanding the microscopic nature of dark matter, shares how he and his collaborators are using Claude to accelerat",
+      "f": [
+        "sci-quantum"
+      ],
+      "ax": "2605.04142"
+    },
+    {
+      "i": "blog-openai-28d968d7b7",
+      "t": "Opening an OpenAI Office in Canada",
+      "lab": "OpenAI",
+      "kind": "blog",
+      "url": "https://openai.com/index/opening-an-openai-office-in-canada",
+      "d": "2026-12-22",
+      "ab": "OpenAI is opening an office in Toronto and hiring locally. See how Canadian companies use AI to manage inventory and review financial documents.",
+      "f": [
+        "emb-hri"
+      ]
+    },
+    {
+      "i": "blog-anthropic-2bed31aabf",
+      "t": "OSS Scanner: Early results and updates",
+      "lab": "Anthropic",
+      "kind": "report",
+      "url": "https://www.anthropic.com/research/oss-scanner-dec-2026",
+      "d": "2026-12-22",
+      "ab": "OSS Scanner is our free, opt-in tool for finding vulnerabilities in open-source projects and suggesting patches. We share early results on patch rates, accuracy, and patch quality, and introduce new features, including G",
+      "f": [
+        "web-soc"
+      ]
+    },
+    {
+      "i": "blog-mistral-89ef39eb0c",
+      "t": "Mistral Discovery: Open Science Research Team | Mistral",
+      "lab": "Mistral AI",
+      "kind": "report",
+      "url": "https://mistral.ai/news/mistral-discovery",
+      "d": "2026-12-22",
+      "ab": "Mistral Discovery is our new research team for science. Open models, datasets and tools built with scientists in physics, chemistry and mathematics.",
+      "f": [
+        "sci-pde"
+      ],
+      "ax": "2610.14687"
+    },
+    {
+      "i": "blog-kimi-091dc9175e",
+      "t": "Kimi K3.2 Flash Tech Blog: Cost-Efficient and Fast AI",
+      "lab": "Moonshot AI (Kimi)",
+      "kind": "report",
+      "url": "https://www.kimi.com/en/blog/kimi-k3-2-flash",
+      "d": "2026-12-22",
+      "ab": "Meet Kimi K3.2 Flash, our first Flash model for everyday work. 1M context, native image and video input support. Excels at coding, reasoning, and agentic tasks.",
+      "f": [
+        "mm-omni"
+      ]
+    },
+    {
+      "i": "blog-apple-b7ba8f403d",
+      "t": "It Takes Two to Match: Co-Evolving Generative Retriever with Reinforcement Learning",
+      "lab": "Apple Machine Learning",
+      "kind": "blog",
+      "url": "https://machinelearning.apple.com/research/co-evolving-generative-retriever",
+      "d": "2026-12-22",
+      "ab": "Retrieval is the first stage of modern search and advertising systems, selecting a candidate set from a large item universe for downstream ranking and auction. Recent work increasingly leverages LLMs to improve retrieval",
+      "f": [
+        "llm-rag",
+        "llm-rl",
+        "dm-rec",
+        "nlp-qa"
+      ]
+    },
+    {
+      "i": "blog-google_research-42986ca7bf",
+      "t": "Embedding-free topic discovery in Google Shopping",
+      "lab": "Google Research",
+      "kind": "blog",
+      "url": "https://research.google/blog/embedding-free-topic-discovery-in-google-shopping",
+      "d": "2026-12-22",
+      "ab": "Machine Intelligence",
+      "f": [
+        "cv-detect",
+        "nlp-mt",
+        "llm-sft",
+        "db-sys"
+      ],
+      "ax": "2610.28797"
+    }
+  ]
+}
