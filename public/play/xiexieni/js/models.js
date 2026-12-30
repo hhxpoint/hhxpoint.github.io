@@ -1,6 +1,6 @@
 'use strict';
-/* 模型：五種殼、障礙物、海底裝飾、魚群與大型海洋生物。
-   座標約定：-Z 是前方、+X 是右邊、+Y 是上面，單位公尺。 */
+/* 模型：五种壳、障碍物、海底装饰、鱼群与大型海洋生物。
+   座标约定：-Z 是前方、+X 是右边、+Y 是上面，单位公尺。 */
 (() => {
   const { T, TAU, clamp, Build, sweep, skin, loft, blade, table, onSurface, stick, lathe, vessel } = G.paint;
   const sph = (r = 1, w = 12, h = 8) => new T.SphereGeometry(r, w, h);
@@ -14,12 +14,12 @@
   const V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
   const mix = (a, b, t) => new T.Color().lerpColors(a, b, clamp(t, 0, 1));
   const step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  // 便宜的立體雜訊（場景的沙丘也用同一個）
+  // 便宜的立体杂讯（场景的沙丘也用同一个）
   const lump = (x, y, z) => (Math.sin(x * 1.7 + y * 2.3) * Math.cos(z * 1.9 - y * 1.1) + Math.sin(z * 3.1 + x * 2.7) * .5 + Math.sin(y * 4.3 - z * 2.2 + x) * .35) / 1.85;
-  // 海蝕層理：慢慢鼓出來，再一刀切回去
+  // 海蚀层理：慢慢鼓出来，再一刀切回去
   const ledge = p => { const f = p - Math.floor(p); return f < .72 ? step(0, .72, f) : 1 - step(.72, 1, f); };
 
-  // 常用顏色先轉好，不用每個頂點解析字串
+  // 常用颜色先转好，不用每个顶点解析字串
   const K = Object.fromEntries(Object.entries({
     cream: '#fff1d2', cobalt: '#1c4fd6', bone: '#fbf0d2', boneD: '#a5834f', wood: '#a8652f', woodD: '#5a2f14', white: '#ffffff', dark: '#241a22',
     rockD: '#241f3d', rockM: '#5b4f7a', rockL: '#c2a5b4', sand: '#efd3a0', rust: '#c4622a', rustD: '#4a2a2a', gold: '#f0b440', goldD: '#8a5518', patina: '#2f9f8c',
@@ -28,47 +28,47 @@
   const SAND = ['#b08d5c', '#f0d6a2'], PAL = [['#a30f3c', '#ff6a86'], ['#b8380a', '#ffb347'], ['#5a1d94', '#dd92ff']];
   const bone = (v, n) => mix(K.boneD, K.bone, .62 + n.y * .3 + lump(v.x * 3, v.y * 3, v.z * 3) * .22);
   const wood = v => mix(K.woodD, K.wood, .5 + .5 * Math.sin(v.y * 5 + v.x * 8 + v.z * 7));
-  // 岩石：f 是每公尺幾層，凹處暗、凸處亮，朝上的面積沙
+  // 岩石：f 是每公尺几层，凹处暗、凸处亮，朝上的面积沙
   const rock = (o = 0, f = 1) => (v, n) => { const l = ledge(v.y * f + o), g = .5 + .5 * lump(v.x * .9 + o, v.y * .6, v.z * .9); return mix(mix(mix(K.rockD, K.rockM, .15 + l * .85), K.rockL, g * l * .7), K.sand, step(.6, .95, n.y)); };
 
   const M = G.models = {}, one0 = f => { const b = new Build(); f(b); return b.done(); };
 
   /* ───────── 小零件 ───────── */
-  // 一段一段往外分岔；細枝用少邊的管子，靠平滑法線維持圓潤
+  // 一段一段往外分岔；细枝用少边的管子，靠平滑法线维持圆润
   function growCoral(b, R, p, d, len, r, depth, max, base, tip, squash = 1) {
-    const q = p.clone().addScaledVector(d, len), t0 = 1 - depth / max, t1 = 1 - (depth - 1) / max, leaf = depth <= 1, lean = max > 3;   // 分很多層的（扇珊瑚）每枝更省
+    const q = p.clone().addScaledVector(d, len), t0 = 1 - depth / max, t1 = 1 - (depth - 1) / max, leaf = depth <= 1, lean = max > 3;   // 分很多层的（扇珊瑚）每枝更省
     const mid = p.clone().lerp(q, .5).add(V((R() - .5) * len * .25, 0, (R() - .5) * len * .25 * squash));
     b.add(sweep(leaf || lean ? [p, q] : [p, mid, q], t => r * (1 - .22 * t), leaf || lean ? 1 : 2, r > .085 ? 6 : lean ? 4 : 5, leaf && r > .06 ? 'end' : 'tip'), { c: v => mix(base, tip, t0 + (t1 - t0) * Math.min(1, v.distanceTo(p) / len)), glow: .25 + t1 * .6 });
     if (leaf) return;
     const k = lean ? 2 : r < .085 ? 3 : 2 + (R() < .4 ? 1 : 0), a0 = lean ? R() * .6 : R() * TAU;
-    for (let i = 0; i < k; i++) {                                    // 分枝平均散開，少少幾枝也飽滿
+    for (let i = 0; i < k; i++) {                                    // 分枝平均散开，少少几枝也饱满
       const a = a0 + i / k * TAU, nd = d.clone().add(V(Math.cos(a) * (.5 + R() * .3), R() * .25, Math.sin(a) * (.5 + R() * .3) * squash)).normalize();
       growCoral(b, R, q, nd, len * (.66 + R() * .22), r * .78, depth - 1, max, base, tip, squash);
     }
   }
-  // 從曲面上長出一叢珊瑚
+  // 从曲面上长出一丛珊瑚
   const coralOn = (b, R, s, len, r, [a, t], dep = 2) => growCoral(b, R, s.p.addScaledVector(s.n, -r * .5), s.n.clone().multiplyScalar(.85).add(V(0, .35, 0)).normalize(), len, r, dep, dep, C(a), C(t));
   const starWarp = v => { const q = Math.atan2(v.z, v.x), k = Math.pow(.5 + .5 * Math.cos(q * 5), 1.6) * .72 + .28; v.x *= k; v.z *= k; v.y *= .26 * (1.25 - Math.hypot(v.x, v.z)); };
   const star = (b, p, r, s, c = '#ff7a2e') => { const a = C(c), l = C('#ffe3a8'), at = p.isMatrix4 ? { m: p } : { p, r, s }; return b.add(sph(1, 20, 5), { ...at, c: v => mix(a, l, v.y * 2.2 - .1), glow: .15, warp: starWarp }); };
   const barnacle = (b, p, n, r) => { b.add(cyl(r * .5, r, r, 6, true), { m: stick(p.clone().addScaledVector(n, r * .4), n), c: ['#7d7078', '#d6c8b8'] }); b.add(disc(r * .5, 6), { m: stick(p.clone().addScaledVector(n, r * .82), n).multiply(new T.Matrix4().makeRotationX(-Math.PI / 2)), c: '#85767c' }); };
   const barnacles = (b, R, n, at) => { for (let i = 0; i < n; i++) { const [p, r] = at(R); b.add(cyl(r * .45, r, r * 1.1, 6, true), { p, r: [(R() - .5) * .9, 0, (R() - .5) * .9], c: ['#9aa39a', '#e8e4d4'] }); } };
-  // 腦珊瑚：只做露出來的部分
+  // 脑珊瑚：只做露出来的部分
   const brain = (b, p, r, c1, c2, w = 16, h = 8) => { const a = C(c1), c = C(c2); b.add(dome(1, w, h, .64), { p, s: [r, r * .78, r], c: v => mix(a, c, .5 + .8 * Math.sin(v.x * 9 + Math.sin(v.z * 6) * 2) * Math.cos(v.z * 7 + v.y * 4)), glow: .15 }); };
-  // 葉片：根部細、中段寬、尖端收攏，微微扭轉
+  // 叶片：根部细、中段宽、尖端收拢，微微扭转
   const ribbon = (h, w, tw, n = 8) => {
     const g = new T.PlaneGeometry(w, h, 1, n), P = g.attributes.position;
     for (let i = 0; i < P.count; i++) { const y = P.getY(i) + h / 2, t = y / h, x = P.getX(i) * (.22 + .9 * Math.pow(Math.sin(Math.PI * Math.min(1, t * .82 + .06)), .8)) * (1 - t ** 6 * .8), a = t * tw * .45; P.setXYZ(i, Math.cos(a) * x + Math.sin(t * 4.5 + tw) * t * .16, y, Math.sin(a) * x + Math.cos(t * 4 + tw) * t * .14); }
     g.computeVertexNormals(); return g;
   };
-  // 三角旗／布條：上緣固定、下緣飄
+  // 三角旗／布条：上缘固定、下缘飘
   const cloth = (b, x, y, z, w, h, c, point) => { const g = new T.PlaneGeometry(w, h, 1, 2), P = g.attributes.position; if (point) for (let i = 0; i < P.count; i++) P.setX(i, P.getX(i) * (.5 + P.getY(i) / h)); g.translate(0, -h / 2, 0); b.add(g, { p: [x, y, z], c, two: true, sway: v => -v.y * .1 }); };
 
-  /* ───────── 五種殼：半徑約 0.6，開口或特徵都要從背後看得出來 ───────── */
+  /* ───────── 五种壳：半径约 0.6，开口或特征都要从背后看得出来 ───────── */
   M.shells = mats => {
     const out = {}, group = (...ms) => { const g = new T.Group(); for (const [geo, mat] of ms) { const m = new T.Mesh(geo, mat); m.castShadow = true; g.add(m); } return g; };
-    { // 茶壺：壺嘴在左、把手在右
+    { // 茶壶：壶嘴在左、把手在右
       const o = [0, -.46, 0];
-      const body = new Build().add(vessel([[.02, 0], [.3, 0], [.37, .035], [.55, .16], [.66, .4], [.6, .64], [.44, .8], [.36, .845]], 32, 22), { p: o, r: [0, Math.PI / 6, 0], c: '#ffffff', gloss: .9 }).done();   // 轉到一朵花正對後方
+      const body = new Build().add(vessel([[.02, 0], [.3, 0], [.37, .035], [.55, .16], [.66, .4], [.6, .64], [.44, .8], [.36, .845]], 32, 22), { p: o, r: [0, Math.PI / 6, 0], c: '#ffffff', gloss: .9 }).done();   // 转到一朵花正对后方
       const rest = new Build()
         .add(vessel([[.4, .81], [.4, .87], [.28, .96], [.12, 1.005], [.02, 1.01]], 28, 10), { p: o, c: v => v.y < .885 ? K.cream : K.cobalt, face: true, gloss: .9 })
         .add(sph(.11, 12, 8), { p: [0, .63, 0], c: '#ff4a1c', gloss: .9 })
@@ -76,8 +76,8 @@
         .add(sweep([[.5, .68, 0], [.8, .8, 0], [1.02, .58, 0], [.9, .28, 0], [.54, .2, 0]], t => .068 + .022 * Math.sin(t * Math.PI), 16, 8), { p: o, c: '#fff1d2', gloss: .9 }).done();
       out.teapot = group([body, mats.teapot], [rest, mats.glaze]);
     }
-    { // 海螺：螺塔、肩上角突、外翻的粉紅開口
-      const rings = [[1.5, .8, 1], [.9, .84, 1], [.4, .88, 1], [.05, .93, 1], [-.04, 1.02, .5]], A = C('#ffe2b4'), B = C('#ff7a30'), D = C('#d3203f'), IN = C('#ff2f6e'), LIP = C('#ffa79a');   // [轉角, 粗細, 內壁]
+    { // 海螺：螺塔、肩上角突、外翻的粉红开口
+      const rings = [[1.5, .8, 1], [.9, .84, 1], [.4, .88, 1], [.05, .93, 1], [-.04, 1.02, .5]], A = C('#ffe2b4'), B = C('#ff7a30'), D = C('#d3203f'), IN = C('#ff2f6e'), LIP = C('#ffa79a');   // [转角, 粗细, 内壁]
       for (let a = 0; a < 3.6 * TAU; a += TAU / (30 - 18 * Math.min(1, a / TAU / 2.4))) rings.push([a, 1, 0]);
       const tilt = new T.Matrix4().makeRotationX(-.42).scale(V(1.14, 1.14, 1.14)), at = v => rings[Math.min(rings.length - 1, Math.round(v * (rings.length - 1)))];
       const g = skin((u, v) => {
@@ -87,7 +87,7 @@
       }, 16, rings.length - 1);
       out.conch = group([new Build().add(g, { c: (v, n, uv) => { const [a, , inn] = at(uv[1]); if (inn) return inn === 1 ? IN : LIP; const q = uv[0] * TAU; return mix(mix(A, B, .12 + a / 16 + .75 * step(.2, 1, Math.cos(q - 2.3))), D, step(.75, .97, Math.cos(q * 2 - 1.2)) * .9); }, gloss: .75 }).done(), mats.glazeDS]);
     }
-    { // 玻璃浮球：菱形繩網，看得到裡面
+    { // 玻璃浮球：菱形绳网，看得到里面
       const r = .6, rope = (v, n) => mix(K.ropeD, K.rope, n.y * .5 + .6), b = new Build(), glass = new Build().add(sph(r, 28, 18), { c: '#17c2a0', gloss: 1 }).done();
       for (let i = 0; i < 7; i++) for (const s of [-1, 1]) {
         const pts = []; for (let k = 0; k <= 8; k++) { const t = k / 8, th = .16 + t * (Math.PI - .32), a = i / 7 * TAU + s * t * 1.7, q = r + .015; pts.push([Math.sin(th) * Math.cos(a) * q, Math.cos(th) * q, Math.sin(th) * Math.sin(a) * q]); }
@@ -96,7 +96,7 @@
       b.add(sph(.12, 10, 6), { p: [0, .62, 0], c: rope }).add(tor(.1, .032, 5, 12), { p: [0, .78, 0], c: rope }).add(sph(.1, 10, 6), { p: [0, -.62, 0], c: rope });
       out.float = group([b.done(), mats.matte], [glass, mats.glass]); out.float.children[1].castShadow = false; out.float.children[1].renderOrder = 3;
     }
-    { // 銅鈴：一筆畫的輪廓，從內壁繞到外壁，稜線擦得發亮、凹處長銅綠
+    { // 铜铃：一笔画的轮廓，从内壁绕到外壁，棱线擦得发亮、凹处长铜绿
       const b = new Build(), rim = y => (y > -.21 && y < -.165) || (y > .11 && y < .155) || (y > .265 && y < .31);
       b.add(lathe([[0, .3], [.3, .28], [.41, .1], [.46, -.2], [.54, -.46], [.6, -.53], [.66, -.53], [.685, -.5], [.665, -.44], [.585, -.3], [.545, -.215], [.572, -.205], [.572, -.17], [.53, -.155], [.5, -.02], [.475, .1], [.5, .115], [.5, .15], [.465, .165], [.445, .255], [.468, .27], [.468, .305], [.43, .32], [.38, .39], [.28, .445], [.14, .475], [0, .48]], 28),
         { c: v => rim(v.y) ? K.gold : mix(mix(K.goldD, K.gold, .55 + lump(v.x * 3, v.y * 3, v.z * 3) * .4 + v.y * .3), K.patina, step(.25, .8, lump(v.x * 2 + 4, v.y * 5, v.z * 2)) * .55), gloss: .35 });
@@ -104,7 +104,7 @@
       b.add(tor(.13, .05, 6, 16), { p: [0, .57, 0], c: '#d99a34', gloss: .3 }).add(sph(.13, 10, 7), { p: [0, -.5, 0], c: '#8a5518', gloss: .3 });
       out.bell = group([b.done(), mats.bronze]);
     }
-    { // 汽水罐：開口朝後當噴射引擎；標籤轉到「汽水」從背後看是正的
+    { // 汽水罐：开口朝后当喷射引擎；标签转到「汽水」从背后看是正的
       const lab = cyl(.46, .46, .96, 32, true), b = new Build(); lab.rotateY(-Math.PI / 2);
       for (const s of [1, -1]) b.add(cyl(.39, .46, .1, 32, true), { p: [0, 0, s * .53], r: [s * Math.PI / 2, 0, 0], c: '#dfe8ee', gloss: .6 }).add(tor(.39, .026, 5, 28), { p: [0, 0, s * .58], c: '#ffffff', gloss: .6 }).add(disc(.38, 28), { p: [0, 0, s * .55], r: [0, s > 0 ? 0 : Math.PI, 0], c: '#b4c2cc', gloss: .5 });
       b.add(sph(1, 14, 6), { p: [0, .17, .555], s: [.15, .115, .02], c: '#14202a' }).add(tor(.08, .024, 5, 14), { p: [0, -.08, .58], s: [1, 1.3, 1], c: '#ffffff', gloss: .6 });
@@ -118,12 +118,12 @@
     vase: ['#fdf6e6', '#1546b4'], anchor: ['#c4622a', '#4a2a2a'], rock: ['#5b4f7a', '#c2a5b4', '#241f3d'], bones: ['#fbf0d2', '#a5834f'], hull: ['#a8652f', '#d08a48', '#0d8f8c'], jetlow: ['#e6fffb'], jethigh: ['#e6fffb'], flyfish: ['#5fb4ff', '#e6fffb'],
   };
 
-  /* 殼的圖示：借遊戲的 renderer 畫成去背 PNG，畫完把狀態全部還原 */
+  /* 壳的图示：借游戏的 renderer 画成去背 PNG，画完把状态全部还原 */
   M.icons = (r, shells, env) => {
     const N = 512, U = G.U, uni = ['uCau', 'uGlow', 'uLit', 'uSun', 'uTop'].filter(k => U[k]), was = uni.map(k => { const v = U[k].value; return v && v.clone ? v.clone() : v; });
     const keep = { size: r.getSize(new T.Vector2()), ratio: r.getPixelRatio(), color: r.getClearColor(new T.Color()), alpha: r.getClearAlpha(), target: r.getRenderTarget(), auto: r.autoClear, tone: r.toneMapping, expo: r.toneMappingExposure };
     const sc = new T.Scene(), key = new T.DirectionalLight('#fff3dc', 3.2), cam = new T.PerspectiveCamera(24, 1, .1, 20), s = key.shadow;
-    sc.environment = env; sc.fog = new T.FogExp2(0xffffff, 0);                        // 燈光種類跟遊戲場景一樣，編好的著色器可以共用
+    sc.environment = env; sc.fog = new T.FogExp2(0xffffff, 0);                        // 灯光种类跟游戏场景一样，编好的著色器可以共用
     key.position.set(-2.4, 4.2, 3.4); key.castShadow = r.shadowMap.enabled; s.mapSize.set(512, 512); s.normalBias = .03; Object.assign(s.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 1, far: 12 });
     sc.add(key, key.target, new T.HemisphereLight('#e8fbff', '#86b7b0', 1.1)); cam.position.z = 5.2;
     const rt = new T.WebGLRenderTarget(N, N, { type: T.HalfFloatType, samples: 4 }), flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), qs = new T.Scene();
@@ -135,7 +135,7 @@
     const set = { uCau: 0, uGlow: .2, uLit: 1, uSun: '#fff0cf', uTop: '#bff5ea' }; for (const k of uni) U[k].value.set ? U[k].value.set(set[k]) : U[k].value = set[k];
     r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.autoClear = true; r.setPixelRatio(1); r.setSize(N, N, false); r.setClearColor(0, 0);
     for (const k in shells) {
-      const o = shells[k].clone(); o.rotation.set(...(look[k] || look.teapot)); bx.setFromObject(o, true); const c = bx.getCenter(V()), z = bx.getSize(V()), q = 1.8 / Math.max(z.x, z.y); o.scale.setScalar(q); o.position.copy(c).multiplyScalar(-q); sc.add(o);   // 置中、填滿
+      const o = shells[k].clone(); o.rotation.set(...(look[k] || look.teapot)); bx.setFromObject(o, true); const c = bx.getCenter(V()), z = bx.getSize(V()), q = 1.8 / Math.max(z.x, z.y); o.scale.setScalar(q); o.position.copy(c).multiplyScalar(-q); sc.add(o);   // 置中、填满
       r.setRenderTarget(rt); r.render(sc, cam); r.setRenderTarget(null); r.render(qs, flat); g.clearRect(0, 0, 256, 256); g.drawImage(r.domElement, 0, 0, 256, 256); out[k] = cv.toDataURL('image/png'); sc.remove(o);
     }
     s.dispose(); rt.dispose(); qm.dispose(); quad.geometry.dispose();
@@ -143,18 +143,18 @@
     uni.forEach((k, i) => { U[k].value && U[k].value.copy ? U[k].value.copy(was[i]) : U[k].value = was[i]; }); return out;
   };
 
-  /* ───────── 障礙物：外觀對齊 track.js 的碰撞盒，一條車道寬 2.4 ───────── */
+  /* ───────── 障碍物：外观对齐 track.js 的碰撞盒，一条车道宽 2.4 ───────── */
   M.obstacles = () => {
     const g = {}, R = G.rng(1234), URCH = ['#1d0c30', '#4a1f78', '#d08cff'], one = f => { const b = new Build(); f(b); return b.done(); };
-    // 尖刺：五角錐，尖端發亮
+    // 尖刺：五角锥，尖端发亮
     const spike = (r, h, n = 5) => { const p = [], G_ = new T.BufferGeometry(); for (let i = 0; i < n; i++) { const a = i / n * TAU, c = (i + 1) / n * TAU; p.push(Math.sin(a) * r, 0, Math.cos(a) * r, Math.sin(c) * r, 0, Math.cos(c) * r, 0, h, 0); } G_.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G_.computeVertexNormals(); return G_; };
     const urchin = (b, p, r, n, len, col) => {
       b.add(sph(r, 14, 9), { p, c: [col[0], col[1]], gloss: .3 }); const s = spike(r * .15, len * 1.1);
       for (let i = 0; i < n; i++) { const y = 1 - (i + .5) / n * 2, a = i * 2.39996, q = Math.sqrt(1 - y * y), d = V(Math.cos(a) * q, y, Math.sin(a) * q); b.add(s, { m: stick(V(...p).addScaledVector(d, r * .9), d), c: [col[1], col[2]], glow: v => v.y > 0 ? .9 : .1 }); }
     };
 
-    /* 要跳過去的（高約 0.95） */
-    g.coral = PAL.map(([a, t], k) => one(b => { // 珊瑚矮籬，長滿整條車道
+    /* 要跳过去的（高约 0.95） */
+    g.coral = PAL.map(([a, t], k) => one(b => { // 珊瑚矮篱，长满整条车道
       b.add(dome(1, 16, 3), { s: [1.03, .17, .56], c: SAND });
       for (let i = 0; i < 9; i++) { const x = -.86 + i * .215; growCoral(b, R, V(x, .04, (i & 1 ? .14 : -.14) + (R() - .5) * .1), V(x * .2 + (R() - .5) * .2, 1, (R() - .5) * .3).normalize(), .4 + R() * .08, .11, 2, 2, C(a), C(t)); }
       brain(b, [k === 1 ? -.62 : .6, .14, .34], .28, ...[['#c77a00', '#ffe05c'], ['#0b6f70', '#5fe0c4'], ['#a30f3c', '#ff9ab0']][k]);
@@ -171,7 +171,7 @@
       };
       crate([-.47, 0, 0], .1 + k * .16, .98); crate([.5, 0, .04], -.18 + k * .26, .88); star(b, [.5, .86, .02], [0, .4, 0], .24, '#ff4f6a');
     }));
-    g.column = [1, 2, 3].map(n => one(b => { // 倒在路上的瓷柱，佔 1～3 條車道
+    g.column = [1, 2, 3].map(n => one(b => { // 倒在路上的瓷柱，占 1～3 条车道
       const L = n * 2.4 - .3, h = L / 2, ys = [-h]; for (let i = 0; i < n; i++) for (const c of [.05, .1, .17, .2, .5, .8, .83, .9, .95]) ys.push(-h + (i + c) * L / n); ys.push(h);
       const blue = C('#1d5fb8'), stain = C('#c9b48a'), band = q => (q > .05 && q < .1) || (q > .17 && q < .2) || (q > .8 && q < .83) || (q > .9 && q < .95);
       b.add(lathe(ys.map(y => [.41, y]), 32), { p: [0, .43, 0], r: [0, 0, Math.PI / 2], face: true, gloss: .6, warp: v => { const k = 1 + .035 * Math.cos(Math.atan2(v.z, v.x) * 16); v.x *= k; v.z *= k; }, c: v => band(((v.y + h) / L * n) % 1) ? blue : mix(K.cream, stain, step(.3, .9, lump(v.x * 3, v.y * 1.3, v.z * 3)) * .7) });
@@ -182,20 +182,20 @@
       for (let i = 0; i < 4 * n; i++) { const a = .2 + R() * 1.2; barnacle(b, V((R() - .5) * L * .85, .43 + Math.sin(a) * .42, Math.cos(a) * .42), V(0, Math.sin(a), Math.cos(a)), .04 + R() * .04); }
     }));
 
-    /* 過不去、只能閃開的（高 2.5～3.4，塞滿整條車道） */
+    /* 过不去、只能闪开的（高 2.5～3.4，塞满整条车道） */
     g.vase = [new Build().add(vessel([[.02, 0], [.5, 0], [.56, .06], [.72, .5], [.93, 1.25], [.96, 1.75], [.82, 2.3], [.5, 2.62], [.42, 2.78], [.52, 2.98], [.56, 3.04], [.48, 3.02], [.36, 2.8]], 32, 36), { c: '#ffffff', gloss: .95 }).add(disc(.4, 20), { p: [0, 2.82, 0], r: [-Math.PI / 2, 0, 0], c: '#0a1630' }).done()];
     g.vaseBase = [one(s => { s.add(dome(1, 16, 3), { s: [1.0, .24, .92], c: SAND }); star(s, [.3, .62, .72], [1.25, .4, .2], .27); for (let i = 0; i < 4; i++) growCoral(s, R, V(-.8 + i * .16, .1, .42 + R() * .3), V(-.3, 1, .3).normalize(), .2, .06, 2, 2, C(PAL[0][0]), C(PAL[0][1])); })];
-    g.anchor = [one(b => { // 插在沙裡的鐵錨
+    g.anchor = [one(b => { // 插在沙里的铁锚
       const rust = v => mix(K.rustD, K.rust, .55 + lump(v.x * 5, v.y * 3.3, v.z * 5) * .8), arm = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * (1.12 + i / 8 * .76); arm.push([Math.cos(a) * .94, 1.32 + Math.sin(a) * 1.02, 0]); }
       b.add(sweep([[0, .3, 0], [0, 1.5, 0], [0, 2.75, 0]], t => .18 - .05 * t, 8, 10), { c: rust }).add(sweep(arm, t => .11 + .1 * Math.sin(t * Math.PI), 18, 9), { c: rust }).add(sweep([[-.84, 2.45, 0], [0, 2.5, 0], [.84, 2.45, 0]], .095, 6, 8), { c: rust }).add(tor(.25, .065, 7, 20), { p: [0, 3.03, 0], c: rust });
       for (const s of [-1, 1]) b.add(sph(.15, 10, 7), { p: [s * .86, 2.45, 0], c: rust }).add(cone(.32, .66, 4), { p: [s * .92, 1.12, 0], r: [0, 0, s * -.42], s: [1, 1, .42], c: rust, flat: true });
-      const chain = new T.CatmullRomCurve3([[0, 2.86, .1], [.2, 2.2, .3], [.42, 1.3, .36], [.6, .5, .42], [.86, .3, .62]].map(p => V(...p))), link = tor(.105, .036, 5, 9).applyMatrix4(new T.Matrix4().makeScale(1, 1.5, 1));      // 一環扣一環
+      const chain = new T.CatmullRomCurve3([[0, 2.86, .1], [.2, 2.2, .3], [.42, 1.3, .36], [.6, .5, .42], [.86, .3, .62]].map(p => V(...p))), link = tor(.105, .036, 5, 9).applyMatrix4(new T.Matrix4().makeScale(1, 1.5, 1));      // 一环扣一环
       for (let i = 0; i < 12; i++) b.add(link, { m: stick(chain.getPointAt(i / 11), chain.getTangentAt(i / 11), 1, i & 1 ? Math.PI / 2 : 0), c: '#66524e' });
       b.add(dome(1, 16, 4), { s: [.98, .36, .62], c: SAND });
       for (let i = 0; i < 12; i++) { const a = -.6 + R() * 1.2 + Math.PI / 2, y = .6 + R() * 1.7; barnacle(b, V(Math.cos(a) * .16, y, Math.sin(a) * .16), V(Math.cos(a), 0, Math.sin(a)), .05 + R() * .05); }
       growCoral(b, R, V(-.42, .26, .25), V(-.2, 1, .2).normalize(), .3, .085, 3, 3, C(PAL[1][0]), C(PAL[1][1]));
     })];
-    { // 蕈狀岩：腳下被浪掏空、頭重腳輕，頂端長著珊瑚
+    { // 蕈状岩：脚下被浪掏空、头重脚轻，顶端长著珊瑚
       const prof = table([[0, .98], [.07, .86], [.15, .74], [.26, .71], [.38, .82], [.52, .94], [.68, .97], [.81, .9], [.91, .72], [.97, .42], [1, .02]]);
       g.rock = [0, 1, 2].map(k => one(b => {
         const o = k * 3.7, fn = (u, v) => { const a = u * TAU, y = v * 2.66 + Math.sin(a * 2 + o) * .08 * v, cx = Math.cos(a), cz = Math.sin(a), q = prof(v)[0] * (.95 + .2 * lump(cx * 1.5 + o, y * 1.1, cz * 1.5) + .1 * lump(cx * 4 + o, y * 2.6, cz * 4) + .07 * (ledge(y * 2.1 + o + cx * .3) - .5)); return V(clamp(cx * q + Math.sin(v * 4 + o) * .09 * v, -.99, .99), y - .06, clamp(cz * q + Math.cos(v * 3 + o) * .08 * v, -.95, .95)); };
@@ -207,31 +207,31 @@
         for (let i = 0; i < 9; i++) { const q = on(.08 + R() * .34, .2 + R() * .35); barnacle(b, q.p, q.n, .05 + R() * .05); }
       }));
     }
-    g.bones = [one(b => { // 大魚頭骨：張著嘴、下巴埋在沙裡，正對跑過來的人
+    g.bones = [one(b => { // 大鱼头骨：张著嘴、下巴埋在沙里，正对跑过来的人
       const head = v => { if (v.y < 0) v.x *= 1 + v.y * .2; if (v.z > 0) v.z += .3 * Math.exp(-Math.pow((v.y + .42) / .34, 2)) * (1 - v.x * v.x); v.set(v.x * .95, v.y * .88 + 1.42, v.z * .8 - .12); };
       b.add(sph(1, 26, 18), { warp: head, c: bone }).add(sph(1, 14, 9), { p: [0, .46, .06], s: [.74, .36, .7], c: '#2c1222' });
       const jaw = (w, y, z, k) => [[-w, y + k, -.45], [-w * .92, y + k * .5, .2], [-w * .52, y, z - .12], [0, y - .02, z], [w * .52, y, z - .12], [w * .92, y + k * .5, .2], [w, y + k, -.45]].map(p => V(...p)), top = new T.CatmullRomCurve3(jaw(.8, .8, .92, .1)), low = new T.CatmullRomCurve3(jaw(.9, .14, .9, .12)), tooth = spike(1, 1, 6);
       b.add(sweep(jaw(.8, .8, .92, .1), .1, 16, 8), { c: bone }).add(sweep(jaw(.9, .14, .9, .12), .13, 16, 8), { c: bone });
       for (let i = 0; i < 9; i++) { const p = top.getPointAt(.14 + i * .09); b.add(tooth, { p: [p.x, p.y - .06, p.z], r: [Math.PI, 0, 0], s: [.075, .27 + (i & 1) * .09, .075], c: ['#fffaf0', '#fff3d2'] }); }
       for (let i = 0; i < 8; i++) { const p = low.getPointAt(.18 + i * .0915); b.add(tooth, { p: [p.x, p.y + .08, p.z], s: [.07, .2 + (i & 1) * .07, .07], c: ['#fff3d2', '#fffaf0'] }); }
-      for (const s of [-1, 1]) { // 眼窩裡亮著一點光
+      for (const s of [-1, 1]) { // 眼窝里亮著一点光
         const n = V(s * .5, .16, .82).normalize(), p = V(s * .43, 1.5, .52), at = (d, x, y, z) => stick(p.clone().addScaledVector(n, d), n).scale(V(x, y, z));
         b.add(sph(1, 16, 7), { m: at(.05, .29, .07, .31), c: '#2c1222' }).add(tor(1, .2, 6, 20), { m: at(.06, .31, .31, .33).multiply(new T.Matrix4().makeRotationX(Math.PI / 2)), c: bone }).add(sph(.07, 8, 6), { m: at(.12, 1, 1, 1), c: '#8dfff0', glow: 2.2 });
         b.add(sph(1, 7, 5), { p: [s * .12, 1.06, .86], r: [0, 0, s * .4], s: [.045, .09, .05], c: '#2c1222' });
-        b.add(blade([[s * .8, 1.5, -.2], [s * .95, 1.05, -.12], [s * .9, .62, -.1]], t => .3 + .1 * Math.sin(t * 3), t => .06, [0, 0, 1], [1, 0, 0], 5, 8), { c: bone });     // 鰓蓋
+        b.add(blade([[s * .8, 1.5, -.2], [s * .95, 1.05, -.12], [s * .9, .62, -.1]], t => .3 + .1 * Math.sin(t * 3), t => .06, [0, 0, 1], [1, 0, 0], 5, 8), { c: bone });     // 鳃盖
       }
       for (let i = 0; i < 4; i++) b.add(sweep([[0, 2.2 - i * i * .05, .3 - i * .28], [0, 2.52 - i * i * .05, .2 - i * .32], [0, 2.7 - i * i * .06, -.02 - i * .34]], t => .085 * (1 - t * .5), 3, 6, 'end'), { c: bone });      // 背上的刺
       b.add(dome(1, 16, 3), { s: [1.03, .3, .98], c: SAND }); growCoral(b, R, V(-.62, 2.0, -.1), V(-.5, 1, .1).normalize(), .2, .07, 2, 2, C(PAL[2][0]), C(PAL[2][1])); star(b, stick(V(.5, 2.04, .28), V(.5, .72, .48).normalize(), .22, .4), 0, 0, '#ff4f6a');
     })];
 
-    /* 翻過來的舢舨：底朝天，跳上去可以踩著跑 */
+    /* 翻过来的舢舨：底朝天，跳上去可以踩著跑 */
     g.hull = [one(b => {
       const L = 4.55, nv = 20, tone = ['#a8652f', '#c4803f', '#935224', '#b87238'].map(C);
       const fn = (u, v) => { const a = clamp(u, 0, 1) * Math.PI, q = v * 2 - 1, e = Math.pow(Math.abs(q), 3.2), w = .98 * Math.sqrt(Math.max(.03, 1 - e * .92)), h = 1.72 * (1 - .4 * Math.pow(Math.abs(q), 7)); return V(-Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), .62) * w, Math.pow(Math.sin(a), .72) * h, q * L); };
       b.add(skin(fn, nv, 34), { face: true, c: (v, n, q) => { const p = Math.min(nv - 1, q[0] * nv | 0), e = Math.min(p, nv - 1 - p); return e < 2 ? K.teal : e === 2 ? K.cream : e === 3 ? K.red : tone[(p * 7 + (q[1] * 5 | 0) * 3) % 4]; } });
       b.add(box(.13, .16, L * 1.78), { p: [0, 1.73, 0], c: ['#5a2f14', '#d08a48'] });
       for (const e of [-1, 1]) b.add(skin((u, v) => { const p = fn(u, e < 0 ? 0 : 1); return V(p.x * v, .1 + (p.y - .1) * v, p.z + e * .02 * (1 - v)); }, nv, 1), { two: true, c: ['#5a2f14', '#935224'] });
-      for (const s of [0, 1]) { // 船頭的眼睛
+      for (const s of [0, 1]) { // 船头的眼睛
         const q = onSurface(fn, s ? .73 : .27, .885, V(0, .6, 3.5)), at = (d, k) => stick(q.p.clone().addScaledVector(q.n, d), q.n, k);
         b.add(sph(1, 16, 6), { m: at(0, [.3, .05, .3]), c: '#fffaf0' }).add(sph(1, 12, 6), { m: at(.03, [.16, .05, .16]), c: '#1b1226' }).add(sph(1, 8, 5), { m: at(.07, [.05, .03, .05]), c: '#ffffff' }).add(tor(.3, .035, 5, 20), { m: at(.02, 1).multiply(new T.Matrix4().makeRotationX(Math.PI / 2)), c: '#e0401c' });
       }
@@ -239,8 +239,8 @@
       for (let i = 0; i < 14; i++) { const q = onSurface(fn, R() < .5 ? .1 + R() * .12 : .78 + R() * .12, .15 + R() * .6, V(0, .6, 0)); barnacle(b, q.p, q.n, .05 + R() * .05); }
     })];
 
-    /* 要縮殼滾過去的（下緣約 1.12，橫跨三條車道） */
-    g.beam = [one(b => { // 低矮的木門架，掛往下箭頭的板子
+    /* 要缩壳滚过去的（下缘约 1.12，横跨三条车道） */
+    g.beam = [one(b => { // 低矮的木门架，挂往下箭头的板子
       b.add(sweep([[-4.5, 2.85, 0], [0, 2.95, 0], [4.5, 2.82, 0]], t => .24 + .03 * Math.sin(t * 20), 18, 9), { c: wood });
       for (const s of [-1, 1]) {
         b.add(sweep([[s * 4.0, -.2, 0], [s * 4.05, 1.5, .04], [s * 3.95, 3.3, 0]], .21, 6, 9), { c: wood }).add(sph(1, 14, 9), { p: [s * 4.2, .16, .05], s: [.85, .7, .85], warp: v => v.multiplyScalar(1 + lump(v.x * 2, v.y * 2, v.z * 2) * .25), c: rock(2, 2) });
@@ -250,7 +250,7 @@
       for (let i = 0; i < 10; i++) barnacle(b, V((R() - .5) * 7, 2.92, .24), V(0, .2, 1).normalize(), .05 + R() * .05);
     })];
     g.board = [new Build().add(box(6.7, 1.28, .14), { p: [0, 1.82, .03], c: '#ffffff' }).done()];
-    g.ribs = [one(b => { // 橫在路上的脊椎，掛一排紅白三角旗
+    g.ribs = [one(b => { // 横在路上的脊椎，挂一排红白三角旗
       const vert = vessel([[.02, -.32], [.46, -.32], [.52, -.24], [.38, 0], [.52, .24], [.46, .32], [.02, .32]], 12, 12);
       for (let i = 0; i < 10; i++) {
         const x = -3.42 + i * .76, y = 2.24 + Math.sin(i * .8) * .05;
@@ -263,14 +263,14 @@
     return g;
   };
 
-  M.jelly = () => one0(b => { // 水母：腳下是空的，滾過去
+  M.jelly = () => one0(b => { // 水母：脚下是空的，滚过去
     const A = C('#ff2f8e'), B = C('#ffc0e0'), S = C('#c4146a');
     b.add(vessel([[.02, 1.0], [.45, .93], [.8, .62], [.94, .2], [.88, .02], [.74, .08], [.4, .3], [.02, .36]], 24, 20), { p: [0, 1.78, 0], c: v => mix(mix(A, B, v.y * 1.05), S, step(.55, 1, Math.cos(Math.atan2(v.z, v.x) * 8)) * step(.95, .3, v.y) * .5), glow: .9 });
     for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = i & 1 ? .8 : .58; b.add(sweep([[0, 0, 0], [.05, -.22, .05], [-.05, -.44, 0], [.03, -.62 + (i % 3) * .05, .04]], t => .046 * (1 - .7 * t), 6, 4, false), { p: [Math.cos(a) * r, 1.84, Math.sin(a) * r], r: [0, a, 0], c: ['#ffc0e0', '#ff2f8e'], glow: 1, sway: v => -v.y * .14 }); }
     for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4; b.add(sph(.18, 9, 6), { p: [Math.cos(a) * .32, 2.38, Math.sin(a) * .32], s: [1, .6, 1], c: '#ffe98a', glow: 1.4 }); }
   });
 
-  /* ───────── 裝飾：路邊一次會出現上百個，面數要省 ───────── */
+  /* ───────── 装饰：路边一次会出现上百个，面数要省 ───────── */
   M.decor = () => {
     const d = {}, R = G.rng(99), one = f => { const b = new Build(); f(b); return b.done(); };
     const bush = ([a, t], n, len, r) => one(b => { for (let i = 0; i < n; i++) { const q = i * 2.4 + R() * .6, k = i ? .75 : .15; growCoral(b, R, V(Math.cos(q) * .1 * k, 0, Math.sin(q) * .1 * k), V(Math.cos(q) * k, 1, Math.sin(q) * k).normalize(), len * (.85 + R() * .3), r, 2, 2, C(a), C(t)); } });
@@ -291,14 +291,14 @@
       const m = new T.Matrix4().compose(V(-.12, .4, -.45), new T.Quaternion().setFromEuler(new T.Euler(1.5, .35, 0, 'YXZ')), V(1, 1, 1)), put = (g, o) => b.add(g, { ...o, m: o.at ? m.clone().multiply(new T.Matrix4().makeTranslation(...o.at)) : m }), dk = C('#8a4d20');
       put(lathe([[.33, 0], [.41, .22], [.44, .5], [.41, .78], [.33, 1]], 14), { face: true, c: (v, n, uv) => ((uv[0] * 14 | 0) & 1 ? K.wood : dk) });
       for (const y of [.2, .8]) put(cyl(.418, .418, .08, 14, true), { at: [0, y, 0], c: '#3d454d', gloss: .3 });
-      const lid = [], N = 8, X = i => -Math.cos(i / N * Math.PI) * .33, Z = i => Math.sin(i / N * Math.PI) * .33;           // 桶蓋：一條條木板拼成的圓
+      const lid = [], N = 8, X = i => -Math.cos(i / N * Math.PI) * .33, Z = i => Math.sin(i / N * Math.PI) * .33;           // 桶盖：一条条木板拼成的圆
       for (let i = 0; i < N; i++) for (const q of [[X(i), Z(i), X(i + 1), Z(i + 1), X(i), -Z(i)], [X(i), -Z(i), X(i + 1), Z(i + 1), X(i + 1), -Z(i + 1)]]) lid.push(q[0], 0, q[1], q[2], 0, q[3], q[4], 0, q[5]);
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(lid, 3)); g.computeVertexNormals();
       for (const [y, s] of [[1, 1], [0, -1]]) b.add(g, { m: m.clone().multiply(new T.Matrix4().makeTranslation(0, y, 0)).multiply(new T.Matrix4().makeScale(1, s, 1)), face: true, c: v => [dk, K.wood, C('#c98345')][Math.round((Math.acos(clamp(-v.x / .33, -1, 1)) / Math.PI) * N) % 3] });
     });
 
-    /* 跨在頭頂上的大型佈景 */
-    d.arch = one(b => { // 海水磨出來的石拱，珊瑚直接長在石面上
+    /* 跨在头顶上的大型布景 */
+    d.arch = one(b => { // 海水磨出来的石拱，珊瑚直接长在石面上
       const cur = new T.CatmullRomCurve3([[-7.5, -.8, 0], [-6.9, 3.0, .2], [-5.9, 6.6, .1], [-3.2, 9.3, -.2], [.4, 10.3, -.3], [3.7, 9.4, 0], [5.8, 6.6, .2], [6.7, 2.8, .3], [7.2, -.8, 0]].map(p => V(...p)));
       const fn = (u, t) => {
         t = clamp(t, 0, 1); const p = cur.getPoint(t), q = cur.getTangent(t), a = u * TAU, ca = Math.cos(a), sa = Math.sin(a), l = Math.hypot(q.x, q.y), nx = -q.y / l, ny = q.x / l, base = .95 + (t < .5 ? 1.05 : .65) * Math.pow(Math.abs(t * 2 - 1), 1.7), y = p.y + ny * ca * base;
@@ -310,13 +310,13 @@
       brain(b, [-5.3, .25, 2.1], .85, '#c77a00', '#ffe05c', 12, 5); brain(b, [5.3, .2, 1.7], .65, '#0b6f70', '#5fe0c4', 12, 5);
       for (const [u, t] of [[.46, .36], [.5, .45], [.47, .56], [.52, .65]]) { const s = on(u, t); b.add(ribbon(1.1 + R() * .8, .26, 1 + R() * 3, 6), { p: s.p.toArray(), r: [Math.PI, R() * 6, 0], c: ['#0d4430', '#8fcf3a'], sway: v => v.y * .09, two: true }); }
     });
-    d.wreck = one(b => { // 沉船肋骨，掛著破掉的橘色帆布
+    d.wreck = one(b => { // 沉船肋骨，挂著破掉的橘色帆布
       const w = v => mix(K.woodD, K.wood, .5 + .6 * lump(v.x * 2, v.y * 2, v.z * 6));
       for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { if (i === 2 && s > 0) continue; const h = 7.6 - i * .7; b.add(sweep([[s * 5.0, -.4, i * 1.9], [s * 6.1, h * .4, i * 1.9], [s * 5.7, h * .8, i * 1.9], [s * 4.4, h * 1.06, i * 1.9]], t => .26 - .1 * t, 9, 6, 'tip'), { c: w }); }
       for (const [y, x] of [[1.1, 5.7], [3.0, 6.05], [4.8, 6.0]]) for (const s of [-1, 1]) b.add(box(.12, .34, 6.6), { p: [s * x, y, 2.9], r: [.03 * s, 0, 0], c: ['#5a2f14', '#a8652f'] });
       for (const [s, z, h] of [[-1, .12, 3.6], [1, .12, 2.7], [-1, 3.9, 2.4]]) { const g = new T.PlaneGeometry(1.7, h, 5, 3), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i) - h / 2; P.setXYZ(i, x, y * (1 - .4 * Math.pow(Math.sin(x * 4.3 + z), 2)), Math.sin(x * 2.4 + y) * .2); } g.computeVertexNormals(); b.add(g, { p: [s * 5.05, 7.4 - z * .36, z], r: [0, s * -.3, s * -.2], c: ['#b8380a', '#ff9a3c'], two: true, sway: v => -v.y * .05 }); }
     });
-    d.lantern = one(b => { // 橫跨水道的一串魚燈籠
+    d.lantern = one(b => { // 横跨水道的一串鱼灯笼
       const at = x => 7.6 + x * x * .05, pts = []; for (let i = 0; i <= 6; i++) { const x = -6.6 + i * 2.2; pts.push([x, at(x), 0]); } b.add(sweep(pts, .04, 10, 3, false), { c: '#5a2f14' });
       ['#ff6a1c', '#ffc21a', '#ff3d3d', '#ffc21a', '#ff6a1c'].forEach((c, i) => {
         const x = -4.4 + i * 2.2, y = at(x) - .95, s = i & 1 ? -1 : 1, a = C(c), hot = C('#fff0a8'), flat = p => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p.flatMap(q => [x + s * q[0], y + q[1], 0]), 3)); g.computeVertexNormals(); return g; };
@@ -325,23 +325,23 @@
         for (const z of [0, Math.PI]) for (const [r, o, col] of [[.12, .43, '#fffaf0'], [.066, .445, '#1b1226']]) b.add(disc(r, 7), { p: [x + s * .34, y + .1, z ? -o : o], r: [0, z, 0], c: col });
       });
     });
-    d.cage = one(b => { // 鯨魚肋骨隧道
+    d.cage = one(b => { // 鲸鱼肋骨隧道
       for (const s of [-1, 1]) b.add(sweep([[s * 4.9, -.6, 0], [s * 6.0, 3.4, .1], [s * 5.4, 7.4, .3], [s * 2.6, 10.2, .5], [s * .25, 10.9, .6]], t => .22 + .32 * Math.sin(Math.min(1, t * 1.25) * Math.PI * .62), 13, 8, false), { c: bone });
       b.add(lathe([[.02, -.55], [.62, -.55], [.68, -.42], [.48, 0], [.68, .42], [.62, .55], [.02, .55]], 12), { p: [0, 11.1, .6], r: [Math.PI / 2, 0, 0], c: bone }).add(sweep([[0, 0, 0], [0, .9, .1], [0, 1.7, .45]], t => .3 * (1 - t * .6), 4, 6, 'tip'), { p: [0, 11.4, .6], c: bone });
     });
     return d;
   };
 
-  /* 轉角箭頭牌的柱子（牌面由場景另外貼） */
+  /* 转角箭头牌的柱子（牌面由场景另外贴） */
   M.signPost = () => one0(b => b.add(cyl(.075, .095, 2.2, 8, true), { p: [0, 1.1, -.08], c: ['#5a2f14', '#c98345'] }).add(dome(1, 12, 3), { s: [.5, .2, .5], c: SAND }).add(sph(.11, 10, 7), { p: [0, 2.74, -.05], c: '#ffc21a', glow: 2 }));
 
-  /* ───────── 魚與大型生物：頭朝 -Z，擺動由場景的著色器處理 ───────── */
-  // 沿 z 軸放樣的身體。rows：[t, 半寬, 上半高, 下半高, 中心高]
+  /* ───────── 鱼与大型生物：头朝 -Z，摆动由场景的著色器处理 ───────── */
+  // 沿 z 轴放样的身体。rows：[t, 半宽, 上半高, 下半高, 中心高]
   const bodyLoft = (rows, z0, len, n, m, pow = 1) => { const f = table(rows); return loft(Array.from({ length: n + 1 }, (_, i) => { const t = Math.pow(i / n, pow), [w, a, d, y] = f(t); return { p: [0, y, z0 + t * len], u: [w, 0, 0], v: [0, a, 0], w: [0, d, 0] }; }), m); };
-  // 薄片（尾鰭、背鰭）：座標三個一組
+  // 薄片（尾鳍、背鳍）：座标三个一组
   const fin = pts => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts.flat(), 3)); g.computeVertexNormals(); return g; };
 
-  M.fish = () => one0(b => { // 以白色為主，實際顏色由每條魚決定
+  M.fish = () => one0(b => { // 以白色为主，实际颜色由每条鱼决定
     const back = C('#5f7480'), band = C('#8b9aa3');
     b.add(bodyLoft([[0, .02, .03, .03, 0], [.12, .1, .16, .15, 0], [.4, .16, .3, .28, 0], [.75, .08, .15, .14, 0], [1, .03, .06, .06, 0]], -.5, 1, 7, 8), { c: v => mix(Math.abs(v.z + .12) < .06 || Math.abs(v.z - .2) < .05 ? band : K.white, back, v.y * 2.4 - .1) });
     b.add(fin([[0, .02, .44], [0, .34, .84], [0, .06, .7], [0, -.02, .44], [0, -.06, .7], [0, -.34, .84], [0, .02, .44], [0, .06, .7], [0, -.06, .7]]), { two: true, c: '#dfe6ea' }).add(fin([[0, .26, -.2], [0, .5, .22], [0, .18, .24]]), { two: true, c: '#c4d0d6' }).add(fin([[0, -.24, -.05], [0, -.42, .24], [0, -.16, .22]]), { two: true, c: '#c4d0d6' });
@@ -358,10 +358,10 @@
     }
   });
 
-  M.whale = () => one0(b => { // 會躍過頭頂：深藍背、白肚、喉部有溝紋
+  M.whale = () => one0(b => { // 会跃过头顶：深蓝背、白肚、喉部有沟纹
     const A = C('#0f2f58'), B = C('#2d6ea8'), Wt = C('#fbf4e4'), Gr = C('#8fa9bb'), AB = mix(B, A, .5), m = 22;
     const rows = [[0, .06, .05, .06, -.16], [.03, .48, .26, .4, -.14], [.09, .92, .56, .86, -.08], [.2, 1.28, .92, 1.3, 0], [.36, 1.42, 1.12, 1.36, .02], [.52, 1.24, 1.04, 1.04, .08], [.68, .84, .78, .64, .2], [.83, .43, .47, .37, .36], [.94, .2, .27, .23, .47], [1, .1, .18, .16, .52]], f = table(rows);
-    const at = (t, s, k = 1) => { const [w, a, d, y] = f(t); return [Math.sqrt(1 - s * s) * w * k, y + s * (s < 0 ? d : a) * k, -5 + t * 9.2]; };       // 身體表面上的一點
+    const at = (t, s, k = 1) => { const [w, a, d, y] = f(t); return [Math.sqrt(1 - s * s) * w * k, y + s * (s < 0 ? d : a) * k, -5 + t * 9.2]; };       // 身体表面上的一点
     b.add(bodyLoft(rows, -5, 9.2, 24, m, 1.25), { gloss: .3, c: (v, n, uv) => {
       const s = Math.sin(uv[0] * TAU), t = Math.pow(uv[1], 1.25), e = -.16 - .5 * step(.5, .95, t) + .06 * Math.sin(t * 26), j = Math.round(uv[0] * m);
       return mix(mix(Wt, Gr, j & 1 && t < .56 ? .85 * (1 - step(-.45, -.2, s)) : 0), mix(B, A, s * .9 + .1), step(e - .1, e + .1, s));
@@ -370,7 +370,7 @@
     const fluke = blade([[0, .52, 3.95], [.75, .54, 4.2], [1.55, .62, 4.7], [2.25, .74, 5.45]], t => .5 * Math.sqrt(Math.max(.004, 1 - t * t)) + .1 * Math.sin(t * 3.1), t => .13 * (1 - t) + .015, [0, 0, 1], [0, 1, 0], 8, 8);
     for (const s of [-1, 1]) {
       b.add(wing, { s: [s, 1, 1], c: (v, n) => mix(Wt, AB, step(-.15, .3, n.y)), gloss: .3 }).add(fluke, { s: [s, 1, 1], c: (v, n) => mix(Wt, AB, step(-.4, .1, n.y)), gloss: .3 });
-      b.add(sweep([at(.012, -.1, 1.01), at(.06, -.2, 1.012), at(.13, -.35, 1.012), at(.195, -.4, 1.012), at(.24, -.27, 1.012)], .03, 9, 4, 'end'), { s: [s, 1, 1], c: '#0a1c38' });     // 嘴角微微上揚
+      b.add(sweep([at(.012, -.1, 1.01), at(.06, -.2, 1.012), at(.13, -.35, 1.012), at(.195, -.4, 1.012), at(.24, -.27, 1.012)], .03, 9, 4, 'end'), { s: [s, 1, 1], c: '#0a1c38' });     // 嘴角微微上扬
       const e = at(.2, -.12); b.add(sph(1, 10, 6), { p: [s * e[0], e[1], e[2]], s: [.09, .17, .17], c: '#fbf4e4' }).add(sph(1, 8, 6), { p: [s * (e[0] + .045), e[1], e[2] - .01], s: [.075, .115, .115], c: '#0a1020', gloss: 1 }).add(sph(.035, 6, 4), { p: [s * (e[0] + .115), e[1] + .045, e[2] - .05], c: '#ffffff', glow: .6 });
       for (let i = 0; i < 2; i++) { const q = at(.04 + i * .06, .45 + i * .2); b.add(sph(.06, 5, 4), { p: [s * q[0], q[1], q[2]], c: '#cfe0e6' }); }
     }
@@ -379,7 +379,7 @@
 
   M.manta = () => one0(b => {
     const A = C('#13294a'), B = C('#2f5a86'), Wt = C('#f1f7f2');
-    const body = (u, v) => { // 翼展 5.3 m 的菱形身體，翅尖收尖
+    const body = (u, v) => { // 翼展 5.3 m 的菱形身体，翅尖收尖
       const x = v * 2 - 1, a = Math.abs(x), z0 = -1.35 + 2.1 * Math.pow(a, 1.7), z1 = 1.2 - .5 * Math.pow(a, .55) + .55 * a * a - .48 * Math.pow(a, 12), c = Math.max(.01, (z1 - z0) / 2), q = u * TAU, t = .36 * Math.pow(1 - a, 1.25) + .008, s = Math.sin(q);
       return V(x * 2.65, s * t * (s > 0 ? 1.1 : .75) + a * a * .12, (z0 + z1) / 2 - Math.cos(q) * c);
     };
@@ -392,7 +392,7 @@
   M.turtle = () => one0(b => {
     const S = C('#f3e2a0'), Gr = C('#4d8f42'), Wt = C('#f2dfa2'), shell = V(.8, .42, 1);
     b.add(sph(1, 20, 12), { s: shell.toArray(), gloss: .35, c: v => v.y < -.12 ? Wt : v.y < .1 ? C('#6f9a34') : C('#d9cf86') }).add(sph(1, 10, 7), { p: [0, .06, -1.18], s: [.22, .2, .3], c: ['#f2dfa2', '#6aa84a'] });
-    for (const [x, z, r] of [[0, -.68, .19], [0, -.35, .22], [0, 0, .23], [0, .35, .22], [0, .68, .18], [.4, -.52, .19], [.45, -.17, .21], [.45, .19, .21], [.38, .53, .18]]) for (const s of x ? [-1, 1] : [1]) { // 一片片凸起的龜甲
+    for (const [x, z, r] of [[0, -.68, .19], [0, -.35, .22], [0, 0, .23], [0, .35, .22], [0, .68, .18], [.4, -.52, .19], [.45, -.17, .21], [.45, .19, .21], [.38, .53, .18]]) for (const s of x ? [-1, 1] : [1]) { // 一片片凸起的龟甲
       const y = .42 * Math.sqrt(1 - (x / .8) ** 2 - z * z), n = V(s * x / .64, y / .1764, z).normalize(); b.add(cyl(r * .68, r * 1.02, .055, 6), { m: stick(V(s * x, y, z).addScaledVector(n, .012), n, 1, x ? s * .3 : 0), c: v => mix(C('#1f5a2e'), C('#8fc23f'), v.y > 0 ? .8 - Math.hypot(v.x, v.z) * 1.6 : 0), flat: true, gloss: .35 });
     }
     const f1 = blade([[.45, -.02, -.68], [.95, .02, -.82], [1.4, .02, -.45], [1.72, 0, .1]], t => .25 * Math.sqrt(Math.max(.01, 1 - t * t)) + .03, t => .06 * (1 - t) + .012, [0, 0, 1], [0, 1, 0], 7, 7), f2 = blade([[.4, -.02, .62], [.72, 0, .9], [.92, 0, 1.2]], t => .19 * (1 - t * .75), t => .045 * (1 - t) + .01, [0, 0, 1], [0, 1, 0], 4, 6), hide = (v, n) => mix(S, Gr, n.y * .5 + .55);

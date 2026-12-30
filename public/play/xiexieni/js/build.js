@@ -1,5 +1,5 @@
 'use strict';
-/* 幾何工具：把小零件併成模型、沿曲線掃管子、旋轉成形、參數曲面、鰭片 */
+/* 几何工具：把小零件并成模型、沿曲线扫管子、旋转成形、参数曲面、鳍片 */
 (() => {
   const { T, TAU } = G.paint;
   const _c = new T.Color(), _v = new T.Vector3(), _n = new T.Vector3(), _m3 = new T.Matrix3(), UP = new T.Vector3(0, 1, 0);
@@ -7,9 +7,9 @@
   class Build {
     constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.f = []; }
 
-    /* o.c：顏色字串、[下, 上] 漸層，或 (位置, 法線, uv) => Color；o.face：整片三角形同色，邊界俐落
-       o.p／o.r／o.s：位置、旋轉、縮放；o.m：直接給矩陣；o.two：正反兩面都畫
-       o.glow／o.gloss／o.sway：發光、光澤、擺動；o.warp：變形函式；o.flat：稜角分明 */
+    /* o.c：颜色字串、[下, 上] 渐层，或 (位置, 法线, uv) => Color；o.face：整片三角形同色，边界俐落
+       o.p／o.r／o.s：位置、旋转、缩放；o.m：直接给矩阵；o.two：正反两面都画
+       o.glow／o.gloss／o.sway：发光、光泽、摆动；o.warp：变形函式；o.flat：棱角分明 */
     add(geo, o = {}) {
       let g = geo.index ? geo.toNonIndexed() : geo;
       if (o.warp || o.flat) {
@@ -39,7 +39,7 @@
       const e = (i, j, k) => P[(i + j) * 3 + k] - P[i * 3 + k];
       for (let i = 0; i < P.length / 3; i += 3) {
         const nx = e(i, 1, 1) * e(i, 2, 2) - e(i, 1, 2) * e(i, 2, 1), ny = e(i, 1, 2) * e(i, 2, 0) - e(i, 1, 0) * e(i, 2, 2), nz = e(i, 1, 0) * e(i, 2, 1) - e(i, 1, 1) * e(i, 2, 0);
-        if (nx * nx + ny * ny + nz * nz < 1e-14) continue;                     // 縮成一點的三角形不用畫
+        if (nx * nx + ny * ny + nz * nz < 1e-14) continue;                     // 缩成一点的三角形不用画
         let fc = null; const a = i + (flip ? 2 : 1), b = i + (flip ? 1 : 2);
         if (o.face) {
           const k = i * 3; for (const [t, s] of [[_v, P], [_n, N]]) t.set((s[k] + s[k + 3] + s[k + 6]) / 3, (s[k + 1] + s[k + 4] + s[k + 7]) / 3, (s[k + 2] + s[k + 5] + s[k + 8]) / 3);
@@ -59,7 +59,7 @@
     }
   }
 
-  // 平滑法線：同位置的頂點取平均（用在沒有索引的幾何）
+  // 平滑法线：同位置的顶点取平均（用在没有索引的几何）
   function smooth(g) {
     const P = g.attributes.position.array, N = g.attributes.normal.array, n = P.length / 3, ids = new Int32Array(n), map = new Map(), sum = [];
     for (let i = 0; i < n; i++) {
@@ -70,7 +70,7 @@
     for (let i = 0; i < n; i++) { const k = ids[i] * 3, l = Math.hypot(sum[k], sum[k + 1], sum[k + 2]) || 1; for (let j = 0; j < 3; j++) N[i * 3 + j] = sum[k + j] / l; }
   }
 
-  /* 沿曲線掃出一條粗細會變的管子。cap：true 兩端平蓋、'end' 尾端圓頭、'tip' 尾端收尖、false 不封 */
+  /* 沿曲线扫出一条粗细会变的管子。cap：true 两端平盖、'end' 尾端圆头、'tip' 尾端收尖、false 不封 */
   function sweep(pts, rad, seg = 16, radial = 8, cap = true) {
     const curve = new T.CatmullRomCurve3(pts.map(p => p.isVector3 ? p : new T.Vector3(...p))); curve.arcLengthDivisions = Math.max(12, seg * 3);
     const fr = curve.computeFrenetFrames(seg, false), r = typeof rad === 'function' ? rad : () => rad, pos = [], idx = [], uv = [], w = radial + 1;
@@ -87,12 +87,12 @@
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
     g.setIndex(idx); g.computeVertexNormals();
-    const N = g.attributes.normal;                                             // 接縫處法線對齊
+    const N = g.attributes.normal;                                             // 接缝处法线对齐
     for (let i = 0; i < rows; i++) { const a = i * w, b = a + radial, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); }
     return g;
   }
 
-  /* 參數曲面 fn(u, v) → Vector3（u 繞圈、v 沿長度），自動判斷裡外並平滑 */
+  /* 参数曲面 fn(u, v) → Vector3（u 绕圈、v 沿长度），自动判断里外并平滑 */
   function skin(fn, nu, nv) {
     const pos = [], uv = [], idx = [], w = nu + 1, m = [0, 0, 0];
     for (let i = 0; i <= nv; i++) for (let j = 0; j <= nu; j++) { const p = fn(j / nu, i / nv); pos.push(p.x, p.y, p.z); uv.push(j / nu, i / nv); m[0] += p.x; m[1] += p.y; m[2] += p.z; }
@@ -103,30 +103,30 @@
     let g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     g = g.toNonIndexed(); g.computeVertexNormals(); smooth(g); return g;
   }
-  /* 放樣：把一圈圈截面接起來。每圈 { p 中心, u 橫向半徑, v 上半徑, w 下半徑 } 都是向量 */
+  /* 放样：把一圈圈截面接起来。每圈 { p 中心, u 横向半径, v 上半径, w 下半径 } 都是向量 */
   const loft = (rings, m = 12) => skin((u, v) => {
     const r = rings[Math.round(v * (rings.length - 1))], c = Math.cos(u * TAU), s = Math.sin(u * TAU), q = s < 0 && r.w ? r.w : r.v;
     return new T.Vector3(r.p[0] + r.u[0] * c + q[0] * s, r.p[1] + r.u[1] * c + q[1] * s, r.p[2] + r.u[2] * c + q[2] * s);
   }, m, rings.length - 1);
-  // 鰭片：沿 path 走，chord 是半弦長、thick 是半厚
+  // 鳍片：沿 path 走，chord 是半弦长、thick 是半厚
   function blade(path, chord, thick, dir = [0, 0, 1], up = [0, 1, 0], n = 8, m = 8) {
     const c = new T.CatmullRomCurve3(path.map(p => new T.Vector3(...p)));
     return loft(Array.from({ length: n + 1 }, (_, i) => { const t = i / n, p = c.getPoint(t), a = chord(t), b = thick(t); return { p: [p.x, p.y, p.z], u: dir.map(k => k * a), v: up.map(k => k * b) }; }), m);
   }
-  // 依表格平滑內插：rows = [[t, a, b, …], …]，回傳 t → [a, b, …]
+  // 依表格平滑内插：rows = [[t, a, b, …], …]，回传 t → [a, b, …]
   function table(rows) {
     const cs = rows[0].slice(1).map((_, k) => new T.SplineCurve(rows.map(r => new T.Vector2(r[0], r[k + 1])))), n = rows.length - 1;
     return x => { let i = 0; while (i < n - 1 && x > rows[i + 1][0]) i++; const f = Math.min(1, Math.max(0, (x - rows[i][0]) / (rows[i + 1][0] - rows[i][0]))); return cs.map(c => c.getPoint((i + f) / n).y); };
   }
-  // 曲面上的一點與朝外的法線（core 是曲面內側的參考點）
+  // 曲面上的一点与朝外的法线（core 是曲面内侧的参考点）
   function onSurface(fn, u, v, core) {
     const e = .004, p = fn(u, v), n = fn(u + e, v).sub(p).cross(fn(u, v + e).sub(p)).normalize();
     if (n.dot(_v.copy(p).sub(core)) < 0) n.negate(); return { p, n };
   }
-  // 讓模型的 +Y 對齊法線，貼在表面上
+  // 让模型的 +Y 对齐法线，贴在表面上
   const stick = (p, n, s = 1, spin = 0) => new T.Matrix4().compose(p, new T.Quaternion().setFromUnitVectors(UP, n).multiply(new T.Quaternion().setFromAxisAngle(UP, spin)), Array.isArray(s) ? new T.Vector3(...s) : new T.Vector3().setScalar(s));
 
-  // 折線旋轉成形；vessel 會先把輪廓補成平滑曲線
+  // 折线旋转成形；vessel 会先把轮廓补成平滑曲线
   const lathe = (pts, seg = 32) => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), seg);
   const vessel = (pts, seg = 32, n = 40) => lathe(new T.SplineCurve(pts.map(p => new T.Vector2(p[0], p[1]))).getPoints(n).map(p => [Math.max(0, p.x), p.y]), seg);
 

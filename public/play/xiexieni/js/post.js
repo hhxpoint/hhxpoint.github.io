@@ -1,5 +1,5 @@
 'use strict';
-/* 後製：先畫到 HDR 緩衝，再做泛光、速度模糊、暗角，以及被浪捲走時的水中效果 */
+/* 后制：先画到 HDR 缓冲，再做泛光、速度模糊、暗角，以及被浪卷走时的水中效果 */
 (() => {
   const { T } = G.paint;
   const VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
@@ -22,28 +22,28 @@
       this.up.blending = T.AdditiveBlending; this.up.transparent = true;
       const U = this.u = { t: { value: null }, b: { value: null }, uTime: G.U.uTime, uNoise: G.U.uNoise, uMid: G.U.uMid, uDeep: G.U.uDeep, uTop: G.U.uTop, uSun: G.U.uSun, uGlow: G.U.uGlow,
         bloom: { value: .5 }, speed: { value: 0 }, water: { value: 0 }, danger: { value: 0 }, foam: { value: 0 }, asp: { value: 1 }, dark: { value: 0 },
-        gold: { value: 0 }, flash: { value: 0 }, cool: { value: 0 }, dim: { value: 0 } };        // 狂潮、一瞬間的亮閃、慢動作、夜路
+        gold: { value: 0 }, flash: { value: 0 }, cool: { value: 0 }, dim: { value: 0 } };        // 狂潮、一瞬间的亮闪、慢动作、夜路
       this.comp = mk(`varying vec2 vUv; uniform sampler2D t,b,uNoise; uniform float uTime,bloom,speed,water,danger,foam,asp,dark,gold,flash,cool,dim; uniform vec3 uMid,uDeep,uTop,uSun; uniform float uGlow;
-        // 浪從後面撲上來：先淹下緣和兩側，最後才到上方中間；退的時候順序相反，上方先露出來
+        // 浪从后面扑上来：先淹下缘和两侧，最后才到上方中间；退的时候顺序相反，上方先露出来
         float froth(vec2 q){ float t=uTime; return texture2D(uNoise,q*vec2(.85,.30)-vec2(0.,t*.80)).r*.52 + texture2D(uNoise,q*vec2(2.1,.75)+vec2(.3,-t*1.35)).g*.30 + texture2D(uNoise,q*vec2(3.4,1.9)+vec2(.1,-t*2.2)).b*.18; }
         vec3 surge(vec3 col, vec2 uv){
           float side=abs(uv.x-.5)*2., t=uTime; vec2 q=vec2((uv.x-.5)*asp*(1.-.30*uv.y), uv.y); q.x+=.05*sin(uv.y*5.-t*7.);
           float h=froth(q), dx=froth(q+vec2(.018,0.))-h, dy=froth(q+vec2(0.,.030))-h;
-          float k=foam*1.55-.27-(uv.y-side*side*.5+.5)/1.5+(h-.5)*.62;                     // >0 就是被淹到的地方，數字是離水頭多遠
+          float k=foam*1.55-.27-(uv.y-side*side*.5+.5)/1.5+(h-.5)*.62;                     // >0 就是被淹到的地方，数字是离水头多远
           float lit=clamp(.60-dy*2.4+dx*1.6+(h-.5)*1.5, 0., 1.), br=clamp(dot(uSun,vec3(.36)),.42,1.);
           vec3 wh=vec3(1.75,1.95,1.90)*br+uTop*uGlow*.35, mint=mix(uTop,wh,.34)*.82, deep=uMid*.62+uTop*.22;
-          // 三層：縫隙裡的青綠、受光的白、最前面快速往上衝的水花團
+          // 三层：缝隙里的青绿、受光的白、最前面快速往上冲的水花团
           vec3 f=mix(mint, wh, smoothstep(.36,.80,lit)); f=mix(f, deep, smoothstep(.46,.24,h)*.80);
           float puff=texture2D(uNoise,q*vec2(.62,.26)+vec2(.5,-t*1.25)).g, fine=texture2D(uNoise,q*vec2(4.6,2.6)+vec2(.3,-t*3.1)).b;
           f=mix(f, mix(mix(mint,wh,.42), wh, smoothstep(.22,.62,fine+(puff-.5)*.9)), smoothstep(.48,.76,puff+(h-.5)*.35)*.92);
           f+=wh*.7*smoothstep(.10,.0,k)*smoothstep(-.01,.02,k)+uGlow*vec3(.02,.30,.42)*smoothstep(.55,.25,h);
-          float bead=smoothstep(.80,.90,texture2D(uNoise,q*vec2(2.3,1.7)+vec2(.6,-t*1.9)).b)*smoothstep(-.24,-.02,k);   // 水頭前面噴出的水珠
+          float bead=smoothstep(.80,.90,texture2D(uNoise,q*vec2(2.3,1.7)+vec2(.6,-t*1.9)).b)*smoothstep(-.24,-.02,k);   // 水头前面喷出的水珠
           return mix(col, mix(wh,f,step(0.,k)), clamp(max(smoothstep(0.,.035,k), bead),0.,1.));
         }
         void main(){
           vec2 uv=vUv, c=uv-.5; float tm=uTime;
           uv+=water*vec2(sin(uv.y*13.+tm*2.6)*.012+sin(uv.y*31.-tm*3.7)*.004, cos(uv.x*11.+tm*2.1)*.010);
-          // 鏡頭上的水珠：浪靠近時才有
+          // 镜头上的水珠：浪靠近时才有
           float wet=max(danger*.8,water*.5); vec2 g=vec2(uv.x*asp,uv.y)*9.; g.y+=tm*.25; vec2 id=floor(g), f=fract(g)-.5; float r=fract(sin(dot(id,vec2(41.3,289.1)))*43758.5);
           vec2 o=(vec2(fract(r*17.),fract(r*61.))-.5)*.5; float d=length((f-o)*vec2(1.,.8)), rad=.05+.17*fract(r*7.), k=smoothstep(rad,rad*.4,d)*step(1.-.30*wet,r)*step(.02,wet);
           uv+=(f-o)*k*.09;
@@ -54,10 +54,10 @@
           float v=smoothstep(.95,.28,length(c*vec2(.92,1.05)));
           col*=mix(.62,1.,v);
           col=mix(col, uDeep*.6, danger*.55*smoothstep(.34,.78,length(c)));
-          // 夜路：只留中間一圈亮，前方的路在畫面中上，圈就擺在那裡
+          // 夜路：只留中间一圈亮，前方的路在画面中上，圈就摆在那里
           if(dim>.001){ float q=length((uv-vec2(.5,.50))*vec2(mix(1.15,1.5,step(1.,asp)),1.28)), m=smoothstep(.24,.72,q); col*=1.-dim*(.16+.76*m); col=mix(col, col*vec3(.62,.80,1.25), dim*m*.8); }
           if(cool>.001){ float l=dot(col,vec3(.30,.59,.11)); col=mix(col, mix(vec3(l),col,.55)*vec3(.80,.90,1.32), cool*.72); col*=1.-cool*.42*smoothstep(.30,.80,length(c)); }
-          // 狂潮：顏色更飽和，邊緣往中間竄的金光
+          // 狂潮：颜色更饱和，边缘往中间窜的金光
           if(gold>.001){ float l=dot(col,vec3(.30,.59,.11)), R=length(c*vec2(1.,.92)), an=atan(c.y,c.x)*.159155, e=smoothstep(.30,.74,R), ray=texture2D(uNoise, vec2(an*5., R*.22-tm*.42)).r*.6+texture2D(uNoise, vec2(an*11.+.3, R*.16-tm*.75)).g*.4;
             col=max(vec3(0.), mix(vec3(l),col,1.+.20*gold)); col*=mix(vec3(1.), vec3(1.10,1.02,.88), gold*.7); col=mix(col, mix(vec3(1.05,.42,.03), vec3(1.55,.98,.20), smoothstep(.45,.70,ray)), clamp(e*(.20+.95*smoothstep(.38,.66,ray))*(.88+.12*sin(tm*13.))*gold*.72,0.,.8)); }
           if(flash>.001) col=mix(col, vec3(1.9,1.75,1.35), flash*(.42+.35*smoothstep(.0,.7,length(c))));
@@ -74,7 +74,7 @@
     size(w, h) { this.main.setSize(w, h); let a = w, b = h; for (const c of this.chain) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); c.setSize(a, b); } this.u.asp.value = w / h; }
     pass(mat, src, dst, clear = true) { const u = mat.uniforms; if (src) { u.t.value = src.texture; u.px.value.set(1 / src.width, 1 / src.height); } this.quad.material = mat; this.r.setRenderTarget(dst); this.r.autoClear = clear; this.r.render(this.scene, this.cam); }
     render(scene, cam) {
-      const r = this.r; r.autoClear = true; r.setRenderTarget(this.main); if (!this.hot) { this.hot = true; r.compile(scene, cam); } r.render(scene, cam);   // 第一格先把著色器一次全部送去編譯
+      const r = this.r; r.autoClear = true; r.setRenderTarget(this.main); if (!this.hot) { this.hot = true; r.compile(scene, cam); } r.render(scene, cam);   // 第一格先把著色器一次全部送去编译
       const sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
       let s = this.main; this.chain.forEach((c, i) => { this.down.uniforms.th.value = i ? 0 : .95; this.pass(this.down, s, c); s = c; });
       for (let i = this.levels - 1; i > 0; i--) this.pass(this.up, this.chain[i], this.chain[i - 1], false);

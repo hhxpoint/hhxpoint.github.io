@@ -1,11 +1,11 @@
 'use strict';
-/* 地面貼圖：瓷磚路、沙岸、轉角的瓷盤廣場 */
+/* 地面贴图：瓷砖路、沙岸、转角的瓷盘广场 */
 (() => {
   const { TAU, canvas } = G.paint;
 
-  /* ───────── 路面：褪色的青花瓷磚。一張圖涵蓋 8 × 7.2 公尺 ───────── */
+  /* ───────── 路面：褪色的青花瓷砖。一张图涵盖 8 × 7.2 公尺 ───────── */
   function roadTextures(S) {
-    const R = G.rng(5), px = S / 8, py = S / 7.2, t = .8;          // 每塊磚 0.8 公尺
+    const R = G.rng(5), px = S / 8, py = S / 7.2, t = .8;          // 每块砖 0.8 公尺
     const ink = a => `rgba(34,96,158,${Math.min(1, a * 1.45)})`;
     const shade = [];
     for (let i = 0; i < 90; i++) shade.push(R());
@@ -17,12 +17,12 @@
         g.fillRect(x + 1.5, y + 1.5, w - 3, h - 3);
       }
       g.lineCap = 'round';
-      // 每條車道三塊磚一組圖案
+      // 每条车道三块砖一组图案
       for (let lane = 0; lane < 3; lane++) for (let b = 0; b < 3; b++) {
         const cx = (.4 + lane * 2.4 + 1.2) * px, cy = (b * 2.4 + 1.2) * py, rr = px;
         const kind = (lane + b * 2) % 3;
         g.save(); g.translate(cx, cy); g.scale(1, py / px);
-        if (kind === 0) {                                            // 漩渦浪
+        if (kind === 0) {                                            // 漩涡浪
           g.strokeStyle = ink(.42); g.lineWidth = px * .045;
           for (let k = 0; k < 5; k++) {
             g.save(); g.rotate(k / 5 * TAU);
@@ -33,10 +33,10 @@
           g.lineWidth = px * .03;
           for (const q of [.95, 1.03]) { g.beginPath(); g.arc(0, 0, rr * q, 0, TAU); g.stroke(); }
           g.fillStyle = ink(.4); g.beginPath(); g.arc(0, 0, rr * .13, 0, TAU); g.fill();
-        } else if (kind === 1) {                                     // 角落小點
+        } else if (kind === 1) {                                     // 角落小点
           g.fillStyle = ink(.3);
           for (let i = -1; i <= 2; i++) for (let j = -1; j <= 2; j++) { g.beginPath(); g.arc((i - .5) * .8 * px, (j - .5) * .8 * px, px * .06, 0, TAU); g.fill(); }
-        } else {                                                     // 小魚
+        } else {                                                     // 小鱼
           for (const [fx, fy, dir] of [[-.4, -.55, 1], [.4, .1, -1], [-.35, .72, 1]]) {
             g.save(); g.translate(fx * px, fy * px); g.scale(dir, 1);
             g.strokeStyle = ink(.42); g.fillStyle = ink(.16); g.lineWidth = px * .035;
@@ -48,14 +48,14 @@
         }
         g.restore();
       }
-      // 車道分隔帶與路緣
+      // 车道分隔带与路缘
       for (const x of [.4, 2.8, 5.2, 7.6]) {
         g.fillStyle = ink(.5); g.fillRect((x - .055) * px, 0, .11 * px, S);
         g.fillStyle = '#f0e5cc';
         for (let y = 0; y < 36; y++) { g.beginPath(); g.arc(x * px, (y + .5) * S / 36, px * .026, 0, TAU); g.fill(); }
       }
       for (const [a, b] of [[0, .33], [7.67, 8]]) { g.fillStyle = ink(.62); g.fillRect(a * px, 0, (b - a) * px, S); }
-      // 磨損與沙漬
+      // 磨损与沙渍
       for (let i = 0; i < 46; i++) {
         const x = R() * S, y = R() * S, r = (.2 + R() * .8) * px;
         const gr = g.createRadialGradient(x, y, 0, x, y, r);
@@ -63,14 +63,14 @@
         g.fillStyle = gr;
         for (const ox of [0, -S, S]) for (const oy of [0, -S, S]) { g.save(); g.translate(ox, oy); g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
       }
-      // 裂縫
+      // 裂缝
       g.strokeStyle = 'rgba(70,72,66,.45)'; g.lineWidth = Math.max(1, S / 700);
       for (let i = 0; i < 16; i++) { let x = R() * S, y = R() * S, a = R() * TAU; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { a += (R() - .5) * 1.3; x += Math.cos(a) * px * .16; y += Math.sin(a) * py * .16; g.lineTo(x, y); } g.stroke(); }
-      // 磚縫
+      // 砖缝
       g.fillStyle = 'rgba(96,104,96,.55)';
       for (let i = 0; i <= 9; i++) { g.fillRect((.4 + i * t) * px - 1, 0, 2, S); g.fillRect(0, i * t * py - 1, S, 2); }
     });
-    // 粗糙度：磚面亮、磚縫粗
+    // 粗糙度：砖面亮、砖缝粗
     const rough = canvas(S / 2, S / 2, (g, w) => {
       g.fillStyle = 'rgb(0,96,0)'; g.fillRect(0, 0, w, w);
       for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(0,${R() < .5 ? 190 : 50},0,.16)`; const r = R() * w * .08; g.beginPath(); g.arc(R() * w, R() * w, r, 0, TAU); g.fill(); }
@@ -85,7 +85,7 @@
       const R = G.rng(9);
       g.fillStyle = '#e2cb9a'; g.fillRect(0, 0, S, S);
       g.lineWidth = 7;
-      for (let i = 0; i < 26; i++) {                        // 沙紋
+      for (let i = 0; i < 26; i++) {                        // 沙纹
         const y0 = i / 26 * S;
         for (const [c, o] of [['rgba(255,240,200,.5)', 0], ['rgba(168,134,84,.32)', 8]]) {
           g.strokeStyle = c; g.beginPath();
@@ -97,7 +97,7 @@
     });
   }
 
-  /* 轉角廣場：一大塊圓形海浪紋瓷盤 */
+  /* 转角广场：一大块圆形海浪纹瓷盘 */
   function plazaTexture(S = 1024) {
     return canvas(S, S, g => {
       const c = S / 2, R = G.rng(21);

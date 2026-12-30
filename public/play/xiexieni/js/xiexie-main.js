@@ -1,5 +1,5 @@
 'use strict';
-/* 蟹蟹你：在 main.js 建立 game 實例之後、boot() 進入 toTitle() 之前接上去。 */
+/* 蟹蟹你：在 main.js 建立 game 实例之后、boot() 进入 toTitle() 之前接上去。 */
 (() => {
   const game = G.game;
   if (!game || game.__xxBound) return;
@@ -12,8 +12,8 @@
   }
 
   const STOPS = [
-    ['11-1', '破浪', '#38e0d8'], ['11-2', '鏡沙', '#8fe8f2'], ['11-3', '椰影', '#f5c15c'],
-    ['11-4', '夕港', '#ff7a4e'], ['11-5', '藍淚', '#4f9cff'],
+    ['11-1', '破浪', '#38e0d8'], ['11-2', '镜沙', '#8fe8f2'], ['11-3', '椰影', '#f5c15c'],
+    ['11-4', '夕港', '#ff7a4e'], ['11-5', '蓝泪', '#4f9cff'],
   ];
   const box = $('xx-stops');
   const btns = STOPS.map(([id, label, col]) => {
@@ -89,7 +89,7 @@
     stage: id => G.stage(id),
     recommended,
     game,
-    // 測試用：暫停 rAF 手動步進（開啟後由測試端呼叫 game.tick(dt); game.draw()）
+    // 测试用：暂停 rAF 手动步进（开启后由测试端呼叫 game.tick(dt); game.draw()）
     manual: on => {
       if (on && !game.__xxOrigFrame) { game.__xxOrigFrame = game.frame; game.frame = () => {}; }
       else if (!on && game.__xxOrigFrame) { game.frame = game.__xxOrigFrame; game.last = performance.now(); }

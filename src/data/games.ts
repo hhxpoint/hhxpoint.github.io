@@ -621,12 +621,12 @@ export const games: GameEntry[] = [
     scheda: 'LUDUS VIII',
     name: '蟹蟹你',
     enName: 'Xiexieni — Coast Afterstory',
-    latinGloss: 'Gratia maris — 上岸之後的海岸，一句「謝謝你」',
-    genre: '3D 海岸街机跑酷 ·《借殼逃生》番外',
+    latinGloss: 'Gratia maris — 上岸之后的海岸，一句「谢谢你」',
+    genre: '3D 海岸街机跑酷 ·《借壳逃生》番外',
     tech: 'Three.js r160 · 程序化几何与 Canvas 贴图 · 自定义 GLSL 着色器注入 · Web Audio 实时合成',
     tagline: '寄居蟹上岸了：把原作的海岸线再往前延伸五站，从碎浪跑进蓝眼泪夜海。',
     description:
-      '「蟹蟹你」是《借殼逃生》的海岸番外篇，名字取自「谢谢你」的谐音。那只背着壶壳的小螃蟹这次不只路过沙滩，而是真正上岸：从 11-1「破浪上岸」冲破碎浪踩上细沙，跑过 11-2「潮间镜沙」整片倒映天空的湿沙、11-3「椰影金沙」随风起伏的金色芒草浪、11-4「夕照渔港」挂满暖灯串的橘紫木栈道，最后踏进 11-5「蓝眼泪海」踩出一地发光脚印。原作的海底 10 区、50 个关卡、第 10 章鱼王、无尽模式池与锁关规则全部原封不动；海岸五站直接从首页「破浪／镜沙／椰影／夕港／蓝泪」五枚胶囊直达，不必先打通原作 50 关。',
+      '「蟹蟹你」是《借壳逃生》的海岸番外篇，名字取自「谢谢你」的谐音。那只背着壶壳的小螃蟹这次不只路过沙滩，而是真正上岸：从 11-1「破浪上岸」冲破碎浪踩上细沙，跑过 11-2「潮间镜沙」整片倒映天空的湿沙、11-3「椰影金沙」随风起伏的金色芒草浪、11-4「夕照渔港」挂满暖灯串的橘紫木栈道，最后踏进 11-5「蓝眼泪海」踩出一地发光脚印。原作的海底 10 区、50 个关卡、第 10 章鱼王、无尽模式池与锁关规则全部原封不动；海岸五站直接从首页「破浪／镜沙／椰影／夕港／蓝泪」五枚胶囊直达，不必先打通原作 50 关。',
     facts: [
       { value: '5 站海岸', label: '第 11 章 · 11-1 至 11-5 全直通' },
       { value: '50 + 5 关', label: '原作 50 关零改动完整保留' },
@@ -636,11 +636,11 @@ export const games: GameEntry[] = [
     playUrl: '/play/xiexieni/',
     detailUrl: '/games/xiexieni/',
     repoUrl: 'https://github.com/hhxpoint/xiexieni',
-    repoNote: '公开源码仓 hhxpoint/xiexieni · 基于 fuzeliang1《借殼逃生》与 fork hhxpoint/- 的海岸番外创作，本站直接挂载完整可玩本体',
+    repoNote: '公开源码仓 hhxpoint/xiexieni · 基于 fuzeliang1《借壳逃生》与 fork hhxpoint/- 的海岸番外创作，本站直接挂载完整可玩本体',
     platformNote:
       '桌面与手机现代浏览器均可直接运行（需支持 WebGL）。桌面键盘转向、跳跃、滚动最顺手；手机端支持滑动换道、跳跃与滚动，竖屏可玩、横屏视野更宽。首次进入会先编译场景着色器约一两秒；过关星星保存在浏览器本地 localStorage（键名沿用原作 jieke.v1），与原作共用同一键名但不会改动原作 open 解锁进度。支持 ?stage=11-1 至 ?stage=11-5 参数直达对应海岸站。',
     originNote:
-      '来源与授权说明：原作《借殼逃生》作者为 fuzeliang1（https://github.com/fuzeliang1/-），开发基础是我的 fork hhxpoint/-，独立番外仓为 hhxpoint/xiexieni（与「鹈鹕再上路」一样源自同一原作脉络）。原作仓库未附带开源 LICENSE 文件，因此本番外仅以致敬与延伸目的公开分享，明确署名原作者，不宣称拥有上游代码著作权，也不以 MIT 等协议重新授权上游代码；如需转用原作部分请先洽询原作者。内嵌字体为 Chiron GoRound TC 子集，遵循 SIL Open Font License 1.1（fonts/OFL.txt）。',
+      '来源与授权说明：原作《借壳逃生》作者为 fuzeliang1（https://github.com/fuzeliang1/-），开发基础是我的 fork hhxpoint/-，独立番外仓为 hhxpoint/xiexieni（与「鹈鹕再上路」一样源自同一原作脉络）。原作仓库未附带开源 LICENSE 文件，因此本番外仅以致敬与延伸目的公开分享，明确署名原作者，不宣称拥有上游代码著作权，也不以 MIT 等协议重新授权上游代码；如需转用原作部分请先洽询原作者。内嵌字体为 Chiron GoRound TC 子集，遵循 SIL Open Font License 1.1（fonts/OFL.txt）。',
     image: xxSunset,
     imageAlt: '蟹蟹你实机画面：壶壳小螃蟹跑在 11-4 夕照渔港挂满暖灯串的木栈道上，两侧是落日橘紫天空与海浪',
     caption: '11-4 夕照渔港 · 暖灯串木栈道与落日橘紫海平线',

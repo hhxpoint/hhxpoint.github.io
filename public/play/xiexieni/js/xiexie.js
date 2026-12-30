@@ -1,5 +1,5 @@
 'use strict';
-/* 蟹蟹你：延長上岸之後的海岸線。原作的螃蟹、物理、50 關與海底海域都不改，只在 G.LAND 的岸景管線上接出五個新的海岸生態區。 */
+/* 蟹蟹你：延长上岸之后的海岸线。原作的螃蟹、物理、50 关与海底海域都不改，只在 G.LAND 的岸景管线上接出五个新的海岸生态区。 */
 (() => {
   const T = THREE, P = G.paint, M = G.models, U = G.U, L_ = G.LAND, C = G.CFG, W = C.W, SEA = -.8;
   const { Build, sweep } = P, V = (x, y, z) => new T.Vector3(x, y, z), C3 = h => new T.Color(h);
@@ -9,13 +9,13 @@
   const uBio = { value: 0 }, uMirror = { value: 0 };
 
   /* ───────── 五站海岸：G.ZONES[10..14] ─────────
-     id 是這一站獨立的鍵（路面材質、佈景、陽光都照它分），profile 只在呼叫原作地形／撒物件時借給它們認得的 'beach'／'dusk'。 */
+     id 是这一站独立的键（路面材质、布景、阳光都照它分），profile 只在呼叫原作地形／撒物件时借给它们认得的 'beach'／'dusk'。 */
   const NEW_ZONES = [
-    { id: 'surf', profile: 'beach', name: '破浪淺灘', land: true,
+    { id: 'surf', profile: 'beach', name: '破浪浅滩', land: true,
       skyA: '#0a7be8', skyB: '#b5ebff', sun: '#fff4d2', sunI: 3.4, hemi: 1.25,
       fog: '#bfeef7', fogD: 0.0046, deep: '#0268a8', mid: '#0ec4cc', top: '#8ff8e4', glow: 0.14, cau: 0.0, stars: 0,
       sand: '#f6d9a4', road: '#f4ede0', mirror: 0.28, bio: 0, uDuskT: 0, sunDir: [-.38, .86, -.35], visSun: [-.36, .48, -.80] },
-    { id: 'tide', profile: 'beach', name: '潮間鏡沙', land: true,
+    { id: 'tide', profile: 'beach', name: '潮间镜沙', land: true,
       skyA: '#1c76e8', skyB: '#ffd8be', sun: '#fff3e2', sunI: 3.1, hemi: 1.32,
       fog: '#f2dcd4', fogD: 0.0047, deep: '#0d6f8c', mid: '#28b8b2', top: '#b8f6e6', glow: 0.14, cau: 0.0, stars: 0,
       sand: '#f1d3b4', road: '#f5e9dc', mirror: 1.0, bio: 0, uDuskT: 0, sunDir: [-.34, .74, -.48], visSun: [-.30, .40, -.86] },
@@ -23,11 +23,11 @@
       skyA: '#0d68dc', skyB: '#ffd993', sun: '#ffd98e', sunI: 3.3, hemi: 1.16,
       fog: '#f6dfb2', fogD: 0.0047, deep: '#034f96', mid: '#10a8b4', top: '#7ef0dc', glow: 0.18, cau: 0.0, stars: 0,
       sand: '#f3c879', road: '#f4e2be', mirror: 0, bio: 0, uDuskT: 0, sunDir: [-.52, .64, -.48], visSun: [-.46, .30, -.83] },
-    { id: 'pier', profile: 'dusk', name: '夕照漁港', land: true,
+    { id: 'pier', profile: 'dusk', name: '夕照渔港', land: true,
       skyA: '#38267e', skyB: '#ff9450', sun: '#ff8c44', sunI: 3.0, hemi: 0.9,
       fog: '#e87d6c', fogD: 0.0055, deep: '#3c3670', mid: '#8a5484', top: '#ffb478', glow: 1.15, cau: 0.0, stars: 0.38,
       sand: '#e8a878', road: '#ffffff', mirror: 0, bio: 0, uDuskT: 1, sunDir: [.36, .46, -.81], visSun: [.30, .105, -.95] },
-    { id: 'glow', profile: 'beach', name: '藍眼淚海', land: true,
+    { id: 'glow', profile: 'beach', name: '蓝眼泪海', land: true,
       skyA: '#020818', skyB: '#0c2f5c', sun: '#a8dcff', sunI: 1.05, hemi: 0.62,
       fog: '#072240', fogD: 0.0052, deep: '#020f24', mid: '#053459', top: '#25e6ff', glow: 2.0, cau: 0.0, stars: 1,
       sand: '#7d90a8', road: '#9ab4cc', mirror: 0.45, bio: 1, uDuskT: 0, sunDir: [-.32, .78, -.44], visSun: [-.34, .46, -.82] },
@@ -62,14 +62,14 @@
       kick: 'x...x...x...x...', clap: '....X.......X...', shake: '..x...x...x...x.', wood: '......x.......x.' },
   );
 
-  /* ───────── 第 11 章：五個海岸關卡（idx 50–54，原 50 關不動） ───────── */
+  /* ───────── 第 11 章：五个海岸关卡（idx 50–54，原 50 关不动） ───────── */
   G.CHAPTERS.push({ n: 11, zone: zi('surf'), name: '蟹蟹你 · 海岸' });
   const STAGE_DEF = [
-    ['破浪上岸', '從碎浪裡衝上沙灘！', 680, 13.5, 17.5, .03, .22, 94011, 70, 60, { k: 'whole', n: 0 }],
-    ['潮間鏡沙', '整片沙地變成天空的鏡子', 740, 14, 18.5, .06, .26, 94023, 110, 70, { k: 'mult', n: 5 }],
-    ['椰影金沙', '風把芒草吹成了金色的浪', 800, 14.5, 19, .08, .28, 94037, 90, 80, { k: 'near', n: 4 }],
-    ['夕照漁港', '沿著燈籠和煙火跑進夕陽', 860, 15, 19.5, .10, .30, 94041, 120, 90, { k: 'fever', n: 2 }],
-    ['藍眼淚海', '每一步都踩出藍色的星星', 960, 15.5, 20, .12, .32, 94053, 100, 100, { k: 'mult', n: 6 }],
+    ['破浪上岸', '从碎浪里冲上沙滩！', 680, 13.5, 17.5, .03, .22, 94011, 70, 60, { k: 'whole', n: 0 }],
+    ['潮间镜沙', '整片沙地变成天空的镜子', 740, 14, 18.5, .06, .26, 94023, 110, 70, { k: 'mult', n: 5 }],
+    ['椰影金沙', '风把芒草吹成了金色的浪', 800, 14.5, 19, .08, .28, 94037, 90, 80, { k: 'near', n: 4 }],
+    ['夕照渔港', '沿著灯笼和烟火跑进夕阳', 860, 15, 19.5, .10, .30, 94041, 120, 90, { k: 'fever', n: 2 }],
+    ['蓝眼泪海', '每一步都踩出蓝色的星星', 960, 15.5, 20, .12, .32, 94053, 100, 100, { k: 'mult', n: 6 }],
   ];
   STAGE_DEF.forEach(([name, news, len, v0, v1, h0, h1, seed, pr, prize, third], j) => {
     const id = `11-${j + 1}`, idx = 50 + j;
@@ -83,7 +83,7 @@
     });
   });
 
-  /* ───────── 路邊小物模型：全部走 Build（純程式幾何 + 頂點色 + fx） ───────── */
+  /* ───────── 路边小物模型：全部走 Build（纯程式几何 + 顶点色 + fx） ───────── */
   const sph = (r = 1, w = 12, h = 8) => new T.SphereGeometry(r, w, h), cyl = (a, b, h, s = 10, open = false) => new T.CylinderGeometry(a, b, h, s, 1, open), cone = (r, h, s = 8) => new T.ConeGeometry(r, h, s);
   const mix = (a, b, t) => new T.Color().lerpColors(a, b, clamp(t, 0, 1)), lump = M.lump;
   const one = f => { const b = new Build(); f(b); return b.done(); };
@@ -164,7 +164,7 @@
     return d;
   };
 
-  /* ───────── 路面：延用原作 drift 沙吹白紋的做法（串接 patch 的 onBeforeCompile） ───────── */
+  /* ───────── 路面：延用原作 drift 沙吹白纹的做法（串接 patch 的 onBeforeCompile） ───────── */
   function driftRoad(base, key, col, amt, tint = '#ffffff') {
     const mt = P.uber({ vertexColors: false, map: base.map, roughnessMap: base.roughnessMap, roughness: 1, color: tint, envMapIntensity: .6 }, { rim: .1, cau: 0 });
     const old = mt.onBeforeCompile;
@@ -184,7 +184,7 @@
     return mt;
   }
 
-  /* ───────── 著色器擴充：沙地鏡面水膜 + 藍眼淚夜光藻；夜空雲朵壓暗成月光 ───────── */
+  /* ───────── 著色器扩充：沙地镜面水膜 + 蓝眼泪夜光藻；夜空云朵压暗成月光 ───────── */
   function extendShaders(low) {
     const g = L_.mat.ground, orig = g.onBeforeCompile;
     g.onBeforeCompile = sh => {
@@ -248,7 +248,7 @@
     sky.uniforms.uBio = uBio;
   }
 
-  /* ───────── GPU 啦啦隊合批（與 beach.js 的 troupe 同格式） ───────── */
+  /* ───────── GPU 啦啦队合批（与 beach.js 的 troupe 同格式） ───────── */
   function packTroupe(list) {
     const n = list.reduce((a, q) => a + q[0].n, 0), g = new T.BufferGeometry(), P_ = new Float32Array(n * 3), N_ = new Float32Array(n * 3), C_ = new Float32Array(n * 3), I = new Float32Array(n * 4), A = new Float32Array(n * 4); let k = 0;
     for (const [m, x, y, z, ry, sc, ph] of list) {
@@ -279,7 +279,7 @@
     return { g, mat };
   }
 
-  /* ───────── 腳印池：密集寫入的 InstancedBufferGeometry，關閉時 instanceCount = 0 ───────── */
+  /* ───────── 脚印池：密集写入的 InstancedBufferGeometry，关闭时 instanceCount = 0 ───────── */
   function footTexture() {
     const c = document.createElement('canvas'); c.width = c.height = 128;
     const g = c.getContext('2d'); g.fillStyle = '#fff';
@@ -311,7 +311,7 @@
     return { N, mesh, g, aP, aQ, list: [], i: 0 };
   }
 
-  /* ───────── 接進 G.LAND 的生命週期 ───────── */
+  /* ───────── 接进 G.LAND 的生命周期 ───────── */
   const origInit = L_.init, origBuild = L_.build, origScatter = L_.scatter, origWarm = L_.warm, origUpdate = L_.update;
 
   L_.init = w => {
@@ -421,7 +421,7 @@
     }
   };
 
-  /* ───────── 太陽／月色／鏡沙／藍眼淚強度的逐格過渡，放在 L_.update 之後蓋過預設 ───────── */
+  /* ───────── 太阳／月色／镜沙／蓝眼泪强度的逐格过渡，放在 L_.update 之后盖过预设 ───────── */
   const SUN_T = {}, VIS_T = {}, DUSK_T = {};
   for (const z of NEW_ZONES) { SUN_T[z.id] = V(...z.sunDir).normalize(); VIS_T[z.id] = V(...z.visSun).normalize(); DUSK_T[z.id] = z.uDuskT; }
   let feetClock = 0, ringClock = 0, sprayClock = 0;
@@ -445,7 +445,7 @@
     if (uBio.value > .45) L_.gulls.visible = false;
   };
 
-  /* ───────── World 層：腳印生成／淡出／rebase／清場 ───────── */
+  /* ───────── World 层：脚印生成／淡出／rebase／清场 ───────── */
   function pushFoot(w, x, z, rot, bio, size = 1.0) {
     const f = w.__xxFeet; if (!f) return;
     let it = f.list.find(o => o.dead);
@@ -508,7 +508,7 @@
     if (f) { f.list.length = 0; f.i = 0; f.g.instanceCount = 0; f.mesh.visible = false; f.aP.needsUpdate = true; }
   };
 
-  /* ───────── 介面接尾：海岸關卡的三顆星、下一關按鈕、地圖第 11 章可直接點 ───────── */
+  /* ───────── 介面接尾：海岸关卡的三颗星、下一关按钮、地图第 11 章可直接点 ───────── */
   const UI = G.UI, origSetSave = UI.prototype.setSave, origWin = UI.prototype.win, origPick = UI.prototype.pick, origDrawMap = UI.prototype.drawMap, origGo = UI.prototype.go;
   const xxRec = save => G.STAGES.find(s => s.xx && !((save.stars[s.id] || [])[0])) || G.stage('11-1');
   let playHTML = '';
@@ -518,7 +518,7 @@
     const g = G.game, st = g && g.stage && g.stage.xx ? g.stage : xxRec(this.save);
     const el = document.getElementById('next-at');
     if (st && el) el.textContent = st.id;
-    document.getElementById('b-start')?.setAttribute('aria-label', st ? `去海邊 ${st.id} ${st.name}` : '去海邊');
+    document.getElementById('b-start')?.setAttribute('aria-label', st ? `去海边 ${st.id} ${st.name}` : '去海边');
   };
 
   UI.prototype.pick = function (i, focus, quiet) {
@@ -529,7 +529,7 @@
     if (s && s.xx && b) {
       b.disabled = false;
       if (playHTML) b.innerHTML = playHTML;
-      b.setAttribute('aria-label', `開跑 ${s.id} ${s.name}`);
+      b.setAttribute('aria-label', `开跑 ${s.id} ${s.name}`);
       const z = G.ZONES[s.zone], art = document.getElementById('m-pic');
       if (art) art.style.background = z.id === 'glow' ? `radial-gradient(circle at 50% 80%, #1be6ff66, transparent 60%), linear-gradient(#020818, #0c3a6e 58%, #9bc8e8 59%, #4fd8ee)` : `linear-gradient(${z.skyA},${z.skyB} 56%,#f1cd8c 57%,#e5b56d)`;
     }
@@ -554,7 +554,7 @@
       b.dataset.k = 'xx' + n + got.map(Number).join('');
       disc.textContent = s.n;
       if (tri && svgS) tri.innerHTML = [0, 1, 2].map(i => got[i] ? svgS : svgS.replace('<svg', '<svg opacity=".28"')).join('');
-      b.setAttribute('aria-label', `${s.id} ${s.name}，拿到 ${n} 顆星`);
+      b.setAttribute('aria-label', `${s.id} ${s.name}，拿到 ${n} 颗星`);
     }
     const ci = G.CHAPTERS.findIndex(c => c.n === 11), c = this.chaps && this.chaps[ci];
     if (c) {
@@ -574,7 +574,7 @@
     if (b && s.id === '11-5') {
       const hb = document.getElementById('b-home1');
       if (hb) b.innerHTML = hb.innerHTML;
-      b.setAttribute('aria-label', '回標題');
+      b.setAttribute('aria-label', '回标题');
     }
   };
 

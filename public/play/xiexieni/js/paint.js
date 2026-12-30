@@ -1,11 +1,11 @@
 'use strict';
-/* 美術基礎：著色器共用變數、雜訊貼圖、共用材質。所有素材都是程式現場畫出來的。 */
+/* 美术基础：著色器共用变数、杂讯贴图、共用材质。所有素材都是程式现场画出来的。 */
 (() => {
   const T = THREE;
   const TAU = Math.PI * 2;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
-  /* 全部著色器共用的變數：換海域時只要改這裡 */
+  /* 全部著色器共用的变数：换海域时只要改这里 */
   const U = G.U = {
     uTime: { value: 0 }, uNoise: { value: null },
     uDeep: { value: new T.Color() }, uMid: { value: new T.Color() }, uTop: { value: new T.Color() },
@@ -15,11 +15,11 @@
     uGlow: { value: .2 }, uCau: { value: 1 }, uStars: { value: 0 }, uLit: { value: 1 },
   };
 
-  /* ───────── 雜訊貼圖：R、G 是雲霧狀雜訊，B 是泡沫顆粒，A 是水底光網 ───────── */
+  /* ───────── 杂讯贴图：R、G 是云雾状杂讯，B 是泡沫颗粒，A 是水底光网 ───────── */
   function noiseTexture(N = 256) {
     const R = G.rng(77), data = new Uint8Array(N * N * 4);
     const lattice = n => { const a = new Float32Array(n * n); for (let i = 0; i < a.length; i++) a[i] = R(); return a; };
-    const value = (a, n, x, y) => {                      // x、y 為 0..1，邊界會接起來
+    const value = (a, n, x, y) => {                      // x、y 为 0..1，边界会接起来
       x *= n; y *= n;
       const xi = Math.floor(x), yi = Math.floor(y); let fx = x - xi, fy = y - yi;
       fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
@@ -62,10 +62,10 @@
     return t;
   }
 
-  /* ───────── 共用材質：three 的標準材質，再加上光網、邊緣光、發光與擺動 ─────────
-     頂點屬性 fx = (自發光, 光澤, 擺動) */
+  /* ───────── 共用材质：three 的标准材质，再加上光网、边缘光、发光与摆动 ─────────
+     顶点属性 fx = (自发光, 光泽, 摆动) */
   function patch(m, o = {}) {
-    const uMat = { value: new T.Vector2(o.cau ?? 1.1, o.rim ?? .55) };                 // 光網、邊緣光的強度用變數傳，不同材質就能共用同一支著色器
+    const uMat = { value: new T.Vector2(o.cau ?? 1.1, o.rim ?? .55) };                 // 光网、边缘光的强度用变数传，不同材质就能共用同一支著色器
     m.onBeforeCompile = sh => {
       sh.uniforms.uMat = uMat;
       for (const k of ['uTime', 'uNoise', 'uCau', 'uGlow', 'uSun', 'uTop', 'uLit']) sh.uniforms[k] = U[k];

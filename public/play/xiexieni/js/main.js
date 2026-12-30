@@ -1,5 +1,5 @@
 'use strict';
-/* 主程式：流程、鏡頭、操作與存檔，把規則（Run）、畫面（World、Crab）、聲音和介面接在一起 */
+/* 主程式：流程、镜头、操作与存档，把规则（Run）、画面（World、Crab）、声音和介面接在一起 */
 (() => {
   const T = THREE, C = G.CFG, KEY = 'jieke.v1';
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
@@ -7,27 +7,27 @@
   const dampAngle = (a, b, k, dt) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * (1 - Math.exp(-k * dt)); };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const DEEP = new T.Color('#0b7f8c');
-  G.POSE = { cam: .42, body: -1.4 };   // 標題畫面：鏡頭偏離正前方的角度、螃蟹側身的角度
+  G.POSE = { cam: .42, body: -1.4 };   // 标题画面：镜头偏离正前方的角度、螃蟹侧身的角度
   const crabAt = g => g.crab.root.position;
   const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r)));
 
-  /* ───────── 存檔（只在這台裝置的瀏覽器裡） ───────── */
+  /* ───────── 存档（只在这台装置的浏览器里） ───────── */
   const save = { best: 0, bestDist: 0, pearls: 0, owned: ['teapot'], sel: 'teapot', muted: false, learned: false, runs: 0, lite: false,
     stars: {}, bestStage: {}, up: {}, letters: [0, 0, 0, 0], missions: [], misDone: {}, giftDay: '', streak: 0,
     pets: [], pet: '', hats: [], hat: '', total: {}, ach: [], dailyDone: '' };
   const merge = d => { if (d && typeof d === 'object') { for (const k in save) if (typeof d[k] === typeof save[k] && d[k] && Array.isArray(d[k]) === Array.isArray(save[k]) || typeof d[k] === 'string' && typeof save[k] === 'string' || typeof d[k] === 'boolean' && typeof save[k] === 'boolean' || d[k] === 0 && typeof save[k] === 'number') save[k] = d[k]; save.owned = [...new Set(['teapot', ...save.owned.filter(t => G.SHELLS[t])])]; if (!save.owned.includes(save.sel)) save.sel = 'teapot';
     save.pets = save.pets.filter(k => G.PETS[k]); save.hats = save.hats.filter(k => G.HATS[k]); if (!save.pets.includes(save.pet)) save.pet = ''; if (!G.HATS[save.hat] || !G.hatOpen(save.hat, save)) save.hat = '';
     if (save.letters.length !== 4 || save.letters.every(Boolean)) save.letters = [0, 0, 0, 0]; save.missions = save.missions.filter(m => m && m.i >= 0 && m.i < 12 && m.lv >= 0).slice(0, 3); } };
-  try { merge(JSON.parse(localStorage.getItem(KEY))); } catch { /* 沒有存檔或瀏覽器不給存 */ }
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* 存不了就算了，這局照玩 */ } };
+  try { merge(JSON.parse(localStorage.getItem(KEY))); } catch { /* 没有存档或浏览器不给存 */ }
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* 存不了就算了，这局照玩 */ } };
 
-  // 日期只看這台裝置的當地時間
+  // 日期只看这台装置的当地时间
   const day = (n = 0) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   const passed = id => !!(save.stars[id] && save.stars[id][0]);
-  // 看關卡和星星就算得出來的總數
+  // 看关卡和星星就算得出来的总数
   const stageSum = () => ({ stages: G.STAGES.filter(s => passed(s.id)).length, bosses: G.STAGES.filter(s => s.boss && passed(s.id)).length, stars: G.starCount(save.stars) });
   const nextStage = () => G.STAGES.find(s => !passed(s.id)) || null;
-  const PANEL = { shop: 1, map: 1, quest: 1 };        // 蓋在標題或結算上面的畫面
+  const PANEL = { shop: 1, map: 1, quest: 1 };        // 盖在标题或结算上面的画面
   const buzz = p => { if (navigator.vibrate && !calm && !save.muted) try { navigator.vibrate(p); } catch { /* 不支援就算了 */ } };
 
   class Game {
@@ -44,16 +44,16 @@
       });
     }
 
-    /* ───────── 開場 ───────── */
+    /* ───────── 开场 ───────── */
     async boot() {
       const ui = this.ui, cv = document.getElementById('game');
       ui.show('load'); ui.load(.05); await nextFrame();
-      // 貼圖上有字，等字型好再畫（最多等 1.5 秒）
-      if (document.fonts) await Promise.race([document.fonts.load('900 40px "Game"', '汽水請低頭').catch(() => 0), new Promise(r => setTimeout(r, 1500))]);
+      // 贴图上有字，等字型好再画（最多等 1.5 秒）
+      if (document.fonts) await Promise.race([document.fonts.load('900 40px "Game"', '汽水请低头').catch(() => 0), new Promise(r => setTimeout(r, 1500))]);
       const coarse = matchMedia('(pointer: coarse)').matches; this.phone = coarse && Math.min(screen.width, screen.height) < 820;
-      this.low = save.lite || this.phone && (navigator.deviceMemory || 8) <= 4;   // 記憶體少的手機用輕量畫面：不做後製和影子
+      this.low = save.lite || this.phone && (navigator.deviceMemory || 8) <= 4;   // 记忆体少的手机用轻量画面：不做后制和影子
       let r; try { r = this.r = new T.WebGLRenderer({ canvas: cv, antialias: this.low, alpha: true, powerPreference: 'high-performance' }); }
-      catch { ui.fail('這個瀏覽器沒有開啟 WebGL，3D 畫面跑不起來。請換一個瀏覽器，或在設定裡開啟硬體加速。'); return; }
+      catch { ui.fail('这个浏览器没有开启 WebGL，3D 画面跑不起来。请换一个浏览器，或在设定里开启硬体加速。'); return; }
       r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = !this.low; r.shadowMap.type = T.PCFSoftShadowMap; r.info.autoReset = true;
       ui.load(.2); await nextFrame();
       const w = this.world = new G.World(r, { low: this.low, phone: this.phone }); ui.load(.6); await nextFrame();
@@ -62,14 +62,14 @@
       this.post = this.low ? null : new G.Post(r, { phone: this.phone });
       ui.load(.75); await nextFrame();
       this.resize(); this.warm(); ui.load(.9); await nextFrame();
-      if (G.models.icons) ui.setIcons(G.models.icons(r, w.shells, w.envs[0]));   // 要在 warm 之後，著色器才不用編譯兩次
+      if (G.models.icons) ui.setIcons(G.models.icons(r, w.shells, w.envs[0]));   // 要在 warm 之后，著色器才不用编译两次
       ui.load(.97); await nextFrame();
       w.onLeap = () => this.audio.fx('whale'); w.onSplash = () => { this.audio.fx('splash'); this.jolt(.25); };
       this.listen(); this.toTitle(); ui.load(1);
       this.last = performance.now(); requestAnimationFrame(t => this.frame(t));
     }
 
-    // 先把每種東西都畫一次，讓顯示卡編譯好著色器，跑的時候才不會頓
+    // 先把每种东西都画一次，让显示卡编译好著色器，跑的时候才不会顿
     warm() {
       const z = new G.Run({ seed: 3 }), s = z.seg, w = this.world; let at = 14;
       s.obs = Object.entries(G.OB_TYPES).map(([type, t]) => { at += 5; return { type, k: t.k, a: 1, b: 1, r: .3, from: 1, x0: -1, x1: 1, s0: at, s1: at + t.d, y0: t.y0, y1: t.y1 }; });
@@ -103,7 +103,7 @@
       this.crab.setShell(r.shell); this.crab.roll = 0; this.crab.big = this.crab.cheer = 0; this.audio.zone = r.zone; this.audio.fever = this.audio.boss = false; w.boss(false); this.audio.muffle(false); this.audio.sea(.12);
       if (this.post) for (const k of ['water', 'foam', 'danger', 'speed', 'gold', 'flash', 'cool', 'dim']) if (this.post.u[k]) this.post.u[k].value = 0;
     }
-    // 給介面看的存檔：多算好下一關、解鎖到哪、任務文字、今天的禮物
+    // 给介面看的存档：多算好下一关、解锁到哪、任务文字、今天的礼物
     show() {
       const n = nextStage(); G.dealMissions(save.missions, save.misDone);
       this.ui.setSave({ ...save, total: { ...save.total, ...stageSum() }, next: n && n.id, open: n ? n.idx : G.STAGES.length - 1, missions: save.missions.map(G.mission), starCount: G.starCount(save.stars), daily: { done: save.dailyDone === day(), stage: G.dailyStage(day()) }, gift: save.giftDay === day() ? null : { day: this.streak, pearls: G.dailyGift(this.streak) } });
@@ -117,7 +117,7 @@
       if (save.pearls < cost) { this.audio.fx('no'); return; }
       save.pearls -= cost; save.up = { ...save.up, [k]: lv + 1 }; store(); this.audio.fx('unlock'); this.show();
     }
-    // 夥伴和帽子：買了就帶上；傳空的進來是脫掉
+    // 伙伴和帽子：买了就带上；传空的进来是脱掉
     buyExtra(kind, k) {
       const list = save[kind + 's'], it = G[kind === 'pet' ? 'PETS' : 'HATS'][k]; if (!it || !it.price || list.includes(k)) return;
       if (save.pearls < it.price) { this.audio.fx('no'); return; }
@@ -128,7 +128,7 @@
       save[kind] = k || ''; store(); this.show();
       if (kind === 'hat') { this.crab.setHat(k || null); this.crab.kick(4); } else { this.world.setPet(k || null); if (this.back === 'title') this.run.pet = k || null; }
     }
-    // 直接玩某一關；null 是無盡模式
+    // 直接玩某一关；null 是无尽模式
     play(stage) {
       if (!PANEL[this.state] && !['title', 'over', 'win'].includes(this.state)) return;
       if (stage && stage.idx > (nextStage() || { idx: 99 }).idx) return;
@@ -145,7 +145,7 @@
     }
     again() {
       if (!['over', 'pause', 'win'].includes(this.state)) return;
-      if (this.state === 'over' && performance.now() - this.overAt < 450) return;   // 死前還在狂按空白鍵，別把結算直接按掉
+      if (this.state === 'over' && performance.now() - this.overAt < 450) return;   // 死前还在狂按空白键，别把结算直接按掉
       if (this.state === 'pause') this.settle();
       this.audio.start(); this.audio.pause(false); this.audio.fx('go'); this.newRun(); this.orbit = 0; this.fade = 1; this.waveAt = -20; this.go();
     }
@@ -156,13 +156,13 @@
       document.activeElement && document.activeElement.blur && document.activeElement.blur();
     }
     pause() { if (this.state !== 'run' || this.run.dead) return; this.state = 'pause'; this.crab.root.visible = true; this.draw(); this.ui.show('pause'); this.audio.pause(true); }
-    resume() { if (this.state !== 'pause') return; this.state = 'run'; this.slowT = .9; this.ui.show('run'); this.audio.pause(false); }   // 慢動作回到遊戲，給一點反應時間
+    resume() { if (this.state !== 'pause') return; this.state = 'run'; this.slowT = .9; this.ui.show('run'); this.audio.pause(false); }   // 慢动作回到游戏，给一点反应时间
     mute(m) { save.muted = m; this.audio.mute(m); store(); this.show(); }
     openShop() { this.audio.start(); this.audio.fx('ui'); this.open('shop'); }
     closeShop() { if (!PANEL[this.state]) return; this.audio.fx('ui'); this.state = this.back || 'title'; this.show(); this.ui.show(this.state); }
     buy(t) {
       const s = G.SHELLS[t]; if (!s || save.owned.includes(t)) return;
-      if (save.pearls < s.price) { this.audio.fx('no'); this.ui.pop(`還差 ${s.price - save.pearls} 顆珍珠`, 'bad'); return; }
+      if (save.pearls < s.price) { this.audio.fx('no'); this.ui.pop(`还差 ${s.price - save.pearls} 颗珍珠`, 'bad'); return; }
       save.pearls -= s.price; save.owned.push(t); this.audio.fx('buy'); this.wearPick(t);
     }
     pick(t) { if (save.owned.includes(t)) { this.audio.fx('ui'); this.wearPick(t); } }
@@ -174,25 +174,25 @@
 
     die(why) {
       const r = this.run; this.deadT = 0; this.state = 'dying'; this.ui.hint(null); this.ui.intro(null); this.audio.fever = this.audio.boss = false; buzz(120); this.audio.fx('die'); this.audio.muffle(true); this.audio.sea(1); this.jolt(1);
-      this.waveAt = null; this.deadV = why === 'wall' ? -5.5 : r.v * .55;   // 撞牆會被彈回來，不然會卡在箭頭牌後面
+      this.waveAt = null; this.deadV = why === 'wall' ? -5.5 : r.v * .55;   // 撞墙会被弹回来，不然会卡在箭头牌后面
       this.deadS = 0; this.deadY = r.y;
       this.settle();
     }
-    // 把這一局的成果存起來，只算一次；中途離開也算，撿到的珍珠不會不見
+    // 把这一局的成果存起来，只算一次；中途离开也算，捡到的珍珠不会不见
     settle() {
       if (this.settled) return; this.settled = true;
       const r = this.run, st = this.stage, score = Math.floor(r.score), dist = Math.floor(r.dist), was = st ? save.bestStage[st.id] || 0 : save.best, isBest = score > was && (st ? was > 0 && r.won : save.runs > 0);
-      // 星星、過關獎金：第一次過關拿全額，重玩三成，每顆新星再加 15
+      // 星星、过关奖金：第一次过关拿全额，重玩三成，每颗新星再加 15
       const today = st && st.daily, first = today && save.dailyDone !== day(), old = st && !today && save.stars[st.id] || [false, false, false], stars = st ? G.judge(st, r).map(b => r.won && b) : null; let prize = 0;
       if (r.won && today) { prize = first ? st.prize : 30; save.dailyDone = day(); }
       else if (r.won) { prize = (old[0] ? Math.round(st.prize * .3) : st.prize) + stars.filter((b, i) => b && !old[i]).length * 15; save.stars = { ...save.stars, [st.id]: old.map((b, i) => b || stars[i]) }; save.bestStage = { ...save.bestStage, [st.id]: Math.max(was, score) }; }
-      // 寶箱：關卡要過關才帶得回來，無盡模式全部帶回
+      // 宝箱：关卡要过关才带得回来，无尽模式全部带回
       const chests = r.won || !st ? Array.from({ length: Math.min(12, r.chests) }, () => G.openChest()) : [];
-      // 任務：完成的換成新的
+      // 任务：完成的换成新的
       G.dealMissions(save.missions, save.misDone);
       const missions = G.scoreMissions(save.missions, { pearls: r.pearls, near: r.near, stomps: r.stomps, smashes: r.smashes, fevers: r.fevers, springs: r.springs, dist: r.dist, powers: r.powers, wins: r.won ? 1 : 0, topMult: r.topMult, perfects: r.perfects, words: r.words });
       save.missions = save.missions.filter((m, i) => { if (missions[i].done) save.misDone = { ...save.misDone, [m.i]: m.lv + 1 }; return !missions[i].done; }); G.dealMissions(save.missions, save.misDone);
-      // 累積總數與成就
+      // 累积总数与成就
       const sum = save.total = { ...save.total }, add = (k, v) => { sum[k] = (sum[k] || 0) + v; };
       for (const k of ['pearls', 'smashes', 'stomps', 'rides', 'fevers', 'near', 'words']) add(k, r[k]); add('dist', dist); if (first && r.won) add('dailies', 1); sum.topMult = Math.max(sum.topMult || 0, r.topMult);
       Object.assign(sum, stageSum());
@@ -202,10 +202,10 @@
       this.result = { stage: st, score, dist, pearls: r.pearls, near: r.near, topMult: r.topMult, fevers: r.fevers, best: Math.max(was, score), isBest, cause: r.cause, total: save.pearls, prize, stars, old, missions, ach, chests, next: st && !today && G.STAGES[st.idx + 1] || null,
         togo: st && !r.won ? st.boss ? r.hpBoss : Math.max(1, Math.ceil(st.len - r.along)) : 0, len: st ? st.boss ? r.maxBoss : st.len : 0, newShell: null };
     }
-    // 衝線或打倒頭目：慶祝幾秒，再翻出成績單
+    // 冲线或打倒头目：庆祝几秒，再翻出成绩单
     victory(why) {
       this.state = 'won'; this.wonT = 0; this.waveAt = null; this.ui.hint(null); this.ui.intro(null); this.audio.fever = false; this.audio.sea(0); this.settle();
-      if (why !== 'boss') this.ui.bang('過關！', '', 'goal'); this.ui.flash('#fff6d0'); this.flash = 1; this.punch = 1; buzz([30, 40, 60]);
+      if (why !== 'boss') this.ui.bang('过关！', '', 'goal'); this.ui.flash('#fff6d0'); this.flash = 1; this.punch = 1; buzz([30, 40, 60]);
       if (why === 'boss') { this.world.bossDown(); this.audio.fx('bossdown'); this.slowT = .7; this.jolt(1); } else this.audio.fx('win');
       this.cheers = 0;
     }
@@ -215,12 +215,12 @@
     get pace() { return clamp((this.run.v - C.V0) / (C.VMAX - C.V0), 0, 1.3); }
     jolt(v) { if (!calm) this.shake = Math.max(this.shake, v); }
 
-    /* ───────── 規則丟出來的事件 → 畫面與聲音 ───────── */
+    /* ───────── 规则丢出来的事件 → 画面与声音 ───────── */
     react(e) {
       const { audio: a, world: w, crab, ui, run: r } = this, [x, y, z] = [this.crab.root.position.x, Math.max(0, r.y), this.crab.root.position.z], fx = -Math.sin(this.crabYaw), fz = -Math.cos(this.crabYaw), sand = '#eadbb4';
       switch (e.t) {
         case 'lane': a.fx('lane'); break;
-        case 'commit': a.fx('lane'); if (r.seg.len - r.s > r.v * .55) ui.pop(e.dir < 0 ? '準備左轉' : '準備右轉', 'info'); break;
+        case 'commit': a.fx('lane'); if (r.seg.len - r.s > r.v * .55) ui.pop(e.dir < 0 ? '准备左转' : '准备右转', 'info'); break;
         case 'jump': a.fx('jump'); crab.kick(3.4); w.burst(x, .1, z, { n: 9, v: 2.6, up: 1.8, size: .17, life: .4, col: sand, vx: fx * r.v * .5, vz: fz * r.v * .5 }); break;
         case 'jump2': a.fx('steam'); crab.kick(4); w.burst(x, y + .9, z, { n: 22, v: 2.6, up: 1.2, size: .42, life: .55, grav: -3, a: .7, col: '#ffffff', vx: fx * r.v * .6, vz: fz * r.v * .6 }); break;
         case 'roll': a.fx('roll'); break;
@@ -234,14 +234,14 @@
           break;
         }
         case 'zone': if (this.stage) break; w.setZone(e.zone); a.zone = e.zone; a.fx('zone'); this.zoneToast(e.zone, e.lap); break;
-        case 'near': a.fx('near'); this.gain('好險', 20, 'good'); break;
+        case 'near': a.fx('near'); this.gain('好险', 20, 'good'); break;
         case 'perfect': a.fx('perfect'); this.gain('完美', 25, 'good'); w.ring(x, .08, z, '#ffd257', 1.8); break;
         case 'combo': a.fx('combo', e.mult); if (e.mult >= 4) { ui.bang(`×${e.mult}`, '', 'combo'); this.punch = Math.max(this.punch, .4); } break;
         case 'comboend': a.fx('comboend'); break;
         case 'stomp': this.stop = .07; a.fx('stomp'); crab.kick(6); this.jolt(.3); this.gain('踩扁', 50, 'good'); w.ring(x, Math.max(.1, y), z, '#ffe28a', 2.6); buzz(18); break;
         case 'spring': a.fx('spring'); crab.kick(7); this.punch = .7; w.ring(x, .1, z, '#ff8fc4', 3); w.burst(x, .2, z, { n: 20, v: 4, up: 6, size: .22, life: .6, col: '#ffc4e2', vx: fx * r.v * .5, vz: fz * r.v * .5 }); buzz(15); break;
         case 'surge': a.fx('surge'); this.punch = .8; crab.kick(4); w.burst(x, .4, z, { n: 26, v: 4, up: 3, size: .3, life: .6, vx: fx * r.v * .8, vz: fz * r.v * .8 }); break;
-        case 'ride': a.fx('ride'); this.punch = 1; this.flash = .6; this.jolt(.5); crab.kick(6); ui.bang('騎鯨魚！', '', 'word'); w.burst(x, .3, z, { n: 40, v: 6, up: 8, size: .3, life: .9, vx: fx * r.v * .6, vz: fz * r.v * .6 }); buzz([20, 30, 40]); break;
+        case 'ride': a.fx('ride'); this.punch = 1; this.flash = .6; this.jolt(.5); crab.kick(6); ui.bang('骑鲸鱼！', '', 'word'); w.burst(x, .3, z, { n: 40, v: 6, up: 8, size: .3, life: .9, vx: fx * r.v * .6, vz: fz * r.v * .6 }); buzz([20, 30, 40]); break;
         case 'rideend': a.fx('rideend'); break;
         case 'petpop': a.fx('petpop'); w.petPop(e.o); this.gain('', 15, 'smash'); break;
         case 'quake': if (e.wide || e.n) { a.fx('quake'); this.jolt(e.wide ? .5 : .3); w.ring(x, .08, z, '#fff3c4', e.wide ? 9 : 5); if (e.n) this.gain('', 15 * e.n, 'good'); } break;
@@ -256,10 +256,10 @@
         case 'chest': a.fx('chest'); w.pickup('chest', 'chest', x, y + .9, z, '#ffc21a'); break;
         case 'ammo': a.fx('ammo'); crab.kick(3); w.shoot(x, y + 1.4, z, () => this.bossHurt()); break;
         case 'win': this.victory(e.why); break;
-        case 'bump': a.fx('bump'); this.jolt(.45); crab.kick(-3); ui.pop(r.safe ? '撞到了，練習時不扣殼' : '小心，再撞殼就破了', 'bad'); break;
+        case 'bump': a.fx('bump'); this.jolt(.45); crab.kick(-3); ui.pop(r.safe ? '撞到了，练习时不扣壳' : '小心，再撞壳就破了', 'bad'); break;
         case 'smash': for (const v of w.views.values()) if (v.obs.has(e.o)) v.smash(e.o); if (e.by === 'dash') { a.fx('smash'); this.jolt(.3); if (r.dash <= 0) this.gain('', 15, 'smash'); } break;
         case 'clang': a.fx('clang'); this.jolt(.4); crab.kick(3); break;
-        case 'break': a.fx('break'); buzz(70); this.stop = .06; this.slowT = .5; this.jolt(1); w.shatter(x, y + .9, z, G.models.shardColors[e.shell], 26, fx * r.v * .7, fz * r.v * .7, 1.1); crab.setShell(null); crab.kick(5); ui.pop('殼破了！快找新的', 'bad'); break;
+        case 'break': a.fx('break'); buzz(70); this.stop = .06; this.slowT = .5; this.jolt(1); w.shatter(x, y + .9, z, G.models.shardColors[e.shell], 26, fx * r.v * .7, fz * r.v * .7, 1.1); crab.setShell(null); crab.kick(5); ui.pop('壳破了！快找新的', 'bad'); break;
         case 'shell': a.fx('shell'); crab.setShell(e.type); crab.kick(4); if (e.type === 'can') { a.fx('dash'); this.jolt(.4); } break;
         case 'pearl': a.fx('pearl'); ui.purse(1); if (!this.low) { const [px, py, pz] = [x + (Math.random() - .5) * .5, y + 1, z]; w.burst(px, py, pz, { n: 3, v: 1.6, up: 2.2, size: .1, life: .35, col: '#ffe2a0', vx: fx * r.v, vz: fz * r.v }); } break;
         case 'die': this.die(e.why); break;
@@ -267,7 +267,7 @@
     }
 
     gain(text, pts, kind) { this.ui.gain(`${text}${text ? ' ' : ''}+${(pts * this.run.rate).toLocaleString()}`, kind); }
-    // 砲彈飛到了：血量用事件發生時的，畫面才跟得上
+    // 砲弹飞到了：血量用事件发生时的，画面才跟得上
     bossHurt() {
       const r = this.run, k = r.hpBoss / (r.maxBoss || 1); if (!this.stage || !this.stage.boss) return;
       this.audio.fx('bosshit'); this.jolt(.5); this.stop = Math.max(this.stop, .05); this.punch = Math.max(this.punch, .5); this.world.bossHit(k); buzz(25);
@@ -283,8 +283,8 @@
 
     tick(real) {
       const { run: r, world: w, audio: a, ui } = this, st = this.state;
-      // 慢動作：殼碎、死亡、教學轉角
-      if (this.stop > 0) this.stop -= real;                  // 命中時停格一瞬間，打擊感比較重
+      // 慢动作：壳碎、死亡、教学转角
+      if (this.stop > 0) this.stop -= real;                  // 命中时停格一瞬间，打击感比较重
       this.punch = Math.max(0, this.punch - real * 2.2); this.flash = Math.max(0, this.flash - real * 3);
       let ts = 1; if (this.slowT > 0) { this.slowT -= real; ts = lerp(1, .28, clamp(this.slowT / .4, 0, 1)); }
       if (st === 'dying' && this.deadT < .35) ts = .35;
@@ -296,16 +296,16 @@
       if (st === 'run') {
         this.orbit = Math.max(0, this.orbit - real / 1.25);
         this.advance(dt);
-        // 教學提示
+        // 教学提示
         let key = null, dirs; if (this.tut) for (const h of r.seg.hints) if (r.s > h.s && r.s < h.s + r.v * 2.05) key = h.key;
         if (zone && (this.tut || save.runs < 2) && this.corner < 3) { key = 'turn'; dirs = r.seg.exits.map(e => e.dir); }
         ui.hint(key, dirs);
         if (!this.stage && r.dist > this.mile) { ui.pop(`${this.mile.toLocaleString()} 公尺`, 'info'); this.mile += 500; }
-        const best = this.stage ? save.bestStage[this.stage.id] || 0 : save.runs > 0 ? save.best : 0; if (!this.beat && best && this.state === 'run' && r.score > best) { this.beat = true; ui.pop('破紀錄了！', 'good'); a.fx('best'); }
+        const best = this.stage ? save.bestStage[this.stage.id] || 0 : save.runs > 0 ? save.best : 0; if (!this.beat && best && this.state === 'run' && r.score > best) { this.beat = true; ui.pop('破纪录了！', 'good'); a.fx('best'); }
         a.bpm = 118 + this.pace * 34 + (r.fever > 0 ? 10 : 0) - (r.pow.slow > 0 ? 14 : 0); a.sea(clamp(.08 + r.danger * .8, 0, 1));
         ui.hud({ score: Math.floor(r.score), dist: Math.floor(r.dist), pearls: r.pearls, shell: r.shell, hp: r.hp, dash: r.dash / C.DASH_T, danger: r.danger, mult: r.mult, chain: r.fever > 0 ? 1 : clamp(r.chainT / C.COMBO_T, 0, 1), gauge: r.gauge, ride: r.ride > 0 ? clamp(r.ride / C.RIDE_T, .001, 1) : 0, fever: r.fever > 0 ? clamp(r.fever / r.feverMax, .001, 1) : 0, rate: r.rate, chests: r.chests,
           pows: Object.keys(r.pow).filter(k => r.pow[k] > 0).map(k => ({ type: k, k: r.pow[k] / r.powMax[k] })), letters: this.stage && !this.stage.has.letter ? null : r.letters, goal: this.stage && !this.stage.boss ? { have: r.along, len: this.stage.len } : null, boss: r.maxBoss ? { hp: r.hpBoss, max: r.maxBoss } : null });
-      } else if (st === 'won') { // 衝線後：自己滑行到停下來，鏡頭繞到正面看牠跳舞
+      } else if (st === 'won') { // 冲线后：自己滑行到停下来，镜头绕到正面看牠跳舞
         this.wonT += real; this.advance(dt); if (this.wonT > .9) this.orbit = Math.min(1, this.orbit + real / 1.1);
         if (this.cheers < 3 && this.wonT > .15 + this.cheers * .6) { this.cheers++; const c = crabAt(this); w.fountain(c.x + (Math.random() - .5) * 5, .2, c.z + (Math.random() - .5) * 5); }
         if (this.wonT > 2.3) this.finishWin();
@@ -317,13 +317,13 @@
 
     advance(dt) { const { run: r, world: w } = this; r.update(dt); for (const e of r.events) this.react(e); r.events.length = 0; if (r.s > 16 || !w.views.has(r.seg)) w.sync(r); }
 
-    /* 主角、大浪、碎浪、鏡頭的位置 */
+    /* 主角、大浪、碎浪、镜头的位置 */
     place(dt, real) {
       const { run: r, world: w, crab, pose: p } = this, st = this.state, B = w.base;
       r.pose(p); this.crabYaw = dampAngle(this.crabYaw, p.yaw, 20, dt);
       let y = r.y, dx = -Math.sin(this.crabYaw), dz = -Math.cos(this.crabYaw);
       const drown = st === 'dying' || (st === 'over' || PANEL[st]) && r.dead;
-      if (drown) { // 往前滑、被浪捲起來、慢慢浮上去
+      if (drown) { // 往前滑、被浪卷起来、慢慢浮上去
         if (st !== 'dying') this.deadT += dt;
         this.deadV *= Math.exp(-dt * 2.6); this.deadS += this.deadV * dt; p.x += dx * this.deadS; p.z += dz * this.deadS;
         const up = ease(clamp((this.deadT - .9) / 2.4, 0, 1)) * 2.3; if (r.cause === 'gap' && this.deadT < .8) this.deadY -= dt * 9; else this.deadY = damp(this.deadY, 0, 3, dt);
@@ -331,15 +331,15 @@
       }
       crab.root.position.set(p.x - B.x, y, p.z - B.z); crab.root.rotation.y = this.crabYaw + ease(this.orbit) * G.POSE.body;
       const side = dt > 0 && r.laneClock < .5 ? clamp((r.x - this.lastX) / dt, -17, 17) : 0; this.lastX = r.x;
-      // 殼碎後的無敵時間會閃爍；剛碎的那一下先不閃，讓人看清楚牠光著身子
+      // 壳碎后的无敌时间会闪烁；刚碎的那一下先不闪，让人看清楚牠光著身子
       this.clock += real; crab.root.visible = !(r.inv > 0 && r.inv < C.INV_T - .4 && !r.shell && !r.dead && this.clock * 9 % 1 < .3);
       crab.update(dt, { v: r.v, ground: r.ground, vy: r.vy, rolling: r.rolling, dash: (r.dash > 0 || r.surge > 0) && st === 'run', danger: r.danger, dead: r.dead, side, idle: st === 'title' || st === 'win' || PANEL[st] && !r.dead });
       crab.big = r.fever > 0 && st === 'run' ? 1 : 0; crab.cheer = r.won && this.wonT > .7 ? 1 : 0;
-      const live = st === 'run', part = k => live && r.pow[k] > 0 ? clamp(r.pow[k] / 1.2, 0, 1) : 0, A = this.auraS = this.auraS || {};      // 快結束時淡出，提醒玩家
+      const live = st === 'run', part = k => live && r.pow[k] > 0 ? clamp(r.pow[k] / 1.2, 0, 1) : 0, A = this.auraS = this.auraS || {};      // 快结束时淡出，提醒玩家
       Object.assign(A, { x: p.x - B.x, y, z: p.z - B.z, yaw: this.crabYaw, fever: live && r.fever > 0 ? clamp(r.fever / .8, 0, 1) : 0, magnet: part('magnet'), bubble: part('bubble'), double: part('double'), slow: part('slow'), surge: live && r.surge > 0 ? 1 : 0, ride: live ? r.ride : 0, mult: r.mult }); w.aura(A);
       if (st === 'title' && Math.random() < dt * .35) crab.click = 1;
 
-      // 腳邊的沙、噴射的泡沫、浪頭的飛沫
+      // 脚边的沙、喷射的泡沫、浪头的飞沫
       if (st === 'run') {
         const X = p.x - B.x, Z = p.z - B.z, back = (d, sx = 0) => [X - dx * d - dz * sx, Z - dz * d + dx * sx];
         if (r.ground && (this.dust += dt * r.v) > 1.5) { this.dust = 0; const [qx, qz] = back(.4, (Math.random() - .5) * 1.4); w.burst(qx, .06, qz, { n: r.rolling ? 4 : 2, v: .9, up: 1.5, size: .12, life: .35, col: '#efe2bd', vx: dx * r.v * .45, vz: dz * r.v * .45 }); }
@@ -347,19 +347,19 @@
         if (this.wash > .35 && Math.random() < dt * 70 * this.wash) { const [qx, qz] = back(2 + Math.random() * 2.5, (Math.random() - .5) * 9); w.burst(qx, .5, qz, { n: 2, v: 1.6, up: 4.5, size: .22, life: .7, vx: dx * r.v * .95, vz: dz * r.v * .95 }); }
       }
 
-      // 海溝噴泉：一道把螃蟹頂上來的水柱
+      // 海沟喷泉：一道把螃蟹顶上来的水柱
       if (this.spout && dt > 0) {
         const q = this.spout; q.t -= dt; q.x += q.vx * dt; q.z += q.vz * dt;
         w.burst(q.x, -1.2, q.z, { n: 9, v: .9, up: 19, size: .34, life: .62, spread: .55, a: .85, grav: 20, vx: q.vx, vz: q.vz }); w.burst(q.x, .3, q.z, { n: 5, v: 4.2, up: 6, size: .17, life: .6, spread: .5, vx: q.vx * .8, vz: q.vz * .8 });
         if (q.t <= 0) this.spout = null;
       }
 
-      // 碎浪：越危險越貼近腳跟
+      // 碎浪：越危险越贴近脚跟
       this.wash = damp(this.wash, drown ? 1 : st === 'run' ? clamp((r.danger - .1) / .48, 0, 1) : 0, r.danger > this.wash ? 5 : 1.6, dt);
-      const surge = Math.sin(r.time * 2.1) * .55 + Math.sin(r.time * 3.7) * .25, gap = lerp(11, 1.9, ease(this.wash)) + surge * this.wash; w.wash.visible = this.wash > .02 && !(drown && (this.deadT > .7 || r.cause === 'gap'));   // 掉進海溝時不畫，不然碎浪會浮在洞口上
+      const surge = Math.sin(r.time * 2.1) * .55 + Math.sin(r.time * 3.7) * .25, gap = lerp(11, 1.9, ease(this.wash)) + surge * this.wash; w.wash.visible = this.wash > .02 && !(drown && (this.deadT > .7 || r.cause === 'gap'));   // 掉进海沟时不画，不然碎浪会浮在洞口上
       w.wash.position.set(p.x - B.x - dx * gap, .02, p.z - B.z - dz * gap); w.wash.rotation.y = this.crabYaw;
 
-      // 大浪：標題時立在後面，起跑後追上來，死亡時捲過去
+      // 大浪：标题时立在后面，起跑后追上来，死亡时卷过去
       if (drown) {
         const d = 21 - this.deadT * 36; w.wave.visible = d > -45; w.waveShade.visible = d > 0; w.wave.position.set(p.x - B.x - dx * d, 0, p.z - B.z - dz * d); w.wave.rotation.y = this.crabYaw;
       } else if (this.waveAt != null) {
@@ -372,9 +372,9 @@
       const { run: r, cam, pose: p, tall: k, world: w } = this, st = this.state, B = w.base, sg = r.seg, e = ease(this.orbit);
       this.yaw = dampAngle(this.yaw, p.yaw, 9.5, dt);
       const keep = r.dead ? 0 : .36; this.off.x = damp(this.off.x, sg.rx * r.x * keep, 7, dt); this.off.z = damp(this.off.z, sg.rz * r.x * keep, 7, dt);
-      this.camY = damp(this.camY, Math.max(0, y) * .34, 8, dt); this.lift = damp(this.lift || 0, r.ride > 0 && st === 'run' ? 1 - k * .55 : 0, 3, dt); const up = this.lift;   // up：騎鯨魚時退後抬高，螃蟹才不會貼著畫面上緣
+      this.camY = damp(this.camY, Math.max(0, y) * .34, 8, dt); this.lift = damp(this.lift || 0, r.ride > 0 && st === 'run' ? 1 - k * .55 : 0, 3, dt); const up = this.lift;   // up：骑鲸鱼时退后抬高，螃蟹才不会贴著画面上缘
       const fast = st === 'run' ? this.pace : 0, dash = r.dash > 0 && st === 'run' ? 1 : 0;
-      const dist = lerp(lerp(6.6, 8.4, k) + fast * .5, lerp(6.4, 7.6, k), e) + up * 1.5 + (r.won ? 1.2 * k * e : 0), high = lerp(lerp(4.2, 5.2, k) + fast * .9, lerp(.95, 1.1, k), e) + this.camY + up * 1.1;   // 越快抬得越高，看得越遠
+      const dist = lerp(lerp(6.6, 8.4, k) + fast * .5, lerp(6.4, 7.6, k), e) + up * 1.5 + (r.won ? 1.2 * k * e : 0), high = lerp(lerp(4.2, 5.2, k) + fast * .9, lerp(.95, 1.1, k), e) + this.camY + up * 1.1;   // 越快抬得越高，看得越远
       const goal = lerp(lerp(62, 74, k) + (calm ? 0 : fast * 8 + dash * 9), lerp(60, 70, k), e); this.fov = damp(this.fov, goal, e > .01 ? 20 : 5, real);
       const ang = this.yaw + e * (Math.PI - G.POSE.cam), cx = -Math.sin(ang), cz = -Math.cos(ang), ax = p.x - this.off.x, az = p.z - this.off.z;
       let x = ax - cx * dist, z = az - cz * dist; [x, z] = this.confine(x, z);
@@ -383,21 +383,21 @@
       if (this.shake > .002) { const q = this.shake * this.shake * .34, t = performance.now() / 1000; cam.position.x += Math.sin(t * 61) * q; cam.position.y += Math.sin(t * 73 + 1) * q; cam.position.z += Math.cos(t * 67) * q; this.shake *= Math.exp(-real * 5); }
       cam.lookAt(ax + fx * ah - B.x, lerp(1.2 + this.camY * .6 + up * 2.3, lerp(3.3, 3.5, k), e), az + fz * ah - B.z);
       const turn = clamp(((p.yaw - this.yaw) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI, -1, 1); this.tiltZ = damp(this.tiltZ, calm ? 0 : turn * .09, 7, real); cam.rotateZ(this.tiltZ);
-      cam.fov = this.fov + (calm ? 0 : this.punch * this.punch * 11);      // 大事件時鏡頭往外一撐
-      // 標題與結算：把螃蟹挪到面板沒蓋住的那一側（橫式往右、直式往上）
+      cam.fov = this.fov + (calm ? 0 : this.punch * this.punch * 11);      // 大事件时镜头往外一撑
+      // 标题与结算：把螃蟹挪到面板没盖住的那一侧（横式往右、直式往上）
       this.aside = damp(this.aside, st === 'over' || st === 'win' || PANEL[st] && (r.dead || r.won) ? 1 : 0, 3.5, real); const o = this.aside;
       if (e > .001 || o > .001) cam.setViewOffset(this.w, this.h, -this.w * .19 * (1 - k) * Math.max(e, o), this.h * k * Math.max(.175 * e, (r.won ? .34 : .21) * o), this.w, this.h); else if (cam.view) cam.clearViewOffset();
       cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       w.sea.motes.uniforms.uPx.value = this.px / (2 * Math.tan(this.fov * Math.PI / 360));
     }
-    // 轉彎時別讓鏡頭穿進水牆
+    // 转弯时别让镜头穿进水墙
     confine(x, z) {
       const lim = C.W - .8, a = this.run.seg, b = this.world.prev, loc = s => [(x - s.ox) * s.rx + (z - s.oz) * s.rz, (x - s.ox) * s.dx + (z - s.oz) * s.dz], opt = [];
       for (const [s, lo, hi] of [[a, a.id === 0 ? -99 : -lim, a.len + lim], b ? [b, -99, b.len + lim] : null].filter(Boolean)) { const [lx, ls] = loc(s), qx = clamp(lx, -lim, lim), qs = clamp(ls, lo, hi); opt.push([Math.hypot(lx - qx, ls - qs), s.wx(qx, qs), s.wz(qx, qs)]); }
       opt.sort((m, n) => m[0] - n[0]); return [opt[0][1], opt[0][2]];
     }
 
-    /* 後製的情緒：危險、速度、淹沒 */
+    /* 后制的情绪：危险、速度、淹没 */
     mood(dt, real) {
       this.fade = Math.max(0, this.fade - real * 2.6);
       const r = this.run, t = this.deadT, drown = r.dead;
@@ -413,28 +413,28 @@
       const go = this.state === 'run', set = (k, v, q = 6) => { if (u[k]) u[k].value = damp(u[k].value, v, q, real); };
       set('gold', go && r.fever > 0 ? 1 : 0); set('cool', go && r.pow.slow > 0 ? 1 : 0); set('dim', this.stage && this.stage.mods.includes('dark') && (go || this.state === 'pause') ? 1 : 0, 2); if (u.flash) u.flash.value = calm ? 0 : this.flash * this.flash * .7;
       u.foam.value = drown ? clamp((t - .3) / .22, 0, 1) * (1 - clamp((t - .72) / .55, 0, 1)) : 0;
-      u.water.value = drown ? clamp((t - .6) / .2, 0, 1) * lerp(1, .62, ease(clamp((t - 1.5) / 1.2, 0, 1))) : 0;   // 結算時水色淡一點，看得到螃蟹
+      u.water.value = drown ? clamp((t - .6) / .2, 0, 1) * lerp(1, .62, ease(clamp((t - 1.5) / 1.2, 0, 1))) : 0;   // 结算时水色淡一点，看得到螃蟹
       if (drown && t > .7 && Math.random() < real * 26) { const c = this.crab.root.position, a = Math.random() * 6.28, d = 1 + Math.random() * 4; this.world.burst(c.x + Math.cos(a) * d, Math.random() * 2, c.z + Math.sin(a) * d, { n: 1, v: .3, up: 1.4, size: .13, life: 2.2, grav: -2.2, a: .6, col: '#d6fff6' }); }
     }
 
     draw() { if (this.post) this.post.render(this.world.scene, this.cam); else this.r.render(this.world.scene, this.cam); }
 
-    /* 跑不動就降解析度；降了沒用（例如省電模式鎖 30 格）就還原 */
+    /* 跑不动就降解析度；降了没用（例如省电模式锁 30 格）就还原 */
     adapt(raw) {
       if (this.state !== 'run' || raw > .2 || this.fixed) return;
       const A = this.ad = this.ad || { sum: 0, n: 0, before: 0 }; A.sum += raw; A.n++; if (A.sum < 1.6) return;
       const ms = A.sum / A.n * 1000; A.sum = A.n = 0;
       if (A.before && ms > A.before * .93) { this.res = A.res; this.fixed = true; this.resize(); return; }
-      if (ms > 21 && this.res > .55) { A.before = ms; A.res = this.res; this.res *= .8; this.resize(); } else { A.before = 0; if (ms > 28 && this.res <= .55 && !save.lite) { save.lite = true; store(); } }   // 降到底還是慢：下次開啟改用輕量畫面
+      if (ms > 21 && this.res > .55) { A.before = ms; A.res = this.res; this.res *= .8; this.resize(); } else { A.before = 0; if (ms > 28 && this.res <= .55 && !save.lite) { save.lite = true; store(); } }   // 降到底还是慢：下次开启改用轻量画面
     }
 
-    /* ───────── 操作：鍵盤與滑動 ───────── */
+    /* ───────── 操作：键盘与滑动 ───────── */
     listen() {
       const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', ArrowDown: 'roll', KeyS: 'roll' };
       const act = a => { if (this.state === 'run' && this.orbit < .6) this.run.input(a); };
       addEventListener('keydown', e => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
-        const el = document.activeElement; if (el && el !== document.body && (/^CLAUDE-/.test(el.tagName) || !app.contains(el))) return;   // 正在分享視窗裡打字，不搶按鍵
+        const el = document.activeElement; if (el && el !== document.body && (/^CLAUDE-/.test(el.tagName) || !app.contains(el))) return;   // 正在分享视窗里打字，不抢按键
         const k = e.code, st = this.state, onBtn = document.activeElement && document.activeElement.tagName === 'BUTTON', ok = k === 'Enter' || k === 'Space';
         if (k === 'KeyM' && !e.repeat) return this.mute(!save.muted);
         if (st === 'run') { if (KEYS[k]) { e.preventDefault(); if (!e.repeat) act(KEYS[k]); } else if ((k === 'KeyP' || k === 'Escape') && !e.repeat) this.pause(); return; }
@@ -444,7 +444,7 @@
         else if (st === 'over' && ok && !onBtn) { e.preventDefault(); this.again(); }
         else if (PANEL[st] && k === 'Escape') this.closeShop();
       });
-      // 滑動：手指一超過門檻就反應，不等放開；同一次觸碰只有換方向才算新動作
+      // 滑动：手指一超过门槛就反应，不等放开；同一次触碰只有换方向才算新动作
       const app = document.getElementById('app'); let p = null;
       app.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; p = { id: e.pointerId, x: e.clientX, y: e.clientY, last: null }; });
       app.addEventListener('pointermove', e => {
@@ -462,7 +462,7 @@
   }
 
   const game = G.game = new Game();
-  // 頁面更新重載時把進度帶過去（一般瀏覽器沒有這個功能，會直接略過）
+  // 页面更新重载时把进度带过去（一般浏览器没有这个功能，会直接略过）
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) { hot.snapshot(() => ({ save })); if (hot.ready) hot.ready(d => { if (d && d.save) { merge(d.save); store(); game.show(); } }); }
   game.boot();
