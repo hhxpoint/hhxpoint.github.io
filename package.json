@@ -13,6 +13,7 @@
     "check": "astro check && npm run check:resume",
     "check:resume": "npm --prefix resume ci && npm --prefix resume run check",
     "verify": "node scripts/verify-site.mjs",
+    "verify:algo": "node scripts/algo/verify.mjs",
     "redirects": "node scripts/make-redirects.mjs",
     "brand": "node scripts/make-brand.mjs",
     "og": "node scripts/make-post-og.mjs",

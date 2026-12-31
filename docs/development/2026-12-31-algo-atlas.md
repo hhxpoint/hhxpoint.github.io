@@ -1,0 +1,74 @@
+# 算法栏目（/algo/）：TABULA ALGORITHMORUM 设计与验证记录
+
+日期：2026-12-31
+
+## 1. 目标与取舍
+
+参考 labuladong 速成路线图 + 右侧讲义抽屉 + 左代码右可视化调试器的三段式体验，做成本站纸墨朱砂（Ink Editorial）风格的手绘博物学图志，而不是照搬其 UI，也不是题单目录。
+
+- **只给 C++17 与 Python 3**：代码刻意写得直白（普通数组、显式 `Node` 结构体、清晰变量名），每行用 `@@tag|code` 标注语义锚点，切语言时保持当前步序号和「该行第 k/n 次执行」的语义位置。
+- **凝练而非堆量**：9 编 79 个核心模型、241 组内置样本。每个模型必须带四件套讲义（`idea` 一句话直觉 / `pattern` 朱砂口诀 / `invariant` 核心不变量 / `pitfalls` 朱批避坑 ≥2 条）与 ≥2 道真实习题链接（LeetCode 等）。
+- **纯代码图形**：路线图、Hero 图版、六类可视化视图全部由 SVG / DOM 代码生成，不用位图插画、不用 emoji，朱砂只用于当前活跃状态与批注（约 3–6% 面积）。
+- **学习闭环**：路线图（可拖拽/缩放/搜索/筛选/收藏/标记已掌握，`localStorage` 持久化）→ 点纸签开讲义抽屉 → 「进实验室拆一遍」→ 单步调试台（单步、自动播放 0.5×–4×、进度条、行点击循环跳「第 k/n 次」、变量表、递归调用栈签、自定义输入、全屏、深链 `?view=lab&a=...&lang=...`）。
+
+## 2. 目录与数据流
+
+- `src/pages/algo/index.astro`：页面骨架、纸墨图版 SVG、抽屉与实验室 DOM 容器。
+- `src/styles/algo.css`：栏目全部样式；视图网格 2 栏并排，`strip` 视图独占一行。
+- `src/lib/algo/`：
+  - `types.ts`：`Lang`、`GroupId`、`View`（`array | grid | tree | graph | strip | rects`）、`TraceStep`、`TraceRun`、`Algorithm`。
+  - `builder.ts`：`parseSource` 解析 `@@tag|`（顶格标记，`|` 后保留缩进）返回 `{ code, tags: Record<string, number> }`；`Tracer`（`push(at, note, views, extra)` / `done(...)`）与视图构造器。
+  - `catalog.ts`：79 个条目的轻量目录（标题、拉丁/英文名、编组、难度、时空复杂度、前置 `prereq`、`spine` 主线标记、搜索标签），首屏路线图不加载任何算法实现。
+  - `loaders.ts`：按 9 个编组做动态 `import()` 分包与 Promise 缓存，首次点开某编讲义才拉该编代码。
+  - `groups/*.ts`：9 个文件实现全部 79 个 `Algorithm`。每个模型提供 `code.cpp` / `code.py`、`run(stdin)`（产出带语义 tag 的 `steps` 和 `stdout`）与 `presets`。
+- `src/scripts/algo-app.ts`：状态机与交互编排；`astro:page-load` 幂等初始化（`root.dataset.bound`），`astro:before-swap` 用 `AbortController` 清理监听与 Worker。
+- `src/scripts/algo/`：
+  - `roadmap.ts`：纯 SVG 3×3 卷轴卡片地图，每编 2 列纸签 chip，章节进度环与「已掌握」脚注，前置依赖汇总成编间贝塞尔箭头 + 主线朱砂虚线。
+  - `trace.worker.ts` + `trace-client.ts`：自定义输入在 Web Worker 里执行 `run(stdin)` 并缓存 Promise，避免卡主线程；缓存 key 用 `` `${id}\u0000${stdin}` ``（源码写转义，不写原始 NUL 字节）。
+  - `views.ts`：六类视图的键控持久 DOM 复用渲染与 CSS transition 过渡；树视图按节点包围盒计算目标 viewBox，用 rAF `tweenViewBox` 平滑移动相机，返回值纸签 `sub` 放节点右侧避免压父子边。
+  - `highlight.ts`：轻量 C++/Python 语法着色（不引重型编辑器内核，控制包体）。
+
+## 3. 三方一致性验证（`npm run verify:algo`）
+
+`scripts/algo/verify.mjs` 用 esbuild 把 `src/lib/algo/groups/*.ts` 打成临时 bundle 后在 Node 中执行，并对每个模型：
+
+1. 校验四件套讲义、习题数、`inputHint`、样本数与标签唯一性；`prereq` 全部指向存在的目录 ID、无自依赖、目录无孤儿条目（有 `--group` 过滤时跳过孤儿全量断言）。
+2. 解析 `@@tag` 确认无残留标记、C++ 含可执行 `main`；每个样本的每一步都命中非空 `tag`（且该 tag 在 C++ 与 Python 源码里都存在）、步数在 3..3000、视图数 1..3、`note` 非空、序列化无 `NaN`/`undefined`、末步 `result` 与期望输出一致。
+3. 跑 JS `run(stdin)` 比对 `stdout`。
+4. 用 `g++ -O2 -std=c++17` 真编译每个模型的 C++ 程序并执行全部样本比对 stdout。
+5. 用 `python -X utf8 main.py` 真执行全部 Python 样本比对 stdout（stdout 比较统一去 `\r` 再 trim，兼容 Windows CRLF）。
+   支持单编过滤（如 `node scripts/algo/verify.mjs tree --skip-cpp`）和 `--skip-cpp` / `--syntax-only`。已接入 `.github/workflows/deploy.yml`（`Astro type check` 之后、`Build static site` 之前，`timeout-minutes: 12`）。
+
+实测全量结果（本地 Windows，Node 22）：
+
+```
+[algo-verify] C++ compiled 79 programs (executed all presets)
+[algo-verify] Python executed 79 programs across all presets
+[algo-verify] ALL PASSED: {"algorithms":79,"presets":241,"cppPrograms":79,"pyPrograms":241,"steps":10257}
+real 4m6s
+```
+
+## 4. 浏览器 QA 与截图迭代
+
+`scripts/algo/qa-browser.mjs [baseUrl] [outDir]` 用 `playwright-core` 驱动本机 Playwright 缓存的 Chromium 1223，覆盖 19 项断言：路线图溢出、抽屉讲义、抽屉进实验室、单步计数、切 Python 行映射、点行循环跳「第 k/n 次」、Worker 自定义输入（`push 9 / push 4 / min / pop / min` 期望 `4\n9`）、深链 URL、全屏/Esc、ClientRouter 去 `/writing/` 再回 `/algo/` 重绑交互、深链 `max-depth` / `grid-bfs` / `knapsack-01`、1440/1920/390/360 四档横向溢出、首页 `#ch-algo` 与顶栏「算法」入口。
+
+- 视觉自比共做 3 轮：R1 定抽屉与实验室骨架；R2 改地图 2 列纸签、树动态取景与右侧返回值签、手机一卡宽横拖；R3 确认双栏视图、调用栈 chips、抽屉状态按钮单行排列与顶栏单行省略号。
+- 最终结果：dev server 与生产构建 `astro preview` 上均为 `checks=19 failures=0 runtimeErrors=0`，1440/1920/390/360 横向溢出均为 0。
+- 整站验证：`npm run build`（含 `build:resume`）与 `npm run verify` 通过（7234 条内链、109 个必需文件，130 个页面）。
+
+## 5. 踩过的坑与根因（复用防再犯）
+
+1. **本机环境变量污染导致 sharp/Astro 挂起**：默认 shell 带 `VIPSHOME` 与 `NODE_PATH` 时，Astro/sharp 会加载错误 DLL 或模块而卡死。本机跑 Astro 必须：
+   `export PATH="/d/workbuddy/.workbuddy/binaries/node/versions/22.23.4-6:$PATH"` 并 `env -u VIPSHOME -u NODE_PATH ASTRO_TELEMETRY_DISABLED=1 ...`。
+2. **g++ 链接 `ld returned 116` exit**：Git Bash 默认 PATH 的 `/mingw64` 与 `collect2` 找到的 `ld` 冲突。`verify.mjs` 在 `win32` 下自动把 `C:\msys64\ucrt64\bin` 前置到 `PATH` 并设 `COMPILER_PATH=C:/msys64/ucrt64/bin`。
+3. **Vite Worker 生产构建报 `Invalid value "iife" for option "worker.format"`**：`new Worker(new URL(...), { type: 'module' })` 默认按 iife 打包，遇到代码分包直接失败；dev 模式不打包所以只在 `astro build` 暴露。修复：`astro.config.mjs` 的 `vite.worker.format = 'es'`。
+4. **手写模板字符串里嵌入原始 `\x00` 字节**：文件被 `grep` / git 识别为 binary。改用 `\\u0000` 转义。
+5. **视图嵌套数组 `[makeViews()]`**：`Tracer.push` 第三个参数是扁平 `View[]`，多包一层数组会导致 TypeScript 报 `View[][]` 不匹配，运行时也会渲染出空白 panel（`graph-base.ts` 曾有 34 处，已全部解包并复验）。
+6. **SVG 地图拖拽吞点击**：对 `.rm-node` 调 `svg.setPointerCapture` 会把随后的 click 重定向到 `svg`，纸签点不开抽屉。处理：鼠标按下起点在 `.rm-node` 内则不启动拖拽；`pointerup` 显式释放 capture；click 检查 `dragMoved`；触屏允许在卡片空白处拖动平移。
+7. **Playwright Windows 稳定性三件套**：
+   - launch 参数加 `'--no-sandbox', '--disable-gpu', '--no-zygote'`，否则 headless 偶发崩溃；
+   - `--no-zygote` 下同一 tab 第二次跨文档 `page.goto` 会挂起 30s，改为每个测试场景新建 browser context/page 并用 `waitUntil: 'commit'`；
+   - `locator.screenshot()` 对超出视口下半部的元素会画出「下半截被整齐裁掉、填背景色」的假象，实验室截图改为滚动定位后截整视口（视口高 1280，临时把 sticky modebar 设为 static）。
+   - `astro-dev-toolbar` 注入隐藏样式避免挡画面。
+8. **Astro 模板内裸 `{}`**：SVG `<text>` 里的 C++ 代码含 `{` `}` 会被当模板表达式解析报错，需写 `&#123;` / `&#125;`。
+9. **路由安全**：未创建 `hhxpoint/algo` 或 `hhxpoint/algorithms` 同名子仓（已确认均 404），不会开 Pages 抢占用户站 `hhxpoint.github.io/algo/` 路由；未触碰 `/oj/` redirects、Cloudflare 访客计数与 `bibliotheca-api`。

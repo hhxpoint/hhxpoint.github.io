@@ -58,6 +58,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [publicDirectoryIndex],
+    worker: {
+      format: 'es'
+    },
     build: {
       assetsInlineLimit: 2048
     }
