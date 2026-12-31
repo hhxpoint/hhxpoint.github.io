@@ -80,3 +80,39 @@ real 4m6s
 - 线上地址：`https://hhxpoint.github.io/algo/` 返回 HTTP 200，标题 `算法图版 · Codex Algorithmorum — hhxpoint`；`hhxpoint/algo` 与 `hhxpoint/algorithms` 仓库均不存在（404），无同名 Pages 抢路由。首页顶栏第 09 项「算法」与首页第 05 章节「算法：拆开黑盒，看每一步」均上线。
 - 线上浏览器 QA：`QA_PROXY=http://127.0.0.1:7897 node scripts/algo/qa-browser.mjs https://hhxpoint.github.io D:/tmp/algo-qa-live2` → `checks=20 failures=0 runtimeErrors=0`（新增「自定义输入无报错提示」检查）。
 - 线上实测经验：大陆直连 GitHub Pages 不走代理时，首次动态 import 懒加载分组 chunk 可能耗时约 25s（诊断实测 `max-depth` 深链直连 24.95s 出面板，走代理 8.44s），全程无 `pageerror` / `requestfailed`。因此 `qa-browser.mjs` 支持 `QA_PROXY` 环境变量，`openScene` 选择器超时放宽到 60s，自定义输入测试由固定 `waitForTimeout(1000)` 改为 `waitForFunction` 等 `[data-custom-run]` 的 `disabled` 恢复 `false`（真实完成状态），避免慢网络下读到旧 trace 的结果误判失败。
+
+## 7. 间歇性「算法模块加载失败」根因与彻底修复（2026-12-31 第二阶段）
+
+### 根因（不只是「第一次要缓存一下」）
+
+1. **分包懒加载 + GitHub Pages HTTP 缓存只有 10 分钟**：模型代码按 9 编拆成 `groups/*.ts` 动态 `import()`，首次点开某编才拉对应 chunk；GitHub Pages 响应头是 `Cache-Control: max-age=600`。大陆跨境直连慢或抖动时首拉容易失败；每次重新部署后旧 hash 文件被替换，10 分钟外旧页面引用的旧文件名直接 404。
+2. **失败后内存 Promise 缓存把 rejected Promise 永久留下**：原 `loadGroup` 把第一次失败的 Promise 存进 `Map` 不清掉，导致同页再点这个编永远走同一个失败 Promise。
+3. **更底层的铁证——Chromium 文档模块表（module map）会记住失败的 `import()` URL**：本地 `astro preview` 用 Playwright 拦截 `tree.CkmFZIQ3.js` 实验，在 `loadGroup` 里做 3 次页面内 `import()` 重试，三次全部 reject 但网络层请求计数只有 `1`（第 2、3 次根本没发网络请求，被模块表直接判失败）。另外实测 Vite 对 `.ts` 写 `?url` 只会返回 `data:video/mp2t;base64,...`（原始 TS 源码），不能拿来做绕过模块表的替代 URL。
+
+### 修复方案
+
+- **提前预热，让失败少发生**：
+  - 地图加载完成后空闲后台预取全部 9 编（总量约 150KB gzip，间隔 1.1s 渐进拉，页面隐藏时顺延，离开页面清理定时器）。
+  - 鼠标悬停 / 键盘聚焦地图纸签时立即 `prefetchGroup(item.group)`。
+- **失败不再永久记在内存**：`loadGroup` 失败时从 `cache` 删除该 rejected Promise。
+- **主线程分包拉取失败走「带状态还原的一次性整页恢复」**（放弃无效的同 URL 页面内重试）：
+  - `algo-app.ts` 的 `autoRecoverChunk(kind, id)` 用 `sessionStorage` 记录 `key = kind:id` 与时间戳，2 分钟内同一目标最多自动 `location.reload()` 一次（防断网死循环刷新）。
+  - 实验室刷新前把 `view=lab&a=<id>&lang=<lang>` 写进 URL，刷新后深链自动打开该实验室。
+  - 抽屉刷新前把算法 ID 写入 `sessionStorage`（`hhx-algo-reopen-drawer-v1`），刷新后 boot 消费并清除该 key、自动 `openDrawer(reopenId)` 回到原讲义抽屉。
+  - 若自动恢复后仍然失败（例如真的断网），错误框给出「点此重新拉取 / 重新加载」按钮，点击同样走带状态还原的刷新恢复。
+- **自定义输入 Worker 分两步计时 + 干净重启**：
+  - Worker 拉模块成功后先发 `{ type: 'loaded' }`，客户端据此把 60s「拉取模型超时」切换为 8s「计算超时」，按钮阶段文案在「拉取模型中…」与「正在生成轨迹…」间切换（带 token 防旧请求覆盖新状态）。
+  - 模块下载阶段就失败（`moduleLoaded === false`）时客户端 `resetWorker()` 销毁旧 Worker；下次运行新建 `Worker` 获得全新模块表，能真正重新联网拉分包，不需要刷新整页。
+
+### 自动化回归（`scripts/algo/qa-browser.mjs` 第 7 组故障注入）
+
+- 7a：路由拦截 `tree.<hash>.js`（注意主线程分包文件名是点号分隔，Worker 分包是连字符）仅第一次 abort：验证页面自动刷新一次后讲义抽屉自动重开且 `.dr-notes-grid` 完整加载。
+- 7b：拦截 `backtrack.<hash>.js` 连续 2 次 abort（首次加载失败 → 自动刷新 1 次仍失败）：验证防循环守卫生效、出现 `[data-lab-retry]`，随后网络恢复点击按钮直接回到 N 皇后实验室。
+- 7c：验证空闲后台预取 22s 内把 9 个主线程分组 chunk 全部拉齐。
+
+本地生产构建（`astro build` + `astro preview`）实测结果：
+
+- `scripts/algo/qa-browser.mjs`：`checks=24 failures=0 runtimeErrors=0`（20 项基础 + 7a 1 项 + 7b 2 项 + 7c 1 项）。
+- 7a 抽屉讲义首次分包断网后页面自动刷新一次、抽屉自动重开且讲义完整；7b 连续两次失败防循环守卫生效，网络恢复后点「重新加载」直接进入实验室。
+- Worker 自定义输入额外验证：路由 abort Worker 分包 `stack-heap-hash-<hash>.js` 一次 → 首次「生成轨迹」报错，不刷新整页再点一次「生成轨迹」→ 新建 Worker 重新拉包成功，末步结果 `49`、错误提示清空、`pageErrors=0`。
+- `astro check` 0 错误；`node scripts/verify-site.mjs` 通过（7234 条内链、109 个必需文件）。

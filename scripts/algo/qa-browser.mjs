@@ -44,6 +44,7 @@ const QA_STYLE = 'astro-dev-toolbar{display:none!important}'
 
 async function openScene(w, h, label, urlPath, selector) {
   const context = await browser.newContext({
+    serviceWorkers: 'block',
     viewport: { width: w, height: w < 500 ? h : Math.max(h, 1280) },
     deviceScaleFactor: w < 500 ? 2 : 1
   })
@@ -233,6 +234,81 @@ try {
     await page.screenshot({ path: path.join(outDir, '13-home-algo-chapter.png') })
     check('首页算法章节与顶栏入口存在', (await page.locator('a.header-link[href="/algo/"]').count()) === 1)
     await auditOverflow(page, '首页')
+    await closeScene(context)
+  }
+  // 7. Chunk-loading resilience: transient failure auto-retry, manual retry without refresh, idle prefetch.
+  async function openFaultPage(label) {
+    const context = await browser.newContext({
+    serviceWorkers: 'block', viewport: { width: 1440, height: 1280 } })
+    const page = await context.newPage()
+    page.on('pageerror', (err) => report.errors.push(`${label} pageerror: ${err.message}`))
+    return { context, page }
+  }
+
+  // 7a. First request for the tree chunk fails; app auto-reloads once and reopens the drawer with notes.
+  {
+    const { context, page } = await openFaultPage('resil-auto')
+    let abortsLeft = 1
+    const pattern = /^\/_astro\/tree\.[^/]+\.js$/
+    await page.route((url) => pattern.test(url.pathname), async (route) => {
+      if (abortsLeft > 0) {
+        abortsLeft--
+        await route.abort('failed')
+      } else {
+        await route.continue()
+      }
+    })
+    await page.goto(`${baseUrl}/algo/`, { waitUntil: 'commit', timeout: 30000 })
+    await page.waitForSelector('.rm-node[data-id="max-depth"]', { timeout: 20000 })
+    await page.click('.rm-node[data-id="max-depth"]').catch(() => {})
+    await page.waitForSelector('[data-drawer-notes] .dr-notes-grid', { timeout: 30000 })
+    const hasRetryErr = (await page.locator('[data-notes-retry]').count()) > 0
+    const drawerStillOpen = await page.locator('[data-drawer].is-open').count()
+    check('分包首次断网后自动整页恢复并回到原讲义抽屉', abortsLeft === 0 && !hasRetryErr && drawerStillOpen === 1, `abortsLeft=${abortsLeft}`)
+    await closeScene(context)
+  }
+
+  // 7b. First load fails and the single auto-reload also fails -> loop guard stops, manual button recovers.
+  {
+    const { context, page } = await openFaultPage('resil-manual')
+    let abortsLeft = 2
+    const pattern = /^\/_astro\/backtrack\.[^/]+\.js$/
+    await page.route((url) => pattern.test(url.pathname), async (route) => {
+      if (abortsLeft > 0) {
+        abortsLeft--
+        await route.abort('failed')
+      } else {
+        await route.continue()
+      }
+    })
+    await page.goto(`${baseUrl}/algo/?view=lab&a=n-queens&lang=cpp`, { waitUntil: 'commit', timeout: 30000 })
+    await page.waitForSelector('[data-lab-retry]', { timeout: 30000 })
+    check('连续两次拉取失败后停止自动重载并给出恢复按钮（防死循环）', abortsLeft === 0, `abortsLeft=${abortsLeft}`)
+    await page.click('[data-lab-retry]')
+    await page.waitForSelector('.alg-vpanel', { timeout: 20000 })
+    const counter = await page.locator('[data-step-counter]').count()
+    check('点「重新加载」后直接恢复到本算法实验室', counter === 1)
+    await closeScene(context)
+  }
+
+  // 7c. Idle prefetch loads all 9 main-thread group chunks in the background.
+  {
+    const context = await browser.newContext({
+    serviceWorkers: 'block', viewport: { width: 1440, height: 1280 } })
+    const page = await context.newPage()
+    page.on('pageerror', (err) => report.errors.push(`prefetch pageerror: ${err.message}`))
+    const seen = new Set()
+    const groupRe = /^\/_astro\/(linear|stack-heap-hash|sort-string|tree|graph-base|graph-opt|backtrack|dp|greedy-math)\.[^/]+\.js$/
+    page.on('request', (req) => {
+      const m = new URL(req.url()).pathname.match(groupRe)
+      if (m) seen.add(m[1])
+    })
+    await page.goto(`${baseUrl}/algo/`, { waitUntil: 'commit', timeout: 30000 })
+    const deadline = Date.now() + 22000
+    while (seen.size < 9 && Date.now() < deadline) {
+      await page.waitForTimeout(400)
+    }
+    check('空闲后台预取全部 9 编分包', seen.size === 9, `warmed=${seen.size}/9`)
     await closeScene(context)
   }
 } finally {

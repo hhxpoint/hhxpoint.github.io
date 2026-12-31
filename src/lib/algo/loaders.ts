@@ -17,13 +17,27 @@ const GROUP_LOADERS: Record<GroupId, () => Promise<GroupModule>> = {
 
 const cache = new Map<GroupId, Promise<Algorithm[]>>()
 
+export function isChunkLoadError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err)
+  return /dynamically imported module|Failed to fetch|Importing a module script failed|error loading dynamically imported module|Module script failed|Failed to load module script/i.test(msg)
+}
+
 export function loadGroup(group: GroupId): Promise<Algorithm[]> {
-  let pending = cache.get(group)
-  if (!pending) {
-    pending = GROUP_LOADERS[group]().then((mod) => mod.algorithms)
-    cache.set(group, pending)
-  }
+  const hit = cache.get(group)
+  if (hit) return hit
+  const pending = GROUP_LOADERS[group]().then((mod) => mod.algorithms)
+  cache.set(group, pending)
+  // Evict rejected promises from memory cache. Note browsers memoize failed
+  // ESM fetches per URL for the document lifetime, so recovery after a network
+  // failure must go through a fresh document (reload with deep-link state).
+  pending.catch(() => {
+    if (cache.get(group) === pending) cache.delete(group)
+  })
   return pending
+}
+
+export function prefetchGroup(group: GroupId): void {
+  void loadGroup(group).catch(() => {})
 }
 
 export async function loadAlgorithm(id: string): Promise<Algorithm> {

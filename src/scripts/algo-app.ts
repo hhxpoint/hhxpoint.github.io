@@ -1,5 +1,5 @@
 import { CATALOG, CATALOG_BY_ID, GROUP_BY_ID, GROUPS } from '../lib/algo/catalog'
-import { loadAlgorithm } from '../lib/algo/loaders'
+import { loadAlgorithm, prefetchGroup, isChunkLoadError } from '../lib/algo/loaders'
 import { parseSource, type ParsedSource } from '../lib/algo/builder'
 import type { Algorithm, Lang, TraceRun, TraceStep } from '../lib/algo/types'
 import { escapeHtml, highlightLine } from './algo/highlight'
@@ -198,6 +198,20 @@ function mountAlgoPage(): void {
     }
   })
 
+  // Warm a chapter's chunk as soon as the pointer or keyboard focus reaches a chip.
+  listen(mapSvg, 'pointerover', (ev: Event) => {
+    const chip = (ev.target as Element | null)?.closest?.('.rm-node[data-id]')
+    const id = chip?.getAttribute('data-id') || ''
+    const item = CATALOG_BY_ID[id]
+    if (item) prefetchGroup(item.group)
+  })
+  listen(mapSvg, 'focusin', (ev: Event) => {
+    const chip = (ev.target as Element | null)?.closest?.('.rm-node[data-id]')
+    const id = chip?.getAttribute('data-id') || ''
+    const item = CATALOG_BY_ID[id]
+    if (item) prefetchGroup(item.group)
+  })
+
   const searchInput = q<HTMLInputElement>('[data-map-search]')
   listen(searchInput, 'input', () => {
     roadmap?.setSearch(searchInput.value)
@@ -321,6 +335,42 @@ function mountAlgoPage(): void {
     listenAsyncLoad(id, token)
   }
 
+  const RECOVER_GUARD_KEY = 'hhx-algo-chunk-recover-v1'
+  const REOPEN_DRAWER_KEY = 'hhx-algo-reopen-drawer-v1'
+
+  function reloadForChunk(kind: 'drawer' | 'lab', id: string): void {
+    try {
+      sessionStorage.setItem(RECOVER_GUARD_KEY, JSON.stringify({ key: `${kind}:${id}`, ts: Date.now() }))
+      if (kind === 'drawer') sessionStorage.setItem(REOPEN_DRAWER_KEY, id)
+    } catch {
+      // sessionStorage may be disabled; reload still recovers fresh module map.
+    }
+    if (kind === 'lab') {
+      const url = new URL(window.location.href)
+      url.searchParams.set('view', 'lab')
+      url.searchParams.set('a', id)
+      url.searchParams.set('lang', lang)
+      history.replaceState(history.state, '', url)
+    }
+    window.location.reload()
+  }
+
+  function autoRecoverChunk(kind: 'drawer' | 'lab', id: string): boolean {
+    try {
+      const raw = sessionStorage.getItem(RECOVER_GUARD_KEY)
+      if (raw) {
+        const last = JSON.parse(raw) as { key?: string; ts?: number }
+        if (last.key === `${kind}:${id}` && typeof last.ts === 'number' && Date.now() - last.ts < 120000) {
+          return false
+        }
+      }
+    } catch {
+      return false
+    }
+    reloadForChunk(kind, id)
+    return true
+  }
+
   async function listenAsyncLoad(id: string, token: number) {
     try {
       const mod = await loadAlgorithm(id)
@@ -335,9 +385,20 @@ function mountAlgoPage(): void {
             <div><h4>最易踩的坑</h4><ul>${mod.pitfalls.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul></div>
           </div>`
       }
-    } catch {
+    } catch (err) {
       const slot = drawerBody.querySelector<HTMLElement>('[data-drawer-notes]')
-      if (slot && token === drawerToken) slot.innerHTML = '<p class="alg-muted">讲义详情加载失败，可直接进入实验室重试。</p>'
+      if (!slot || token !== drawerToken || drawerId !== id) return
+      if (isChunkLoadError(err)) {
+        if (autoRecoverChunk('drawer', id)) {
+          slot.innerHTML = '<p class="alg-muted">网络拉取模型分包未成功，正在自动重新加载并回到本篇讲义…</p>'
+          return
+        }
+        slot.innerHTML = '<div class="alg-error-box">网络拉取模型分包未成功。 <button type="button" class="dr-inline-retry" data-notes-retry>点此重新拉取</button></div>'
+        const retryBtn = slot.querySelector<HTMLButtonElement>('[data-notes-retry]')
+        if (retryBtn) listen(retryBtn, 'click', () => reloadForChunk('drawer', id))
+        return
+      }
+      slot.innerHTML = '<p class="alg-muted">讲义内容解析失败，可直接进入实验室使用。</p>'
     }
   }
 
@@ -483,7 +544,22 @@ function mountAlgoPage(): void {
       if (opts.autoplay) setPlaying(true)
     } catch (err) {
       if (token !== loadToken) return
-      canvas.innerHTML = `<div class="alg-error-box">算法模块加载失败：${escapeHtml(err instanceof Error ? err.message : String(err))}。请刷新重试。</div>`
+      if (isChunkLoadError(err)) {
+        if (autoRecoverChunk('lab', targetId)) {
+          canvas.innerHTML = '<div class="alg-loading">模型分包拉取受阻，正在自动重新加载…</div>'
+          return
+        }
+      }
+      const msg = escapeHtml(err instanceof Error ? err.message : String(err))
+      canvas.innerHTML = `<div class="alg-error-box">
+        <p style="margin:0 0 10px">算法模块加载失败：${msg}</p>
+        <p style="margin:0 0 12px" class="alg-muted">通常是当前网络拉取模型分包超时。点击「重新加载」会刷新模型缓存并直接回到本算法的实验室。</p>
+        <div class="alg-error-actions">
+          <button type="button" class="alg-btn-primary alg-btn-sm" data-lab-retry>重新加载</button>
+        </div>
+      </div>`
+      const retryBtn = canvas.querySelector<HTMLButtonElement>('[data-lab-retry]')
+      if (retryBtn) listen(retryBtn, 'click', () => reloadForChunk('lab', targetId))
     }
   }
 
@@ -888,7 +964,10 @@ function mountAlgoPage(): void {
     btn.textContent = '正在生成轨迹…'
     showCustomError('')
     try {
-      const result = await traceClient.runCustom(currentMod.id, stdin)
+      const result = await traceClient.runCustom(currentMod.id, stdin, (stage) => {
+        if (myToken !== customToken) return
+        btn.textContent = stage === 'loading-module' ? '拉取模型中…' : '正在生成轨迹…'
+      })
       if (myToken !== customToken) return
       trace = result
       isCustom = true
@@ -1094,13 +1173,40 @@ function mountAlgoPage(): void {
     setMode('map', false)
     // Preload the last algorithm module quietly so switching to Lab is instant.
     loadAlgorithm(initialId).catch(() => {})
+    // Restore drawer position after a chunk-failure recovery reload.
+    try {
+      const reopenId = sessionStorage.getItem(REOPEN_DRAWER_KEY)
+      if (reopenId) {
+        sessionStorage.removeItem(REOPEN_DRAWER_KEY)
+        if (CATALOG_BY_ID[reopenId]) openDrawer(reopenId)
+      }
+    } catch {
+      // Ignore sessionStorage access errors.
+    }
   }
+
+  // Idle-prefetch all 9 chapter chunks (~150 KB gzip total) one by one in the
+  // background, so later clicks never wait on cross-border chunk fetches.
+  const priorityGroup = CATALOG_BY_ID[initialId]?.group
+  const prefetchOrder = [
+    ...(priorityGroup ? [priorityGroup] : []),
+    ...GROUPS.map((g) => g.id).filter((id) => id !== priorityGroup)
+  ]
+  let prefetchIdx = 0
+  let prefetchTimer: number | undefined
+  const idleTick = () => {
+    if (ac.signal.aborted || prefetchIdx >= prefetchOrder.length) return
+    if (!document.hidden) prefetchGroup(prefetchOrder[prefetchIdx++])
+    prefetchTimer = window.setTimeout(idleTick, document.hidden ? 2500 : 1100)
+  }
+  prefetchTimer = window.setTimeout(idleTick, 1500)
 
   const cleanup = () => {
     setPlaying(false)
     openDrawerClose()
     document.body.classList.remove('alg-drawer-open')
     document.body.style.overflow = ''
+    if (prefetchTimer !== undefined) window.clearTimeout(prefetchTimer)
     ac.abort()
     roadmap?.destroy()
     traceClient.dispose()

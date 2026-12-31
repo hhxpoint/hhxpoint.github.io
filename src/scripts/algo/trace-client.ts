@@ -1,10 +1,14 @@
 import type { TraceRun } from '../../lib/algo/types'
 import type { WorkerRequest, WorkerResponse } from './trace.worker'
 
+type RunStage = 'loading-module' | 'running'
+
 interface Pending {
   resolve: (trace: TraceRun) => void
   reject: (err: Error) => void
+  onStage?: (stage: RunStage) => void
   timer: number
+  moduleLoaded: boolean
 }
 
 export class TraceClient {
@@ -21,11 +25,20 @@ export class TraceClient {
       const data = event.data
       const p = this.pending.get(data.reqId)
       if (!p) return
+      if (data.type === 'loaded') {
+        window.clearTimeout(p.timer)
+        p.moduleLoaded = true
+        p.timer = this.armComputeTimeout(data.reqId)
+        p.onStage?.('running')
+        return
+      }
       window.clearTimeout(p.timer)
       this.pending.delete(data.reqId)
       if (data.ok) {
         p.resolve(data.trace)
       } else {
+        // Failed during worker chunk import: dispose worker so next run gets a fresh module map.
+        if (!p.moduleLoaded && this.pending.size === 0) this.resetWorker()
         p.reject(new Error(data.error))
       }
     }
@@ -44,23 +57,45 @@ export class TraceClient {
     return w
   }
 
-  runCustom(id: string, stdin: string): Promise<TraceRun> {
+  private armComputeTimeout(reqId: number): number {
+    return window.setTimeout(() => {
+      if (!this.pending.has(reqId)) return
+      const p = this.pending.get(reqId)!
+      this.pending.delete(reqId)
+      this.resetWorker()
+      p.reject(new Error('计算超过 8 秒：可能是死循环或输入规模太大。请缩小输入或检查格式后重试。'))
+    }, 8000)
+  }
+
+  private armModuleTimeout(reqId: number): number {
+    return window.setTimeout(() => {
+      if (!this.pending.has(reqId)) return
+      const p = this.pending.get(reqId)!
+      this.pending.delete(reqId)
+      this.resetWorker()
+      p.reject(new Error('拉取算法模型超时（当前网络较慢），请点击重试或换个网络环境。'))
+    }, 60000)
+  }
+
+  private resetWorker(): void {
+    this.worker?.terminate()
+    this.worker = null
+  }
+
+  runCustom(id: string, stdin: string, onStage?: (stage: RunStage) => void): Promise<TraceRun> {
     const key = `${id}\u0000${stdin}`
     const cached = this.cache.get(key)
     if (cached) return Promise.resolve(cached)
 
+    onStage?.('loading-module')
     const worker = this.ensureWorker()
     const reqId = ++this.seq
     return new Promise<TraceRun>((resolve, reject) => {
-      const timer = window.setTimeout(() => {
-        if (!this.pending.has(reqId)) return
-        this.pending.delete(reqId)
-        worker.terminate()
-        if (this.worker === worker) this.worker = null
-        reject(new Error('计算超过 8 秒：可能是死循环或输入规模太大。请缩小输入或检查格式后重试。'))
-      }, 8000)
+      const timer = this.armModuleTimeout(reqId)
       this.pending.set(reqId, {
         timer,
+        onStage,
+        moduleLoaded: false,
         resolve: (trace) => {
           this.cache.set(key, trace)
           this.cacheOrder.push(key)
@@ -83,8 +118,7 @@ export class TraceClient {
       p.reject(new Error('页面已切换'))
     })
     this.pending.clear()
-    this.worker?.terminate()
-    this.worker = null
+    this.resetWorker()
     this.cache.clear()
     this.cacheOrder = []
   }

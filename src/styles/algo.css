@@ -961,6 +961,33 @@
   margin: 16px;
 }
 
+.alg-error-box .alg-muted {
+  color: var(--alg-ink-2, #5a4f40);
+  font-size: 12.5px;
+}
+
+.alg-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dr-inline-retry {
+  margin-left: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--alg-verm, #b73519);
+  background: transparent;
+  color: var(--alg-verm, #b73519);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.dr-inline-retry:hover {
+  background: rgba(183, 53, 25, 0.08);
+}
+
 /* ---------- Transport ---------- */
 .alg-transport {
   display: flex;
