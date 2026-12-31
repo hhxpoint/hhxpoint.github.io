@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-31T06:26:38.814Z",
+  "updatedAt": "2026-12-31T19:53:36.695Z",
   "counts": {
-    "total": 32,
-    "active": 32,
+    "total": 29,
+    "active": 29,
     "ended": 0,
     "byKind": {
-      "competition": 28,
+      "competition": 25,
       "hackathon": 4
     }
   },
@@ -15,10 +15,10 @@
       "name": "阿里云天池大赛",
       "status": "ok",
       "ok": true,
-      "count": 10,
-      "rawCount": 10,
-      "durationMs": 2259,
-      "fetchedAt": "2026-12-31T06:26:38.814Z"
+      "count": 7,
+      "rawCount": 7,
+      "durationMs": 2095,
+      "fetchedAt": "2026-12-31T19:53:36.695Z"
     },
     {
       "key": "modelscope",
@@ -27,8 +27,8 @@
       "ok": true,
       "count": 4,
       "rawCount": 195,
-      "durationMs": 67301,
-      "fetchedAt": "2026-12-31T06:26:38.814Z"
+      "durationMs": 6167,
+      "fetchedAt": "2026-12-31T19:53:36.695Z"
     },
     {
       "key": "heywhale",
@@ -37,8 +37,8 @@
       "ok": true,
       "count": 1,
       "rawCount": 200,
-      "durationMs": 2143,
-      "fetchedAt": "2026-12-31T06:26:38.814Z"
+      "durationMs": 2821,
+      "fetchedAt": "2026-12-31T19:53:36.695Z"
     },
     {
       "key": "datafountain",
@@ -47,8 +47,8 @@
       "ok": false,
       "count": 0,
       "rawCount": 0,
-      "durationMs": 1463,
-      "fetchedAt": "2026-12-31T06:26:38.814Z",
+      "durationMs": 928,
+      "fetchedAt": "2026-12-31T19:53:36.695Z",
       "error": "HTTP 404 for https://www.datafountain.cn/api/competitions?page=1"
     },
     {
@@ -58,8 +58,8 @@
       "ok": true,
       "count": 13,
       "rawCount": 419,
-      "durationMs": 704,
-      "fetchedAt": "2026-12-31T06:26:38.814Z"
+      "durationMs": 506,
+      "fetchedAt": "2026-12-31T19:53:36.695Z"
     },
     {
       "key": "drivendata",
@@ -68,8 +68,8 @@
       "ok": true,
       "count": 5,
       "rawCount": 78,
-      "durationMs": 1229,
-      "fetchedAt": "2026-12-31T06:26:38.814Z"
+      "durationMs": 1242,
+      "fetchedAt": "2026-12-31T19:53:36.695Z"
     },
     {
       "key": "aicrowd",
@@ -78,8 +78,8 @@
       "ok": true,
       "count": 0,
       "rawCount": 36,
-      "durationMs": 2696,
-      "fetchedAt": "2026-12-31T06:26:38.814Z"
+      "durationMs": 2378,
+      "fetchedAt": "2026-12-31T19:53:36.695Z"
     },
     {
       "key": "grandchallenge",
@@ -88,8 +88,8 @@
       "ok": true,
       "count": 0,
       "rawCount": 150,
-      "durationMs": 2257,
-      "fetchedAt": "2026-12-31T06:26:38.814Z"
+      "durationMs": 1977,
+      "fetchedAt": "2026-12-31T19:53:36.695Z"
     },
     {
       "key": "kaggle",
@@ -98,79 +98,12 @@
       "ok": false,
       "count": 0,
       "rawCount": 0,
-      "durationMs": 0,
-      "fetchedAt": "2026-12-31T06:26:38.814Z",
+      "durationMs": 1,
+      "fetchedAt": "2026-12-31T19:53:36.695Z",
       "error": "未配置 KAGGLE_USERNAME / KAGGLE_KEY（可选增强；Kaggle 赛事已由 ML Contests 聚合层收录）"
     }
   ],
   "items": [
-    {
-      "slug": "tianchi-53bbda",
-      "title": "知乎知学堂大模型挑战赛：大模型复杂表格识别与内容理解",
-      "summary": "本赛题面向图片和 PDF 文件中的复杂表格识别与内容理解。参赛者需要读取\n题目清单，识别目标文档中的表格结构和表格内容，并完成结构恢复、内容提取\n或简单推理计算，最终提交可自动评分的 Excel 结果文件。",
-      "description": [
-        "本赛题面向图片和 PDF 文件中的复杂表格识别与内容理解。参赛者需要读取\n题目清单，识别目标文档中的表格结构和表格内容，并完成结构恢复、内容提取\n或简单推理计算，最终提交可自动评分的 Excel 结果文件。"
-      ],
-      "organizer": "阿里云天池",
-      "platform": "天池大赛",
-      "platformKey": "tianchi",
-      "region": "cn",
-      "kind": "competition",
-      "url": "https://tianchi.aliyun.com/competition/entrance/532510",
-      "tracks": [
-        "llm",
-        "cv",
-        "tabular",
-        "nlp"
-      ],
-      "tags": [
-        "NLP",
-        "‌LLM"
-      ],
-      "prizeText": "20000",
-      "prizeAmount": 20000,
-      "prizeCurrency": "CNY",
-      "prizeCny": 20000,
-      "teamsCount": 4005,
-      "startAt": "2026-09-30T16:00:00.000Z",
-      "signupStartAt": "2026-09-30T16:00:00.000Z",
-      "signupDeadline": "2026-12-31T15:59:59.000Z",
-      "endAt": "2026-12-31T15:59:59.000Z",
-      "dateOnly": false,
-      "timezoneLabel": "北京时间",
-      "milestones": [
-        {
-          "type": "start",
-          "label": "报名/开赛",
-          "at": "2026-09-30T16:00:00.000Z"
-        },
-        {
-          "type": "signup_deadline",
-          "label": "报名截止",
-          "at": "2026-12-31T15:59:59.000Z"
-        },
-        {
-          "type": "end",
-          "label": "比赛结束",
-          "at": "2026-12-31T15:59:59.000Z"
-        }
-      ],
-      "sourceIds": [
-        "tianchi:532510"
-      ],
-      "sources": [
-        {
-          "name": "天池大赛",
-          "url": "https://tianchi.aliyun.com/competition/entrance/532510",
-          "confidence": "official_api"
-        }
-      ],
-      "confidence": "official_api",
-      "featured": false,
-      "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
-      "status": "registration"
-    },
     {
       "slug": "predict-cross-sectional-equity-returns-7103e6",
       "title": "Predict Cross-sectional Equity Returns",
@@ -231,7 +164,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -258,7 +191,7 @@
       ],
       "prizeText": "现金+显卡+AMD开发者云积分+魔搭魔粒",
       "teamSize": "最多 5 人/队",
-      "participants": 1847,
+      "participants": 1903,
       "startAt": "2026-12-05T04:55:34.000Z",
       "signupStartAt": "2026-12-05T04:55:34.000Z",
       "signupDeadline": "2027-01-04T16:00:00.000Z",
@@ -290,7 +223,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -348,7 +281,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -413,7 +346,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -444,7 +377,7 @@
       ],
       "prizeText": "现金+实物奖品+真格合伙人 1v1+实习/校招机会+联合证书",
       "teamSize": "最多 3 人/队",
-      "participants": 884,
+      "participants": 945,
       "startAt": "2026-12-10T16:00:00.000Z",
       "signupStartAt": "2026-12-10T16:00:00.000Z",
       "signupDeadline": "2027-01-10T10:00:00.000Z",
@@ -476,7 +409,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -542,7 +475,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -610,7 +543,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -667,7 +600,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -732,7 +665,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -759,7 +692,7 @@
       "prizeAmount": 100000,
       "prizeCurrency": "CNY",
       "prizeCny": 100000,
-      "teamsCount": 1012,
+      "teamsCount": 1040,
       "startAt": "2026-11-29T16:00:00.000Z",
       "signupStartAt": "2026-11-29T16:00:00.000Z",
       "signupDeadline": "2027-02-15T15:59:59.000Z",
@@ -796,7 +729,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -822,7 +755,7 @@
       "prizeAmount": 100000,
       "prizeCurrency": "CNY",
       "prizeCny": 100000,
-      "teamsCount": 828,
+      "teamsCount": 855,
       "startAt": "2026-11-29T16:00:00.000Z",
       "signupStartAt": "2026-11-29T16:00:00.000Z",
       "signupDeadline": "2027-02-15T15:59:59.000Z",
@@ -859,7 +792,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -922,7 +855,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -987,7 +920,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -1015,7 +948,7 @@
       "prizeAmount": 500000,
       "prizeCurrency": "CNY",
       "prizeCny": 500000,
-      "teamsCount": 665,
+      "teamsCount": 667,
       "startAt": "2026-09-22T16:00:00.000Z",
       "signupStartAt": "2026-09-22T16:00:00.000Z",
       "signupDeadline": "2027-05-31T15:59:59.000Z",
@@ -1052,7 +985,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -1115,7 +1048,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -1177,7 +1110,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -1203,7 +1136,7 @@
       "prizeAmount": 5000,
       "prizeCurrency": "CNY",
       "prizeCny": 5000,
-      "teamsCount": 774,
+      "teamsCount": 775,
       "startAt": "2025-06-19T16:00:00.000Z",
       "signupStartAt": "2025-06-19T16:00:00.000Z",
       "signupDeadline": "2027-05-24T15:59:59.000Z",
@@ -1240,7 +1173,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
     },
     {
@@ -1304,162 +1237,8 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "registration"
-    },
-    {
-      "slug": "2026ccl-e23b71",
-      "title": "2026CCL系列赛",
-      "summary": "CCL是中国中文信息学会(CIPS)的重要会议，是中国最大的自然语言处理学者和专家的社区。经过三十年的发展，CCL被广泛认为是最权威的，全国最具影响力、规模最大的NLP会议。随着计算机语言处理在中国的发展，CCL已经成为在全国范围内传播计算语言新学术和技术工作的主要论坛。会议网站：http://cips-cl.org/static/CCL2026/index.html本次大会继续组织中文语言处理技术评测CCL26-Eval。经过前期评测",
-      "description": [
-        "CCL是中国中文信息学会(CIPS)的重要会议，是中国最大的自然语言处理学者和专家的社区。经过三十年的发展，CCL被广泛认为是最权威的，全国最具影响力、规模最大的NLP会议。随着计算机语言处理在中国的发展，CCL已经成为在全国范围内传播计算语言新学术和技术工作的主要论坛。会议网站：http://cips-cl.org/static/CCL2026/index.html本次大会继续组织中文语言处理技术评测CCL26-Eval。经过前期评测任务征集，CCL26-Eval组织委员会已确定14个评测任务，涵盖语义分析、篇章、语用分析，跨语言、小语种、低资源自然语言处理，知识图谱，自然语言处理与医疗、教育、人文、司法等领域结合应用，生成式AI与大模型核心能力等研究方向。欢迎广大研究者参与评测竞赛。每个评测任务都会根据比赛结果设立一、二、三等奖若干名，由中国中文信息学会颁发官方荣誉证书。评测的总结论文和优秀技术报告将被CCL Anthology和ACL Anthology收录。"
-      ],
-      "organizer": "阿里云天池",
-      "platform": "天池大赛",
-      "platformKey": "tianchi",
-      "region": "cn",
-      "kind": "competition",
-      "url": "https://tianchi.aliyun.com/competition/entrance/36",
-      "tracks": [
-        "nlp"
-      ],
-      "tags": [
-        "Academic Topics Paper Presentation"
-      ],
-      "prizeText": "40000",
-      "prizeAmount": 40000,
-      "prizeCurrency": "CNY",
-      "prizeCny": 40000,
-      "teamsCount": 1938,
-      "startAt": "2026-05-14T16:00:00.000Z",
-      "signupStartAt": "2026-05-14T16:00:00.000Z",
-      "endAt": "2026-12-31T15:59:59.000Z",
-      "dateOnly": false,
-      "timezoneLabel": "北京时间",
-      "milestones": [
-        {
-          "type": "start",
-          "label": "报名/开赛",
-          "at": "2026-05-14T16:00:00.000Z"
-        },
-        {
-          "type": "phase",
-          "label": "CCL2026-Eval 任务：跨主流语言与低资源语言对齐的…结束",
-          "at": "2026-06-30T15:59:59.000Z"
-        },
-        {
-          "type": "phase",
-          "label": "CCL2026-Eval 任务：非字面翻译和理解评测结束",
-          "at": "2026-06-30T15:59:59.000Z"
-        },
-        {
-          "type": "phase",
-          "label": "CCL2026-Eval 任务：中文电子病历疾病与手术ICD…结束",
-          "at": "2026-06-30T15:59:59.000Z"
-        },
-        {
-          "type": "phase",
-          "label": "CCL2026-Eval 任务：第二届古诗词赏析结束",
-          "at": "2026-09-30T15:59:59.000Z"
-        },
-        {
-          "type": "end",
-          "label": "比赛结束",
-          "at": "2026-12-31T15:59:59.000Z"
-        }
-      ],
-      "sourceIds": [
-        "tianchi:36"
-      ],
-      "sources": [
-        {
-          "name": "天池大赛",
-          "url": "https://tianchi.aliyun.com/competition/entrance/36",
-          "confidence": "official_api"
-        }
-      ],
-      "confidence": "official_api",
-      "featured": false,
-      "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
-      "status": "ongoing"
-    },
-    {
-      "slug": "2026ccks-e53b76",
-      "title": "2026CCKS系列赛",
-      "summary": "CCSK2026系列赛由中国中文信息学会语言与知识计算专业委员会主办，聚焦知识与大模型在复杂应用场景下的正确性、可靠性与可解释性，围绕当前知识与大模型落地的关键难题，设置大模型知识编辑评测、复杂约束下的文本属性抽取、生成文本检测与溯源等八大赛道。",
-      "description": [
-        "CCSK2026系列赛由中国中文信息学会语言与知识计算专业委员会主办，聚焦知识与大模型在复杂应用场景下的正确性、可靠性与可解释性，围绕当前知识与大模型落地的关键难题，设置大模型知识编辑评测、复杂约束下的文本属性抽取、生成文本检测与溯源等八大赛道。"
-      ],
-      "organizer": "阿里云天池",
-      "platform": "天池大赛",
-      "platformKey": "tianchi",
-      "region": "cn",
-      "kind": "competition",
-      "url": "https://tianchi.aliyun.com/competition/entrance/35",
-      "tracks": [
-        "llm",
-        "cv",
-        "nlp"
-      ],
-      "tags": [
-        "NLP",
-        "‌LLM",
-        "Academic Topics Paper Presentation"
-      ],
-      "teamsCount": 1445,
-      "startAt": "2026-04-30T16:00:00.000Z",
-      "signupStartAt": "2026-04-30T16:00:00.000Z",
-      "endAt": "2026-12-31T15:59:59.000Z",
-      "dateOnly": false,
-      "timezoneLabel": "北京时间",
-      "milestones": [
-        {
-          "type": "start",
-          "label": "报名/开赛",
-          "at": "2026-04-30T16:00:00.000Z"
-        },
-        {
-          "type": "phase",
-          "label": "CCKS2026-任务六：大模型生成文本检测及溯源结束",
-          "at": "2026-07-10T15:59:59.000Z"
-        },
-        {
-          "type": "phase",
-          "label": "CCKS2026-任务五：复杂约束条件下的文本属性抽取结束",
-          "at": "2026-07-16T15:59:59.000Z"
-        },
-        {
-          "type": "phase",
-          "label": "CCKS2026-任务八：法律知识图谱增强的声明判定与可解释…结束",
-          "at": "2026-07-19T15:59:59.000Z"
-        },
-        {
-          "type": "phase",
-          "label": "CCKS2026-任务三：大模型知识编辑评测结束",
-          "at": "2026-08-02T04:00:00.000Z"
-        },
-        {
-          "type": "end",
-          "label": "比赛结束",
-          "at": "2026-12-31T15:59:59.000Z"
-        }
-      ],
-      "sourceIds": [
-        "tianchi:35"
-      ],
-      "sources": [
-        {
-          "name": "天池大赛",
-          "url": "https://tianchi.aliyun.com/competition/entrance/35",
-          "confidence": "official_api"
-        }
-      ],
-      "confidence": "official_api",
-      "featured": false,
-      "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
-      "status": "ongoing"
     },
     {
       "slug": "build-autonomous-agent-harnesses-for-232ce2",
@@ -1522,7 +1301,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     },
     {
@@ -1576,7 +1355,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     },
     {
@@ -1630,7 +1409,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     },
     {
@@ -1680,7 +1459,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     },
     {
@@ -1730,7 +1509,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     },
     {
@@ -1785,7 +1564,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     },
     {
@@ -1793,7 +1572,7 @@
       "title": "Data to Discovery: Advancing Space Crops & Astronaut Health",
       "summary": "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space cr",
       "description": [
-        "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space crop viability. 453 joined",
+        "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space crop viability. 457 joined",
         "DrivenData 平台发布的 NASA Tournament Lab 主题数据科学竞赛，旨在用机器学习解决真实社会问题。"
       ],
       "organizer": "NASA Tournament Lab",
@@ -1810,7 +1589,7 @@
       "prizeAmount": 380000,
       "prizeCurrency": "USD",
       "prizeCny": 2736000,
-      "participants": 454,
+      "participants": 458,
       "startAt": "2026-12-10T00:00:00.000Z",
       "endAt": "2027-02-23T23:59:59.000Z",
       "dateOnly": true,
@@ -1840,7 +1619,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     },
     {
@@ -1896,7 +1675,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     },
     {
@@ -1920,7 +1699,7 @@
       "prizeAmount": 11000,
       "prizeCurrency": "CNY",
       "prizeCny": 11000,
-      "teamsCount": 3168,
+      "teamsCount": 3169,
       "startAt": "2025-06-19T16:00:00.000Z",
       "signupStartAt": "2025-06-19T16:00:00.000Z",
       "endAt": "2027-05-25T15:59:59.000Z",
@@ -1961,7 +1740,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     },
     {
@@ -1985,7 +1764,7 @@
       "prizeAmount": 500000,
       "prizeCurrency": "USD",
       "prizeCny": 3600000,
-      "participants": 657,
+      "participants": 698,
       "startAt": "2026-12-15T00:00:00.000Z",
       "endAt": "2028-01-28T23:59:59.000Z",
       "dateOnly": true,
@@ -2015,7 +1794,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-23T19:01:09.900Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     },
     {
@@ -2086,7 +1865,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T06:26:38.814Z",
+      "lastSeenAt": "2026-12-31T19:53:36.695Z",
       "status": "ongoing"
     }
   ]
