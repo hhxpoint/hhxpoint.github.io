@@ -794,9 +794,6 @@ function edgesOf(list: MNode[]): [MNode, MNode][] {
   return out
 }
 
-const CPP_WIN_IO = `#include <io.h>
-#include <fcntl.h>`
-
 const bstSearchInsert: Algorithm = {
   ...catalogItem('bst-search-insert'),
   idea: '二叉搜索树把“左小右大”刻在每条边上：比当前节点小就往左走，比它大就往右走，查找像二分一样每步砍掉半个子树。插入更简单——顺着比较一路下探，第一次撞见空指针的位置，就是新节点命中注定的家。插入完成后做一次中序遍历，所有值会按从小到大排好队出现。',
@@ -815,7 +812,6 @@ const bstSearchInsert: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-${CPP_WIN_IO}
 using namespace std;
 struct Node { int v; Node *l, *r; Node(int x): v(x), l(nullptr), r(nullptr) {} };
 @@insert|Node* insert(Node* u, int x) {
@@ -834,7 +830,6 @@ struct Node { int v; Node *l, *r; Node(int x): v(x), l(nullptr), r(nullptr) {} }
 }
 void destroy(Node* u) { if (u) { destroy(u->l); destroy(u->r); delete u; } }
 int main() {
-    _setmode(_fileno(stdout), _O_BINARY);
     string line; getline(cin, line); stringstream ss(line); int x; vector<int> vals;
     while (ss >> x) vals.push_back(x);
     int k; cin >> k;
@@ -1703,7 +1698,6 @@ const segmentTree: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-${CPP_WIN_IO}
 using namespace std;
 vector<int> a, tr;
 @@build|void build(int i, int l, int r) {
@@ -1727,7 +1721,6 @@ vector<int> a, tr;
 @@qSum|    return s1 + s2;
 }
 int main() {
-    _setmode(_fileno(stdout), _O_BINARY);
     string line; getline(cin, line); stringstream ss(line); int x;
     while (ss >> x) a.push_back(x);
     int n = (int)a.size();
@@ -1992,7 +1985,6 @@ const fenwick: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-${CPP_WIN_IO}
 using namespace std;
 int n, a[105], bit[105];
 @@add|void add(int i, int v) {
@@ -2008,7 +2000,6 @@ int n, a[105], bit[105];
 @@sumRet|    return s;
 }
 int main() {
-    _setmode(_fileno(stdout), _O_BINARY);
     string line; getline(cin, line); stringstream ss(line); int x;
     while (ss >> x) a[++n] = x;
 @@init|    for (int i = 1; i <= n; ++i) add(i, a[i]);

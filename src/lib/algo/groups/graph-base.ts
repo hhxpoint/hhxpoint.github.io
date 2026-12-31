@@ -1283,10 +1283,6 @@ const unionFind: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <io.h>
-#include <fcntl.h>
-#endif
 using namespace std;
 
 struct DSU {
@@ -1322,9 +1318,6 @@ struct DSU {
 };
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n;
     if (!(cin >> n)) return 0;
     DSU d(n);
@@ -1573,10 +1566,6 @@ const tarjanScc: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <io.h>
-#include <fcntl.h>
-#endif
 using namespace std;
 
 vector<vector<int>> adj;
@@ -1611,9 +1600,6 @@ void strongconnect(int u) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n, m;
 @@init|    if (!(cin >> n >> m)) return 0;
     adj.assign(n, {});

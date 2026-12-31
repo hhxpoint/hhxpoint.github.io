@@ -116,10 +116,6 @@ export const algorithms: Algorithm[] = [
 #include <cstdio>
 #include <vector>
 #include <algorithm>
-#ifdef _WIN32
-#include <io.h>
-#include <fcntl.h>
-#endif
 using namespace std;
 vector<int> a, path;
 vector<vector<int>> ans;
@@ -134,9 +130,6 @@ vector<vector<int>> ans;
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int x;
     while (scanf("%d", &x) == 1) a.push_back(x);
     sort(a.begin(), a.end());
@@ -276,10 +269,6 @@ dfs(0)
 #include <cstdio>
 #include <vector>
 #include <algorithm>
-#ifdef _WIN32
-#include <io.h>
-#include <fcntl.h>
-#endif
 using namespace std;
 vector<int> a, path;
 vector<bool> used;
@@ -299,9 +288,6 @@ vector<vector<int>> ans;
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int x;
     while (scanf("%d", &x) == 1) a.push_back(x);
     sort(a.begin(), a.end());
@@ -479,10 +465,6 @@ dfs()
 #include <cstdio>
 #include <vector>
 #include <algorithm>
-#ifdef _WIN32
-#include <io.h>
-#include <fcntl.h>
-#endif
 using namespace std;
 int target;
 vector<int> a, path;
@@ -502,9 +484,6 @@ vector<vector<int>> ans;
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     scanf("%d", &target);
     int x;
     while (scanf("%d", &x) == 1) a.push_back(x);
@@ -682,10 +661,6 @@ else:
       cpp: `
 #include <cstdio>
 #include <vector>
-#ifdef _WIN32
-#include <io.h>
-#include <fcntl.h>
-#endif
 using namespace std;
 int n;
 vector<int> path;
@@ -708,9 +683,6 @@ int ans = 0;
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     scanf("%d", &n);
     cols.assign(n, false); d1.assign(2 * n, false); d2.assign(2 * n, false);
     dfs(0);
@@ -895,10 +867,6 @@ dfs(0)
       cpp: `
 #include <cstdio>
 #include <vector>
-#ifdef _WIN32
-#include <io.h>
-#include <fcntl.h>
-#endif
 using namespace std;
 vector<vector<int>> g(4, vector<int>(4));
 
@@ -926,9 +894,6 @@ bool ok(int r, int c, int v) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) scanf("%d", &g[i][j]);
     bool solved = solve();
 @@out|    if (!solved) { printf("no solution\\n"); return 0; }
@@ -1173,10 +1138,6 @@ else:
 #include <cstdio>
 #include <string>
 #include <vector>
-#ifdef _WIN32
-#include <io.h>
-#include <fcntl.h>
-#endif
 using namespace std;
 int n;
 string s;
@@ -1200,9 +1161,6 @@ vector<string> ans;
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     scanf("%d", &n);
     dfs(0, 0);
 @@out|    for (auto &str : ans) printf("%s\\n", str.c_str());
@@ -1399,10 +1357,6 @@ dfs(0, 0)
 #include <cstdio>
 #include <string>
 #include <vector>
-#ifdef _WIN32
-#include <io.h>
-#include <fcntl.h>
-#endif
 using namespace std;
 int m, n;
 vector<string> b;
@@ -1422,9 +1376,6 @@ const int dr[4] = {0, 1, 0, -1}, dc[4] = {1, 0, -1, 0};
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     scanf("%d %d", &m, &n);
     char buf[128];
     for (int i = 0; i < m; i++) { scanf("%s", buf); b.push_back(buf); }

@@ -21,10 +21,6 @@ const prefixSum: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 vector<long long> buildPre(const vector<int>& a) {
@@ -37,9 +33,6 @@ vector<long long> buildPre(const vector<int>& a) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n;
     if (!(cin >> n)) return 0;
     vector<int> a(n);
@@ -146,10 +139,6 @@ const differenceArray: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 vector<int> applyDiff(int n, const vector<array<int, 3>>& ops) {
@@ -166,9 +155,6 @@ vector<int> applyDiff(int n, const vector<array<int, 3>>& ops) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n, q;
     if (!(cin >> n >> q)) return 0;
     vector<array<int, 3>> ops(q);
@@ -264,10 +250,6 @@ const threeSum: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 vector<array<int, 3>> threeSum(vector<int> a) {
@@ -293,9 +275,6 @@ vector<array<int, 3>> threeSum(vector<int> a) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n;
     if (!(cin >> n)) return 0;
     vector<int> a(n);
@@ -417,10 +396,6 @@ const containerWater: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int maxArea(const vector<int>& h) {
@@ -438,9 +413,6 @@ int maxArea(const vector<int>& h) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n;
     if (!(cin >> n)) return 0;
     vector<int> h(n);
@@ -537,10 +509,6 @@ const slidingWindow: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int minSubArrayLen(int target, const vector<int>& a) {
@@ -557,9 +525,6 @@ int minSubArrayLen(int target, const vector<int>& a) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int target, n;
     if (!(cin >> target >> n)) return 0;
     vector<int> a(n);
@@ -654,10 +619,6 @@ const binarySearch: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int searchFirst(const vector<int>& a, int target) {
@@ -676,9 +637,6 @@ int searchFirst(const vector<int>& a, int target) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n, target;
     if (!(cin >> n >> target)) return 0;
     vector<int> a(n);
@@ -784,10 +742,6 @@ const binarySearchAnswer: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 bool canFinish(const vector<int>& p, int k, int h) {
@@ -811,9 +765,6 @@ int minEatingSpeed(const vector<int>& p, int h) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n, h;
     if (!(cin >> n >> h)) return 0;
     vector<int> p(n);
@@ -921,10 +872,6 @@ const trappingRainWater: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int trap(const vector<int>& h) {
@@ -942,9 +889,6 @@ int trap(const vector<int>& h) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n;
     if (!(cin >> n)) return 0;
     vector<int> h(n);
@@ -1046,10 +990,6 @@ const reverseLinkedList: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 struct ListNode {
@@ -1070,9 +1010,6 @@ ListNode* reverseList(ListNode* head) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     vector<int> vals;
     int x;
     while (cin >> x) vals.push_back(x);
@@ -1200,10 +1137,6 @@ const linkedListCycle: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int detectCycleIndex(const vector<int>& nxt) {
@@ -1223,9 +1156,6 @@ int detectCycleIndex(const vector<int>& nxt) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n, pos;
     if (!(cin >> n >> pos)) return 0;
     vector<int> v(n);

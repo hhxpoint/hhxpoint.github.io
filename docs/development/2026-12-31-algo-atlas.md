@@ -72,3 +72,4 @@ real 4m6s
    - `astro-dev-toolbar` 注入隐藏样式避免挡画面。
 8. **Astro 模板内裸 `{}`**：SVG `<text>` 里的 C++ 代码含 `{` `}` 会被当模板表达式解析报错，需写 `&#123;` / `&#125;`。
 9. **路由安全**：未创建 `hhxpoint/algo` 或 `hhxpoint/algorithms` 同名子仓（已确认均 404），不会开 Pages 抢占用户站 `hhxpoint.github.io/algo/` 路由；未触碰 `/oj/` redirects、Cloudflare 访客计数与 `bibliotheca-api`。
+10. **MinGW 能编过 ≠ Linux 能编过**：`tree.ts` 的 `CPP_WIN_IO` 常量未包 `#ifdef _WIN32` 就写了 `<io.h>` 和无宏保护的 `_setmode(_fileno(stdout), _O_BINARY)`，本地 MinGW 全过，CI ubuntu `g++` 首轮拦下 3 个模型（`bst-search-insert` / `segment-tree` / `fenwick-tree`）。`_setmode` 只是把 Windows stdout 的 `\n` 转成二进制不变成 `\r\n`，而验证脚本 `normOut` 本来就归一化换行，故把全部 28 个 `#ifdef _WIN32` 头文件块、31 处 `_setmode` 与 `CPP_WIN_IO` 一并从展示代码中删除，C++ 只留 `#include <bits/stdc++.h>` 纯标准写法。清理后本地全量三方复验仍 79/79 全过；CI ubuntu 上全量 C++ 编译+执行约 25 秒、Python 全量约 1 秒，整个 `verify:algo` 步骤约 33 秒。

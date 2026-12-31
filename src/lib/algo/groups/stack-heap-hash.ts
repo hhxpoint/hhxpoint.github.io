@@ -21,16 +21,9 @@ const monoStack: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n;
     cin >> n;
     vector<int> a(n), ans(n, -1), stk;
@@ -146,16 +139,9 @@ const monoQueue: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n, k;
     cin >> n >> k;
     vector<int> a(n), ans;
@@ -282,10 +268,6 @@ const exprEval: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int prec(char op) { return op == '*' ? 2 : 1; }
@@ -300,9 +282,6 @@ void applyOp(vector<int>& val, vector<char>& ops) {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     vector<string> toks;
     string s;
     while (cin >> s) toks.push_back(s);
@@ -464,10 +443,6 @@ const lruCache: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 struct Node {
@@ -477,9 +452,6 @@ struct Node {
 };
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int cap;
     cin >> cap;
     unordered_map<int, Node*> mp;
@@ -701,16 +673,9 @@ const hashTable: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     const int M = 8;
     vector<int> st(M, 0), key(M, 0), val(M, 0);
     string op;
@@ -962,10 +927,6 @@ const heapOps: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 vector<int> h(1, 0);
@@ -1002,9 +963,6 @@ int popTop() {
 }
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n; cin >> n;
 @@init|    for (int i = 0; i < n; i++) { int x; cin >> x; pushVal(x); }
     string cmd;
@@ -1216,16 +1174,9 @@ const topKStream: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     int n, k;
     cin >> n >> k;
     priority_queue<int, vector<int>, greater<int>> pq;
@@ -1381,16 +1332,9 @@ const trieAlgo: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     vector<map<char, int>> nxt(1);
     vector<bool> end(1, false);
     string cmd, w;
@@ -1674,10 +1618,6 @@ const minStack: Algorithm = {
   code: {
     cpp: `
 #include <bits/stdc++.h>
-#ifdef _WIN32
-#include <fcntl.h>
-#include <io.h>
-#endif
 using namespace std;
 
 class MinStack {
@@ -1696,9 +1636,6 @@ public:
 };
 
 int main() {
-#ifdef _WIN32
-    _setmode(_fileno(stdout), _O_BINARY);
-#endif
     MinStack ms;
     string op; int x;
     while (cin >> op) {
