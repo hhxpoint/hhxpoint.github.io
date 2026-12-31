@@ -116,3 +116,8 @@ real 4m6s
 - 7a 抽屉讲义首次分包断网后页面自动刷新一次、抽屉自动重开且讲义完整；7b 连续两次失败防循环守卫生效，网络恢复后点「重新加载」直接进入实验室。
 - Worker 自定义输入额外验证：路由 abort Worker 分包 `stack-heap-hash-<hash>.js` 一次 → 首次「生成轨迹」报错，不刷新整页再点一次「生成轨迹」→ 新建 Worker 重新拉包成功，末步结果 `49`、错误提示清空、`pageErrors=0`。
 - `astro check` 0 错误；`node scripts/verify-site.mjs` 通过（7234 条内链、109 个必需文件）。
+
+线上发布与实测（提交 `27dc1f9`）：
+
+- CI run `52923193520` 全绿（Astro type check、三方 `verify:algo`、build、link verify、Deploy 29s）。
+- `https://hhxpoint.github.io/algo/` HTTP 200；线上浏览器 QA（走 `QA_PROXY`）`checks=24 failures=0 runtimeErrors=0`，含 7a/7b 线上真实故障注入恢复与 7c 空闲 9 编预取全部通过。
