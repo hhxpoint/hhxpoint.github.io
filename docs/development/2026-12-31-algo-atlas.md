@@ -73,3 +73,10 @@ real 4m6s
 8. **Astro 模板内裸 `{}`**：SVG `<text>` 里的 C++ 代码含 `{` `}` 会被当模板表达式解析报错，需写 `&#123;` / `&#125;`。
 9. **路由安全**：未创建 `hhxpoint/algo` 或 `hhxpoint/algorithms` 同名子仓（已确认均 404），不会开 Pages 抢占用户站 `hhxpoint.github.io/algo/` 路由；未触碰 `/oj/` redirects、Cloudflare 访客计数与 `bibliotheca-api`。
 10. **MinGW 能编过 ≠ Linux 能编过**：`tree.ts` 的 `CPP_WIN_IO` 常量未包 `#ifdef _WIN32` 就写了 `<io.h>` 和无宏保护的 `_setmode(_fileno(stdout), _O_BINARY)`，本地 MinGW 全过，CI ubuntu `g++` 首轮拦下 3 个模型（`bst-search-insert` / `segment-tree` / `fenwick-tree`）。`_setmode` 只是把 Windows stdout 的 `\n` 转成二进制不变成 `\r\n`，而验证脚本 `normOut` 本来就归一化换行，故把全部 28 个 `#ifdef _WIN32` 头文件块、31 处 `_setmode` 与 `CPP_WIN_IO` 一并从展示代码中删除，C++ 只留 `#include <bits/stdc++.h>` 纯标准写法。清理后本地全量三方复验仍 79/79 全过；CI ubuntu 上全量 C++ 编译+执行约 25 秒、Python 全量约 1 秒，整个 `verify:algo` 步骤约 33 秒。
+
+## 6. 发布与线上实测记录
+
+- CI：首次 run `52914611249` 被上述 `<io.h>` 问题拦下；清理后 run `52915282371` 全绿（`Check and build` 2m05s，其中 `verify:algo` 约 33s；`Deploy` 28s）。
+- 线上地址：`https://hhxpoint.github.io/algo/` 返回 HTTP 200，标题 `算法图版 · Codex Algorithmorum — hhxpoint`；`hhxpoint/algo` 与 `hhxpoint/algorithms` 仓库均不存在（404），无同名 Pages 抢路由。首页顶栏第 09 项「算法」与首页第 05 章节「算法：拆开黑盒，看每一步」均上线。
+- 线上浏览器 QA：`QA_PROXY=http://127.0.0.1:7897 node scripts/algo/qa-browser.mjs https://hhxpoint.github.io D:/tmp/algo-qa-live2` → `checks=20 failures=0 runtimeErrors=0`（新增「自定义输入无报错提示」检查）。
+- 线上实测经验：大陆直连 GitHub Pages 不走代理时，首次动态 import 懒加载分组 chunk 可能耗时约 25s（诊断实测 `max-depth` 深链直连 24.95s 出面板，走代理 8.44s），全程无 `pageerror` / `requestfailed`。因此 `qa-browser.mjs` 支持 `QA_PROXY` 环境变量，`openScene` 选择器超时放宽到 60s，自定义输入测试由固定 `waitForTimeout(1000)` 改为 `waitForFunction` 等 `[data-custom-run]` 的 `disabled` 恢复 `false`（真实完成状态），避免慢网络下读到旧 trace 的结果误判失败。

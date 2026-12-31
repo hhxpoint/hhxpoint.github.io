@@ -22,7 +22,7 @@ function findChrome() {
 const browser = await chromium.launch({
   executablePath: findChrome(),
   headless: true,
-  args: ['--no-sandbox', '--disable-gpu', '--no-zygote']
+  args: ['--no-sandbox', '--disable-gpu', '--no-zygote', ...(process.env.QA_PROXY ? [`--proxy-server=${process.env.QA_PROXY}`] : [])]
 })
 
 const report = { checks: [], failures: [], errors: [] }
@@ -52,9 +52,9 @@ async function openScene(w, h, label, urlPath, selector) {
   page.on('console', (msg) => {
     if (msg.type() === 'error') report.errors.push(`${label} console.error: ${msg.text()}`)
   })
-  await page.goto(`${baseUrl}${urlPath}`, { waitUntil: 'commit', timeout: 30000 })
+  await page.goto(`${baseUrl}${urlPath}`, { waitUntil: 'commit', timeout: 60000 })
   await page.addStyleTag({ content: QA_STYLE }).catch(() => {})
-  if (selector) await page.waitForSelector(selector, { timeout: 20000 })
+  if (selector) await page.waitForSelector(selector, { timeout: 60000 })
   await page.waitForTimeout(500)
   await page.addStyleTag({ content: QA_STYLE }).catch(() => {})
   return { page, context }
@@ -139,9 +139,14 @@ try {
     await page.click('[data-custom-toggle]')
     await page.fill('[data-custom-input]', 'push 9\npush 4\nmin\npop\nmin\n')
     await page.click('[data-custom-run]')
-    await page.waitForTimeout(1000)
+    await page.waitForFunction(() => {
+      const btn = document.querySelector('[data-custom-run]')
+      return btn && !btn.disabled
+    }, undefined, { timeout: 60000 })
+    await page.waitForTimeout(150)
     await page.keyboard.press('End')
     await page.waitForTimeout(300)
+    check('自定义输入无报错提示', await page.locator('[data-custom-error]').isHidden())
     const customRes = (await page.textContent('[data-step-result] code'))?.trim()
     check('自定义输入 Worker 生成轨迹且输出正确', customRes?.replace(/\s+/g, '') === '49', `got="${customRes}"`)
 
