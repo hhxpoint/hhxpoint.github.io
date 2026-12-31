@@ -6,6 +6,8 @@ import {
   parseShakeSameLine, parseRomeo, parseEnglishBook,
 } from './lib/sources.mjs'
 import { parseTang300, parseSong300, parseHongLouMeng } from './lib/classics.mjs'
+import { buildExtraChapters } from './lib/extra-parsers.mjs'
+import { EXTRA_BOOKS_META, EXTRA_EXPECTED_COUNTS, EXTRA_MIN_CHARS, EXTRA_SOURCE_NOTES } from './lib/extra-meta.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const SITE_ROOT = path.resolve(__dirname, '../..')
@@ -32,8 +34,8 @@ const BOOKS_META = [
   { slug: 'merchant-of-venice', title: '威尼斯商人', originalTitle: 'The Merchant of Venice', author: '威廉·莎士比亚', translator: '朱生豪 译', yearLabel: '约 1596', category: 'zh-trans', color: '#596548', pattern: 0, spineFactor: 1.08, intro: '一磅肉的契约，三匣藏铅的考验。喜剧的笑声里，莎翁把人情的冷暖与偏见的刀刃写得淋漓尽致。' },
 
   // 古典书香
-  { slug: 'tangshi-sanbaishou', title: '唐诗三百首', author: '蘅塘退士 编', yearLabel: '1763', category: 'zh-classic', color: '#9a3b2c', pattern: 1, spineFactor: 1.0, intro: '三百二十首五言七言、古体近体，李白、杜甫、王维、李商隐。中国人千年来的共同诗心，最适合一页五首地慢慢翻。' },
-  { slug: 'songci-sanbaishou', title: '宋词三百首', author: '上彊村民 编', yearLabel: '1924', category: 'zh-classic', color: '#3e5c58', pattern: 2, spineFactor: 0.96, subtitle: '辑录二百八十阕', intro: '大江东去与小楼昨夜，豪放与婉约在二百八十阕里交辉围炉读词，最适合冬日长夜。' },
+  { slug: 'tangshi-sanbaishou', title: '唐诗三百首', author: '蘅塘退士 编', yearLabel: '1763', category: 'zh-poetry', color: '#9a3b2c', pattern: 1, spineFactor: 1.0, intro: '三百二十首五言七言、古体近体，李白、杜甫、王维、李商隐。中国人千年来的共同诗心，最适合一页五首地慢慢翻。' },
+  { slug: 'songci-sanbaishou', title: '宋词三百首', author: '上彊村民 编', yearLabel: '1924', category: 'zh-poetry', color: '#3e5c58', pattern: 2, spineFactor: 0.96, subtitle: '辑录二百八十阕', intro: '大江东去与小楼昨夜，豪放与婉约在二百八十阕里交辉围炉读词，最适合冬日长夜。' },
   { slug: 'hongloumeng', title: '红楼梦', author: '曹雪芹', yearLabel: '1791', category: 'zh-classic', color: '#8c2f28', pattern: 3, spineFactor: 1.35, intro: '满纸荒唐言，一把辛酸泪。一百二十回全本，从甄士隐梦幻识通灵，到白茫茫大地真干净。一部可以读一辈子的书。' },
 
   // 英文原著
@@ -148,6 +150,9 @@ const enSpecs = [
 ]
 for (const sp of enSpecs) chaptersMap[sp.slug] = parseEnglishBook(SOURCES, sp)
 
+Object.assign(chaptersMap, buildExtraChapters(SOURCES))
+BOOKS_META.push(...EXTRA_BOOKS_META)
+
 const EXPECTED_COUNTS = {
   nahan: 15, panghuang: 11, zhaohuaxishi: 12, yecao: 6, gushixinxian: 9,
   luotuoxiangzi: 25, ouyouzaji: 10, chenlun: 8, menghuji: 5,
@@ -165,6 +170,9 @@ const MIN_CHARS = {
   "alice-in-wonderland": 24000, "dorian-gray": 70000, "happy-prince": 14000, "the-great-gatsby": 44000, "anne-of-green-gables": 95000,
 }
 
+Object.assign(EXPECTED_COUNTS, EXTRA_EXPECTED_COUNTS)
+Object.assign(MIN_CHARS, EXTRA_MIN_CHARS)
+
 const SOURCE_NOTES = {
   nahan: { note: '鲁迅 1923 年小说集（1923 年初版 15 篇），正文据 Project Gutenberg #27166 与公共底本校订；鲁迅 1936 年逝世，已过著作权保护期。', url: 'https://www.gutenberg.org/ebooks/27166' },
   panghuang: { note: '鲁迅 1926 年小说集，11 篇全本。鲁迅 1936 年逝世，已进入公有领域。', url: 'https://github.com/Ac-heron/luxun' },
@@ -180,7 +188,7 @@ const SOURCE_NOTES = {
   'merchant-of-venice': { note: '莎士比亚原著（约 1596）；朱生豪译本（译者 1944 年逝世，公版）。', url: null },
   'tangshi-sanbaishou': { note: '蘅塘退士 1763 年编选；正文据 Project Gutenberg #52323（公版古籍文本）校订并转为简体。', url: 'https://www.gutenberg.org/ebooks/52323' },
   'songci-sanbaishou': { note: '据上彊村民《宋词三百首》通行选本体系辑录 280 阕（词作均为宋代公版作品，文本据 chinese-poetry 开源词集整理）。', url: null },
-  hongloumeng: { note: '曹雪芹原著一百二十回程甲本系统通行本，公有领域古籍文本。', url: 'https://github.com/shjwudp/shu' },
+  hongloumeng: { note: '曹雪芹原著一百二十回程甲本系统通行本，公有领域古籍文本（chinese-poetry 公版库底本）。底本 39 处缺字符号“?”统一规范为“□”如实存缺；底本 11 处将“丫（鬟）/幺（骰牌幺、小幺儿）”误植为注音符号“ㄚ/ㄠ”的字形错讹已据上下文正字校改，其余字句照底本。', url: 'https://github.com/shjwudp/shu' },
   'christmas-carol': { note: 'Charles Dickens, 1841. Public domain text from Project Gutenberg ebook #46.', url: 'https://www.gutenberg.org/ebooks/46' },
   'pride-and-prejudice': { note: 'Jane Austen, 1813. Public domain text from Project Gutenberg ebook #1342.', url: 'https://www.gutenberg.org/ebooks/1342' },
   'jane-eyre': { note: 'Charlotte Brontë, 1847. Public domain text from Project Gutenberg ebook #1260.', url: 'https://www.gutenberg.org/ebooks/1260' },
@@ -192,6 +200,12 @@ const SOURCE_NOTES = {
   'anne-of-green-gables': { note: 'L. M. Montgomery, 1908. Published 1908, public domain worldwide (author died 1942). Text from Project Gutenberg ebook #45.', url: 'https://www.gutenberg.org/ebooks/45' },
 }
 
+Object.assign(SOURCE_NOTES, EXTRA_SOURCE_NOTES)
+
+for (const k of Object.keys(chaptersMap)) {
+  if (!BOOKS_META.some(m => m.slug === k)) console.warn(`[warn] chaptersMap has ${k} not listed in BOOKS_META (not written)`)
+}
+
 // Validate & write
 fs.rmSync(OUT_DIR, { recursive: true, force: true })
 fs.mkdirSync(OUT_DIR, { recursive: true })
@@ -200,9 +214,13 @@ const catalogBooks = []
 const errors = []
 const shaNotes = []
 
+const seenSlugs = new Set()
 for (const meta of BOOKS_META) {
+  if (seenSlugs.has(meta.slug)) { errors.push(`duplicate slug in BOOKS_META: ${meta.slug}`); continue }
+  seenSlugs.add(meta.slug)
   const chapters = chaptersMap[meta.slug]
   if (!chapters) { errors.push(`${meta.slug}: missing chapters`); continue }
+  if (!SOURCE_NOTES[meta.slug]) { errors.push(`${meta.slug}: missing SOURCE_NOTES`); continue }
   if (chapters.length !== EXPECTED_COUNTS[meta.slug]) errors.push(`${meta.slug}: chapter count ${chapters.length} != ${EXPECTED_COUNTS[meta.slug]}`)
 
   const lang = meta.lang || 'zh'
@@ -228,6 +246,10 @@ for (const meta of BOOKS_META) {
       if (/[ぁ-ん]/.test(s)) errors.push(`${meta.slug} ch${i}: kana found`)
       if (/[\uE000-\uF8FF]/.test(s)) errors.push(`${meta.slug} ch${i}: PUA found`)
       if (/〔[0-9０-９]+〕|作者原注|（原刊|xiaoshuo/i.test(toAscii(s))) errors.push(`${meta.slug} ch${i}: residue ${(s.match(/.{0,8}(?:〔\d+〕|作者原注|xiaoshuo).{0,8}/i) || [''])[0]}`)
+      if (lang === 'zh') {
+        if (/[\u3100-\u312f]/.test(s)) errors.push(`${meta.slug} ch${i}: bopomofo residue ${(s.match(/.{0,10}[\u3100-\u312f].{0,10}/) || [''])[0]}`)
+        if (/译注[：:]|【语译】|【注释】|【译文】/.test(s)) errors.push(`${meta.slug} ch${i}: modern translation/notes label ${(s.match(/.{0,10}(?:译注[：:]|【语译】|【注释】|【译文】).{0,10}/) || [''])[0]}`)
+      }
     })
     wordCount += textLen
     const file = `ch-${i}.json`
@@ -242,7 +264,7 @@ for (const meta of BOOKS_META) {
           children.push({ label: key, ch: i, b: bi + 1 })
         }
       })
-    } else if (['hamlet', 'romeo-juliet', 'merchant-of-venice'].includes(meta.slug)) {
+    } else if (meta.category === 'zh-trans') {
       blocks.slice(1).forEach((b, bi) => {
         if (b.t === 'h' && /^第.+场/.test(b.x)) children.push({ label: b.x.split(' ')[0], ch: i, b: bi + 1 })
       })
@@ -261,7 +283,7 @@ for (const meta of BOOKS_META) {
   catalogBooks.push({
     slug: meta.slug, title: meta.title,
     ...(meta.originalTitle ? { originalTitle: meta.originalTitle } : {}),
-    subtitle: meta.subtitle || (meta.translator ? `${meta.author} · ${meta.translator}` : meta.author),
+    subtitle: meta.subtitle || (lang === 'en' ? meta.author : ''),
     author: meta.author, ...(meta.translator ? { translator: meta.translator } : {}),
     lang, category: meta.category, yearLabel: meta.yearLabel,
     intro: meta.intro, color: meta.color, pattern: meta.pattern, spineFactor: meta.spineFactor,
@@ -286,22 +308,30 @@ fs.writeFileSync(path.join(OUT_DIR, 'catalog.json'), JSON.stringify({ version: 1
 const docLines = [
   '# 围炉（/reading/）书目与文本来源说明',
   '',
-  '本文件记录「围炉」24 部公版名著的来源、版权依据与本地数据生成方式。',
+  `本文件记录「围炉」共 ${catalogBooks.length} 部公版名著的来源、版权依据与本地数据生成方式。`,
   '',
   '- 生成脚本：`node scripts/reading/build-books.mjs`（仅本地离线整理用，CI 构建直接读取已提交到 `public/reading-data/` 的静态 JSON，不发起任何网络取书请求）。',
   '- 原始文本不入库，统一放在本地 `sources/raw/`（可用环境变量 `READING_SOURCES` 覆盖）。',
-  '- 生成时强制断言：章节数、字数下限、无日文假名残留、无私用区字符（PUA）、无注释编号 `〔n〕` 残留、无网站水印残留。',
-  '- 繁简统一：繁体底本经 OpenCC `t2s` 转换；版权/公版信息清理：删除 1981 年《鲁迅全集》编者注释与原刊说明、网络电子书站的广告行、Gutenberg 版权头尾与出版商尾注、老舍《骆驼祥子》脚注行。',
+  '- 生成时强制断言：章节数、字数下限、无日文假名残留、无私用区字符（PUA）、无注释编号 `〔n〕` 残留、无「作者原注」「（原刊」及网站水印残留；中文书另强制断言无注音符号 `ㄅ-ㄹ` 与「译注：/【语译】/【注释】/【译文】」标签残留。',
+  '- 繁简统一：繁体底本经 OpenCC `t2s` 转换。底本电子文本缺字以 `?` 或 `囗` 表示者，统一规范为 `□` 如实存缺，不臆造补字。',
+  '- 删注原则：现代整理者的注释、语译、前言、赏析、篇末注码（含 1981 年《鲁迅全集》编者注、现代《庄子》语译与注释、现代英文译序等）一律剥离，只保留作者/译者本人的正文与自序。古代已入公版的原文评点仅在底本清晰时保留并在表内注明。',
+  '- 朱生豪译本（译者 1944 年逝世）与鲁迅（1936 年逝世）、柔石（1931 年逝世）、许地山（1941 年逝世）、老舍（1966 年逝世）等已过著作权保护期的作者作品属公有领域；英文底本均取自 Project Gutenberg 公版电子书，并剔除其版权头尾与插图说明。',
   '',
-  '## 24 部书目与公版权属',
+  '## 全部书目与公版权属',
   '',
-  '| 书架 | 书名 | 作者 / 译者 | 年份 | 公版依据 | 来源 |',
+  '| 书架 | 书名 | 作者 / 译者 | 年份 | 底本与删注说明 | 来源 |',
   '|---|---|---|---|---|---|',
 ]
 for (const b of catalogBooks) {
-  docLines.push(`| ${b.category} | ${b.title} | ${b.author}${b.translator ? ' / ' + b.translator : ''} | ${b.yearLabel} | ${b.sourceNote.replace(/\|/g, '/')} | ${b.sourceUrl} |`)
+  docLines.push(`| ${b.category} | ${b.title} | ${b.author}${b.translator ? ' / ' + b.translator : ''} | ${b.yearLabel} | ${b.sourceNote.replace(/\|/g, '/')} | ${b.sourceUrl || '本地公版底本'} |`)
 }
-docLines.push('', '## 明确拒用的文本', '', '- 傅雷译《欧也妮·葛朗台》（傅雷 1966 年逝世，1981 年《傅雷译文集》底本相关当代整理/译本仍存在版权争议，且所找到文本为袁树仁当代译本）→ 改用莎士比亚朱生豪译本补足翻译书架。', '- 萧红《呼兰河传》某电子底本混入骆宾基 1946 年序文（骆宾基 1994 年逝世，未过保护期）→ 不采用该书。', '- 1981 年版《鲁迅全集》编者注（注释整理者享有汇编/注释版权）→ 全部剥离，只留鲁迅原文与鲁迅本人写的小引/序言。', '- 骆宾基序、《傅雷家书》、当代译本、微信读书书评摘要等均拒绝入库。', '')
+docLines.push('', '## 明确拒用的文本', '',
+  '- 傅雷译《欧也妮·葛朗台》及其他当代仍在保护期内的外文译本（傅雷 1966 年逝世）→ 不采用；外文经典只收公版原文或已过保护期的译本。',
+  '- 萧红《呼兰河传》某电子底本混入骆宾基 1946 年序文（骆宾基 1994 年逝世，未过保护期）→ 不采用。',
+  '- 1981 年版《鲁迅全集》编者注与原刊说明（注释整理者享有汇编/注释版权）→ 全部剥离，只留鲁迅原文与鲁迅本人写的小引/序言。',
+  '- 现代《庄子》陈鼓应、严灵峰等今注今译（style3 / style7 等带 class 段落）、《诗经》现代译注与篇前说明、王尔德剧本以外的现代编者导言（如《沉思录》现代英译导言）→ 一律剔除。',
+  '- 莎剧网络版中混入的非朱生豪译本（如《哈姆雷特――王子复仇记》他译本）、对白中内嵌英文校注或拉丁文校注无法剥离干净的剧目，以及幕场不全、首尾残缺、正文夹带电子书广告且无法清理的底本 → 整部不收录。',
+  '- 骆宾基序、《傅雷家书》、当代书评摘要、网站广告行与 Gutenberg 版权页眉页脚 → 全部拒绝入库。', '')
 fs.writeFileSync(path.join(SITE_ROOT, 'docs/development/reading-sources.md'), docLines.join('\n'))
 
 if (errors.length) {

@@ -105,6 +105,6 @@ export function parseHongLouMeng(sourcesRoot) {
     const sub = fullTitle.slice(fullTitle.indexOf('回') + 1).trim()
     const paras = raw.slice(bodyStart, end).split(/\n\s*\n/)
       .map(p => p.split('\n').map(l => l.trim()).filter(Boolean).join('')).filter(Boolean)
-    return { title: `第${numPart}回`, sub, blocks: paras.map(x => ({ t: 'p', x: x.replace(/[\uE000-\uF8FF]/g, '') })) }
+    return { title: `第${numPart}回`, sub, blocks: paras.map(x => ({ t: 'p', x: x.replace(/[\uE000-\uF8FF]/g, '').replace(/ㄚ/g, '丫').replace(/ㄠ/g, '幺').replace(/\?/g, '□') })) }
   })
 }

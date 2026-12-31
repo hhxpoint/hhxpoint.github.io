@@ -10,26 +10,44 @@ const catalog = JSON.parse(raw) as { books: BookMeta[] }
 const books = catalog.books
 
 const groups = [
-  { key: 'zh-modern', title: '中国现代文学', en: 'Modern Chinese Literature', note: '鲁迅、老舍、朱自清、郁达夫、徐志摩 · 公版原文精校' },
-  { key: 'zh-trans', title: '莎剧朱生豪译本', en: 'Shakespeare in Zhu’s Chinese', note: '《哈姆雷特》《罗密欧与朱丽叶》《威尼斯商人》' },
-  { key: 'zh-classic', title: '诗 · 词 · 红楼', en: 'Poetry & Classical Novel', note: '《唐诗三百首》《宋词三百首》（二百八十阕通行选本）《红楼梦》全一百二十回' },
-  { key: 'en-classic', title: '英文原版经典', en: 'English Originals', note: '狄更斯、奥斯汀、勃朗特姐妹、王尔德、菲茨杰拉德 · Project Gutenberg 底本' },
+  { key: 'zh-modern', title: '中国现代文学', en: 'Modern Chinese Literature', note: '鲁迅小说杂文散文、柔石、许地山、老舍、朱自清、郁达夫、徐志摩 · 只收公版原文，剥离现代编者注' },
+  { key: 'zh-trans', title: '莎剧朱生豪译本', en: 'Shakespeare in Zhu’s Chinese', note: '朱生豪译本（译者 1944 年逝世，公版）· 幕场目录齐全，对白分行' },
+  { key: 'zh-classic', title: '古典小说与戏曲', en: 'Classical Novels & Plays', note: '四大名著、聊斋志异、三言二拍、儒林外史、晚清长篇与元明戏曲' },
+  { key: 'zh-think', title: '诸子与经史典籍', en: 'Classics, Masters & History', note: '论语孟子老庄、管商申韩、墨荀诸家、世说新语、梦溪笔谈、天工开物' },
+  { key: 'zh-poetry', title: '诗文 · 词话 · 小品', en: 'Poetry, Anthologies & Prose Sketches', note: '诗经楚辞、唐诗宋词、古文观止、幽梦影、陶庵梦忆、浮生六记、人间词话' },
+  { key: 'en-classic', title: '英文原版经典', en: 'English Classics', note: '奥斯汀、狄更斯、勃朗特、王尔德、柯南·道尔、陀思妥耶夫斯基、托尔斯泰、梭罗、柏拉图等 · Gutenberg 公版底本' },
 ]
 
 const featured = books.find(b => b.slug === 'christmas-carol') || books[0]
 const tocLabels: Record<string, string[]> = {}
 for (const b of books) tocLabels[b.slug] = b.toc.map(t => t.label)
 
-const totalWords = books.reduce((acc, b) => acc + b.wordCount, 0)
+const zhBooks = books.filter(b => b.lang !== 'en')
+const enBooks = books.filter(b => b.lang === 'en')
+const totalZhChars = zhBooks.reduce((acc, b) => acc + b.wordCount, 0)
+const totalEnWords = enBooks.reduce((acc, b) => acc + b.wordCount, 0)
+const totalChapters = books.reduce((acc, b) => acc + b.chapterCount, 0)
+
 const fmtSize = (b: BookMeta) => b.lang === 'zh' ? `${(b.wordCount / 10000).toFixed(1)} 万字` : `${(b.wordCount / 1000).toFixed(1)}k 词`
+const fmtMinutes = (b: BookMeta) => `约 ${Math.max(5, Math.round(b.readMinutes))} 分钟`
+const spineLabel = (b: BookMeta) => (b.lang === 'en' && b.subtitle && /[一-龥]/.test(b.subtitle) ? b.subtitle : b.title)
+const spineAuthor = (b: BookMeta) => (b.lang === 'en' ? (b.author.split(' ').pop() || b.author) : b.author.split(' ')[0].split('·').pop())
+const ERA_YEARS: Record<string, number> = { 先秦: -500, 周代: -900, 春秋: -550, 春秋末期: -500, 战国: -350, 秦代: -215, 西汉: -150, 东汉: 120, 魏晋: 300, 南北朝: 500, 隋代: 610, 唐代: 750, 五代: 950, 宋代: 1100, 元代: 1320, 明代: 1520, 清代: 1800 }
+const yearNum = (b: BookMeta) => {
+  if (ERA_YEARS[b.yearLabel] !== undefined) return ERA_YEARS[b.yearLabel]
+  const bc = b.yearLabel.match(/前\s*(\d+)\s*世纪/)
+  if (bc) return -Number(bc[1]) * 100
+  const m = b.yearLabel.match(/(\d{3,4})/)
+  return m ? Number(m[1]) : 9999
+}
 
 function spineHeight(b: BookMeta): number {
   const h = 198 + Math.round((b.spineFactor - 0.6) * 95)
-  return Math.max(192, Math.min(256, h))
+  return Math.max(192, Math.min(250, h))
 }
 function spineWidth(b: BookMeta): number {
-  const w = 40 + Math.round(b.spineFactor * 26)
-  return Math.max(40, Math.min(66, w))
+  const w = 40 + Math.round(b.spineFactor * 22)
+  return Math.max(42, Math.min(60, w))
 }
 const giltColors: Record<number, string> = {
   0: 'rgba(222,198,142,0.65)',
@@ -39,15 +57,36 @@ const giltColors: Record<number, string> = {
   4: 'rgba(222,198,142,0.65)',
   5: 'rgba(196,67,47,0.72)',
 }
+
+const hallBooksData = books.map(b => ({
+  slug: b.slug,
+  title: b.title,
+  subtitle: b.subtitle || '',
+  author: b.author,
+  translator: b.translator || '',
+  lang: b.lang,
+  yearLabel: b.yearLabel,
+  intro: b.intro,
+  color: b.color,
+  pattern: b.pattern % 6,
+  spineLabel: spineLabel(b),
+  spineAuthor: spineAuthor(b),
+  wordsLabel: fmtSize(b),
+  minutesLabel: fmtMinutes(b),
+  chapterCount: b.chapterCount,
+  gilt: giltColors[b.pattern % 6],
+  spineH: spineHeight(b),
+  spineW: spineWidth(b),
+}))
 ---
 
 <BaseLayout
   title="围炉 — 在炉火边读经典名著"
-  description="围炉：24 部中外公版经典名著在线阅读。可翻页的纸感书页、铅笔素描与朱砂红线的动态壁炉、炉火白噪音与长卷模式。"
+  description={`围炉：${books.length} 部中外公版经典名著在线阅读。可翻页的纸感书页、铅笔素描与朱砂红线的动态壁炉、炉火白噪音与长卷模式。`}
   bodyClass="rd-hall-body"
   themeColor="#ece5d6"
 >
-  <div data-hall-root>
+  <div data-hall-root data-view="shelf">
     <section class="rd-hall-hero">
       <div class="rd-hall-hero-inner">
         <div>
@@ -55,12 +94,13 @@ const giltColors: Record<number, string> = {
           <h1 class="rd-hall-title">围炉</h1>
           <p class="rd-hall-sub">
             天冷的时候，挑一本旧书，坐到壁炉边。<br />
-            这里收着二十四部已过著作权保护期的中外经典：原文公版，不做删改导读的替身。书页可以像真书一样翻过去，炉膛里的铅笔火线会慢慢烧，想安静就读字，想听火就打开炉火声。
+            这里收着 {books.length} 部已过著作权保护期的中外经典：从先秦诸子、诗经楚辞、四大名著，到朱生豪译莎剧和英文原典。原文公版，不收现代译本与当代注释的替身；书页可以像真书一样翻过去，想安静就读字，想听火就打开炉火声。
           </p>
           <div class="rd-hall-stats">
-            <span><strong>24</strong>部公版书</span>
-            <span><strong>{(totalWords / 10000).toFixed(0)} 万</strong>字词</span>
-            <span><strong>0</strong>张 AI 图片 · 纯代码素描</span>
+            <span><strong>{books.length}</strong>部公版书</span>
+            <span><strong>{(totalZhChars / 10000).toFixed(0)} 万</strong>字中文</span>
+            <span><strong>{(totalEnWords / 10000).toFixed(1)} 万</strong>词英文</span>
+            <span><strong>{totalChapters}</strong>个章节</span>
           </div>
         </div>
 
@@ -92,7 +132,7 @@ const giltColors: Record<number, string> = {
             <path d="M350 250 L 414 226" stroke="#c4432f" stroke-width="2.2" opacity="0.85" />
             <path d="M348 253 L 412 229" stroke="#3b352c" stroke-width="0.8" opacity="0.45" />
           </g>
-          <!-- 朱砂红丝线与分叉红线（呼应参考 P4） -->
+          <!-- 朱砂红丝线与分叉红线 -->
           <g filter="url(#line-wobble)" stroke="#c4432f" fill="none" stroke-linecap="round">
             <path d="M218 188 C 216 152, 232 128, 222 98 C 214 72, 196 58, 172 44" stroke-width="2.1" />
             <path d="M222 98 C 238 78, 268 70, 292 50" stroke-width="1.9" />
@@ -116,29 +156,65 @@ const giltColors: Record<number, string> = {
 
     <div class="rd-hall-main">
       <div class="rd-hall-controls">
-        <div class="rd-cat-chips" role="tablist" aria-label="书架分类">
-          <button class="rd-cat-chip is-on" type="button" data-cat-chip="all">全部 <em>24</em></button>
-          {groups.map(g => (
-            <button class="rd-cat-chip" type="button" data-cat-chip={g.key}>{g.title} <em>{books.filter(b => b.category === g.key).length}</em></button>
-          ))}
+        <div class="rd-hall-controls-row">
+          <div class="rd-cat-chips" role="tablist" aria-label="书架分类">
+            <button class="rd-cat-chip is-on" type="button" role="tab" aria-selected="true" data-cat-chip="all">全部 <em>{books.length}</em></button>
+            {groups.map(g => (
+              <button class="rd-cat-chip" type="button" role="tab" aria-selected="false" data-cat-chip={g.key}>{g.title} <em>{books.filter(b => b.category === g.key).length}</em></button>
+            ))}
+          </div>
+          <p class="rd-hall-count" data-hall-count>共 {books.length} 部</p>
         </div>
-        <input class="rd-hall-search" type="search" data-hall-search placeholder="搜书名、作者、篇名、诗题…" aria-label="搜索书架" />
+        <div class="rd-hall-controls-row rd-hall-tools-row">
+          <div class="rd-search-wrap">
+            <input class="rd-hall-search" type="search" data-hall-search placeholder="搜书名、作者、译者、篇名、剧名…（按 / 聚焦）" aria-label="搜索书架" />
+          </div>
+          <div class="rd-hall-tools">
+            <label class="rd-sort-label">
+              <span>排序</span>
+              <select class="rd-hall-sort" data-hall-sort aria-label="书架排序">
+                <option value="default">书架顺序</option>
+                <option value="year">成书先后</option>
+                <option value="words">篇幅长短</option>
+                <option value="title">书名</option>
+              </select>
+            </label>
+            <div class="rd-view-toggle" role="group" aria-label="浏览方式">
+              <button type="button" class="is-on" data-view-btn="shelf" aria-pressed="true">书脊架</button>
+              <button type="button" data-view-btn="card" aria-pressed="false">书目卡</button>
+            </div>
+            <button type="button" class="rd-random-btn" data-random-btn title="从整座书架上随机抽一本书">随手抽一本</button>
+          </div>
+        </div>
       </div>
 
-      <section class="rd-featured" aria-label="炉边第一本">
-        <div style={`width:132px;height:198px;border-radius:3px 6px 6px 3px;background:${featured.color};position:relative;box-shadow:0 14px 28px -10px rgba(40,26,12,0.42), inset 4px 0 0 rgba(0,0,0,0.22), inset 6px 0 0 rgba(255,255,255,0.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;box-sizing:border-box;`}>
-          <span style="font-family:'Noto Serif SC',serif;color:#f3e8cf;font-size:14px;letter-spacing:0.22em;text-align:center;line-height:1.7;font-weight:600;">圣诞<br />颂歌</span>
-          <span style="width:30px;height:1px;background:rgba(226,196,130,0.7);"></span>
-          <span style="font-size:9px;color:rgba(243,232,207,0.78);letter-spacing:0.14em;">A CHRISTMAS CAROL</span>
+      <section class="rd-continue" data-continue-strip hidden aria-label="继续上次阅读">
+        <div class="rd-continue-head">
+          <h2>炉火未熄 · 接着上次读</h2>
+          <span>进度只存在你自己的浏览器里</span>
         </div>
-        <div>
-          <div class="rd-featured-tag">炉边第一本 · 冬夜正合适 · A CHRISTMAS CAROL (1843)</div>
-          <h3>{featured.subtitle ? `${featured.subtitle} · ` : ''}{featured.title}</h3>
-          <div class="rd-featured-author">查尔斯·狄更斯 Charles Dickens · 英文原版 · 五个炉边章节（Staves I–V）</div>
-          <p class="rd-featured-intro">{featured.intro}</p>
+        <div class="rd-continue-list" data-continue-list></div>
+      </section>
+
+      <section class="rd-featured" aria-label="炉边推荐">
+        <div class="rd-featured-cover-wrap">
+          <div class="rd-featured-book" data-f-cover style={`background-color:${featured.color};--gilt:${giltColors[featured.pattern % 6]};`}>
+            <span class="rd-fb-band"></span>
+            <span class="rd-fb-title" data-f-cover-title>{spineLabel(featured)}</span>
+            <span class="rd-fb-band"></span>
+            <span class="rd-fb-author" data-f-cover-author>{spineAuthor(featured)}</span>
+          </div>
+        </div>
+        <div class="rd-featured-info">
+          <div class="rd-featured-tag">炉边推荐 · 抽到哪本读哪本 · {featured.yearLabel}</div>
+          <h3 data-f-title>{featured.subtitle && featured.lang === 'en' ? `${featured.title} · ${featured.subtitle}` : featured.title}</h3>
+          <div class="rd-featured-author" data-f-author>{featured.author}{featured.translator ? ` · ${featured.translator}` : ''} · {featured.lang === 'en' ? '英文原版' : '中文原著'} · {featured.yearLabel}</div>
+          <p class="rd-featured-intro" data-f-intro>{featured.intro}</p>
+          <div class="rd-featured-meta" data-f-meta>{fmtSize(featured)} · {featured.chapterCount} 章 · {fmtMinutes(featured)}</div>
           <div class="rd-featured-actions">
-            <a class="rd-primary-link" href={`/reading/${featured.slug}/`} data-continue-link>翻开第一页，坐到炉边 →</a>
-            <span class="rd-progress-note" data-progress-for={featured.slug}></span>
+            <a class="rd-primary-link" href={`/reading/${featured.slug}/`} data-f-link data-continue-link>翻开这本书，坐到炉边 →</a>
+            <button type="button" class="rd-secondary-btn" data-random-btn>换一本推荐</button>
+            <span class="rd-progress-note" data-f-progress data-progress-for={featured.slug}></span>
           </div>
         </div>
       </section>
@@ -148,18 +224,19 @@ const giltColors: Record<number, string> = {
         return (
           <section class="rd-shelf-section" data-shelf-section={g.key} aria-label={g.title}>
             <div class="rd-shelf-head">
-              <h2>{g.title}</h2>
+              <h2>{g.title} <em class="rd-shelf-count" data-shelf-count>{groupBooks.length} 部</em></h2>
               <p>{g.en} · {g.note}</p>
             </div>
             <div class="rd-shelf-row">
               <ul class="rd-shelf-books">
-                {groupBooks.map(b => {
+                {groupBooks.map((b, idx) => {
                   const searchText = [
-                    b.title, b.originalTitle || '', b.author, b.translator || '', b.subtitle || '',
-                    ...b.toc.flatMap(t => [t.label, t.sub || '', ...(t.children || []).slice(0, 60).map(c => c.label)]),
+                    b.title, b.originalTitle || '', b.author, b.translator || '', b.subtitle || '', b.yearLabel,
+                    ...b.toc.map(t => t.label), ...b.toc.flatMap(t => (t.children || []).map(c => c.label)),
                   ].join(' ').toLowerCase()
+                  const gilt = giltColors[b.pattern % 6]
                   return (
-                    <li>
+                    <li data-idx={idx} data-cat={b.category} data-year-num={yearNum(b)} data-words-num={b.wordCount} data-title-sort={b.lang === 'zh' ? b.title : (b.subtitle || b.title).toLowerCase()}>
                       <a
                         class="rd-spine"
                         href={`/reading/${b.slug}/`}
@@ -169,6 +246,7 @@ const giltColors: Record<number, string> = {
                         data-search={searchText}
                         data-color={b.color}
                         data-title={b.title}
+                        data-subtitle={b.subtitle || ''}
                         data-author={b.author}
                         data-year={b.yearLabel}
                         data-translator={b.translator || ''}
@@ -176,26 +254,27 @@ const giltColors: Record<number, string> = {
                         data-words={fmtSize(b)}
                         data-minutes={String(Math.max(5, Math.round(b.readMinutes)))}
                         data-chapters={String(b.chapterCount)}
-                        style={`--spine-color:${b.color};--spine-h:${spineHeight(b)}px;--spine-w:${spineWidth(b)}px;`}
+                        style={`--spine-color:${b.color};--spine-h:${spineHeight(b)}px;--spine-w:${spineWidth(b)}px;--gilt:${gilt};`}
                       >
-                        <span class="rd-spine-band" style={`margin-top:-10px;background:linear-gradient(180deg,${giltColors[b.pattern % 6]} 0 1px,transparent 1px 3px,${giltColors[b.pattern % 6]} 3px 4px);`}></span>
-                        <span class="rd-spine-title">{b.title}</span>
-                        <span class="rd-spine-band" style={`background:linear-gradient(180deg,${giltColors[b.pattern % 6]} 0 1px,transparent 1px 3px,${giltColors[b.pattern % 6]} 3px 4px);`}></span>
-                        <span class="rd-spine-author">{b.author.split(' ')[0].split('·').pop()}</span>
+                        <span class="rd-spine-band rd-spine-band--top"></span>
+                        <span class="rd-spine-title">{spineLabel(b)}</span>
+                        <span class="rd-spine-band"></span>
+                        <span class="rd-spine-author" data-lang={b.lang}>{spineAuthor(b)}</span>
+
+                        <span class="rd-card-cover" aria-hidden="true">
+                          <span class="rd-card-cover-band"></span>
+                          <span class="rd-card-cover-title">{spineLabel(b)}</span>
+                        </span>
+                        <span class="rd-card-body">
+                          <strong class="rd-card-title">{b.lang === 'en' && b.subtitle ? `${b.title} · ${b.subtitle}` : b.title}</strong>
+                          <span class="rd-card-meta">{b.author}{b.translator ? ` · ${b.translator}` : ''} · {b.yearLabel}</span>
+                          <span class="rd-card-intro">{b.intro}</span>
+                          <span class="rd-card-foot">{fmtSize(b)} · {b.chapterCount} 章 · {fmtMinutes(b)}</span>
+                        </span>
                       </a>
                     </li>
                   )
                 })}
-                {groupBooks.length <= 3 && (
-                  <li aria-hidden="true" style="margin-left:14px;opacity:0.85;">
-                    <svg width="54" height="112" viewBox="0 0 54 112" fill="none">
-                      <path d="M8 106 L 44 106 L 40 112 L 8 112 Z" stroke="#5b5042" stroke-width="1.1" fill="rgba(255,250,240,0.5)" />
-                      <path d="M12 104 L 14 42 C 22 38, 32 38, 38 42 L 40 104" stroke="#5b5042" stroke-width="1.2" fill="rgba(236,226,204,0.55)" />
-                      <path d="M14 46 C 20 43, 32 43, 38 46" stroke="#c4432f" stroke-width="1.3" />
-                      <path d="M18 52 L 18 100 M24 50 L 24 100 M31 50 L 31 100" stroke="#5b5042" stroke-width="0.6" opacity="0.4" />
-                    </svg>
-                  </li>
-                )}
               </ul>
               <div class="rd-plank"></div>
             </div>
@@ -203,11 +282,11 @@ const giltColors: Record<number, string> = {
         )
       })}
 
-      <p class="rd-hall-empty" data-hall-empty hidden>这一格暂时没有匹配的书。换个作者、书名或诗题试试。</p>
+      <p class="rd-hall-empty" data-hall-empty hidden>这一格暂时没有匹配的书。换个作者、书名、篇名试试，或者点「全部」看看整座书架。</p>
 
       <div class="rd-hall-foot">
         <p>
-          版本与版权说明：本栏目只收录已进入公有领域的中文原著、朱生豪先生译本与 Project Gutenberg 英文公版底本（含 1925 年出版、已进入美国公有领域的《了不起的盖茨比》）。不收录当代仍在保护期内的译本与文集编者注。各书正文页底注有具体底本来源。鼠标停在书脊上可看书介，点开即读；阅读进度、字号、纸色与书签保存在你自己的浏览器里。
+          版本与版权说明：本栏目只收录已进入公有领域的中文原著、朱生豪先生译本与 Project Gutenberg 英文公版底本。不收录当代仍在保护期内的译本与整理者注释；古代注疏与评点仅在注明底本时保留。各书正文页底注有具体底本与删注说明，古书底本缺字以「□」标示。鼠标停在书脊上可看书介，点开即读；阅读进度、字号、纸色与书签保存在你自己的浏览器里。
         </p>
       </div>
     </div>
@@ -222,6 +301,7 @@ const giltColors: Record<number, string> = {
     </div>
 
     <script type="application/json" id="hall-toc-labels" set:html={JSON.stringify(tocLabels).replace(/</g, '\\u003c')} />
+    <script type="application/json" id="hall-books-json" set:html={JSON.stringify(hallBooksData).replace(/</g, '\\u003c')} />
   </div>
 
   <script>

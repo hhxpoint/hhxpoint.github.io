@@ -12,6 +12,7 @@ interface ChapterCache {
 interface SavedState {
   ch?: number
   b?: number
+  ts?: number
   off?: number
   fontSize?: number
   theme?: PaperTheme
@@ -290,7 +291,7 @@ export function initReader(): (() => void) | null {
     try {
       const a = mode === 'scroll' ? curAnchor : currentLeftAnchor()
       curAnchor = { ...a }
-      const payload: SavedState = { ch: a.ch, b: a.b, off: a.off, fontSize, theme, mode, marks }
+      const payload: SavedState = { ch: a.ch, b: a.b, off: a.off, fontSize, theme, mode, marks, ts: Date.now() }
       localStorage.setItem(`weilu:progress:v1:${meta.slug}`, JSON.stringify(payload))
     } catch {}
   }

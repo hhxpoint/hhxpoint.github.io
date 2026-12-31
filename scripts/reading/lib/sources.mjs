@@ -10,7 +10,6 @@ function loadOpenCC() {
     process.env.OPENCC_PACKAGE_JSON,
     path.resolve(__dirname, '../../../package.json'),
     path.resolve(__dirname, '../../../../tools/package.json'),
-    'D:/qoder/2026-12-30/ea67f69f/tools/package.json',
   ].filter(Boolean)
   for (const p of candidates) {
     if (p.includes('package.json') && !fs.existsSync(p)) continue
@@ -248,6 +247,8 @@ export function parseCamel(sourcesRoot) {
     const flush = () => {
       if (!cur.length) return
       const text = cur.join("")
+        .replace(/&lt;strike&gt;[\s\S]*?&lt;\/strike&gt;/gi, "")
+        .replace(/&lt;\/?[a-zA-Z]+&gt;/g, "")
         .replace(/[①-⑳]/g, "")
         .replace(/\s+/g, "")
       if (text && !/^载一九/.test(text) && !/^[①-⑳]/.test(text) && !/^注[：:]/.test(text)) paras.push(text)
