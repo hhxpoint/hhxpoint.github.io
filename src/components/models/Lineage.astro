@@ -1,0 +1,108 @@
+---
+import { allNodes, lanes, nodeById } from '../../data/models'
+import { sline } from '../../lib/sketch'
+import { INK, SOFT, RED, SEPIA, CN, LA, MONO } from '../../lib/plateInk'
+
+const ROW = 96
+const TOP = 74
+const LEFT = 168
+const STEP = 172
+const byLane = lanes.map((lane) => ({
+  lane,
+  nodes: allNodes.filter((n) => n.lane === lane.id).sort((a, b) => a.year - b.year)
+}))
+const maxCount = Math.max(...byLane.map((l) => l.nodes.length))
+const W = LEFT + maxCount * STEP + 120
+const H = TOP + byLane.length * ROW + 40
+
+const pos = new Map<string, { x: number; y: number }>()
+byLane.forEach((l, li) => {
+  l.nodes.forEach((n, i) => {
+    pos.set(n.id, { x: LEFT + 60 + i * STEP, y: TOP + li * ROW + ROW / 2 })
+  })
+})
+
+const trunk = new Set(['self-attention', 'transformer', 'gpt1', 'gpt2', 'gpt3', 'rlhf', 'o1', 'r1'])
+const short: Record<string, string> = {
+  perceptron: '感知机', ngram: 'n-gram', word2vec: 'word2vec', backprop: '反向传播',
+  lenet: 'LeNet', lstm: 'LSTM', bahdanau: '注意力萌芽', 'self-attention': '自注意力',
+  transformer: 'Transformer', rope: 'RoPE', elmo: 'ELMo', gpt1: 'GPT-1', bert: 'BERT',
+  gpt2: 'GPT-2', gpt3: 'GPT-3', kaplan: '缩放定律', chinchilla: 'Chinchilla',
+  tokenizer: '分词器 BPE', 'data-recipe': '数据配方', rlhf: 'RLHF', constitutional: '宪法式 AI',
+  dpo: 'DPO', llama: 'LLaMA', qwen: 'Qwen', mixtral: 'Mixtral MoE', deepseek: 'DeepSeek-V3',
+  cot: '思维链', o1: 'o1', r1: 'DeepSeek-R1', ttc: '推理时计算', clip: 'CLIP', ddpm: 'DDPM',
+  sd: 'Stable Diffusion', dit: 'DiT', sora: 'Sora', rag: 'RAG', react: 'ReAct',
+  tooluse: '工具调用', mcp: 'MCP', flashattention: 'FlashAttention', quantization: '量化',
+  distillation: '蒸馏', vllm: 'vLLM', interp: '可解释性', worldmodels: '世界模型',
+  wall: '缩放的边界', memory: '记忆与持续学习'
+}
+const edges = allNodes.flatMap((n) =>
+  (n.prev ?? [])
+    .filter((p) => pos.has(p) && pos.has(n.id))
+    .map((p) => {
+      const a = pos.get(p)!
+      const b = pos.get(n.id)!
+      const sameLane = nodeById.get(p)!.lane === n.lane
+      const isTrunk = trunk.has(p) && trunk.has(n.id)
+      let d: string
+      if (sameLane) {
+        const lift = Math.min(46, (b.x - a.x) * 0.3)
+        d = `M ${a.x} ${a.y - 8} C ${a.x + (b.x - a.x) * 0.35} ${a.y - lift - 10}, ${a.x + (b.x - a.x) * 0.65} ${b.y - lift - 10}, ${b.x - 4} ${b.y - 9}`
+      } else {
+        const mx = (a.x + b.x) / 2
+        d = `M ${a.x + 4} ${a.y + 6} C ${mx} ${a.y + 30}, ${mx} ${b.y - 30}, ${b.x - 3} ${b.y - 8}`
+      }
+      return { d, isTrunk, id: `${p}->${n.id}` }
+    })
+)
+---
+
+<div class="lineage-wrap">
+  <div class="lineage-scroll" role="img" aria-label="大模型思想脉络图：十条泳道，节点按时间排列，曲线连接前驱与后继">
+    <svg class="lineage-svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={`min-width:${W}px`}>
+      <defs>
+        <filter id="lg-grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="17" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0.45 0 0 0 0 0.37 0 0 0 0 0.24 0 0 0 0.04 0" />
+        </filter>
+      </defs>
+      <rect x="0" y="0" width={W} height={H} fill="#f7f2e7" />
+      <rect x="0" y="0" width={W} height={H} filter="url(#lg-grain)" />
+      <path d={sline(18, 18, W - 18, 18, 1, 0.4)} stroke={INK} stroke-width="0.9" fill="none" />
+      <path d={sline(18, H - 18, W - 18, H - 18, 2, 0.4)} stroke={INK} stroke-width="0.9" fill="none" />
+      <text x="26" y="42" font-family={MONO} font-size="11" letter-spacing="2.5" fill={RED}>TABULA II</text>
+      <text x="140" y="42" font-family={LA} font-style="italic" font-size="17" fill={SOFT}>Arbor cognitionis — genealogia machinarum, 1948–2025</text>
+      <text x={W - 40} y="42" text-anchor="end" font-family={LA} font-style="italic" font-size="14" fill={SEPIA}>f. 02.</text>
+      {byLane.map((l, li) => {
+        const y = TOP + li * ROW + ROW / 2
+        return (
+          <g>
+            <path d={sline(24, y + ROW / 2 - 6, W - 30, y + ROW / 2 - 6, 10 + li, 0.5)} stroke={SOFT} stroke-width="0.35" opacity="0.3" fill="none" stroke-dasharray="5 6" />
+            <text x="26" y={y - 2} font-family={CN} font-size="14" fill={INK}>{l.lane.title}</text>
+            <text x="26" y={y + 16} font-family={LA} font-style="italic" font-size="11.5" fill={SEPIA}>{l.lane.latin}</text>
+          </g>
+        )
+      })}
+      {edges.filter((e) => !e.isTrunk).map((e) => (
+        <path d={e.d} stroke={SOFT} stroke-width="0.7" opacity="0.4" fill="none" />
+      ))}
+      {edges.filter((e) => e.isTrunk).map((e) => (
+        <path d={e.d} stroke={RED} stroke-width="1.1" opacity="0.75" fill="none" />
+      ))}
+      {allNodes.map((n) => {
+        const p = pos.get(n.id)!
+        const isTrunk = trunk.has(n.id)
+        return (
+          <a href={`#n-${n.id}`} class="lineage-node">
+            <title>{`${n.title}（${n.yearLabel ?? n.year}）— ${n.gist}`}</title>
+            <circle cx={p.x} cy={p.y} r={isTrunk ? 5 : 4} fill={isTrunk ? RED : '#fbf7ee'} stroke={isTrunk ? RED : INK} stroke-width="1.1" />
+            <text x={p.x} y={p.y - 16} text-anchor="middle" font-family={LA} font-style="italic" font-size="12.5" fill={SEPIA}>{n.year}</text>
+            <text x={p.x} y={p.y + 24} text-anchor="middle" font-family={CN} font-size="13" fill={INK}>{short[n.id] ?? n.title}</text>
+            <text x={p.x} y={p.y + 39} text-anchor="middle" font-family={LA} font-style="italic" font-size="9.5" fill={SEPIA}>{n.en.split('/')[0].trim()}</text>
+          </a>
+        )
+      })}
+    </svg>
+  </div>
+  <p class="lineage-note"><span class="mono">READING</span> 横向滑动浏览 · 点击节点直达下方条目 · <span class="lineage-red">朱砂主线</span> = 自注意力 → GPT → RLHF → 推理模型的主干，淡墨曲线为其他思想血缘。</p>
+</div>

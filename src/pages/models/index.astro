@@ -1,0 +1,282 @@
+---
+import katex from 'katex'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ModelDemo from '../../components/models/ModelDemo.astro'
+import Lineage from '../../components/models/Lineage.astro'
+import HeroPlate from '../../components/models/HeroPlate.astro'
+import ChapterGlyph from '../../components/models/ChapterGlyph.astro'
+import {
+  chapters, allNodes, nodesOfChapter, nodeById, nextOf,
+  timeline, routes, courseShelf, levelLegend
+} from '../../data/models'
+import '../../styles/models.css'
+
+const tex = (s: string): string => katex.renderToString(s, { displayMode: true, throwOnError: false })
+const serial = new Map(allNodes.map((n, i) => [n.id, i + 1]))
+const demoTotal = new Set(allNodes.map((n) => n.demo).filter(Boolean)).size
+const paperTotal = allNodes.reduce((a, n) => a + n.papers.length, 0)
+---
+
+<BaseLayout
+  title="模型 · 大模型脉络馆 — 黄瀚轩 hhxpoint"
+  description="从感知机到推理模型：47 个思想标本、12 个活演示、3 条课程路线。一张脉络图，一套硬核自学课程，一卷可以读很久的大模型博物馆。"
+>
+  <div class="m-page">
+    <!-- 扉页 -->
+    <section class="m-hero shell">
+      <div class="m-hero-main">
+        <p class="eyebrow">Museum / Tabulae · 1948 → 2025</p>
+        <h1 class="m-title">模型<span class="m-title-latin serif">De machinis cogitantibus</span></h1>
+        <p class="m-lede">一卷大模型脉络馆：把从感知机到推理模型的七十年，拆成 <strong>{allNodes.length} 个思想标本</strong>——每个都配活演示、白话直觉、核心推导、最小代码与原始论文。先看图，再上手，最后把它讲给别人听。</p>
+        <div class="m-stats mono">
+          <span><strong>{allNodes.length}</strong> 标本</span>
+          <span><strong>{chapters.length}</strong> 章</span>
+          <span><strong>{demoTotal}</strong> 活演示</span>
+          <span><strong>{paperTotal}</strong> 篇原始文献</span>
+          <span><strong>3</strong> 条路线</span>
+        </div>
+        <nav class="m-toc" aria-label="章节导航">
+          <a href="#lineage">脉络图</a>
+          <a href="#curriculum">课程路线</a>
+          {chapters.map((c) => <a href={`#ch-${c.id}`}>{c.no} {c.title.split('：')[0]}</a>)}
+          <a href="#timeline">年表</a>
+        </nav>
+      </div>
+      <aside class="m-dossier">
+        <p class="m-dossier-no mono">SCHEDA · 如何读这卷</p>
+        <ol class="m-how">
+          <li><em class="serif">a.</em> 在脉络图上点一个名字，直达它的标本页。</li>
+          <li><em class="serif">b.</em> 先玩演示，再读直觉，公式最后看。</li>
+          <li><em class="serif">c.</em> 每节末尾的思考题，答不出就回读。</li>
+          <li><em class="serif">d.</em> 勾选「已读」，进度存在你自己的浏览器里。</li>
+        </ol>
+        <div class="m-legend">
+          {levelLegend.map((l) => (
+            <p><span class="m-level mono">{l.id}</span>{l.text}</p>
+          ))}
+        </div>
+        <p class="m-progress mono" data-progress>已读 0 / {allNodes.length}</p>
+        <p class="m-note-small">内容以公开论文与技术报告为准，覆盖至 2025 年；演示均为浏览器内实时计算，无任何数据上传。</p>
+      </aside>
+    </section>
+
+    <section class="m-hero-plate shell">
+      <HeroPlate />
+    </section>
+
+    <!-- 脉络图 -->
+    <section class="m-section shell" id="lineage">
+      <header class="m-sec-head">
+        <p class="eyebrow">01 / Genealogy</p>
+        <h2>思想脉络图<span class="serif">Arbor cognitionis</span></h2>
+        <p class="m-sec-intro">十条泳道，{allNodes.length} 个节点。每条曲线都是一次思想的继承：你能看见注意力如何长出 Transformer，Transformer 如何分出 GPT 与 BERT，又如何在对齐与推理处重新合流。</p>
+      </header>
+      <Lineage />
+    </section>
+
+    <!-- 课程路线 -->
+    <section class="m-section shell" id="curriculum">
+      <header class="m-sec-head">
+        <p class="eyebrow">02 / Curriculum</p>
+        <h2>三条课程路线<span class="serif">Tres viae</span></h2>
+        <p class="m-sec-intro">按 CSDIY 的方法论编排：不堆书单，只给「读什么、看什么、做什么」的可执行序列。三条线共用本卷内容，深度递进，可勾选进度（仅存于本机）。</p>
+      </header>
+      <div class="m-routes">
+        {routes.map((r, ri) => (
+          <article class="m-route">
+            <p class="m-route-no mono">VIA {['I', 'II', 'III'][ri]}</p>
+            <h3>{r.title}</h3>
+            <p class="m-route-meta serif">{r.time} · {r.audience}</p>
+            <ol class="m-steps">
+              {r.steps.map((s, si) => (
+                <li>
+                  <label class="m-step">
+                    <input type="checkbox" data-route={`${r.id}:${si}`} />
+                    <span>{s.text}{s.node && nodeById.get(s.node) && <a class="m-step-link" href={`#n-${s.node}`}>↳ {nodeById.get(s.node)!.title}</a>}</span>
+                  </label>
+                </li>
+              ))}
+            </ol>
+          </article>
+        ))}
+      </div>
+      <div class="m-shelf">
+        <h3 class="m-shelf-title">公开课书架<span class="serif">Bibliotheca</span></h3>
+        <ul class="m-shelf-list">
+          {courseShelf.map((c) => (
+            <li><a href={c.url} target="_blank" rel="noopener noreferrer"><strong>{c.title}</strong><span>{c.meta}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 十二章 -->
+    {chapters.map((c) => (
+      <section class="m-chapter shell" id={`ch-${c.id}`}>
+        <header class="m-ch-head">
+          <div class="m-ch-rail">
+            <span class="m-ch-no serif">{c.no}</span>
+            <ChapterGlyph id={c.id} />
+            <span class="m-ch-latin serif">{c.latin}</span>
+          </div>
+          <div class="m-ch-main">
+            <h2>{c.title}</h2>
+            <p class="m-ch-intro">{c.intro}</p>
+            <p class="m-ch-rubric">{c.rubric}</p>
+          </div>
+        </header>
+        {nodesOfChapter(c.id).map((n) => (
+          <article class="m-node" id={`n-${n.id}`}>
+            <header class="m-node-head">
+              <div class="m-node-tags mono">
+                <span class="m-node-no">No. {String(serial.get(n.id)).padStart(2, '0')}</span>
+                <span class="m-node-year serif">{n.yearLabel ?? n.year}</span>
+                {n.level.map((l) => <span class="m-level">{l}</span>)}
+              </div>
+              <h3>{n.title}<span class="m-node-en serif">{n.en}</span></h3>
+              <p class="m-node-gist">{n.gist}</p>
+              {n.rubric && <p class="m-node-rubric">{n.rubric}</p>}
+            </header>
+
+            {n.demo && <ModelDemo kind={n.demo} />}
+
+            <div class="m-node-block">
+              <h4 class="m-block-title">直觉<span class="serif">Intuitus</span></h4>
+              {n.intuition.map((p) => <p class="m-para">{p}</p>)}
+            </div>
+
+            {n.math && (
+              <div class="m-node-block">
+                <h4 class="m-block-title">推导<span class="serif">Demonstratio</span></h4>
+                {n.math.map((m) => (
+                  <div class="m-math">
+                    <p class="m-math-caption">{m.caption}</p>
+                    <div class="m-math-tex" set:html={tex(m.tex)} />
+                    {m.note && <p class="m-math-note">{m.note}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {n.code && (
+              <div class="m-node-block">
+                <h4 class="m-block-title">最小代码<span class="serif">Codex Minimus</span></h4>
+                <p class="m-code-title">{n.code.title} · {n.code.lang}</p>
+                <pre class="m-code"><code>{n.code.body}</code></pre>
+              </div>
+            )}
+
+            <div class="m-node-refs">
+              <div>
+                <h4 class="m-block-title">原始文献<span class="serif">Fontes</span></h4>
+                <ul class="m-ref-list">
+                  {n.papers.map((p) => (
+                    <li><a href={p.url} target="_blank" rel="noopener noreferrer">{p.title}<span>{p.meta}</span></a></li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 class="m-block-title">配套课程<span class="serif">Scholae</span></h4>
+                <ul class="m-ref-list">
+                  {n.courses.map((p) => (
+                    <li>{p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer">{p.title}<span>{p.meta}</span></a> : <span>{p.title}</span>}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <details class="m-question">
+              <summary>思考题 · {n.question.q}</summary>
+              <p>{n.question.a}</p>
+            </details>
+
+            <footer class="m-node-foot">
+              <span class="m-links mono">
+                {(n.prev ?? []).filter((p) => nodeById.has(p)).map((p) => (
+                  <a href={`#n-${p}`}>← {nodeById.get(p)!.title}</a>
+                ))}
+                {(nextOf.get(n.id) ?? []).map((p) => (
+                  <a href={`#n-${p}`}>{nodeById.get(p)!.title} →</a>
+                ))}
+              </span>
+              <label class="m-read mono"><input type="checkbox" data-read={n.id} /> 已读此节</label>
+            </footer>
+          </article>
+        ))}
+      </section>
+    ))}
+
+    <!-- 年表 -->
+    <section class="m-section shell" id="timeline">
+      <header class="m-sec-head">
+        <p class="eyebrow">14 / Chronologia</p>
+        <h2>年表<span class="serif">Annales</span></h2>
+        <p class="m-sec-intro">同一份数据，换个读法：按时间顺序看思想如何排队登场。年末用来做一次口述复习最合适。</p>
+      </header>
+      <ol class="m-timeline">
+        {timeline.map((n, i) => (
+          <li>
+            <span class="m-tl-letter serif">{String.fromCharCode(97 + (i % 26))}.</span>
+            <span class="m-tl-year serif">{n.yearLabel ?? n.year}</span>
+            <a href={`#n-${n.id}`}>{n.title}</a>
+            <span class="m-tl-gist">{n.gist}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <footer class="m-colophon shell">
+      <svg class="m-fleuron" viewBox="0 0 140 20" aria-hidden="true"><path d="M4 10 C 30 2, 50 18, 70 10 C 90 2, 110 18, 136 10" fill="none" stroke="currentColor" stroke-width="0.8" /><path d="M66 10 L70 5 L74 10 L70 15 Z" fill="none" stroke="currentColor" stroke-width="0.8" /></svg>
+      <p class="mono">COLOPHON / 模型脉络馆</p>
+      <p>本卷全部插图由代码绘制，全部演示在本地浏览器运行；内容依据原始论文与公开技术报告编写。若发现讹误，欢迎在站点仓库指正。</p>
+      <p class="serif">del. H. H. Xuan · hhxpoint · anno MMXXV</p>
+    </footer>
+  </div>
+
+  <script>
+    function bootModels(): void {
+      const seen = new WeakSet<Element>()
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          const el = e.target as HTMLElement
+          io.unobserve(el)
+          import('../../lib/models/demos').then((m) => m.initDemo(el)).catch(() => {})
+        }
+      }, { rootMargin: '320px 0px' })
+      document.querySelectorAll<HTMLElement>('[data-demo]').forEach((el) => {
+        if (seen.has(el)) return
+        seen.add(el)
+        io.observe(el)
+      })
+
+      const readKey = 'hhx-models-read-v1'
+      const routeKey = 'hhx-models-route-v1'
+      const readSet = new Set<string>(JSON.parse(localStorage.getItem(readKey) ?? '[]'))
+      const routeSet = new Set<string>(JSON.parse(localStorage.getItem(routeKey) ?? '[]'))
+      const progress = document.querySelector<HTMLElement>('[data-progress]')
+      const updateProgress = (): void => {
+        if (progress) progress.textContent = `已读 ${readSet.size} / ${document.querySelectorAll('[data-read]').length}`
+      }
+      document.querySelectorAll<HTMLInputElement>('input[data-read]').forEach((box) => {
+        const id = box.dataset.read!
+        box.checked = readSet.has(id)
+        box.addEventListener('change', () => {
+          if (box.checked) readSet.add(id); else readSet.delete(id)
+          localStorage.setItem(readKey, JSON.stringify([...readSet]))
+          updateProgress()
+        })
+      })
+      document.querySelectorAll<HTMLInputElement>('input[data-route]').forEach((box) => {
+        const id = box.dataset.route!
+        box.checked = routeSet.has(id)
+        box.addEventListener('change', () => {
+          if (box.checked) routeSet.add(id); else routeSet.delete(id)
+          localStorage.setItem(routeKey, JSON.stringify([...routeSet]))
+        })
+      })
+      updateProgress()
+    }
+    document.addEventListener('astro:page-load', bootModels)
+  </script>
+</BaseLayout>

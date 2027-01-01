@@ -1,0 +1,33 @@
+---
+interface Props { kind: string }
+const { kind } = Astro.props
+
+const meta: Record<string, { title: string; latin: string; hint: string }> = {
+  ngram: { title: 'n-gram 接龙', latin: 'Specimen · Numerare', hint: '选 n、看条件分布、逐字采样。试试 n=4 时多少上下文会「从未出现」。' },
+  embed: { title: '词向量算术', latin: 'Specimen · Arithmetica', hint: '选三个词做加减，红点落在算术结果处，虚线连向最近邻。' },
+  mlp: { title: '决策边界的形成', latin: 'Specimen · Discrimen', hint: '点开始训练，看损失下降、边界弯曲。把神经元调到 2，再看它学不会的窘境。' },
+  attention: { title: '注意力热力图', latin: 'Specimen · Attentio', hint: '点任意一行切换 query；拖缩放倍率看 softmax 如何被锐化；勾上因果掩码。' },
+  rope: { title: '旋转位置编码', latin: 'Specimen · Rotatio', hint: '拖动 m 与 n：左图两根向量旋转，右图点积只随相对距离起伏。' },
+  temperature: { title: '温度与核采样', latin: 'Specimen · Temperies', hint: '把 T 拉到 2 看分布变平，拉到 0.2 看一家独大；top-p 之外的候选被 ✕ 截断。' },
+  tokenizer: { title: '实时分词', latin: 'Specimen · Segmenta', hint: '随便改文本，观察 token 数与压缩比；悬停色块看 id，生僻英文会被拆开。' },
+  scaling: { title: '幂律与配比', latin: 'Specimen · Leges', hint: '拖 N 与 D，红点沿幂律滑动；读下方 D/N 判断「欠喂」还是「过喂」。' },
+  rlhf: { title: '偏好标注台', latin: 'Specimen · Praeferentia', hint: '连续做几轮两两选择，看「套话多」的权重被压下去、排序随之改变。' },
+  moe: { title: '专家路由', latin: 'Specimen · Periti', hint: '逐个点 token，看 top-2 专家亮起；提高路由温度，分布如何变均匀？' },
+  diffusion: { title: '加噪与去噪', latin: 'Specimen · Diffusio', hint: '拖 t 看图形溶入噪声；点反向去噪，看结构从混沌里显影。' },
+  rag: { title: '玩具检索', latin: 'Specimen · Quaerere', hint: '换一个问题，看哪三篇文档被召回，以及拼出来的最终提示词。' }
+}
+const m = meta[kind]
+---
+
+<figure class="demo" data-demo={kind}>
+  <figcaption class="demo-head">
+    <span class="demo-no mono">Fig. {kind.toUpperCase()}</span>
+    <span class="demo-title">{m?.title ?? kind}<em class="serif">{m?.latin}</em></span>
+    <span class="demo-live mono">LIVE</span>
+  </figcaption>
+  <p class="demo-hint">{m?.hint}</p>
+  <div class="demo-stage" data-stage>
+    <p class="dm-note">演示载入中…</p>
+  </div>
+  <noscript><p class="dm-note">此演示需要启用 JavaScript；正文讲解不依赖它。</p></noscript>
+</figure>
