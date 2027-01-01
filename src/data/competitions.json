@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-31T19:53:36.695Z",
+  "updatedAt": "2027-01-01T06:59:07.839Z",
   "counts": {
     "total": 29,
-    "active": 29,
-    "ended": 0,
+    "active": 28,
+    "ended": 1,
     "byKind": {
       "competition": 25,
       "hackathon": 4
@@ -17,8 +17,8 @@
       "ok": true,
       "count": 7,
       "rawCount": 7,
-      "durationMs": 2095,
-      "fetchedAt": "2026-12-31T19:53:36.695Z"
+      "durationMs": 2983,
+      "fetchedAt": "2027-01-01T06:59:07.839Z"
     },
     {
       "key": "modelscope",
@@ -27,8 +27,8 @@
       "ok": true,
       "count": 4,
       "rawCount": 195,
-      "durationMs": 6167,
-      "fetchedAt": "2026-12-31T19:53:36.695Z"
+      "durationMs": 5631,
+      "fetchedAt": "2027-01-01T06:59:07.839Z"
     },
     {
       "key": "heywhale",
@@ -37,8 +37,8 @@
       "ok": true,
       "count": 1,
       "rawCount": 200,
-      "durationMs": 2821,
-      "fetchedAt": "2026-12-31T19:53:36.695Z"
+      "durationMs": 2883,
+      "fetchedAt": "2027-01-01T06:59:07.839Z"
     },
     {
       "key": "datafountain",
@@ -47,8 +47,8 @@
       "ok": false,
       "count": 0,
       "rawCount": 0,
-      "durationMs": 928,
-      "fetchedAt": "2026-12-31T19:53:36.695Z",
+      "durationMs": 1274,
+      "fetchedAt": "2027-01-01T06:59:07.839Z",
       "error": "HTTP 404 for https://www.datafountain.cn/api/competitions?page=1"
     },
     {
@@ -56,10 +56,10 @@
       "name": "ML Contests 全球聚合索引",
       "status": "ok",
       "ok": true,
-      "count": 13,
+      "count": 12,
       "rawCount": 419,
-      "durationMs": 506,
-      "fetchedAt": "2026-12-31T19:53:36.695Z"
+      "durationMs": 490,
+      "fetchedAt": "2027-01-01T06:59:07.839Z"
     },
     {
       "key": "drivendata",
@@ -68,8 +68,8 @@
       "ok": true,
       "count": 5,
       "rawCount": 78,
-      "durationMs": 1242,
-      "fetchedAt": "2026-12-31T19:53:36.695Z"
+      "durationMs": 1254,
+      "fetchedAt": "2027-01-01T06:59:07.839Z"
     },
     {
       "key": "aicrowd",
@@ -78,8 +78,8 @@
       "ok": true,
       "count": 0,
       "rawCount": 36,
-      "durationMs": 2378,
-      "fetchedAt": "2026-12-31T19:53:36.695Z"
+      "durationMs": 2070,
+      "fetchedAt": "2027-01-01T06:59:07.839Z"
     },
     {
       "key": "grandchallenge",
@@ -88,8 +88,8 @@
       "ok": true,
       "count": 0,
       "rawCount": 150,
-      "durationMs": 1977,
-      "fetchedAt": "2026-12-31T19:53:36.695Z"
+      "durationMs": 1665,
+      "fetchedAt": "2027-01-01T06:59:07.839Z"
     },
     {
       "key": "kaggle",
@@ -99,74 +99,11 @@
       "count": 0,
       "rawCount": 0,
       "durationMs": 1,
-      "fetchedAt": "2026-12-31T19:53:36.695Z",
+      "fetchedAt": "2027-01-01T06:59:07.839Z",
       "error": "未配置 KAGGLE_USERNAME / KAGGLE_KEY（可选增强；Kaggle 赛事已由 ML Contests 聚合层收录）"
     }
   ],
   "items": [
-    {
-      "slug": "predict-cross-sectional-equity-returns-7103e6",
-      "title": "Predict Cross-sectional Equity Returns",
-      "summary": "Crunch Capital 发起的AI / 机器学习竞赛（平台：CrunchDAO）。",
-      "description": [
-        "Crunch Capital 在 CrunchDAO 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
-      ],
-      "organizer": "Crunch Capital",
-      "platform": "CrunchDAO",
-      "platformKey": "crunchdao",
-      "region": "global",
-      "kind": "competition",
-      "url": "https://hub.crunchdao.com/competitions/datacrunch-2",
-      "tracks": [
-        "timeseries",
-        "tabular"
-      ],
-      "tags": [
-        "supervised",
-        "tabular",
-        "timeseries",
-        "forecasting",
-        "measurable",
-        "regression",
-        "finance"
-      ],
-      "prizeText": "$52,000",
-      "prizeAmount": 52000,
-      "prizeCurrency": "USD",
-      "prizeCny": 374400,
-      "startAt": "2026-01-05T00:00:00.000Z",
-      "signupDeadline": "2026-12-31T23:59:59.000Z",
-      "endAt": "2026-12-31T23:59:59.000Z",
-      "dateOnly": true,
-      "timezoneLabel": "以赛事官网时区为准",
-      "milestones": [
-        {
-          "type": "start",
-          "label": "开赛",
-          "at": "2026-01-05T00:00:00.000Z"
-        },
-        {
-          "type": "end",
-          "label": "提交截止",
-          "at": "2026-12-31T23:59:59.000Z"
-        }
-      ],
-      "sourceIds": [
-        "mlcontests:7103e62b"
-      ],
-      "sources": [
-        {
-          "name": "CrunchDAO",
-          "url": "https://hub.crunchdao.com/competitions/datacrunch-2",
-          "confidence": "aggregator"
-        }
-      ],
-      "confidence": "aggregator",
-      "featured": false,
-      "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
-      "status": "registration"
-    },
     {
       "slug": "build-on-sglang-fd60cc",
       "title": "Build on SGLang 线上黑客松",
@@ -191,7 +128,7 @@
       ],
       "prizeText": "现金+显卡+AMD开发者云积分+魔搭魔粒",
       "teamSize": "最多 5 人/队",
-      "participants": 1903,
+      "participants": 1917,
       "startAt": "2026-12-05T04:55:34.000Z",
       "signupStartAt": "2026-12-05T04:55:34.000Z",
       "signupDeadline": "2027-01-04T16:00:00.000Z",
@@ -223,7 +160,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -281,7 +218,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -346,7 +283,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -377,7 +314,7 @@
       ],
       "prizeText": "现金+实物奖品+真格合伙人 1v1+实习/校招机会+联合证书",
       "teamSize": "最多 3 人/队",
-      "participants": 945,
+      "participants": 961,
       "startAt": "2026-12-10T16:00:00.000Z",
       "signupStartAt": "2026-12-10T16:00:00.000Z",
       "signupDeadline": "2027-01-10T10:00:00.000Z",
@@ -409,7 +346,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -475,7 +412,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -543,7 +480,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -600,7 +537,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -665,7 +602,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -692,7 +629,7 @@
       "prizeAmount": 100000,
       "prizeCurrency": "CNY",
       "prizeCny": 100000,
-      "teamsCount": 1040,
+      "teamsCount": 1043,
       "startAt": "2026-11-29T16:00:00.000Z",
       "signupStartAt": "2026-11-29T16:00:00.000Z",
       "signupDeadline": "2027-02-15T15:59:59.000Z",
@@ -729,7 +666,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -755,7 +692,7 @@
       "prizeAmount": 100000,
       "prizeCurrency": "CNY",
       "prizeCny": 100000,
-      "teamsCount": 855,
+      "teamsCount": 861,
       "startAt": "2026-11-29T16:00:00.000Z",
       "signupStartAt": "2026-11-29T16:00:00.000Z",
       "signupDeadline": "2027-02-15T15:59:59.000Z",
@@ -792,7 +729,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -855,7 +792,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -920,7 +857,69 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
+      "status": "registration"
+    },
+    {
+      "slug": "myocardia-segment-myocarditis-lesions-in-8d15f9",
+      "title": "MYOCARDIA: Segment Myocarditis Lesions in Cardiac MRI",
+      "summary": "Organised by MIRACL.ai, the cardiovascular imaging research platform of AP-HP (Greater Paris University Hospitals), with the French Health Data Hub. Prize pool of EUR 25,000 (12,000 / 8,000 / 5,000). Teams of 1 to 5.",
+      "description": [
+        "Organised by MIRACL.ai, the cardiovascular imaging research platform of AP-HP (Greater Paris University Hospitals), with the French Health Data Hub. Prize pool of EUR 25,000 (12,000 / 8,000 / 5,000). Teams of 1 to 5."
+      ],
+      "organizer": "MIRACL.ai (AP-HP), Health Data Hub",
+      "platform": "Independent",
+      "platformKey": "independent",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://aphp-data-challenges.org/en/myocardia",
+      "tracks": [
+        "cv",
+        "science"
+      ],
+      "tags": [
+        "medical",
+        "cardiology",
+        "vision",
+        "segmentation",
+        "supervised",
+        "measurable"
+      ],
+      "prizeText": "$27,000",
+      "prizeAmount": 27000,
+      "prizeCurrency": "USD",
+      "prizeCny": 194400,
+      "startAt": "2027-01-11T00:00:00.000Z",
+      "signupDeadline": "2027-03-31T23:59:59.000Z",
+      "endAt": "2027-03-31T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2027-01-11T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2027-03-31T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:8d15f99b"
+      ],
+      "sources": [
+        {
+          "name": "Independent",
+          "url": "https://aphp-data-challenges.org/en/myocardia",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -948,7 +947,7 @@
       "prizeAmount": 500000,
       "prizeCurrency": "CNY",
       "prizeCny": 500000,
-      "teamsCount": 667,
+      "teamsCount": 670,
       "startAt": "2026-09-22T16:00:00.000Z",
       "signupStartAt": "2026-09-22T16:00:00.000Z",
       "signupDeadline": "2027-05-31T15:59:59.000Z",
@@ -985,7 +984,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -1048,69 +1047,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
-      "status": "registration"
-    },
-    {
-      "slug": "myocardia-segment-myocarditis-lesions-in-8d15f9",
-      "title": "MYOCARDIA: Segment Myocarditis Lesions in Cardiac MRI",
-      "summary": "Organised by MIRACL.ai, the cardiovascular imaging research platform of AP-HP (Greater Paris University Hospitals), with the French Health Data Hub. Prize pool of EUR 25,000 (12,000 / 8,000 / 5,000). Teams of 1 to 5.",
-      "description": [
-        "Organised by MIRACL.ai, the cardiovascular imaging research platform of AP-HP (Greater Paris University Hospitals), with the French Health Data Hub. Prize pool of EUR 25,000 (12,000 / 8,000 / 5,000). Teams of 1 to 5."
-      ],
-      "organizer": "MIRACL.ai (AP-HP), Health Data Hub",
-      "platform": "Independent",
-      "platformKey": "independent",
-      "region": "global",
-      "kind": "competition",
-      "url": "https://aphp-data-challenges.org/en/myocardia",
-      "tracks": [
-        "cv",
-        "science"
-      ],
-      "tags": [
-        "medical",
-        "cardiology",
-        "vision",
-        "segmentation",
-        "supervised",
-        "measurable"
-      ],
-      "prizeText": "$27,000",
-      "prizeAmount": 27000,
-      "prizeCurrency": "USD",
-      "prizeCny": 194400,
-      "startAt": "2027-01-11T00:00:00.000Z",
-      "signupDeadline": "2027-03-31T23:59:59.000Z",
-      "endAt": "2027-03-31T23:59:59.000Z",
-      "dateOnly": true,
-      "timezoneLabel": "以赛事官网时区为准",
-      "milestones": [
-        {
-          "type": "start",
-          "label": "开赛",
-          "at": "2027-01-11T00:00:00.000Z"
-        },
-        {
-          "type": "end",
-          "label": "提交截止",
-          "at": "2027-03-31T23:59:59.000Z"
-        }
-      ],
-      "sourceIds": [
-        "mlcontests:8d15f99b"
-      ],
-      "sources": [
-        {
-          "name": "Independent",
-          "url": "https://aphp-data-challenges.org/en/myocardia",
-          "confidence": "aggregator"
-        }
-      ],
-      "confidence": "aggregator",
-      "featured": false,
-      "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -1173,7 +1110,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -1237,7 +1174,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "registration"
     },
     {
@@ -1301,7 +1238,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
     },
     {
@@ -1355,7 +1292,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
     },
     {
@@ -1409,7 +1346,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
     },
     {
@@ -1459,7 +1396,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
     },
     {
@@ -1509,7 +1446,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
     },
     {
@@ -1564,7 +1501,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
     },
     {
@@ -1572,7 +1509,7 @@
       "title": "Data to Discovery: Advancing Space Crops & Astronaut Health",
       "summary": "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space cr",
       "description": [
-        "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space crop viability. 457 joined",
+        "to Discovery: Advancing Space Crops & Astronaut Health Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space crop viability. 461 joined",
         "DrivenData 平台发布的 NASA Tournament Lab 主题数据科学竞赛，旨在用机器学习解决真实社会问题。"
       ],
       "organizer": "NASA Tournament Lab",
@@ -1589,7 +1526,7 @@
       "prizeAmount": 380000,
       "prizeCurrency": "USD",
       "prizeCny": 2736000,
-      "participants": 458,
+      "participants": 462,
       "startAt": "2026-12-10T00:00:00.000Z",
       "endAt": "2027-02-23T23:59:59.000Z",
       "dateOnly": true,
@@ -1619,7 +1556,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
     },
     {
@@ -1675,7 +1612,7 @@
       "confidence": "aggregator",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:35:07.221Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
     },
     {
@@ -1740,7 +1677,7 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
     },
     {
@@ -1764,7 +1701,7 @@
       "prizeAmount": 500000,
       "prizeCurrency": "USD",
       "prizeCny": 3600000,
-      "participants": 698,
+      "participants": 713,
       "startAt": "2026-12-15T00:00:00.000Z",
       "endAt": "2028-01-28T23:59:59.000Z",
       "dateOnly": true,
@@ -1794,7 +1731,7 @@
       "confidence": "official_html",
       "featured": false,
       "firstSeenAt": "2026-12-23T19:01:09.900Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
     },
     {
@@ -1865,8 +1802,71 @@
       "confidence": "official_api",
       "featured": false,
       "firstSeenAt": "2026-12-22T14:30:24.452Z",
-      "lastSeenAt": "2026-12-31T19:53:36.695Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
       "status": "ongoing"
+    },
+    {
+      "slug": "predict-cross-sectional-equity-returns-7103e6",
+      "title": "Predict Cross-sectional Equity Returns",
+      "summary": "Crunch Capital 发起的AI / 机器学习竞赛（平台：CrunchDAO）。",
+      "description": [
+        "Crunch Capital 在 CrunchDAO 平台举办的机器学习和数据科学赛事，完整赛题、数据说明与规则请访问赛事官网查看。"
+      ],
+      "organizer": "Crunch Capital",
+      "platform": "CrunchDAO",
+      "platformKey": "crunchdao",
+      "region": "global",
+      "kind": "competition",
+      "url": "https://hub.crunchdao.com/competitions/datacrunch-2",
+      "tracks": [
+        "timeseries",
+        "tabular"
+      ],
+      "tags": [
+        "supervised",
+        "tabular",
+        "timeseries",
+        "forecasting",
+        "measurable",
+        "regression",
+        "finance"
+      ],
+      "prizeText": "$52,000",
+      "prizeAmount": 52000,
+      "prizeCurrency": "USD",
+      "prizeCny": 374400,
+      "startAt": "2026-01-05T00:00:00.000Z",
+      "signupDeadline": "2026-12-31T23:59:59.000Z",
+      "endAt": "2026-12-31T23:59:59.000Z",
+      "dateOnly": true,
+      "timezoneLabel": "以赛事官网时区为准",
+      "milestones": [
+        {
+          "type": "start",
+          "label": "开赛",
+          "at": "2026-01-05T00:00:00.000Z"
+        },
+        {
+          "type": "end",
+          "label": "提交截止",
+          "at": "2026-12-31T23:59:59.000Z"
+        }
+      ],
+      "sourceIds": [
+        "mlcontests:7103e62b"
+      ],
+      "sources": [
+        {
+          "name": "CrunchDAO",
+          "url": "https://hub.crunchdao.com/competitions/datacrunch-2",
+          "confidence": "aggregator"
+        }
+      ],
+      "confidence": "aggregator",
+      "featured": false,
+      "firstSeenAt": "2026-12-22T14:35:07.221Z",
+      "lastSeenAt": "2027-01-01T06:59:07.839Z",
+      "status": "ended"
     }
   ]
 }
