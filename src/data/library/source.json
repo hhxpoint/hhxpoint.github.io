@@ -3,7 +3,7 @@
   "commit": "d559b83d66590a6c1c124e2169645a308001bb1c",
   "commitUrl": "https://github.com/hhxpoint/ai-paper-library/commit/d559b83d66590a6c1c124e2169645a308001bb1c",
   "dataGeneratedAt": "2026-12-30T04:20:55Z",
-  "syncedAt": "2027-01-01T13:59:03.403Z",
+  "syncedAt": "2027-01-02T12:40:32.891Z",
   "shardPathPattern": "https://raw.githubusercontent.com/hhxpoint/ai-paper-library/d559b83d66590a6c1c124e2169645a308001bb1c/data/shards/{v}/{y}.json",
   "mirrorCdnPattern": "https://cdn.jsdelivr.net/gh/hhxpoint/ai-paper-library@d559b83d66590a6c1c124e2169645a308001bb1c/data/shards/{v}/{y}.json",
   "shardBaseCdn": "https://cdn.jsdelivr.net/gh/hhxpoint/ai-paper-library@d559b83d66590a6c1c124e2169645a308001bb1c/data/shards",
